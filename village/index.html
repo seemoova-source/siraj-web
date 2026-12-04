@@ -47069,7 +47069,12 @@ ${i}`,suggestions:[`ملخص ${S.title}`,`دروس ${S.title}`]}}return{text:`ل
       if (!novels[si]) novels[si] = { title: starts[si].title, sub: starts[si].sub, ch: [] };
       novels[si].ch.push({ t: chs[i].t, x: chs[i].x });
     }
-    DATA = novels.filter(Boolean);
+    var seen = {};
+    DATA = novels.filter(Boolean).filter(function (n) {
+      var k = n.title + '|' + n.ch.length + '|' + (n.ch[0] ? n.ch[0].x.slice(0, 120) : '');
+      if (seen[k]) return false;
+      seen[k] = 1; return true;
+    });
     return DATA;
   }
   function norm(s) {
@@ -47094,11 +47099,6 @@ ${i}`,suggestions:[`ملخص ${S.title}`,`دروس ${S.title}`]}}return{text:`ل
       try {
         var novels = parseBundle();
         if (!novels) { failed = true; building = false; return; }
-        var seen = {};
-        novels = novels.filter(function (n) {
-          if (!n || !n.title || seen[n.title]) return false;
-          seen[n.title] = 1; return true;
-        });
         IDX = novels.map(function (n, i) {
           return { n: i, title: n.title, sub: n.sub || '', ch: n.ch.map(function (c) {
             return { t: c.t, x: c.x, norm: norm(c.x) };
