@@ -4377,13 +4377,13 @@ window.addEventListener("keyup",g=>HK[g.code]=0);
 function mloop(){
   requestAnimationFrame(mloop);
   if(window.__inHall){
-    const sp=.06;
+    const sp=.11; const __dt=Math.min(0.1,(performance.now()-(window.__lastT||performance.now()))/1000); window.__lastT=performance.now(); const __k=__dt*60;
     const JY=(window.__joy&&window.__joy.y)||0,JX=(window.__joy&&window.__joy.x)||0;
     const f=(HK.KeyW||HK.ArrowUp?1:0)-(HK.KeyS||HK.ArrowDown?1:0)-JY;
     const s=(HK.KeyD||HK.ArrowRight?1:0)-(HK.KeyA||HK.ArrowLeft?1:0)+JX;
     const st=window.__camdbg&&window.__camdbg.state?window.__camdbg.state.yaw:0;
     if(f||s){const Tn=Math.sin(st),Rn=Math.cos(st);
-      hp.x+=(-Tn*f+Rn*s)*sp;hp.z+=(-Rn*f-Tn*s)*sp;
+      hp.x+=(-Tn*f+Rn*s)*sp*__k;hp.z+=(-Rn*f-Tn*s)*sp*__k;
       hp.x=Math.max(-11.5,Math.min(11.5,hp.x));hp.z=Math.max((window.__HALL_MIN||-41)+2,Math.min(-1.5,hp.z));}
     o.position.set(hp.x,1.7,hp.z);
       try{for(const s2 of HSTAT){const dx=o.position.x-s2.grp.position.x,dz=o.position.z-s2.grp.position.z;
