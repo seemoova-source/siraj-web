@@ -26668,7 +26668,7 @@ window.__sirajAboutClose=function(){var e=document.getElementById('siraj-about')
 </script>
 <script>/* museum-only build: open the 3D museum view on launch, once the app is actually ready. */
 (function(){
-  function ready(){ return !!(window.__scn && window.__camdbg && window.__camdbg.camera && document.readyState!=='loading'); }
+  function ready(){ return document.readyState!=='loading'; }
   function findBtn(){
     var els=document.querySelectorAll('button,a,div,span');
     for(var i=0;i<els.length;i++){var e=els[i];
