@@ -47402,5 +47402,73 @@ ${i}`,suggestions:[`ملخص ${S.title}`,`دروس ${S.title}`]}}return{text:`ل
   else boot();
 })();
 
-</script></body>
+</script><script>/* village: loading curtain with a failure state (same behaviour as the 3D library).
+   Shows on «ادخل المكتبة», hides once the 3D canvas is up and painting, and turns into a
+   failure panel with «حاول تاني» / «افتح مكتبة القراءة» if no canvas appears or the WebGL
+   context is lost. */
+(function(){
+  var veil=null,titleEl=null,subEl=null,btnsEl=null,t0=0,failed=0,paintedAt=0;
+  var T_BUSY='جارٍ تجهيز القرية…';
+  var T_FAIL_T='تعذّر تجهيز القرية';
+  var T_FAIL_S='المشهد محتاج يتفتح تاني. جرّب تاني، أو افتح وضع القراءة.';
+  function show(){
+    if(veil) return;
+    veil=document.createElement('div');
+    veil.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#0b0705;'+
+      'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;'+
+      'color:#ffd98a;font:18px Tahoma,Arial,sans-serif;direction:rtl;text-align:center;padding:24px;'+
+      'opacity:1;transition:opacity .45s ease';
+    titleEl=document.createElement('div');
+    titleEl.style.cssText='font-size:20px;line-height:1.6'; titleEl.textContent=T_BUSY;
+    subEl=document.createElement('div');
+    subEl.style.cssText='font-size:14px;color:#c9a86a;line-height:1.7;max-width:22em;display:none';
+    btnsEl=document.createElement('div');
+    btnsEl.style.cssText='display:none;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px';
+    var b1=document.createElement('button');
+    b1.type='button'; b1.textContent='حاول تاني';
+    b1.style.cssText='font:16px Tahoma,Arial,sans-serif;padding:10px 22px;border-radius:10px;border:1px solid #8a6b33;background:#2a1d10;color:#ffd98a;cursor:pointer';
+    b1.addEventListener('click',function(){ try{location.reload();}catch(e){} });
+    var b2=document.createElement('button');
+    b2.type='button'; b2.textContent='افتح مكتبة القراءة';
+    b2.style.cssText=b1.style.cssText;
+    b2.addEventListener('click',function(){
+      var m=document.querySelector('button.mode2d');
+      try{ if(m) m.click(); }catch(e){}
+      hide();
+    });
+    btnsEl.appendChild(b1); btnsEl.appendChild(b2);
+    veil.appendChild(titleEl); veil.appendChild(subEl); veil.appendChild(btnsEl);
+    (document.body||document.documentElement).appendChild(veil);
+    t0=Date.now(); window.__veilOn=1; window.__veilState='busy';
+  }
+  function hide(){ if(!veil)return; var v=veil; veil=null; window.__veilOn=0; window.__veilState='done';
+    v.style.opacity='0'; setTimeout(function(){try{v.remove()}catch(e){}},500); }
+  function fail(){ if(!veil||failed) return; failed=1; window.__veilState='fail';
+    titleEl.textContent=T_FAIL_T; subEl.textContent=T_FAIL_S;
+    subEl.style.display='block'; btnsEl.style.display='flex'; }
+  function ready(){
+    var c=document.querySelector('canvas');
+    return !!(c && c.width>0 && c.height>0 && c.getBoundingClientRect().width>0);
+  }
+  document.addEventListener('click',function(ev){
+    var el=ev.target;
+    while(el&&el!==document.body){
+      if(el.innerText&&el.innerText.trim()==='ادخل المكتبة') break;
+      el=el.parentElement;
+    }
+    if(!el||el===document.body) return;
+    show();
+  },true);
+  window.addEventListener('webglcontextlost',function(){ if(veil) fail(); },true);
+  setInterval(function(){
+    if(!veil) return;
+    if(failed) return;
+    var el=Date.now()-t0;
+    if(ready()){ if(!paintedAt) paintedAt=Date.now();
+      if(Date.now()-paintedAt>900){ hide(); return; } }
+    if(el>=8000) fail();
+  },100);
+})();
+</script>
+</body>
 </html>
