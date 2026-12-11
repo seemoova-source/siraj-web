@@ -47443,7 +47443,12 @@ ${i}`,suggestions:[`ملخص ${S.title}`,`دروس ${S.title}`]}}return{text:`ل
   }
   function hide(){ if(!veil)return; var v=veil; veil=null; window.__veilOn=0; window.__veilState='done';
     v.style.opacity='0'; setTimeout(function(){try{v.remove()}catch(e){}},500); }
-  function fail(){ if(!veil||failed) return; failed=1; window.__veilState='fail';
+  function fail(){ if(!veil||failed) return;
+    var __tried=false; try{ __tried=sessionStorage.getItem('veilRetry')==='1'; }catch(e){}
+    if(!__tried){ try{ sessionStorage.setItem('veilRetry','1'); }catch(e){}
+      failed=1; window.__veilState='retry'; titleEl.textContent=T_BUSY; subEl.style.display='none'; btnsEl.style.display='none';
+      setTimeout(function(){ try{location.reload();}catch(e){} },600); return; }
+    failed=1; window.__veilState='fail';
     titleEl.textContent=T_FAIL_T; subEl.textContent=T_FAIL_S;
     subEl.style.display='block'; btnsEl.style.display='flex'; }
   function ready(){
