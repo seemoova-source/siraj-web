@@ -45,8 +45,8 @@
   button.primary{background:linear-gradient(180deg,#d4af37,#a8862a);color:#141005;border-color:#c9a536;font-weight:600}
   button:disabled{opacity:.5;cursor:default}
   .kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;padding:14px 16px;font-size:13px}
-  .kv b{color:var(--dim);font-weight:500}
-  .kv code{font-family:var(--mono);font-size:12.2px;color:var(--gold2);direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .kv span{color:var(--gold2);font-family:var(--mono);font-size:12.2px;unicode-bidi:isolate}
+  .kv code{font-family:var(--mono);font-size:12.2px;color:var(--dim);direction:ltr;unicode-bidi:isolate;display:inline-block}
   .rows{display:flex;flex-direction:column;gap:10px;padding:14px 16px}
   .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.8px}
   .method{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:6px;background:#11251c;color:var(--ok);border:1px solid #1d3b2c}
@@ -101,14 +101,14 @@
     <section class="card">
       <h2>إعدادات التشغيل <small>مفاتيح سطر الأوامر</small></h2>
       <div class="kv">
-        <b>--host</b><code>0.0.0.0</code>
-        <b>--port</b><code>8080</code>
-        <b>--model</b><code>small</code>
-        <b>--device</b><code>auto</code>
-        <b>--compute</b><code>int8</code>
-        <b>--name</b><code>rawnaq-whisper</code>
-        <b>--key</b><code>مفتاح مشترك (موصى به)</code>
-        <b>--upstream</b><code>مش متحدّد</code>
+        <code>--host</code><span>0.0.0.0</span>
+        <code>--port</code><span>8080</span>
+        <code>--model</code><span>small</span>
+        <code>--device</code><span>auto</span>
+        <code>--compute</code><span>int8</span>
+        <code>--name</code><span>rawnaq-whisper</span>
+        <code>--key</code><span>مفتاح مشترك (موصى به)</span>
+        <code>--upstream</code><span>مش متحدّد</span>
       </div>
       <div class="rows" style="border-top:1px solid var(--line)">
         <div class="row"><span class="flag">من غير <code>--upstream</code> بيرجّع النص المفرّغ زي ما هو.</span></div>
