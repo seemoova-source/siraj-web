@@ -26556,7 +26556,7 @@ window.__sirajAboutClose=function(){var e=document.getElementById('siraj-about')
    material is inside the camera frustum. If the images cannot load (offline, missing files,
    stalled) the veil turns into a failure panel with «حاول تاني» and «افتح مكتبة القراءة». */
 (function(){
-  var veil=null,titleEl=null,subEl=null,btnsEl=null,t0=0,MIN=350,SLOW=3500,FAIL=15000;
+  var veil=null,titleEl=null,subEl=null,btnsEl=null,t0=0,MIN=350,SLOW=3500,FAIL=30000;
   var failed=0,probeFail=0,imgErr=0;
   var T_BUSY='جارٍ تجهيز المكتبة…';
   var T_SLOW='التحميل بياخد وقت أطول من المتوقع…';
@@ -26605,9 +26605,9 @@ window.__sirajAboutClose=function(){var e=document.getElementById('siraj-about')
   }
   function fail(){
     if(!veil||failed) return;
-    var __tried=false; try{ __tried=sessionStorage.getItem('veilRetry')==='1'; }catch(e){}
-    if(!__tried){
-      try{ sessionStorage.setItem('veilRetry','1'); }catch(e){}
+    var __n=0; try{ __n=parseInt(sessionStorage.getItem('veilRetry')||'0',10)||0; }catch(e){}
+    if(__n<2){
+      try{ sessionStorage.setItem('veilRetry',String(__n+1)); }catch(e){}
       failed=1; window.__veilState='retry';
       titleEl.textContent='جارٍ تجهيز المكتبة…';
       subEl.style.display='none'; btnsEl.style.display='none';
@@ -26670,7 +26670,7 @@ window.__sirajAboutClose=function(){var e=document.getElementById('siraj-about')
     var el=Date.now()-t0;
     if(!failed&&(probeFail||imgErr||navigator.onLine===false)){ fail(); return; }
     if(failed) return;
-    if(el>=MIN&&seenBlank()<=1){ hide(); return; }
+    if(el>=MIN&&seenBlank()<=3){ hide(); return; }
     if(el>=SLOW) slow();
     if(el>=FAIL) fail();
   },100);
