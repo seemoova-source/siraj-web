@@ -1,0 +1,20 @@
+/* نسخة الويب — تعديل عرض للموبايل فقط.
+   التخطيط الأصلي في style.css معمول لنافذة ويندوز بعمودين. الملف ده بيحوّله
+   لعمود واحد على الشاشات الضيقة، ومالوش أي علاقة بمنطق البرنامج. */
+@media (max-width: 860px) {
+  html, body { height: auto; overflow-x: hidden; }
+  .app { height: auto; min-height: 100%; }
+  .titlebar { height: auto; flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px; }
+  .brand { flex-wrap: wrap; gap: 8px; }
+  .tb-actions { align-self: flex-end; }
+  main { display: flex; flex-direction: column; min-width: 0; }
+  main > * { min-width: 0; width: 100%; }
+  .hero { order: -1; padding: 10px 14px 16px; }
+  .hero::after { inset: 6px; }
+  .orb-wrap { transform: scale(.78); margin: -18px 0; }
+  .panel { border-right: 0; border-top: 1px solid var(--line); }
+  .log { max-height: 54vh; }
+  .msg { max-width: 100%; }
+  .voices { grid-template-columns: 1fr 1fr; }
+  .composer { padding: 8px 10px 12px; }
+}

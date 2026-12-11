@@ -1,0 +1,22 @@
+/* نسخة الويب — تعديل عرض للموبايل فقط.
+   التخطيط الأصلي في style.css معمول لنافذة ويندوز بـ٣ أعمدة. الملف ده بيحوّله
+   لعمود واحد على الشاشات الضيقة، ومالوش أي علاقة بمنطق البرنامج. */
+@media (max-width: 1000px) {
+  html, body { height: auto; overflow: auto; }
+  .app {
+    height: auto;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    grid-template-areas: "top" "side" "lib" "main" "badges";
+  }
+  .topbar { flex-wrap: wrap; gap: 8px; padding: 4px; }
+  .tabs { order: 3; width: 100%; margin: 0; overflow-x: auto; padding-bottom: 2px; }
+  .chip { margin-inline-start: auto; }
+  .main { min-height: 0; }
+  .pipe { grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+  .pipe .arrow { display: none; }
+  .stage { min-height: 92px; }
+  .tts .body textarea { min-height: 120px; }
+  .lib-list { max-height: 240px; overflow-y: auto; }
+  .badges { grid-template-columns: 1fr 1fr; }
+}

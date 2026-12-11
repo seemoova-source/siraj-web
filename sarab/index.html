@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<script>
+(function () {
+  window.__sarrabPhone = function (limit) {
+    var lim = limit || 820;
+    var vv = window.visualViewport;
+    var w = Math.min(
+      window.innerWidth || 1e4,
+      document.documentElement.clientWidth || 1e4,
+      (vv && vv.width) || 1e4,
+      (window.screen && screen.width) || 1e4
+    );
+    return w <= lim;
+  };
+  function apply() {
+    var on = window.__sarrabPhone();
+    document.documentElement.classList.toggle('is-mobile', on);
+    if (document.body) document.body.classList.toggle('mobile', on);
+    window.__sarrabIsPhone = on;
+  }
+  window.__sarrabApplyPhone = apply;
+  apply();
+  document.addEventListener('DOMContentLoaded', apply);
+  window.addEventListener('resize', apply);
+  window.addEventListener('orientationchange', function () { setTimeout(apply, 80); });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', apply);
+    window.visualViewport.addEventListener('scroll', apply);
+  }
+  var n = 0, t = setInterval(function () { apply(); if (++n > 24) clearInterval(t); }, 250);
+})();
+</script>
+<title>سَراب</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="wall" aria-hidden="true"></div>
+<div id="dust" aria-hidden="true"><canvas id="dustc"></canvas></div>
+
+<div id="app" class="shell">
+
+  <header class="topbar" id="topbar">
+    <div class="winbtns" id="winbtns">
+      <button class="wbtn" id="btnMin" title="تصغير" aria-label="تصغير">
+        <svg viewBox="0 0 12 12"><path d="M2 6h8" /></svg>
+      </button>
+      <button class="wbtn" id="btnMax" title="تكبير" aria-label="تكبير">
+        <svg viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1" /></svg>
+      </button>
+      <button class="wbtn danger" id="btnClose" title="إغلاق" aria-label="إغلاق">
+        <svg viewBox="0 0 12 12"><path d="M2.6 2.6l6.8 6.8M9.4 2.6l-6.8 6.8" /></svg>
+      </button>
+    </div>
+
+    <div class="island" id="island" data-open="0" data-live="0">
+      <button class="isl-bar" id="islBar" aria-label="الكبسولة">
+        <span class="isl-dot" id="islDot"></span>
+        <span class="isl-now" id="islNow">مكتبة سَراب</span>
+        <span class="isl-eq" id="islEq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="isl-sep"></span>
+        <span class="isl-pray" id="islPray">—</span>
+        <span class="isl-sep isl-sep-d"></span>
+        <span class="isl-dhikr-mini" id="islDhikrMini"></span>
+        <span class="isl-sep isl-sep-2"></span>
+        <span class="isl-date" id="islDate">—</span>
+        <span class="isl-caret"></span>
+        <span class="isl-clock" id="islClock" hidden>--:--</span>
+      </button>
+      <div class="isl-panel" id="islPanel">
+        <div class="isl-col isl-col-a">
+          <div class="isl-lab">الفصل الصوتي</div>
+          <div class="isl-audio" id="islAudio">لا شيء يعمل الآن</div>
+          <div class="isl-actions">
+            <button class="mini-btn" id="islPlay">استمع</button>
+            <button class="mini-btn ghost" id="islStop">إيقاف</button>
+          </div>
+        </div>
+        <div class="isl-col isl-col-b">
+          <div class="isl-lab">مواقيت الصلاة · القاهرة</div>
+          <div class="isl-prayers" id="islPrayers"></div>
+          <div class="isl-set" id="islSet">
+            <button class="mini-btn" id="islAdhan" aria-pressed="true">الأذان: يعمل</button>
+            <button class="mini-btn ghost" id="islAdhanTest">جرّب الأذان</button>
+            <button class="mini-btn ghost" id="islAdhkarOpen">ضبط الأذكار والصلاة</button>
+          </div>
+        </div>
+        <div class="isl-col isl-col-c">
+          <div class="isl-lab">ذكر اللحظة</div>
+          <div class="isl-dhikr" id="islDhikr">سبحان الله وبحمده</div>
+          <div class="isl-note" id="islNote">كل شيء محفوظ على جهازك</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="brand">
+      <span class="brand-name">سَراب</span>
+      <span class="brand-sub">مكتبة هولوجرام</span>
+    </div>
+  </header>
+
+  <nav class="rail" id="rail" aria-label="التنقل">
+    <button class="rail-btn" data-view="reader" title="القارئ">
+      <svg viewBox="0 0 24 24"><path d="M4 4.8h6.4c1.2 0 2 .8 2 2v12.4c0-1.2-.8-2-2-2H4zM20 4.8h-6.4c-1.2 0-2 .8-2 2v12.4c0-1.2.8-2 2-2H20z"/></svg>
+      <span>القارئ</span>
+    </button>
+    <button class="rail-btn active" data-view="holo" title="الروايات">
+      <svg viewBox="0 0 24 24"><path d="M4 5.5h5v14H4zM10.5 5.5h3.2v14h-3.2zM15.4 6.2l3.9-1 3 13.2-3.9 1z"/></svg>
+      <span>الروايات</span>
+    </button>
+    <button class="rail-btn" data-view="search" title="بحث">
+      <svg viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="6.1"/><path d="M15.2 15.2L20 20"/></svg>
+      <span>بحث</span>
+    </button>
+    <button class="rail-btn" data-view="favorites" title="المفضلة">
+      <svg viewBox="0 0 24 24"><path d="M12 4.6l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 10.3l5.4-.8z"/></svg>
+      <span>المفضلة</span>
+    </button>
+    <button class="rail-btn" data-view="quran" title="القرآن الكريم">
+      <svg viewBox="0 0 24 24"><path d="M5 4.2h6.2c1.1 0 1.8.7 1.8 1.8v13.6c0-1.1-.7-1.8-1.8-1.8H5zM19 4.2h-6.2c-1.1 0-1.8.7-1.8 1.8v13.6c0-1.1.7-1.8 1.8-1.8H19z"/><path d="M12 3.4v16.4"/></svg>
+      <span>القرآن</span>
+    </button>
+    <button class="rail-btn" data-view="adhan" title="الأذان">
+      <svg viewBox="0 0 24 24"><path d="M12 3.2a3.3 3.3 0 0 1 3.3 3.3v4.1a3.3 3.3 0 1 1-6.6 0V6.5A3.3 3.3 0 0 1 12 3.2z"/><path d="M6.5 10.4a5.5 5.5 0 0 0 11 0"/><path d="M12 15.9v4.3"/><path d="M8.8 20.2h6.4"/></svg>
+      <span>الأذان</span>
+    </button>
+    <button class="rail-btn" data-view="adhkar" title="الأذكار">
+      <svg viewBox="0 0 24 24"><path d="M12 3.6c-2.4 1.9-3.7 4.5-3.7 7.3 0 2.9 1.5 5.4 3.7 7.2 2.2-1.8 3.7-4.3 3.7-7.2 0-2.8-1.3-5.4-3.7-7.3z"/><circle cx="12" cy="19.6" r="1.6"/></svg>
+      <span>الأذكار</span>
+    </button>
+    <button class="rail-btn" data-view="settings" title="الإعدادات">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.6v2.2M12 18.2v2.2M4.5 12H2.3M21.7 12h-2.2M6.7 6.7L5.1 5.1M18.9 18.9l-1.6-1.6M17.3 6.7l1.6-1.6M5.1 18.9l1.6-1.6"/></svg>
+      <span>الإعدادات</span>
+    </button>
+    <div class="rail-sp"></div>
+    <button class="rail-btn" id="btnMini" title="الوضع المصغّر">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="2.1"/></svg>
+      <span>مصغّر</span>
+    </button>
+  </nav>
+
+  <main id="views" class="views">
+
+    <!-- ================= مشهد المكتبة الهولوجرام ================= -->
+    <section class="view view-holo active" id="view-holo">
+      <div class="hall" id="hall">
+        <div class="hall-bg" id="hallBgLayer" aria-hidden="true"></div>
+        <div class="hall-tint" id="hallTint" aria-hidden="true"></div>
+        <div class="hall-scrim" aria-hidden="true"></div>
+        <div class="hall-far" id="hallFar" aria-hidden="true"></div>
+        <div class="hall-arch" id="hallArch" aria-hidden="true"></div>
+        <div class="hall-floor" aria-hidden="true">
+          <i class="fl-ring r1"></i><i class="fl-ring r2"></i><i class="fl-ring r3"></i>
+          <i class="ped p1"></i><i class="ped p2"></i>
+        </div>
+        <div class="hall-beam" aria-hidden="true">
+          <i class="bm-core"></i>
+          <i class="bm-dust"></i>
+        </div>
+        <div class="hall-disc" aria-hidden="true">
+          <i class="dc-ring d1"></i><i class="dc-ring d2"></i><i class="dc-ring d3"></i>
+          <i class="dc-glow"></i>
+        </div>
+        <div class="hall-disc-refl" aria-hidden="true"></div>
+        <div class="hall-stage" id="hallStage">
+          <div class="ring" id="hallRing"></div>
+        </div>
+        <button class="ring-toggle" id="ringToggle" type="button">إيقاف الدوران</button>
+        <div class="hall-active" id="hallActive">
+          <b id="haTitle">—</b>
+          <span id="haSub"></span>
+        </div>
+        <div class="hall-cap" id="holoCap">
+          <span class="hc-t" id="holoCapT">مكتبة سَراب</span>
+          <span class="hc-s">اضغط على غلاف لفتح الرواية</span>
+        </div>
+      </div>
+      <header class="hall-hero">
+        <h1 class="hs-title">سَراب</h1>
+        <p class="hs-tag">مكتبتك هولوجرام فوق سطح المكتب</p>
+        <p class="hs-sub">تطبيق ويندوز وأندرويد · كل شيء على سطح المكتب كهولوجرام</p>
+      </header>
+      <aside class="hall-side" id="hallSide">
+        <ul class="hs-list" id="hsList"></ul>
+        <div class="hall-add">
+          <button class="add-book-btn" id="addBookBtn" type="button">
+            <i>＋</i><span>أضف روايتك</span>
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ================= القارئ ================= -->
+    <section class="view view-reader" id="view-reader">
+      <div class="rd-head">
+        <button class="ghost-btn" id="rdBack">→ الروايات</button>
+        <button class="ghost-btn" id="rdChapsToggle" type="button" title="إظهار/إخفاء الفصول">☰<span class="tg-l"> الفصول</span></button>
+        <div class="rd-titles">
+          <div class="rd-book" id="rdBook">—</div>
+          <div class="rd-chapter" id="rdChapter">—</div>
+        </div>
+        <div class="rd-tools">
+          <button class="tool-btn" id="rdToc" title="الفهرس">الفهرس</button>
+          <button class="tool-btn" id="rdMode" title="تبديل طريقة القراءة: تقليب صفحات أو تمرير متصل">تمرير</button>
+          <button class="tool-btn" id="rdAuto" title="نزول آلي هادي للصفحة — اضغط لإيقاف الحركة"><span class="lbl-l">نزول آلي</span><span class="lbl-s">نزول</span></button>
+          <button class="tool-btn" id="rdOffline" title="تحميل صوت الفصول للاستماع بدون نت">⤓ تحميل</button>
+          <button class="tool-btn" id="rdMark" title="حفظ علامة هنا">علامة</button>
+          <button class="tool-btn" id="rdVoice" title="صوت الراوي — تسجيل كامل للفصل"><span class="lbl-l">صوت الراوي</span><span class="lbl-s">صوت</span></button>
+          <button class="tool-btn" id="rdFsDown" title="تصغير الخط">أ−</button>
+          <button class="tool-btn" id="rdFsUp" title="تكبير الخط">أ+</button>
+        </div>
+      </div>
+
+      <div class="paper-wrap" id="paperWrap">
+        <div class="paper" id="paper">
+          <div class="paper-spine" aria-hidden="true"></div>
+          <div class="paper-head" id="paperHead">
+            <h3 id="paperTitle">—</h3>
+            <div class="ch-audio" id="chAudio" hidden>
+              <button class="cha-btn" id="chaPlay" type="button" aria-label="تشغيل الفصل الصوتي">▶</button>
+              <div class="cha-bar" id="chaBar" role="slider" aria-label="موضع التسجيل"><div class="cha-fill" id="chaFill"></div></div>
+              <span class="cha-time" id="chaTime">٠:٠٠</span>
+              <button class="cha-btn cha-dl" id="chaDl" type="button" title="تحميل التسجيل" aria-label="تحميل التسجيل">⤓</button>
+            </div>
+            <div class="ch-audio-none" id="chaNone" hidden>الصوت لسه متسجلش</div>
+          </div>
+          <div class="paper-clip" id="paperClip">
+            <div class="flow" id="flow"></div>
+            <div class="page-frames" aria-hidden="true">
+              <i class="pf a" id="pfA"></i><i class="pf b" id="pfB"></i><i class="pgutter"></i>
+            </div>
+          </div>
+        </div>
+        <button class="page-zone next" id="zoneNext" aria-label="الصفحة التالية"></button>
+        <button class="page-zone prev" id="zonePrev" aria-label="الصفحة السابقة"></button>
+      </div>
+
+      <aside class="rd-chaps" id="rdChaps" aria-label="فصول الرواية">
+        <div class="rd-chaps-h">الفصول</div>
+        <div class="rd-chaps-list" id="rdChapsList"></div>
+      </aside>
+
+      <div class="rd-side" id="rdSide">
+        <div class="rd-side-l">
+          <button class="rd-sb" id="btnPrevCh" title="الفصل السابق"><span class="sb-ico">›</span><span class="sb-lab">فصل سابق</span></button>
+          <button class="rd-sb" id="rdListen" title="استمع للفصل"><span class="sb-ico">♪</span><span class="sb-lab">صوت</span></button>
+        </div>
+        <div class="rd-side-r">
+          <button class="rd-sb" id="btnNextCh" title="الفصل التالي"><span class="sb-ico">‹</span><span class="sb-lab">فصل تالي</span></button>
+          <button class="rd-sb" id="rdFav" title="أضف للمفضلة"><span class="sb-ico">☆</span><span class="sb-lab">مفضلة</span></button>
+        </div>
+      </div>
+
+      <div class="rd-foot">
+        <div class="rd-prog"><div class="rd-prog-in" id="rdProg"></div></div>
+        <div class="rd-meta"><span id="rdPage">—</span><span class="dotsep"></span><span id="rdPct">—</span></div>
+      </div>
+
+      <aside class="drawer" id="drawer">
+        <div class="drawer-head">
+          <span>فهرس الرواية</span>
+          <button class="wbtn" id="drawerClose" aria-label="إغلاق">
+            <svg viewBox="0 0 12 12"><path d="M2.6 2.6l6.8 6.8M9.4 2.6l-6.8 6.8"/></svg>
+          </button>
+        </div>
+        <div class="drawer-list" id="drawerList"></div>
+      </aside>
+
+      <div class="aud" id="aud" hidden>
+        <button class="aud-btn" id="audPlay" aria-label="تشغيل">▶</button>
+        <div class="aud-info"><span class="aud-title" id="audTitle">صوت الراوي</span></div>
+        <div class="aud-bar" id="audBar"><div class="aud-fill" id="audFill"></div></div>
+        <span class="aud-time" id="audTime">٠:٠٠</span>
+        <button class="aud-x" id="audClose" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="aud-gate" id="audGate" hidden>
+        <span>انتهت معاينة الـ٣٠ ثانية</span>
+        <button class="gold-btn sm" id="audFull">شغّل الفصل كاملًا</button>
+      </div>
+    
+      <div class="sheet" id="voiceSheet" hidden>
+        <div class="sheet-panel vsh">
+          <div class="sheet-head"><span>صوت الراوي</span><button class="sheet-x" id="vsClose" aria-label="إغلاق">✕</button></div>
+          <div class="vs-body">
+            <div class="vs-row" id="vsNarrRow">
+              <div class="vs-lab"><b id="vsNarrTitle">تسجيل الفصل الكامل</b><span id="vsNarrState">—</span></div>
+              <div class="vs-act">
+                <button class="gold-btn sm" id="vsPlay" type="button" hidden>شغّل</button>
+                <button class="ghost-btn" id="vsDl" type="button" hidden>تحميل</button>
+              </div>
+            </div>
+            <div class="vs-row">
+              <div class="vs-lab"><b>قراءة بصوت الجهاز</b><span id="vsTtsState">—</span></div>
+              <div class="vs-act"><button class="ghost-btn" id="vsTts" type="button">اقرأ الفصل</button></div>
+            </div>
+            <div class="vs-row" id="vsInstallRow" hidden>
+              <div class="vs-lab"><b>صوت الجهاز محتاج محرّك عربي</b><span id="vsInstallHint">التسجيل فوق شغال من غير أي تثبيت. لو عايز قراءة بصوت الجهاز، ثبّت محرّك Google من المتجر — دوس هنا.</span></div>
+              <div class="vs-act"><button class="gold-btn sm" id="vsInstall" type="button">ثبّت من المتجر</button></div>
+            </div>
+            <div class="vs-note" id="vsNote"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet" id="rdOffSheet" hidden>
+        <div class="sheet-panel">
+          <div class="sheet-head"><span id="rdOffTitle">تحميل صوت الرواية</span><button class="sheet-x" id="rdOffClose" aria-label="إغلاق">✕</button></div>
+          <div class="off-top">
+            <div class="off-stat" id="rdOffStat">—</div>
+            <button class="tool-btn" id="rdOffAll">تحميل الرواية كاملة</button>
+            <button class="tool-btn" id="rdOffClear">مسح الكل</button>
+          </div>
+          <div class="sheet-body"><div class="off-list" id="rdOffList"></div></div>
+        </div>
+      </div>
+</section>
+
+    <!-- ================= بحث ================= -->
+    <section class="view view-search" id="view-search">
+      <div class="search-head">
+        <div class="search-box">
+          <svg class="s-ico" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="6.1"/><path d="M15.2 15.2L20 20"/></svg>
+          <input id="q" type="search" placeholder="ابحث في نصوص الروايات…" autocomplete="off" spellcheck="false">
+          <button class="wbtn" id="qClear" aria-label="مسح">
+            <svg viewBox="0 0 12 12"><path d="M2.6 2.6l6.8 6.8M9.4 2.6l-6.8 6.8"/></svg>
+          </button>
+        </div>
+        <div class="search-meta" id="searchMeta">اكتب كلمة أو جملة، وسأبحث في كل الفصول</div>
+      </div>
+      <div class="results" id="results"></div>
+    </section>
+
+    <!-- ================= المفضلة ================= -->
+    <section class="view view-favorites" id="view-favorites">
+      <div class="fav-wrap">
+        <h2 class="sec-title">روايات في المفضلة</h2>
+        <div class="fav-grid" id="favGrid"></div>
+        <h2 class="sec-title">علامات القراءة</h2>
+        <div class="bm-list" id="bmList"></div>
+      </div>
+    </section>
+
+    <!-- ================= الأذكار ================= -->
+    <section class="view view-adhkar" id="view-adhkar">
+      <div class="az-head">
+        <div class="az-titles">
+          <div class="az-title">الأذكار</div>
+          <div class="az-sub">أذكار وأدعية بصوت الراوي · حصن المسلم</div>
+        </div>
+        <div class="az-seg" role="tablist" aria-label="تبويبات الأذكار">
+          <button class="az-seg-b on" id="azTabList" role="tab" aria-selected="true">الأذكار</button>
+          <button class="az-seg-b" id="azTabCtl" role="tab" aria-selected="false">التحكم</button>
+        </div>
+      </div>
+
+      <div class="az-pane" id="azPane">
+        <input class="az-q" id="azQ" type="search" placeholder="دوّر على ذكر…" aria-label="بحث في الأذكار">
+        <div class="az-cats" id="azCats"></div>
+        <div class="az-minrow" id="azMinRow" hidden>
+          <button class="az-min" id="azMin" type="button">كل دقيقة</button>
+          <span class="az-min-t" id="azMinT"></span>
+        </div>
+        <div class="az-list" id="azList"></div>
+        <div class="az-bar" id="azBar" hidden>
+          <div class="az-now" id="azNow"></div>
+          <button class="az-stop" id="azStop" aria-label="إيقاف">إيقاف</button>
+        </div>
+      </div>
+
+      <div class="az-pane" id="acPane" hidden>
+        <div class="ac-sum" id="acSum"></div>
+        <div class="ac-tools">
+          <button class="ac-bulk" id="acAllOn" type="button">تشغيل الكل</button>
+          <button class="ac-bulk" id="acAllOff" type="button">إيقاف الكل</button>
+        </div>
+        <div class="ac-svc">
+          <div class="ac-svc-t" id="acSvcText"></div>
+          <div class="ac-svc-b">
+            <button class="ac-bulk" id="acSvcFix" type="button" hidden>استثناء البطارية</button>
+            <button class="ac-bulk" id="acSvcLogBtn" type="button" hidden>سجل التشغيل</button>
+          </div>
+          <pre class="ac-log" id="acSvcLog" hidden></pre>
+        </div>
+        <div class="ac-svc ac-pack" id="acPack" hidden>
+          <div class="ac-svc-t" id="acPackText"></div>
+          <div class="ac-pack-bar" id="acPackBar" hidden><i id="acPackFill"></i></div>
+          <div class="ac-svc-b">
+            <button class="ac-bulk" id="acPackBtn" type="button">نزّل الأصوات</button>
+            <button class="ac-bulk" id="acPackCancel" type="button" hidden>إلغاء</button>
+          </div>
+        </div>
+        <div class="ac-svc ac-pack" id="acPack2" hidden>
+          <div class="ac-svc-t" id="acPack2Text"></div>
+          <div class="ac-pack-bar" id="acPack2Bar" hidden><i id="acPack2Fill"></i></div>
+          <div class="ac-svc-b">
+            <button class="ac-bulk" id="acPack2Btn" type="button">نزّل الأصوات</button>
+            <button class="ac-bulk" id="acPack2Cancel" type="button" hidden>إلغاء</button>
+          </div>
+        </div>
+        <div class="ac-hint">لكل ذكر وقته وتكراره وحالته في سطر واحد. أي تعديل بيتحفظ فورًا، وزر ▶ بيسمّعك الذكر قبل ما تسيبه. التشغيل التلقائي بيمرّ على الأذكار المستحقة مرة واحدة في وقتها، والتكرار بيتنفّذ في التشغيل اليدوي.</div>
+        <div class="ac-list" id="acList"></div>
+        <div class="ac-bar" id="acBar" hidden>
+          <div class="ac-now" id="acNow"></div>
+          <button class="ac-stop" id="acStop" aria-label="إيقاف">إيقاف</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= الإعدادات ================= -->
+    <!-- ================= القرآن ================= -->
+    <section class="view view-quran" id="view-quran">
+      <div class="qf-head">
+        <div class="qf-titles">
+          <div class="qf-title">القرآن الكريم</div>
+          <div class="qf-sub">مصحف المدينة النبوية · ٦٠٤ صفحة · ١١٤ سورة · ٦٢٣٦ آية</div>
+        </div>
+        <div class="qf-head-tools">
+          <div class="qf-seg">
+            <button class="qf-seg-b on" id="qfModeBook">كتاب</button>
+            <button class="qf-seg-b" id="qfModeFlat">قراءة مسطّحة</button>
+          </div>
+          <button class="tool-btn" id="qfSurahs">فهرس السور</button>
+          <button class="tool-btn" id="qfListen">استمع</button>
+          <button class="tool-btn" id="qfAuto" title="نزول آلي هادي للصفحة — اضغط لإيقاف الحركة">نزول آلي</button>
+          <button class="tool-btn" id="qfOffline" title="تحميل التلاوة للاستماع بدون نت">تحميل</button>
+        </div>
+      </div>
+
+      <div class="book-wrap" id="bookWrap">
+        <button class="qf-nav qf-nav-r" id="qfPrev" aria-label="الصفحة السابقة"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="book" id="book">
+          <div class="book-half left"><div class="pg" id="pgL"></div></div>
+          <div class="book-half right"><div class="pg" id="pgR"></div></div>
+          <div class="spine"></div>
+          <div class="leaf" id="leaf">
+            <div class="leaf-face front" id="leafF"></div>
+            <div class="leaf-face back" id="leafB"></div>
+          </div>
+          <div class="cover" id="cover">
+            <div class="cover-in">
+              <div class="cover-orn"></div>
+              <div class="cover-title">القرآن الكريم</div>
+              <div class="cover-sub">مصحف المدينة النبوية</div>
+              <div class="cover-hint">اضغط لفتح الكتاب</div>
+            </div>
+          </div>
+        </div>
+        <button class="qf-nav qf-nav-l" id="qfNext" aria-label="الصفحة التالية"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+
+      <div class="qf-stage" id="flatStage" hidden>
+        <button class="qf-nav" id="qfPrev2" aria-label="الصفحة السابقة"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="mushaf" id="mushaf">
+          <div class="mushaf-in">
+            <div class="mushaf-band"><span id="qfBand">سورة الفاتحة</span></div>
+            <div class="mushaf-body" id="qfText"></div>
+            <div class="mushaf-foot"><span id="qfPageNo">١</span></div>
+          </div>
+        </div>
+        <button class="qf-nav" id="qfNext2" aria-label="الصفحة التالية"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+
+      <div class="qf-bar">
+        <div class="qf-bar-r">
+          <div class="qf-sura" id="qfSura">الفاتحة</div>
+          <div class="qf-page" id="qfPageLab">صفحة ١ من ٦٠٤</div>
+        </div>
+        <button class="qf-play" id="qfPlay" aria-label="تشغيل التلاوة">▶</button>
+        <button class="qf-reciter" id="qfReciter"><span id="qfReciterName">مشاري راشد العفاسي</span><span class="qf-caret">▾</span></button>
+      </div>
+
+      <div class="sheet" id="qfSurahSheet" hidden>
+        <div class="sheet-panel">
+          <div class="sheet-head"><span>فهرس السور — ١١٤ سورة</span><button class="sheet-x" id="qfSurahClose" aria-label="إغلاق">✕</button></div>
+          <div class="sheet-body"><div class="qf-grid" id="qfSurahGrid"></div></div>
+        </div>
+      </div>
+
+      <div class="sheet" id="qfOffSheet" hidden>
+        <div class="sheet-panel">
+          <div class="sheet-head"><span id="qfOffTitle">تحميل التلاوة أوفلاين</span><button class="sheet-x" id="qfOffClose" aria-label="إغلاق">✕</button></div>
+          <div class="off-top">
+            <div class="off-stat" id="qfOffStat">—</div>
+            <button class="tool-btn" id="qfOffAll">تحميل المصحف كامل</button>
+            <button class="tool-btn" id="qfOffClear">مسح الكل</button>
+          </div>
+          <div class="sheet-body"><div class="off-list" id="qfOffList"></div></div>
+        </div>
+      </div>
+
+      <div class="sheet" id="qfRecSheet" hidden>
+        <div class="sheet-panel">
+          <div class="sheet-head"><span>القرّاء</span><button class="sheet-x" id="qfRecClose" aria-label="إغلاق">✕</button></div>
+          <div class="sheet-body"><div class="qf-recs" id="qfRecList"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view view-adhan" id="view-adhan">
+      <div class="ad-head">
+        <div class="ad-titles">
+          <div class="ad-title">الأذان</div>
+          <div class="ad-sub">اختار المؤذن، والصلوات اللي عايز تسمع لها أذان، ومستوى الصوت</div>
+        </div>
+      </div>
+
+      <div class="ad-wrap">
+        <div class="ad-card">
+          <div class="ad-lab">الصلوات</div>
+          <div class="ad-prays" id="adPrays"></div>
+          <div class="ad-note">الأذان بيشتغل والتطبيق فاتح أو مصغّر في شريط المهام. لو التطبيق مقفول خالص مفيش صوت — سيب سَراب شغال عشان تسمعه في وقته.</div>
+        </div>
+
+        <div class="ad-card">
+          <div class="ad-lab">المؤذن</div>
+          <div class="ad-voices" id="adVoices"></div>
+          <div class="ad-stat" id="adStat"></div>
+        </div>
+
+        <div class="ad-card">
+          <div class="ad-lab">مستوى الصوت</div>
+          <input class="ad-range" id="adVol" type="range" min="0" max="100" step="5" value="100" aria-label="مستوى صوت الأذان">
+          <div class="ad-volval" id="adVolVal">١٠٠٪</div>
+          <div class="ad-btns">
+            <button class="wbtn" id="adTest">جرّب الأذان</button>
+            <button class="wbtn ghost" id="adStop">إيقاف</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view view-settings" id="view-settings">
+      <div class="set-wrap">
+        <h2 class="sec-title">الإعدادات</h2>
+
+        <div class="set-row">
+          <div class="set-lab"><div class="set-name">حجم خط القراءة</div><div class="set-desc">يُطبَّق على كل الروايات</div></div>
+          <div class="set-ctl">
+            <input type="range" id="setFs" min="17" max="34" step="1">
+            <span class="set-val" id="setFsVal">24</span>
+          </div>
+        </div>
+
+        <div class="set-row">
+          <div class="set-lab"><div class="set-name">فوق كل النوافذ</div><div class="set-desc">يظهر سَراب فوق سطح المكتب</div></div>
+          <div class="set-ctl"><button class="switch" id="setTop" data-on="1" role="switch"><span></span></button></div>
+        </div>
+
+        <div class="set-row" id="rowMini">
+          <div class="set-lab"><div class="set-name">الوضع المصغّر</div><div class="set-desc">كرة ضوء صغيرة في ركن الشاشة تفتح سَراب</div></div>
+          <div class="set-ctl"><button class="switch" id="setMini" data-on="0" role="switch"><span></span></button></div>
+        </div>
+
+        <div class="set-row" id="rowIslandReset">
+          <div class="set-lab"><div class="set-name">رجّع الكبسولة لمكانها</div><div class="set-desc">لو سحبتها بالغلط فوق زرار أو بعيد، ترجع فوق في النص</div></div>
+          <div class="set-ctl"><button class="wbtn" id="setIslandReset" type="button">رجّعها</button></div>
+        </div>
+
+        <div class="set-row" id="rowOrb">
+          <div class="set-lab"><div class="set-name">كرة متحركة</div><div class="set-desc">الكرة تتحرك على الشاشة وتُسحب بالماوس ثم تعود إلى مكانها</div></div>
+          <div class="set-ctl"><button class="switch" id="setOrb" data-on="1" role="switch"><span></span></button></div>
+        </div>
+
+        <div class="set-row">
+          <div class="set-lab"><div class="set-name">توهج هولوجرام أقوى</div><div class="set-desc">أطفئه إذا كان الجهاز بطيئًا</div></div>
+          <div class="set-ctl"><button class="switch" id="setGlow" data-on="1" role="switch"><span></span></button></div>
+        </div>
+
+        <div class="set-row">
+          <div class="set-lab"><div class="set-name">حركة أقل</div><div class="set-desc">يوقف الحركات والانتقالات الطويلة</div></div>
+          <div class="set-ctl"><button class="switch" id="setCalm" data-on="0" role="switch"><span></span></button></div>
+        </div>
+
+
+        <h2 class="sec-title">الذكر والأذان</h2>
+
+        <div class="set-row">
+          <div class="set-lab"><div class="set-name">الذكر بصوت</div><div class="set-desc">ذكر مختلف كل ٥ دقائق يُقال تلقائيًا، والصوت يتغيّر مع كل ذكر</div></div>
+          <div class="set-ctl"><button class="switch" id="setDhikrVoice" data-on="1" role="switch"><span></span></button></div>
+        </div>
+
+        <div class="set-row">
+          <div class="set-lab"><div class="set-name">آية قرآنية كل ١٠ دقائق</div><div class="set-desc">تلاوة مسجّلة لآيات قصيرة: كل ١٠ دقائق، وآية بعد كل أذان</div></div>
+          <div class="set-ctl"><button class="switch" id="setAyah" data-on="1" role="switch"><span></span></button></div>
+        </div>
+
+        <div class="set-row">
+          <div class="set-lab"><div class="set-name">أذكار الصباح والمساء</div><div class="set-desc">تُقال تلقائيًا في مواعيدها (بعد الفجر، بعد العصر، وقبل النوم) — ووقت كل ذكر وتكراره يتعدّلوا من تبويب التحكم</div></div>
+          <div class="set-ctl"><button class="switch" id="setAdhkar" data-on="1" role="switch"><span></span></button></div>
+        </div>
+
+        <div class="set-row">
+          <div class="set-lab"><div class="set-name">تحكم الأذكار</div><div class="set-desc">وقت كل ذكر وتكراره وتشغيله أو إيقافه — التبويب اللي جوّه قسم الأذكار</div></div>
+          <div class="set-ctl"><button class="ghost-btn" id="btnGoAzCtl" type="button">افتح التحكم</button></div>
+        </div>
+
+        <div class="set-row">
+          <div class="set-lab"><div class="set-name">أذان تلقائي</div><div class="set-desc">أندرويد: يشتغل والتطبيق مقفول ما دامت الكرة العائمة شغالة. ويندوز: يشتغل والتطبيق مقفول — سَراب بيفضل في شريط المهام (الأيقونة جنب الساعة) وبيقفل بس من «خروج»</div></div>
+          <div class="set-ctl"><button class="switch" id="setAdhan" data-on="1" role="switch"><span></span></button></div>
+        </div>
+
+        <div class="set-row">
+          <div class="set-lab"><div class="set-name">اختبر الصوت</div><div class="set-desc">يعرض أصوات العربية على الجهاز وينطق ذكرًا تجريبيًا</div></div>
+          <div class="set-ctl"><button class="ghost-btn" id="btnTestVoice">اختبر الصوت</button></div>
+        </div>
+
+        <div class="voice-panel" id="voicePanel" hidden>
+          <div class="vp-head"><span>أصوات العربية على الجهاز</span><button class="vp-x" id="vpClose" type="button">✕</button></div>
+          <div class="vp-list" id="vpList"></div>
+          <div class="vp-ctl">
+            <label class="vp-f"><span>الصوت</span><select id="vpVoice"></select></label>
+            <label class="vp-f"><span>السرعة <i id="vpRateV">١٫٠٠</i></span>
+              <input id="vpRate" type="range" min="0.5" max="1.6" step="0.05" value="1"></label>
+            <label class="vp-f"><span>النبرة <i id="vpPitchV">١٫٠٠</i></span>
+              <input id="vpPitch" type="range" min="0.5" max="1.6" step="0.05" value="1"></label>
+          </div>
+          <div class="vp-msg" id="vpMsg"></div>
+          <div class="vp-actions"><button class="ub-go" id="vpSpeak" type="button">انطق الذكر التجريبي</button></div>
+        </div>
+
+        <h2 class="sec-title">شكل المكتبة</h2>
+
+        <div class="set-row">
+          <div class="set-lab"><div class="set-name">الثيمات</div><div class="set-desc" id="thDesc">ثيمات المكتبة — يُطبَّق فورًا ويُحفظ</div></div>
+          <div class="set-ctl"><button class="ghost-btn" id="btnThemes" type="button">الثيمات</button></div>
+        </div>
+
+        <div class="theme-panel" id="themePanel" hidden>
+          <div class="vp-head"><span>الثيمات <i id="thNow"></i></span><button class="vp-x" id="thClose" type="button">✕</button></div>
+          <div class="th-list" id="thGrid"></div>
+        </div>
+
+        <h2 class="sec-title">المواقيت والقبلة</h2>
+
+        <div class="set-row">
+          <div class="set-lab"><div class="set-name">المدينة</div><div class="set-desc">تُحسب المواقيت على إحداثياتها</div></div>
+          <div class="set-ctl"><select class="set-sel" id="setCity"></select></div>
+        </div>
+
+        <div class="set-row" id="rowCoord">
+          <div class="set-lab"><div class="set-name">الإحداثيات</div><div class="set-desc">خط العرض ثم خط الطول — تُستخدم عند اختيار «إحداثيات يدوية»، والمواقيت تُعرض بتوقيت مصر</div></div>
+          <div class="set-ctl">
+            <input class="set-num" id="setLat" type="number" step="0.0001" min="-90" max="90" inputmode="decimal" aria-label="خط العرض">
+            <input class="set-num" id="setLon" type="number" step="0.0001" min="-180" max="180" inputmode="decimal" aria-label="خط الطول">
+          </div>
+        </div>
+
+        <div class="set-row">
+          <div class="set-lab"><div class="set-name">التوقيت الصيفي</div><div class="set-desc">تلقائي يتبع توقيت مصر، ويمكن تجاوزه يدويًا</div></div>
+          <div class="set-ctl"><select class="set-sel" id="setDst">
+            <option value="auto">تلقائي</option>
+            <option value="on">يعمل</option>
+            <option value="off">متوقف</option>
+          </select></div>
+        </div>
+
+        <div class="set-row">
+          <div class="set-lab"><div class="set-name">شكل الساعة</div><div class="set-desc">طريقة عرض الوقت في شريط التطبيق</div></div>
+          <div class="set-ctl">
+            <select class="set-sel" id="setClock">
+              <option value="12">١٢ ساعة</option>
+              <option value="24">٢٤ ساعة</option>
+            </select>
+            <button class="switch" id="setSecs" data-on="0" role="switch" aria-label="إظهار الثواني"><span></span></button>
+          </div>
+        </div>
+
+        <div class="po-wrap">
+          <div class="po-head"><span>إزاحة دقائق لكل صلاة</span><i id="poHint">بالدقائق، سالب أو موجب</i></div>
+          <div class="po-list" id="prayOff"></div>
+        </div>
+
+        <div class="qibla-card">
+          <div class="qb-dial" id="qbDial">
+            <div class="qb-ring"></div>
+            <div class="qb-n">ش</div>
+            <div class="qb-needle" id="qbNeedle"></div>
+            <div class="qb-kaaba">◈</div>
+          </div>
+          <div class="qb-info">
+            <b>اتجاه القبلة</b>
+            <span id="qbDeg">—</span>
+            <em id="qbNote"></em>
+          </div>
+        </div>
+
+        <div class="set-row danger-row">
+          <div class="set-lab"><div class="set-name">إعادة ضبط</div><div class="set-desc">تمسح المفضلة والعلامات ومواضع القراءة</div></div>
+          <div class="set-ctl"><button class="ghost-btn" id="setReset">مسح</button></div>
+        </div>
+
+        <div class="about" id="about"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="statusbar">
+    <div class="sb-right" id="sbRight">مرحبًا بك في سَراب</div>
+    <div class="sb-left">← → تقليب · Esc رجوع · F بحث · M مصغّر</div>
+  </footer>
+</div>
+
+<!-- ================= أضف روايتك ================= -->
+<div class="ub-ov" id="ubOv" hidden>
+  <div class="ub-panel" role="dialog" aria-modal="true" aria-labelledby="ubTitle">
+    <div class="ub-head">
+      <h2 id="ubTitle">أضف روايتك</h2>
+      <button class="ub-x" id="ubClose" type="button" aria-label="إغلاق">✕</button>
+    </div>
+    <p class="ub-hint">اختر غلافًا وملفات الفصول، وستُحفظ الرواية في مكتبتك وتبقى موجودة بعد إغلاق التطبيق وفتحه مرة أخرى.</p>
+
+    <label class="ub-f">
+      <span class="ub-l">اسم الرواية</span>
+      <input id="ubName" type="text" maxlength="80" placeholder="مثال: حكاية من شارعنا" autocomplete="off">
+    </label>
+
+    <label class="ub-f">
+      <span class="ub-l">سطر تعريفي <em>(اختياري)</em></span>
+      <input id="ubSub" type="text" maxlength="80" placeholder="رواية قصيرة" autocomplete="off">
+    </label>
+
+    <div class="ub-f">
+      <span class="ub-l">الغلاف</span>
+      <div class="ub-cover-row">
+        <div class="ub-cover" id="ubCoverPrev"><i>لا غلاف</i></div>
+        <div class="ub-cover-txt">
+          <label class="ub-pick" for="ubCoverFile">اختر صورة</label>
+          <span>صورة رأسية أفضل · إذا تركتها فارغة فسيُنشأ غلاف ذهبي باسم الرواية</span>
+        </div>
+        <input id="ubCoverFile" type="file" accept="image/*" hidden>
+      </div>
+    </div>
+
+    <div class="ub-f">
+      <span class="ub-l">الفصول</span>
+      <div class="ub-cover-row">
+        <label class="ub-pick" for="ubFiles">اختر ملفات</label>
+        <span class="ub-hint-in">txt أو docx · يمكنك اختيار أكثر من ملف، وكل ملف يُقسَّم تلقائيًا إذا احتوى على «الفصل …»</span>
+        <input id="ubFiles" type="file" accept=".txt,.md,.docx,text/plain" multiple hidden>
+      </div>
+      <div class="ub-chips" id="ubChips"></div>
+    </div>
+
+    <div class="ub-msg" id="ubMsg"></div>
+
+    <div class="ub-actions">
+      <button class="ub-go" id="ubSave" type="button">احفظ الرواية</button>
+      <button class="ub-cancel" id="ubCancel" type="button">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="ub-ov" id="ubAsk" hidden>
+  <div class="ub-panel small" role="dialog" aria-modal="true">
+    <h2 class="ub-ask-t" id="ubAskT">تحذف الرواية؟</h2>
+    <p class="ub-ask-s" id="ubAskS"></p>
+    <div class="ub-actions">
+      <button class="ub-go danger" id="ubAskYes" type="button">احذف</button>
+      <button class="ub-cancel" id="ubAskNo" type="button">رجوع</button>
+    </div>
+  </div>
+</div>
+
+<div class="adhan-bar" id="adhanBar" hidden>
+  <div class="ab-ic">◉</div>
+  <div class="ab-t"><b id="adhanName">حان وقت الصلاة</b><span id="adhanSub">الأذان يعمل الآن — اضغط إيقاف لإنهائه</span></div>
+  <button class="ab-stop" id="adhanStop" type="button">إيقاف</button>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="data/novels.js"></script>
+  <script src="data/adhkar-manifest.js"></script>
+  <script src="data/quran.js"></script>
+  <script src="data/quran-pages.js"></script>
+<script src="js/version.js"></script>
+<script src="js/offline.js"></script>
+<script src="js/userbooks.js"></script>
+<script src="data/gen-lexicon.js"></script>
+<script src="data/gen-lexicon-ext.js"></script>
+<script src="data/gen-lexicon-ext2.js"></script>
+<script src="data/gen-engine.js"></script>
+<script src="js/studio.js"></script>
+<script src="js/app.js"></script>
+  <script src="js/features.js"></script>
+  <script src="js/island-drag.js"></script>
+</body>
+</html>

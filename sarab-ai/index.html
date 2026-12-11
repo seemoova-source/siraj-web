@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>سَراب AI</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="web-mobile.css">
+</head>
+<body>
+<div class="grain"></div>
+<div class="app">
+
+  <header class="titlebar">
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" fill="none" stroke="url(#g1)" stroke-width="1.2"/>
+          <path d="M24 9c5 5.6 7.6 10.2 7.6 14.2 0 5-3.4 8.6-7.6 12.8-4.2-4.2-7.6-7.8-7.6-12.8C16.4 19.2 19 14.6 24 9z" fill="url(#g1)" opacity=".92"/>
+          <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#F6E7AE"/><stop offset=".5" stop-color="#D4AF37"/><stop offset="1" stop-color="#8C6D1F"/>
+          </linearGradient></defs>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-ar">سَراب</span><span class="brand-ai">AI</span>
+      </div>
+      <span class="brand-sub">مساعدك على الجهاز</span>
+      <span class="offline-badge">يعمل دون إنترنت</span>
+    </div>
+    <div class="tb-actions">
+      <button class="tb" id="btnMin" title="تصغير"><svg viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      <button class="tb" id="btnMax" title="تكبير"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      <button class="tb close" id="btnClose" title="إغلاق"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.2"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="orb-wrap">
+        <div class="orb" id="orb">
+          <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+          <canvas id="wave" width="520" height="520"></canvas>
+          <div class="core">
+            <svg class="core-mark" viewBox="0 0 64 64">
+              <path d="M32 10c6.6 7.4 10 13.6 10 19 0 6.6-4.4 11.4-10 17-5.6-5.6-10-10.4-10-17 0-5.4 3.4-11.6 10-19z" fill="none" stroke="url(#g2)" stroke-width="1.3"/>
+              <circle cx="32" cy="30" r="2.2" fill="#F3E3A3"/>
+              <defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#F6E7AE"/><stop offset="1" stop-color="#C9A227"/></linearGradient></defs>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="status-pill" id="statusPill"><span class="dot"></span><span id="status">جاهز</span></div>
+      <div class="heard" id="heard">اضغط على الميكروفون، أو قل «يا سَراب»</div>
+      <div class="chips" id="chips"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="ph-title">سجل الحوار</span>
+        <span class="ph-line"></span>
+        <button class="ghost" id="btnSettings" title="الإعدادات">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M18 6l-1.6 1.6M7.6 16.4L6 18" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="log" id="log"></div>
+      <form class="composer" id="composer" autocomplete="off">
+        <button type="button" class="mic" id="micBtn" title="اضغط للتحدث">
+          <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+        <input id="input" placeholder="اكتب أمرك… مثال: افتح الحاسبة" />
+        <button type="submit" class="send">إرسال</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- الإعدادات -->
+  <div class="modal" id="settingsModal" hidden>
+    <div class="sheet">
+      <div class="sheet-head"><h2>الإعدادات</h2><button class="ghost" data-close>✕</button></div>
+      <div class="sheet-body">
+        <div class="field">
+          <label>اسم المساعد</label>
+          <div class="row">
+            <input id="nameInput" placeholder="سَراب" />
+            <button class="btn" id="btnSaveName">حفظ الاسم</button>
+          </div>
+          <p class="hint" id="nameHint">يُستخدم في الواجهة وفي كلمة التنبيه. الاسم الافتراضي «سَراب».</p>
+        </div>
+        <div class="field">
+          <label>مجلد تطبيق المكتبة</label>
+          <div class="row">
+            <input id="libPath" readonly placeholder="لم يُحدَّد المجلد بعد" />
+            <button class="btn" id="btnPickFolder">اختر المجلد</button>
+          </div>
+          <p class="hint">يبحث فيه سَراب عن الفصول الصوتية لرواياتك.</p>
+        </div>
+        <div class="field">
+          <label>صوت سَراب</label>
+          <div class="voices">
+            <button class="voice" data-voice="kareem"><b>كريم</b><span>صوت عربي محلي · دون إنترنت</span></button>
+            <button class="voice" data-voice="sharon"><b>شارون</b><span>صوت هادئ للنطق · يتطلب اتصالًا بالإنترنت</span></button>
+            <button class="voice" data-voice="shakir"><b>شاكر</b><span>صوت مصري · يتطلب اتصالًا بالإنترنت</span></button>
+            <button class="voice" data-voice="salma"><b>سلمى</b><span>صوت نسائي · يتطلب اتصالًا بالإنترنت</span></button>
+          </div>
+          <div class="tune">
+            <div class="tune-row">
+              <span class="tune-lbl">السرعة</span>
+              <input type="range" id="speed" min="0.7" max="1.4" step="0.05" value="1" />
+              <span class="mono" id="speedVal">١٫٠×</span>
+            </div>
+            <div class="tune-row">
+              <span class="tune-lbl">النبرة</span>
+              <input type="range" id="pitch" min="-6" max="6" step="1" value="0" />
+              <span class="mono" id="pitchVal">معتدلة</span>
+            </div>
+            <button class="btn" id="btnSample">اسمع عيّنة</button>
+          </div>
+          <p class="hint">التغيير يُحفظ فورًا، ويُطبَّق على كل رد.</p>
+        </div>
+        <div class="field">
+          <label>نطق النص مشكولًا</label>
+          <label class="switch"><input type="checkbox" id="tashkeel"><i></i><span>يضبط حركات الحروف قبل النطق (دون إنترنت)</span></label>
+          <p class="hint">النص المعروض والمحفوظ يبقى كما هو بالحرف. التشكيل يحدث لحظة النطق فقط، وأي تشكيل مكتوب أصلًا لا يُلمس.</p>
+        </div>
+        <div class="field">
+          <label>مفتاح Gemini (لصوت شارون)</label>
+          <div class="row">
+            <input id="geminiKey" type="password" placeholder="ألصق المفتاح هنا" autocomplete="off" />
+            <button class="btn" id="btnSaveKey">حفظ المفتاح</button>
+          </div>
+          <p class="hint" id="keyHint">مفتاح مجاني من Google AI Studio، ويُحفظ داخل جهازك فقط. إن انقطع الاتصال أو توقّف المفتاح، يعود سَراب تلقائيًا إلى صوت «كريم» ويكمل الكلام من نفس الموضع.</p>
+        </div>
+        <div class="field">
+          <label>السمع والكلام (دون إنترنت)</label>
+          <div class="row"><div class="bar"><i id="modelBar"></i></div><span class="mono" id="modelPct">—</span></div>
+          <p class="hint" id="modelHint">النموذج والصوت مرفقان داخل البرنامج، ولا يُنزَّل شيء من الإنترنت.</p>
+        </div>
+        <div class="field">
+          <label>الاستماع الدائم</label>
+          <label class="switch"><input type="checkbox" id="continuous" checked><i></i><span>يستمع عندما تقول «يا سَراب»</span></label>
+          <div class="voices" style="margin-top:8px">
+            <button class="voice" data-wake="word"><b>«سَراب»</b><span>تنبيه سريع</span></button>
+            <button class="voice" data-wake="phrase"><b>«يا سَراب»</b><span>أدقّ، تنبيه أقل بالخطأ</span></button>
+          </div>
+          <p class="hint">كلمة التنبيه اختيارية: عند تفعيلها يبقى البرنامج يعمل في الخلفية ويستهلك من البطارية. كل التعرف على الكلام يتم على جهازك دون إنترنت.</p>
+        </div>
+      </div>
+      <div class="sheet-foot"><span class="mono" id="verLine">v0.2.0</span><button class="btn gold" data-close>تم</button></div>
+    </div>
+  </div>
+
+  <!-- أول تشغيل -->
+  <div class="modal" id="onboardModal" hidden>
+    <div class="sheet narrow">
+      <div class="sheet-head"><h2>أهلًا بك يا حمدي</h2></div>
+      <div class="sheet-body">
+        <p class="lead">أنا <b>سَراب</b> — مساعدك على الجهاز. قبل أن نبدأ، خطوتان صغيرتان:</p>
+        <div class="step"><span class="n">١</span><div><b>مجلد تطبيق المكتبة</b><p>للعثور على الفصول الصوتية لرواياتك.</p><button class="btn" id="onbPick">اختر المجلد</button><div class="mono small" id="onbPath"></div></div></div>
+        <div class="step"><span class="n">٢</span><div><b>السمع والكلام داخل البرنامج</b><p>نموذج السمع والصوت مرفقان مع التطبيق، ويعملان دون إنترنت.</p><div class="bar"><i id="onbBar"></i></div></div></div>
+      </div>
+      <div class="sheet-foot"><span></span><button class="btn gold" id="onbDone">ابدأ</button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+</div>
+<script src="web-stub.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

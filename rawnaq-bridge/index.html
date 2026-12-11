@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>روّنق بريدج — نافذة الخادم</title>
+<style>
+  :root{
+    --bg:#08090b; --panel:#0f1115; --panel2:#14171d; --line:#23272f;
+    --gold:#d4af37; --gold2:#f6e7ae; --txt:#e9e6df; --dim:#8d9099;
+    --ok:#3ecf8e; --warn:#e0a63a; --mono:"SFMono-Regular",Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1a1608 0%,var(--bg) 55%) fixed;color:var(--txt);
+       font-family:"Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.7}
+  .wrap{max-width:1120px;margin:0 auto;padding:26px 18px 60px}
+  header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .mark{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+        background:linear-gradient(145deg,#1b1709,#0d0c08);border:1px solid #3a2f12;box-shadow:0 0 22px rgba(212,175,55,.18)}
+  .mark svg{width:26px;height:26px}
+  h1{font-size:22px;margin:0;letter-spacing:.2px}
+  h1 span{color:var(--gold);font-weight:600}
+  .sub{color:var(--dim);font-size:12.5px;margin-top:2px}
+  .pill{margin-inline-start:auto;display:flex;align-items:center;gap:8px;border:1px solid #2c2611;background:#12100a;
+        color:var(--gold2);padding:7px 13px;border-radius:999px;font-size:12.5px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  .note{margin:16px 0 22px;padding:12px 14px;border:1px solid #2a2411;background:#0f0e09;border-radius:12px;
+        color:#cdc3a6;font-size:13px}
+  .grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .card h2{margin:0;padding:13px 16px;font-size:14px;font-weight:600;color:var(--gold2);
+           border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}
+  .card h2 small{margin-inline-start:auto;color:var(--dim);font-weight:400;font-size:11.5px}
+  .console{background:#050506;padding:14px 16px;font-family:var(--mono);font-size:12.4px;direction:ltr;text-align:left;
+           min-height:268px;white-space:pre-wrap;color:#cfd3d8}
+  .console .g{color:var(--gold)}
+  .console .k{color:#7fd1ff}
+  .console .m{color:#9aa0a8}
+  .console .ok{color:var(--ok)}
+  .btns{display:flex;gap:10px;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+  button{font:inherit;font-size:13px;border-radius:10px;padding:9px 16px;cursor:pointer;border:1px solid #3a2f12;
+         background:#15120a;color:var(--gold2);transition:.15s}
+  button:hover{background:#1e1a0d;border-color:#5a4718}
+  button.primary{background:linear-gradient(180deg,#d4af37,#a8862a);color:#141005;border-color:#c9a536;font-weight:600}
+  button:disabled{opacity:.5;cursor:default}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;padding:14px 16px;font-size:13px}
+  .kv b{color:var(--dim);font-weight:500}
+  .kv code{font-family:var(--mono);font-size:12.2px;color:var(--gold2);direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .rows{display:flex;flex-direction:column;gap:10px;padding:14px 16px}
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.8px}
+  .method{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:6px;background:#11251c;color:var(--ok);border:1px solid #1d3b2c}
+  .method.post{background:#241a11;color:var(--warn);border-color:#3d2c17}
+  .path{font-family:var(--mono);direction:ltr;unicode-bidi:isolate;color:#d7dae0;font-size:12.4px}
+  .desc{color:var(--dim);margin-inline-start:auto;font-size:11.8px}
+  .resp{background:#050506;border-top:1px solid var(--line);padding:13px 16px;font-family:var(--mono);
+        direction:ltr;text-align:left;font-size:12px;color:#c8cdd4;white-space:pre-wrap;min-height:120px}
+  .tabs{display:flex;gap:8px;padding:12px 16px 0;flex-wrap:wrap}
+  .tab{font-size:12px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:#0c0e12;color:var(--dim);cursor:pointer}
+  .tab.on{color:var(--gold2);border-color:#3a2f12;background:#15120a}
+  footer{margin-top:22px;color:#6f737b;font-size:12px;text-align:center}
+  .flag{font-size:11.5px;color:#8d9099}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="mark">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M24 8c5.4 6 8.2 11 8.2 15.3 0 5.4-3.7 9.2-8.2 13.7-4.5-4.5-8.2-8.3-8.2-13.7C15.8 19 18.6 14 24 8z"
+              stroke="url(#g)" stroke-width="1.4"/>
+        <circle cx="24" cy="22" r="2.4" fill="#f6e7ae"/>
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f6e7ae"/><stop offset="1" stop-color="#a8862a"/></linearGradient></defs>
+      </svg>
+    </div>
+    <div>
+      <h1>روّنق <span>بريدج</span> — نافذة الخادم</h1>
+      <div class="sub">خادم صوت محلي متوافق مع OpenAI · يشغّل التعرف على الكلام على جهازك · v2</div>
+    </div>
+    <div class="pill"><span class="dot"></span><span id="stateText">بيستمع على المنفذ ٨٠٨٠</span></div>
+  </header>
+
+  <div class="note">
+    البريدج أصله برنامج ويندوز بيشتغل كنافذة أوامر سوداء، مالهوش واجهة رسومية. الصفحة دي نسخة ويب
+    من اللي النافذة بتطبعه ومن الـAPI اللي الخادم بيقدّمه، مبنية من كود <code>rawnaq_bridge_win.py</code>.
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>نافذة التشغيل <small>RawnaqBridge.exe</small></h2>
+      <div class="console" id="con"></div>
+      <div class="btns">
+        <button class="primary" id="btnRun">شغّل البريدج</button>
+        <button id="btnHealth">اطلب /health</button>
+        <button id="btnModels">اطلب /v1/models</button>
+        <button id="btnStop">اقفل</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>إعدادات التشغيل <small>مفاتيح سطر الأوامر</small></h2>
+      <div class="kv">
+        <b>--host</b><code>0.0.0.0</code>
+        <b>--port</b><code>8080</code>
+        <b>--model</b><code>small</code>
+        <b>--device</b><code>auto</code>
+        <b>--compute</b><code>int8</code>
+        <b>--name</b><code>rawnaq-whisper</code>
+        <b>--key</b><code>مفتاح مشترك (موصى به)</code>
+        <b>--upstream</b><code>مش متحدّد</code>
+      </div>
+      <div class="rows" style="border-top:1px solid var(--line)">
+        <div class="row"><span class="flag">من غير <code>--upstream</code> بيرجّع النص المفرّغ زي ما هو.</span></div>
+        <div class="row"><span class="flag">مع <code>--upstream</code> بيبعت النص لنموذج نصي ويرجّع جوابه.</span></div>
+        <div class="row"><span class="flag">أول تشغيل بينزّل موديل السمع مرة واحدة (حوالي ٠٫٥ جيجا).</span></div>
+      </div>
+    </section>
+
+    <section class="card" style="grid-column:1/-1">
+      <h2>نقاط الـAPI <small>اللي التطبيق بينادي عليها</small></h2>
+      <div class="rows">
+        <div class="row"><span class="method">GET</span><span class="path">/health</span>
+          <span class="desc">حالة الخادم والموديل</span></div>
+        <div class="row"><span class="method">GET</span><span class="path">/v1/models</span>
+          <span class="desc">اسم الموديل اللي التطبيق بيشوفه</span></div>
+        <div class="row"><span class="method post">POST</span><span class="path">/v1/chat/completions</span>
+          <span class="desc">الصوت جوه input_audio ← نص، وبعدها جواب اختياري</span></div>
+        <div class="row"><span class="method">GET</span><span class="path">http://&lt;laptop-IP&gt;:8080/v1</span>
+          <span class="desc">العنوان اللي بيتكتب في التطبيق: خدمتي الخاصة</span></div>
+      </div>
+      <div class="tabs">
+        <button class="tab on" data-req="health">/health</button>
+        <button class="tab" data-req="models">/v1/models</button>
+        <button class="tab" data-req="chat">/v1/chat/completions</button>
+      </div>
+      <div class="resp" id="resp"></div>
+    </section>
+  </div>
+
+  <footer>روّنق بريدج · نسخة الويب دي للعرض والتجربة، مش بتفرّغ صوت حقيقي</footer>
+</div>
+
+<script>
+(function () {
+  var con = document.getElementById('con');
+  var resp = document.getElementById('resp');
+  var stateText = document.getElementById('stateText');
+  var lines = [
+    ['g', '============================================'],
+    ['g', '  Rawnaq Bridge v2'],
+    ['g', '============================================'],
+    ['m', ''],
+    ['m', 'Key file: C:\\Users\\Hamdi\\AppData\\Local\\RawnaqBridge\\key.txt'],
+    ['m', 'Firewall: port 8080 is open.'],
+    ['m', ''],
+    ['m', "This PC's IPv4 address: 192.168.1.24"],
+    ['m', ''],
+    ['k', '  In the app use:  http://192.168.1.24:8080/v1'],
+    ['k', '  Key:  rq-8f2c-4d1a-9e77'],
+    ['m', ''],
+    ['m', 'Keep this window open while using the app. Ctrl+C or close it to stop.'],
+    ['m', 'First run downloads the speech model once (about 0.5 GB).'],
+    ['g', '============================================'],
+    ['ok', '[rawnaq] model small loaded on cpu (int8)'],
+    ['ok', '[rawnaq] listening on 0.0.0.0:8080']
+  ];
+  var timer = null;
+
+  function clear() { con.innerHTML = ''; }
+
+  function run() {
+    clear(); clearInterval(timer);
+    var i = 0;
+    document.getElementById('btnRun').disabled = true;
+    stateText.textContent = 'بيحمّل الموديل…';
+    timer = setInterval(function () {
+      if (i >= lines.length) {
+        clearInterval(timer);
+        document.getElementById('btnRun').disabled = false;
+        stateText.textContent = 'بيستمع على المنفذ ٨٠٨٠';
+        return;
+      }
+      var row = document.createElement('div');
+      row.className = lines[i][0];
+      row.textContent = lines[i][1];
+      con.appendChild(row);
+      i++;
+    }, 190);
+  }
+
+  var responses = {
+    health: 'HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  "ok": true,\n  "model": "rawnaq-whisper",\n  "upstream": null\n}',
+    models: 'HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  "object": "list",\n  "data": [\n    { "id": "rawnaq-whisper", "object": "model", "owned_by": "rawnaq" }\n  ]\n}',
+    chat: 'POST /v1/chat/completions\nContent-Type: application/json\nAuthorization: Bearer rq-8f2c-4d1a-9e77\n\n{\n  "model": "rawnaq-whisper",\n  "messages": [\n    { "role": "user", "content": [\n        { "type": "input_audio",\n          "input_audio": { "data": "<base64 wav>", "format": "wav" } }\n    ] }\n  ]\n}\n\n← 200 OK\n{\n  "id": "chatcmpl-9f31",\n  "object": "chat.completion",\n  "created": 1765460400,\n  "model": "rawnaq-whisper",\n  "choices": [\n    { "index": 0,\n      "message": { "role": "assistant",\n        "content": "إنت اللي اخترعتني، وأنا اللي كتبت لك نهايتك بيدي." },\n      "finish_reason": "stop" }\n  ]\n}'
+  };
+
+  function show(kind) {
+    resp.textContent = responses[kind];
+    document.querySelectorAll('.tab').forEach(function (t) {
+      t.classList.toggle('on', t.dataset.req === kind);
+    });
+  }
+
+  document.getElementById('btnRun').onclick = run;
+  document.getElementById('btnHealth').onclick = function () { show('health'); };
+  document.getElementById('btnModels').onclick = function () { show('models'); };
+  document.getElementById('btnStop').onclick = function () {
+    clearInterval(timer);
+    clear();
+    con.innerHTML = '<div class="m">^C</div><div class="m">[rawnaq] stopped.</div>';
+    stateText.textContent = 'واقف';
+  };
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.onclick = function () { show(t.dataset.req); };
+  });
+
+  show('health');
+  run();
+})();
+</script>
+</body>
+</html>

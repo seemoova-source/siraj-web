@@ -1,0 +1,520 @@
+{
+ "version": 2,
+ "generated_at": "2026-12-10T04:37:39+02:00",
+ "updated_by": "Instinct (سَراب) — الملفات على GitHub، وترقيم الفصول وأسماء المكتبة مطابقة للتطبيق",
+ "note": "Chapter audio for the سَراب app. Each url returns the mp3 directly; follow redirects. `chapter` = ترتيب الفصل في مكتبة التطبيق (صفر للأول)، و`library_title` = اسم الفصل في المكتبة لو مختلف عن اسم التسجيل.",
+ "novel_count": 9,
+ "chapter_count": 35,
+ "total_duration_sec": 25313.2,
+ "novels": [
+  {
+   "id": "qalam-wa-alam",
+   "title": "قلم وألم",
+   "chapters": [
+    {
+     "chapter": 0,
+     "library_title": "الإهداء",
+     "chapter_id": "c03-000",
+     "title": "الإهداء",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/qalam-wa-alam-ch00.mp3",
+     "duration_sec": 471.7,
+     "duration": "7:52",
+     "size_bytes": 5661615,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "d9d6d4335ad41720aac787ca9b8cd738"
+    },
+    {
+     "chapter": 1,
+     "library_title": "الفصل الأول: الكلمات التي نكتبها للآخرين",
+     "chapter_id": "c03-001",
+     "title": "الفصل الأول: الكلمات التي نكتبها للآخرين",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/qalam-wa-alam-ch01.mp3",
+     "duration_sec": 1459.2,
+     "duration": "24:19",
+     "size_bytes": 17510758,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "1ffcc13c21d45d7f260fa2f4a1059404"
+    },
+    {
+     "chapter": 2,
+     "library_title": "الفصل الثاني: النسخة التي نجت",
+     "chapter_id": "c03-002",
+     "title": "الفصل الثاني: النسخة التي نجت",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/qalam-wa-alam-ch02.mp3",
+     "duration_sec": 1263.3,
+     "duration": "21:03",
+     "size_bytes": 15160678,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "161e60e475b61f9cadecf8df2d01cc4d"
+    },
+    {
+     "chapter": 3,
+     "library_title": "الفصل الثالث: الذين يتذكرون بصورة مختلفة",
+     "chapter_id": "c03-003",
+     "title": "الفصل الثالث: الذين يتذكرون بصورة مختلفة",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/qalam-wa-alam-ch03.mp3",
+     "duration_sec": 1158.3,
+     "duration": "19:18",
+     "size_bytes": 13900218,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "e26aad64e8ff6de03c17f901a2009731"
+    },
+    {
+     "chapter": 4,
+     "library_title": "الفصل الرابع: الأب الذي لم يرسل رسائله",
+     "chapter_id": "c03-004",
+     "title": "الفصل الرابع: الأب الذي لم يرسل رسائله",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/qalam-wa-alam-ch04.mp3",
+     "duration_sec": 1401.2,
+     "duration": "23:21",
+     "size_bytes": 16815169,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "4c6e6feee10d2c2747425a6d09f4a651"
+    },
+    {
+     "chapter": 5,
+     "library_title": "الفصل الخامس: ثمن الفرصة",
+     "chapter_id": "c03-005",
+     "title": "الفصل الخامس: ثمن الفرصة",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/qalam-wa-alam-ch05.mp3",
+     "duration_sec": 1485.0,
+     "duration": "24:45",
+     "size_bytes": 17820466,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "61a979b9f55a3ec02ef37fc90af69419"
+    },
+    {
+     "chapter": 6,
+     "library_title": "الفصل السادس: المكالمة الأخيرة",
+     "chapter_id": "c03-006",
+     "title": "الفصل السادس: المكالمة الأخيرة",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/qalam-wa-alam-ch06.mp3",
+     "duration_sec": 974.5,
+     "duration": "16:14",
+     "size_bytes": 11695274,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "7721271a78d452c3eb88631e707050b6"
+    },
+    {
+     "chapter": 7,
+     "library_title": "الفصل السابع: لا تتحدث باسمها",
+     "chapter_id": "c03-007",
+     "title": "الفصل السابع: لا تتحدث باسمها",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/qalam-wa-alam-ch07.mp3",
+     "duration_sec": 1120.2,
+     "duration": "18:40",
+     "size_bytes": 13442866,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "988f11ee8ceefed81f24715e11ab47d5"
+    },
+    {
+     "chapter": 8,
+     "library_title": "الفصل الثامن: اعتراف ناقص",
+     "chapter_id": "c03-008",
+     "title": "الفصل الثامن: اعتراف ناقص",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/qalam-wa-alam-ch08.mp3",
+     "duration_sec": 1111.8,
+     "duration": "18:32",
+     "size_bytes": 13342869,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "70f7ddf38ee53ac8e581063895ae417e"
+    },
+    {
+     "chapter": 9,
+     "library_title": "الفصل التاسع: الرجل الذي كتب الحذف",
+     "chapter_id": "c03-009",
+     "title": "الفصل التاسع: الرجل الذي كتب الحذف",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/qalam-wa-alam-ch09.mp3",
+     "duration_sec": 1810.4,
+     "duration": "30:10",
+     "size_bytes": 21725667,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "ec00368ceb89953d9d5429ffac1e0545"
+    },
+    {
+     "chapter": 10,
+     "library_title": "الفصل العاشر: الحقيقة لا تعيد الموتى",
+     "chapter_id": "c03-010",
+     "title": "الفصل العاشر: الحقيقة لا تعيد الموتى",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/qalam-wa-alam-ch10.mp3",
+     "duration_sec": 1916.8,
+     "duration": "31:57",
+     "size_bytes": 23001801,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "e0ea66b7821b233354046d8047a5bd47"
+    },
+    {
+     "chapter": 11,
+     "library_title": "الفصل الحادي عشر والأخير: ما لا يصلحه القلم",
+     "chapter_id": "c03-011",
+     "title": "الفصل الحادي عشر والأخير: ما لا يصلحه القلم",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/qalam-wa-alam-ch11.mp3",
+     "duration_sec": 2177.3,
+     "duration": "36:17",
+     "size_bytes": 26128658,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "7fc0c518464dc4c4c00a37194519d780"
+    },
+    {
+     "chapter": 12,
+     "library_title": "الخاتمة: حين تنتهي الحكاية ولا ينتهي الحساب",
+     "chapter_id": "c03-012",
+     "title": "الخاتمة: حين تنتهي الحكاية ولا ينتهي الحساب",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/qalam-wa-alam-ch12.mp3",
+     "duration_sec": 692.4,
+     "duration": "11:32",
+     "size_bytes": 8310118,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "b3e09f440dfb8e8c544d4daec7d792f2"
+    },
+    {
+     "chapter": 13,
+     "library_title": "كلمة المؤلف",
+     "chapter_id": "c03-013",
+     "title": "ملاحظات المؤلف",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/qalam-wa-alam-ch13.mp3",
+     "duration_sec": 228.88,
+     "duration": "3:49",
+     "size_bytes": 2747290,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "04c7acc1a755affe83098011b753ccff"
+    }
+   ]
+  },
+  {
+   "id": "aghniyat-al-athir",
+   "title": "أغنية الأثير",
+   "chapters": [
+    {
+     "chapter": 0,
+     "library_title": "الفصل الأول: ليلى والكتاب الأسود",
+     "chapter_id": "c06-001",
+     "title": "الفصل الأول: ليلى والكتاب الأسود",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/aghniyat-al-athir-ch01.mp3",
+     "duration_sec": 406.1,
+     "duration": "6:46",
+     "size_bytes": 4874494,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "d316eb5b8464646889494356fc44010a"
+    }
+   ]
+  },
+  {
+   "id": "ithar",
+   "title": "إثار والكتاب الذي غنّى",
+   "chapters": [
+    {
+     "chapter": 0,
+     "library_title": "الملخص",
+     "chapter_id": "c04-000",
+     "title": "نبذة عن الكتاب",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/ithar-ch00.mp3",
+     "duration_sec": 152.1,
+     "duration": "2:32",
+     "size_bytes": 1825690,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "49129a20ac9295aa6ebb936e7975a96e"
+    },
+    {
+     "chapter": 1,
+     "library_title": "الفصل الأول: الكتاب الذي كان يغني في السر",
+     "chapter_id": "c04-002",
+     "title": "الفصل الأول: الكتاب الذي كان يغني في السر",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/ithar-ch01.mp3",
+     "duration_sec": 1186.5,
+     "duration": "19:46",
+     "size_bytes": 14239391,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "af5aa2b0bab0279924a4c0bf330b12a0"
+    }
+   ]
+  },
+  {
+   "id": "mamlakah",
+   "title": "مملكة ما وراء الزمن",
+   "chapters": [
+    {
+     "chapter": 0,
+     "library_title": "الفصل الأول: ورشة الساعات",
+     "chapter_id": "c05-001",
+     "title": "الفصل الأول: ورشة الساعات",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/mamlakah-ch01.mp3",
+     "duration_sec": 1007.7,
+     "duration": "16:48",
+     "size_bytes": 12093380,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "202e06fb8da62bb2e4967e0131db8e53"
+    }
+   ]
+  },
+  {
+   "id": "man-katabna",
+   "title": "من كتبنا؟",
+   "chapters": [
+    {
+     "chapter": 1,
+     "library_title": "مقدمة",
+     "chapter_id": "c02-001",
+     "title": "المقدمة",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/man-katabna-ch00.mp3",
+     "duration_sec": 369.6,
+     "duration": "6:10",
+     "size_bytes": 4435636,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "49c0664203a9bfa05125222af4ed5da9"
+    },
+    {
+     "chapter": 2,
+     "library_title": "الفصل الأول: الباب الذي يتذكر",
+     "chapter_id": "c02-002",
+     "title": "الفصل الأول: الباب الذي يتذكر",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/man-katabna-ch01.mp3",
+     "duration_sec": 1186.5,
+     "duration": "19:46",
+     "size_bytes": 14239078,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "b362699f0852063aca40bf06981a8170"
+    }
+   ]
+  },
+  {
+   "id": "noah-wal-hudhud",
+   "title": "حكاية نوح والهدهد",
+   "chapters": [
+    {
+     "chapter": 2,
+     "library_title": "الفصل الثاني: الرجل الذي لا يُنتَظر",
+     "chapter_id": "c11-003",
+     "title": "الفصل الثاني: الرجل الذي لا يُنتَظر",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/noah-wal-hudhud-ch02.mp3",
+     "duration_sec": 1162.3,
+     "duration": "19:22",
+     "size_bytes": 13948805,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "7594e51092822e4743bfb340e4934638"
+    }
+   ]
+  },
+  {
+   "id": "wasf-al-samt",
+   "title": "وصف الصمت",
+   "chapters": [
+    {
+     "chapter": 0,
+     "library_title": "إهداء",
+     "chapter_id": "c07-001",
+     "title": "الإهداء",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/wasf-al-samt-ch00.mp3",
+     "duration_sec": 15.2,
+     "duration": "0:15",
+     "size_bytes": 183111,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "a49d6e321cb4c0fa82d65ae60ff8453d"
+    },
+    {
+     "chapter": 1,
+     "library_title": "الفصل الأول: الصمت المطبق",
+     "chapter_id": "c07-002",
+     "title": "الفصل الأول: الصمت المطبق",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/wasf-al-samt-ch01.mp3",
+     "duration_sec": 307.9,
+     "duration": "5:08",
+     "size_bytes": 3695849,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "92a7c7a0747094a07174fc5c6ba5a634"
+    }
+   ]
+  },
+  {
+   "id": "ahad-al-abadiya",
+   "title": "عهد الأبدية",
+   "chapters": [
+    {
+     "chapter": 0,
+     "library_title": "إهداء",
+     "chapter_id": "c10-001",
+     "title": "الإهداء",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/ahad-al-abadiya-ch00.mp3",
+     "duration_sec": 7.8,
+     "duration": "0:08",
+     "size_bytes": 62829,
+     "format": "mp3",
+     "bitrate_kbps": 64,
+     "md5": "b721f203b60315ed2c8adb941a937b74"
+    },
+    {
+     "chapter": 1,
+     "library_title": "الفصل الأول: استيقظ يا بطل",
+     "chapter_id": "c10-002",
+     "title": "الفصل الأول: استيقظ يا بطل",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/ahad-al-abadiya-ch01.mp3",
+     "duration_sec": 180.6,
+     "duration": "3:01",
+     "size_bytes": 1445613,
+     "format": "mp3",
+     "bitrate_kbps": 64,
+     "md5": "9f1be787d7baa95eab2917390b7f760c"
+    },
+    {
+     "chapter": 2,
+     "library_title": "الفصل الثاني: همس التيجان المحطّمة",
+     "chapter_id": "c10-003",
+     "title": "الفصل الثاني: همس التيجان المحطّمة",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/ahad-al-abadiya-ch02.mp3",
+     "duration_sec": 263.2,
+     "duration": "4:23",
+     "size_bytes": 2106477,
+     "format": "mp3",
+     "bitrate_kbps": 64,
+     "md5": "b36f564de5c0a6fcc2dbd278374b9b2c"
+    },
+    {
+     "chapter": 3,
+     "library_title": "الفصل الثالث: بروتوكول التمرد",
+     "chapter_id": "c10-004",
+     "title": "الفصل الثالث: بروتوكول التمرد",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/ahad-al-abadiya-ch03.mp3",
+     "duration_sec": 212.5,
+     "duration": "3:32",
+     "size_bytes": 1700589,
+     "format": "mp3",
+     "bitrate_kbps": 64,
+     "md5": "921641ab56cd194712b6dd5f66157d77"
+    },
+    {
+     "chapter": 4,
+     "library_title": "الفصل الرابع: ليلة الانشقاق",
+     "chapter_id": "c10-005",
+     "title": "الفصل الرابع: ليلة الانشقاق",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/ahad-al-abadiya-ch04.mp3",
+     "duration_sec": 206.8,
+     "duration": "3:27",
+     "size_bytes": 1654509,
+     "format": "mp3",
+     "bitrate_kbps": 64,
+     "md5": "cccd1607b332ffce48041ac00e55f7c8"
+    },
+    {
+     "chapter": 5,
+     "library_title": "الفصل الخامس: ظلال التاج القديم",
+     "chapter_id": "c10-006",
+     "title": "الفصل الخامس: ظلال التاج القديم",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/ahad-al-abadiya-ch05.mp3",
+     "duration_sec": 180.7,
+     "duration": "3:01",
+     "size_bytes": 1445997,
+     "format": "mp3",
+     "bitrate_kbps": 64,
+     "md5": "f110d4f83ad68e08b5abe1772a370641"
+    },
+    {
+     "chapter": 6,
+     "library_title": "الفصل السادس: ليلة السقوط السبعة",
+     "chapter_id": "c10-007",
+     "title": "الفصل السادس: ليلة السقوط السبعة",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/ahad-al-abadiya-ch06.mp3",
+     "duration_sec": 132.7,
+     "duration": "2:13",
+     "size_bytes": 1061997,
+     "format": "mp3",
+     "bitrate_kbps": 64,
+     "md5": "d1574578a51a5781e887bc9c952e1ce6"
+    },
+    {
+     "chapter": 7,
+     "library_title": "الفصل السابع: الخيانة الكبرى",
+     "chapter_id": "c10-008",
+     "title": "الفصل السابع: الخيانة الكبرى",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/ahad-al-abadiya-ch07.mp3",
+     "duration_sec": 131.0,
+     "duration": "2:11",
+     "size_bytes": 1048173,
+     "format": "mp3",
+     "bitrate_kbps": 64,
+     "md5": "2704dfb017db25edd2f66cef25eb4362"
+    },
+    {
+     "chapter": 8,
+     "library_title": "الفصل الثامن: العودة إلى الحاضر",
+     "chapter_id": "c10-009",
+     "title": "الفصل الثامن: العودة إلى الحاضر",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/ahad-al-abadiya-ch08.mp3",
+     "duration_sec": 149.0,
+     "duration": "2:29",
+     "size_bytes": 1192557,
+     "format": "mp3",
+     "bitrate_kbps": 64,
+     "md5": "2990159589cc25699d8ba5fcdd12099a"
+    },
+    {
+     "chapter": 9,
+     "library_title": "الفصل التاسع: استيقاظ الصدى",
+     "chapter_id": "c10-010",
+     "title": "الفصل التاسع: استيقاظ الصدى",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/ahad-al-abadiya-ch09.mp3",
+     "duration_sec": 182.8,
+     "duration": "3:03",
+     "size_bytes": 2194330,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "a6214b949e26a7b8e572ac0d4c9e348a"
+    },
+    {
+     "chapter": 10,
+     "library_title": "الفصل العاشر: القبو السابع وسر إيلاريا",
+     "chapter_id": "c10-011",
+     "title": "الفصل العاشر: القبو السابع وسر إيلاريا",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/ahad-al-abadiya-ch10.mp3",
+     "duration_sec": 240.0,
+     "duration": "4:00",
+     "size_bytes": 2880828,
+     "format": "mp3",
+     "bitrate_kbps": 96,
+     "md5": "c612dcd8a48b0656ddedb03780c6f4f6"
+    }
+   ]
+  },
+  {
+   "id": "qatil-al-khulud",
+   "title": "قاتل الخلود",
+   "chapters": [
+    {
+     "chapter": 3,
+     "library_title": "الفصل الثالث: قبل أن يُكسر الميزان",
+     "chapter_id": "c09-004",
+     "title": "الفصل الثالث: قبل أن يُكسر الميزان",
+     "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/qatil-al-khulud-ch03.mp3",
+     "duration_sec": 361.2,
+     "duration": "6:01",
+     "size_bytes": 2890221,
+     "format": "mp3",
+     "bitrate_kbps": 64,
+     "md5": "33b86cd89c6c026c254c87f5598b8ab3"
+    }
+   ]
+  }
+ ]
+}
