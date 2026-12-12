@@ -4518,8 +4518,9 @@ ${s}`,suggestions:[`ملخص ${o.title}`,`دروس ${o.title}`]}}return{text:`ل
  try{
    const dbg=window.__camdbg;
    if(dbg&&dbg.camera&&dbg.state){
-     dbg.camera.position.set(0.2,1.55,11.5);
-     dbg.state.yaw=0; dbg.state.pitch=-0.03;
+     dbg.camera.position.set(-0.4,1.35,12.6);
+     if(dbg.camera.fov!==undefined){dbg.camera.fov=74;dbg.camera.updateProjectionMatrix();}
+     dbg.state.yaw=-0.05; dbg.state.pitch=-0.02;
      if(dbg.updateCamera) dbg.updateCamera();
    }
  }catch(e){}
