@@ -4624,5 +4624,140 @@ window.__errs=[];window.addEventListener('error',function(e){try{window.__errs.p
   pointer-events:none;
 }
 </style>
+<script id="siraj-portraits">
+window.__portraitsDone=0;
+(function(){
+ var CH=[
+  {f:'c00c87457177.webp', n:'أركان',              w:'وادي السراج'},
+  {f:'004bc8883e23.webp', n:'عبد الرحمن السرايا',  w:'وادي السراج'},
+  {f:'7118b7095dc8.webp', n:'حمدي',               w:'قاتل الخلود'},
+  {f:'42106422e6fc.webp', n:'إثار',               w:'إثار والكتاب الذي غنّى'},
+  {f:'6c055604baec.webp', n:'يارا',               w:'الورقة السوداء'},
+  {f:'0ebec102f15f.webp', n:'آدم',                w:'أغنية الأثير'}
+ ];
+ var iv=setInterval(function(){
+  if(window.__portraitsDone) return;
+  if(!window.__LIB||!window.__LIB.built) return;
+  clearInterval(iv);
+  try{
+   var sc=window.__covers[0]; while(sc.parent) sc=sc.parent;
+   var boxM=null,planeM=null;
+   sc.traverse(function(o){ if(o.isMesh&&o.__hall){
+     if(!boxM&&o.geometry.type==='BoxGeometry'&&o.material&&o.material.map) boxM=o;
+     if(!planeM&&/Plane/.test(o.geometry.type)) planeM=o; }});
+   if(!boxM||!planeM){window.__portraitsErr='no hall mesh';return;}
+   var Mesh=boxM.constructor, BoxGeo=boxM.geometry.constructor, Mat=boxM.material.constructor,
+       Tex=boxM.material.map.constructor, Col=boxM.material.color.constructor,
+       PlaneGeo=planeM.geometry.constructor;
+   function tex(w,h,draw){var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+     var g=cv.getContext('2d');draw(g,w,h);var t=new Tex(cv);t.needsUpdate=true;return t;}
+   function mat(map,o){o=o||{};var m=new Mat({});if(map){m.map=map;m.map.needsUpdate=true;}
+     m.color=new Col(o.tint===undefined?0xffffff:o.tint);
+     if(o.emissive!==undefined){m.emissive=new Col(o.emissive);m.emissiveIntensity=o.emissiveIntensity===undefined?1:o.emissiveIntensity;}
+     if(o.transparent){m.transparent=true;}
+     return m;}
+   function add(geo,m,x,y,z,rotY){var me=new Mesh(geo,m);me.__hall=1;me.__portrait=1;
+     me.position.set(x,y,z);if(rotY)me.rotation.y=rotY;sc.add(me);return me;}
+
+   var gold=mat(null,{tint:0x9a7333,emissive:0x4a3412,emissiveIntensity:0.75});
+   var goldIn=mat(null,{tint:0x6b4c1e,emissive:0x2a1d0a,emissiveIntensity:0.6});
+   var plaster=mat(null,{tint:0xc9b490,emissive:0x241a0e,emissiveIntensity:0.30});
+   var plasterDark=mat(null,{tint:0xa8916c,emissive:0x1e150a,emissiveIntensity:0.26});
+   var WALL=17, FW=1.86, FH=3.24, PW=1.56, PH=2.94;
+
+   function nameTex(n,w){
+     return tex(512,110,function(g,w0,h0){
+       g.clearRect(0,0,w0,h0);
+       var lg=g.createLinearGradient(0,0,0,h0);
+       lg.addColorStop(0,'#241708');lg.addColorStop(1,'#120b05');
+       g.fillStyle=lg;g.fillRect(0,0,w0,h0);
+       g.strokeStyle='rgba(195,166,97,.85)';g.lineWidth=3;g.strokeRect(4,4,w0-8,h0-8);
+       g.textAlign='center';g.textBaseline='middle';
+       g.fillStyle='#f0d9a0';g.font='700 58px "Noto Naskh Arabic","Segoe UI",serif';
+       g.fillText(n,w0/2,38);
+       g.fillStyle='rgba(220,196,140,.9)';g.font='400 34px "Noto Naskh Arabic","Segoe UI",serif';
+       g.fillText(w,w0/2,84);
+     });
+   }
+   function portraitTex(){
+     return tex(512,1004,function(g,w0,h0){
+       var lg=g.createLinearGradient(0,0,0,h0);
+       lg.addColorStop(0,'#3a2a17');lg.addColorStop(.45,'#241a10');lg.addColorStop(1,'#120c07');
+       g.fillStyle=lg;g.fillRect(0,0,w0,h0);
+       var halo=g.createRadialGradient(w0/2,h0*0.34,20,w0/2,h0*0.34,w0*0.72);
+       halo.addColorStop(0,'rgba(255,206,130,.40)');halo.addColorStop(.55,'rgba(255,180,90,.12)');
+       halo.addColorStop(1,'rgba(0,0,0,0)');
+       g.fillStyle=halo;g.fillRect(0,0,w0,h0);
+       var vg=g.createRadialGradient(w0/2,h0*0.5,h0*0.25,w0/2,h0*0.5,h0*0.72);
+       vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.72)');
+       g.fillStyle=vg;g.fillRect(0,0,w0,h0);
+       g.strokeStyle='rgba(195,166,97,.30)';g.lineWidth=2;g.strokeRect(14,14,w0-28,h0-28);
+     });
+   }
+   function drawFigure(g,img,w0,h0){
+     var lg=g.createLinearGradient(0,0,0,h0);
+     lg.addColorStop(0,'#3a2a17');lg.addColorStop(.45,'#241a10');lg.addColorStop(1,'#120c07');
+     g.fillStyle=lg;g.fillRect(0,0,w0,h0);
+     var halo=g.createRadialGradient(w0/2,h0*0.34,20,w0/2,h0*0.34,w0*0.72);
+     halo.addColorStop(0,'rgba(255,206,130,.42)');halo.addColorStop(.55,'rgba(255,180,90,.12)');
+     halo.addColorStop(1,'rgba(0,0,0,0)');
+     g.fillStyle=halo;g.fillRect(0,0,w0,h0);
+     if(img&&img.width){var sc2=Math.min(w0*0.92/img.width, h0*0.94/img.height);
+       var dw=img.width*sc2, dh=img.height*sc2;
+       g.drawImage(img,(w0-dw)/2,(h0-dh)/2+6,dw,dh);
+       // unify every figure under the same warm varnish so they read as one set of paintings
+       g.globalCompositeOperation='source-atop';
+       var warm=g.createLinearGradient(0,0,0,h0);
+       warm.addColorStop(0,'rgba(120,80,30,0.30)');warm.addColorStop(.6,'rgba(150,100,45,0.26)');
+       warm.addColorStop(1,'rgba(60,36,14,0.42)');
+       g.fillStyle=warm;g.fillRect(0,0,w0,h0);
+       g.globalCompositeOperation='source-over';}
+     var vg=g.createRadialGradient(w0/2,h0*0.5,h0*0.25,w0/2,h0*0.5,h0*0.72);
+     vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.7)');
+     g.fillStyle=vg;g.fillRect(0,0,w0,h0);
+     g.strokeStyle='rgba(195,166,97,.32)';g.lineWidth=2;g.strokeRect(14,14,w0-28,h0-28);
+   }
+
+   var zs=[-9,0,9], made=0;
+   CH.forEach(function(c,i){
+     var side=(i%2===0)?-1:1;                 // -1 = left wall, 1 = right wall
+     var z=zs[Math.floor(i/2)];
+     var x=side*(WALL-0.14);
+     var rotY=side<0? Math.PI/2 : -Math.PI/2;
+     // plaster pier so the painting sits on a wall, not over painted shelves
+     add(new BoxGeo(2.05,7.2,0.16),plaster,x,3.6,z,rotY);
+     add(new BoxGeo(2.20,0.18,0.30),gold,x,6.95,z,rotY);
+     add(new BoxGeo(2.20,0.30,0.30),plasterDark,x,0.15,z,rotY);
+     add(new BoxGeo(2.20,0.14,0.26),gold,x,0.36,z,rotY);
+     // gold frame
+     add(new BoxGeo(FW,FH,0.10),gold,x+side*(-0.10),3.35,z,rotY);
+     add(new BoxGeo(FW-0.22,FH-0.22,0.12),goldIn,x+side*(-0.10),3.35,z,rotY);
+     // portrait plane
+     var cv=document.createElement('canvas');cv.width=512;cv.height=1004;
+     var g=cv.getContext('2d');drawFigure(g,null,512,1004);
+     var pt=new Tex(cv);pt.needsUpdate=true;
+     var pm=mat(pt,{emissive:0x3a2610,emissiveIntensity:0.55});
+     var plane=add(new PlaneGeo(PW,PH),pm,x+side*(-0.16),3.35,z,rotY);
+     plane.rotation.y=rotY+(side<0?0:0);
+     // name plate
+     var np=add(new PlaneGeo(1.30,0.30),mat(nameTex(c.n,c.w),{emissive:0x2a1e0c,emissiveIntensity:0.5}),
+                x+side*(-0.16),1.42,z,rotY);
+     // warm sconce above the frame
+     add(new BoxGeo(0.12,0.42,0.12),gold,x+side*(-0.24),5.42,z,rotY);
+     add(new BoxGeo(0.09,0.20,0.09),mat(null,{tint:0xfff0c0,emissive:0xffddaa,emissiveIntensity:1.5}),x+side*(-0.24),5.70,z,rotY);
+     add(new BoxGeo(0.36,0.05,0.05),gold,x+side*(-0.18),5.12,z,rotY);
+     // load the figure
+     var im=new Image();
+     im.onload=function(){ try{ var gg=cv.getContext('2d'); drawFigure(gg,im,512,1004); pt.needsUpdate=true; }catch(e){window.__portraitsImgErr=String(e&&e.message);} };
+     im.onerror=function(){ window.__portraitsImgErr='load failed '+c.f; };
+     im.src='../museum/img/'+c.f;
+     made++;
+   });
+   window.__portraitsMade=made;
+   window.__portraitsDone=1;
+  }catch(e){ window.__portraitsErr=String(e&&e.message); window.__portraitsDone=1; }
+ },700);
+})();
+</script>
 </body>
 </html>
