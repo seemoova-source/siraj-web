@@ -4241,6 +4241,7 @@ ${s}`,suggestions:[`ملخص ${o.title}`,`دروس ${o.title}`]}}return{text:`ل
    if(g.type==='SphereGeometry'){ch.visible=false;hidden++;return;}
    if(g.type==='BufferGeometry'&&m.transparent&&Math.abs(ch.position.x)<1&&Math.abs(ch.position.y)<1&&Math.abs(ch.position.z)<1){ch.visible=false;hidden++;return;}
    if(ch.isMesh&&pa.height>3){ch.visible=false;hidden++;return;}
+   if(ch.isMesh&&ch.position&&(ch.position.y>6||Math.abs(ch.position.x)>18||Math.abs(ch.position.z)>18)){ch.visible=false;hidden++;return;}
    if(ch.isMesh&&(pa.width||0)>=100){ch.visible=false;hidden++;return;}
    if(ch.isMesh&&m.transparent&&g.type==='PlaneGeometry'&&(pa.width||0)>=20){ch.visible=false;hidden++;}
  });
@@ -4254,6 +4255,8 @@ ${s}`,suggestions:[`ملخص ${o.title}`,`دروس ${o.title}`]}}return{text:`ل
    if(!cylM&&/Cylinder/.test(t))cylM=o;}});
  const Mesh=boxM.constructor, BoxGeo=boxM.geometry.constructor, Mat=boxM.material.constructor;
  const PlaneGeo=planeM.geometry.constructor, CylGeo=cylM.geometry.constructor;
+ let sphM=null; sc.traverse(o=>{if(!sphM&&o.isMesh&&o.geometry.type==='SphereGeometry')sphM=o;});
+ const SphGeo=sphM?sphM.geometry.constructor:null;
  const Tex=boxM.material.map.constructor, Col=boxM.material.color.constructor;
  function tex(w,h,draw){const cv=document.createElement('canvas');cv.width=w;cv.height=h;
    const g=cv.getContext('2d');draw(g,w,h);const t=new Tex(cv);t.needsUpdate=true;return t;}
@@ -4280,10 +4283,10 @@ ${s}`,suggestions:[`ملخص ${o.title}`,`دروس ${o.title}`]}}return{text:`ل
      rg.addColorStop(1,'rgba(255,250,238,0)');
      g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,7);g.fill();
    }
-   for(let k=0;k<26;k++){ // veins
+   for(let k=0;k<40;k++){ // veins
      g.beginPath();let x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);
      for(let s=0;s<26;s++){x+=rnd(-46,46);y+=rnd(18,52);g.lineTo(x,y);}
-     g.strokeStyle='rgba(120,110,96,'+rnd(0.05,0.13)+')';g.lineWidth=rnd(0.6,2.0);g.stroke();
+     g.strokeStyle='rgba(96,86,72,'+rnd(0.10,0.19)+')';g.lineWidth=rnd(0.8,2.0);g.stroke();
    }
    // large tiles
    g.strokeStyle='rgba(110,98,80,.28)';g.lineWidth=2;
@@ -4440,7 +4443,15 @@ ${s}`,suggestions:[`ملخص ${o.title}`,`دروس ${o.title}`]}}return{text:`ل
    g.strokeStyle='rgba(206,168,92,.35)';g.lineWidth=3;
    g.beginPath();g.moveTo(w/2,90);g.lineTo(w/2,h-90);g.stroke();
  });
- const carpet=addFlat(new PlaneGeo(8,12),mat(carpetTex,{tint:0xffffff,emissive:0x220a0c,emissiveIntensity:0.35}),0,0.075,-2);
+ const carpetMat=mat(carpetTex,{tint:0xffffff,emissive:0x220a0c,emissiveIntensity:0.35});
+ const carpet=addFlat(new PlaneGeo(6.4,9.6),carpetMat,0,0.085,-2);
+ add(new BoxGeo(6.6,0.09,9.8),mat(null,{tint:0x4a1519,emissive:0x1a0507,emissiveIntensity:0.3}),0,0.045,-2);
+ const fringeMat=mat(null,{tint:0xd8c9a8,emissive:0x3a3222,emissiveIntensity:0.3});
+ for(let i=0;i<26;i++){
+   const fx=-3.0+i*0.24;
+   add(new BoxGeo(0.05,0.05,0.42),fringeMat,fx,0.06,-2-4.8-0.2);
+   add(new BoxGeo(0.05,0.05,0.42),fringeMat,fx,0.06,-2+4.8+0.2);
+ }
  const table=add(new BoxGeo(3.2,0.18,8),woodMat,0,1.0,-2);
  for(const dz of [-4.6,-2,0.6]){
    add(new BoxGeo(0.18,1.0,0.18),woodMat,-1.4,0.5,dz);
@@ -4456,13 +4467,43 @@ ${s}`,suggestions:[`ملخص ${o.title}`,`دروس ${o.title}`]}}return{text:`ل
  const goldMat=mat(null,{tint:0xd9b25f,emissive:0xffcc77,emissiveIntensity:0.5});
  const bulbMat=mat(null,{tint:0xfff0c0,emissive:0xffddaa,emissiveIntensity:1.5});
  for(const [cx,cz] of [[0,-8],[0,8],[-12,0],[12,0]]){
-   add(new CylGeo(1.15,1.15,0.1,20),goldMat,cx,4.7,cz);
-   add(new CylGeo(0.9,0.9,0.06,20),goldMat,cx,4.95,cz);
-   add(new CylGeo(0.34,0.34,0.42,14),bulbMat,cx,5.15,cz);
-   add(new CylGeo(0.05,0.05,2.2,8),goldMat,cx,6.1,cz);
+   add(new CylGeo(0.85,0.85,0.07,18),goldMat,cx,4.75,cz);
+   add(new CylGeo(0.05,0.05,2.1,8),goldMat,cx,6.05,cz);
+   if(SphGeo){
+     for(let k=0;k<6;k++){
+       const a=k*Math.PI/3, rr=0.62;
+       add(new SphGeo(0.09,10,8),bulbMat,cx+Math.cos(a)*rr,4.62,cz+Math.sin(a)*rr);
+     }
+     add(new SphGeo(0.13,10,8),bulbMat,cx,4.95,cz);
+   } else {
+     add(new CylGeo(0.12,0.12,0.3,10),bulbMat,cx,4.62,cz);
+   }
  }
 
- // ---------- guide bird: natural size ----------
+ // ---------- projected shadows (light comes from the arch, so shadows fall toward the camera) ----------
+ const shadowTex=tex(256,256,(g,w,h)=>{const rg=g.createRadialGradient(w/2,h/2,20,w/2,h/2,w/2);
+   rg.addColorStop(0,'rgba(0,0,0,.62)');rg.addColorStop(.55,'rgba(0,0,0,.34)');rg.addColorStop(1,'rgba(0,0,0,0)');
+   g.fillStyle=rg;g.fillRect(0,0,w,h);});
+ function castShadowPlane(x,z,sx,sz,op){
+   const m=mat(shadowTex,{transparent:true});m.transparent=true;m.depthWrite=false;m.opacity=op===undefined?0.55:op;
+   const me=new Mesh(new PlaneGeo(1,1),m);me.__hall=1;
+   me.rotation.x=-Math.PI/2;me.position.set(x,0.045,z);me.scale.set(sx,sz,1);sc.add(me);return me;
+ }
+ // table shadow (light from the arch behind -> shadow toward camera)
+ castShadowPlane(0.5,-1.0,4.2,9.2,0.5);
+ // bookcases on the back wall cast toward the camera
+ for(const bx of [-11,-3.7,3.7,11]) castShadowPlane(bx+0.4,-13.9,4.8,1.9,0.42);
+ // side walls: soft bands along the base
+ for(const [sx,sz] of [[-16.0,0],[16.0,0]]) castShadowPlane(sx,sz,2.4,30,0.3);
+
+ // ---------- guide bird hidden for now ----------
+ sc.children.forEach(ch=>{
+   if(ch.isSprite){
+     const p=ch.position||{x:0,y:0,z:0};
+     if(Math.abs(p.x)<5&&p.y>0.3&&p.y<4.5&&p.z>1.5&&p.z<10){ch.visible=false;}
+   }
+ });
+ // ---------- (bird sizing disabled) ----------
  const touched=[];
  sc.children.forEach(ch=>{
    if(ch.__hall) return;
@@ -4474,6 +4515,14 @@ ${s}`,suggestions:[`ملخص ${o.title}`,`دروس ${o.title}`]}}return{text:`ل
  });
  window.__birdTouched=touched.length;
  window.__hallTagged=(()=>{let n=0;sc.traverse(o=>{if(o.__hall)n++});return n})();
+ try{
+   const dbg=window.__camdbg;
+   if(dbg&&dbg.camera&&dbg.state){
+     dbg.camera.position.set(0.2,1.55,11.5);
+     dbg.state.yaw=0; dbg.state.pitch=-0.03;
+     if(dbg.updateCamera) dbg.updateCamera();
+   }
+ }catch(e){}
  window.__LIB={built:true};
  return 'ok';
 })()
