@@ -4217,6 +4217,7 @@ ${s}`,suggestions:[`ملخص ${o.title}`,`دروس ${o.title}`]}}return{text:`ل
 
 </script>
 <script>
+window.__errs=[];window.addEventListener('error',function(e){try{window.__errs.push(String(e.message))}catch(x){}});
 (function(){
  var START=Date.now();
  function ready(){
@@ -4480,22 +4481,6 @@ ${s}`,suggestions:[`ملخص ${o.title}`,`دروس ${o.title}`]}}return{text:`ل
    }
  }
 
- // ---------- projected shadows (light comes from the arch, so shadows fall toward the camera) ----------
- const shadowTex=tex(256,256,(g,w,h)=>{const rg=g.createRadialGradient(w/2,h/2,20,w/2,h/2,w/2);
-   rg.addColorStop(0,'rgba(0,0,0,.62)');rg.addColorStop(.55,'rgba(0,0,0,.34)');rg.addColorStop(1,'rgba(0,0,0,0)');
-   g.fillStyle=rg;g.fillRect(0,0,w,h);});
- function castShadowPlane(x,z,sx,sz,op){
-   const m=mat(shadowTex,{transparent:true});m.transparent=true;m.depthWrite=false;m.opacity=op===undefined?0.55:op;
-   const me=new Mesh(new PlaneGeo(1,1),m);me.__hall=1;
-   me.rotation.x=-Math.PI/2;me.position.set(x,0.045,z);me.scale.set(sx,sz,1);sc.add(me);return me;
- }
- // table shadow (light from the arch behind -> shadow toward camera)
- castShadowPlane(0.5,-1.0,4.2,9.2,0.5);
- // bookcases on the back wall cast toward the camera
- for(const bx of [-11,-3.7,3.7,11]) castShadowPlane(bx+0.4,-13.9,4.8,1.9,0.42);
- // side walls: soft bands along the base
- for(const [sx,sz] of [[-16.0,0],[16.0,0]]) castShadowPlane(sx,sz,2.4,30,0.3);
-
  // ---------- guide bird hidden for now ----------
  sc.children.forEach(ch=>{
    if(ch.isSprite){
@@ -4515,6 +4500,72 @@ ${s}`,suggestions:[`ملخص ${o.title}`,`دروس ${o.title}`]}}return{text:`ل
  });
  window.__birdTouched=touched.length;
  window.__hallTagged=(()=>{let n=0;sc.traverse(o=>{if(o.__hall)n++});return n})();
+ // ---------- real shadows through the live renderer ----------
+ (function(){
+  let target=null; sc.traverse(o=>{if(!target&&o.__hall&&o.isMesh)target=o;});
+  if(!target) return;
+  target.onBeforeRender=function(r){
+    if(window.__shadowReady||!r||!r.shadowMap) return;
+    try{
+      const cam=window.__camdbg&&window.__camdbg.camera; if(!cam) return;
+      const scam=cam.clone();
+      scam.fov=44; scam.aspect=1; scam.near=1.0; scam.far=26;
+      scam.position.set(-0.8,9.0,-6.5); scam.lookAt(-0.4,0,-2.2);
+      scam.updateProjectionMatrix(); scam.updateMatrixWorld(true);
+      const M=cam.matrix.clone();
+      const shadow={camera:scam,bias:-0.0006,normalBias:0.02,radius:5,
+        mapSize:{x:2048,y:2048},map:null,mapPass:null,matrix:M,autoUpdate:true,needsUpdate:true,
+        getFrustum:function(){return {intersectsObject:function(){return true;}};},
+        getFrameExtents:function(){return {x:1,y:1};},
+        getViewportCount:function(){return 1;},
+        getViewport:function(){var z=this.mapSize||{x:1024,y:1024};return {x:0,y:0,z:z.x,w:z.y};},
+        dispose:function(){},
+        updateMatrices:function(){
+          this.camera.updateMatrixWorld();
+          const m=this.matrix;
+          m.set(0.5,0,0,0.5, 0,0.5,0,0.5, 0,0,0.5,0.5, 0,0,0,1);
+          m.multiply(this.camera.projectionMatrix);
+          m.multiply(this.camera.matrixWorldInverse);
+        }};
+      let src=null; sc.traverse(o=>{if(!src&&o.isLight&&!o.isAmbientLight)src=o;});
+      if(!src) return;
+      const dl=Object.create(Object.getPrototypeOf(src));
+      for(const k in src){ if(Object.prototype.hasOwnProperty.call(src,k)) dl[k]=src[k]; }
+      dl.isHemisphereLight=false; dl.isDirectionalLight=true; dl.isLight=true;
+      dl.type='DirectionalLight';
+      dl.color=src.color.clone(); dl.color.setHex(0xffe0b0); dl.intensity=2.0;
+      sc.traverse(o=>{ if(!o.isLight||o===dl) return;
+        if(o.isAmbientLight){ o.intensity=1.0; }
+        else if(o.isHemisphereLight){ o.intensity=0.85; }
+      });
+      dl.castShadow=true; dl.shadow=shadow;
+      const tgt=new (sc.constructor)();
+      dl.target=tgt;
+      sc.add(dl); sc.add(tgt);
+      tgt.position.set(0,0,-1); tgt.updateMatrixWorld(true);
+      r.shadowMap.enabled=true; r.shadowMap.type=2; r.shadowMap.needsUpdate=true;
+      // shadow flags on structure only (never on cover decals / sprites / transparent)
+      let nR=0,nC=0;
+      sc.traverse(o=>{
+        if(!o.isMesh) return;
+        const ms=Array.isArray(o.material)?o.material:[o.material];
+        const solid=ms.some(m=>m&&!m.transparent);
+        if(!solid) return;
+        o.castShadow=true; o.receiveShadow=true; nC++;
+        ms.forEach(m=>{ if(m){ m.needsUpdate=true; } });
+      });
+      // force a program rebuild for every material in the scene so the shadow sampling is compiled in
+      sc.traverse(o=>{
+        if(!o.material) return;
+        const ms=Array.isArray(o.material)?o.material:[o.material];
+        ms.forEach(m=>{ if(m){ m.needsUpdate=true; nR++; } });
+      });
+      window.__diag={recv:nC, mats:nR};
+      window.__shadowReady='on'; window.__DL=dl; window.__RR=r;
+    }catch(e){ window.__shadowErr=String(e&&e.message); }
+  };
+ })();
+
  try{
    const dbg=window.__camdbg;
    if(dbg&&dbg.camera&&dbg.state){
