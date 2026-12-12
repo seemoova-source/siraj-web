@@ -4582,5 +4582,47 @@ window.__errs=[];window.addEventListener('error',function(e){try{window.__errs.p
  },600);
 })();
 </script>
+<style id="siraj-shelf2d">
+/* ===== 2D library: stone wall, wooden shelves, warm light (matches the 3D hall) ===== */
+.hk-app.night{
+  background:
+    radial-gradient(120% 44% at 50% -8%, rgba(255,192,112,.17), rgba(255,192,112,0) 60%),
+    radial-gradient(70% 30% at 50% 6%, rgba(255,150,60,.10), rgba(255,150,60,0) 72%),
+    radial-gradient(140% 90% at 50% 50%, rgba(0,0,0,0) 40%, rgba(0,0,0,.55) 100%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.10) 0 1px, rgba(255,255,255,0) 1px 92px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.10) 0 1px, rgba(255,255,255,0) 1px 118px),
+    linear-gradient(180deg,#342718 0%,#261b12 40%,#191211 100%);
+}
+.hk-app.night .hk-pad{background:transparent;box-shadow:none;}
+/* warm glow behind each book */
+.hk-app.night .hk-card{
+  background: radial-gradient(64% 40% at 50% 28%, rgba(255,196,120,.15), rgba(255,196,120,0) 72%);
+  border-radius: 6px;
+}
+.hk-app.night .hk-cov{position:relative;}
+/* shadow the book throws on the wall, and the contact shadow it drops on the board */
+.hk-app.night .hk-cov::before{
+  content:"";position:absolute;left:-10px;right:-10px;top:2px;bottom:-2px;z-index:0;
+  background:
+    radial-gradient(58% 46% at 50% 74%, rgba(0,0,0,.66), rgba(0,0,0,0) 74%),
+    radial-gradient(80% 18% at 50% 100%, rgba(0,0,0,.85), rgba(0,0,0,0) 78%);
+  filter:blur(3px);pointer-events:none;
+}
+/* the wooden shelf board under every book */
+.hk-app.night .hk-cov::after{
+  content:"";position:absolute;left:-13px;right:-13px;top:calc(100% - 1px);height:13px;z-index:3;
+  border-radius:2px 2px 4px 4px;
+  background:
+    linear-gradient(180deg, rgba(255,232,182,.62) 0 1px, rgba(255,232,182,0) 1.5px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.12) 0 2px, rgba(255,255,255,.035) 2px 8px, rgba(0,0,0,.07) 8px 12px),
+    linear-gradient(180deg,#8d6130 0%,#6d4620 32%,#442b12 72%,#291a0a 100%);
+  box-shadow:
+    0 1px 0 rgba(255,214,150,.30) inset,
+    0 -1px 0 rgba(0,0,0,.55) inset,
+    0 11px 18px -5px rgba(0,0,0,.80),
+    0 20px 30px -12px rgba(0,0,0,.65);
+  pointer-events:none;
+}
+</style>
 </body>
 </html>
