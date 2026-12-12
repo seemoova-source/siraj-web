@@ -4513,7 +4513,7 @@ window.__errs=[];window.addEventListener('error',function(e){try{window.__errs.p
       scam.position.set(-0.8,9.0,-6.5); scam.lookAt(-0.4,0,-2.2);
       scam.updateProjectionMatrix(); scam.updateMatrixWorld(true);
       const M=cam.matrix.clone();
-      const shadow={camera:scam,bias:-0.0006,normalBias:0.02,radius:5,
+      const shadow={camera:scam,bias:-0.0006,normalBias:0.02,radius:2,
         mapSize:{x:2048,y:2048},map:null,mapPass:null,matrix:M,autoUpdate:true,needsUpdate:true,
         getFrustum:function(){return {intersectsObject:function(){return true;}};},
         getFrameExtents:function(){return {x:1,y:1};},
@@ -4533,7 +4533,7 @@ window.__errs=[];window.addEventListener('error',function(e){try{window.__errs.p
       for(const k in src){ if(Object.prototype.hasOwnProperty.call(src,k)) dl[k]=src[k]; }
       dl.isHemisphereLight=false; dl.isDirectionalLight=true; dl.isLight=true;
       dl.type='DirectionalLight';
-      dl.color=src.color.clone(); dl.color.setHex(0xffe0b0); dl.intensity=2.0;
+      dl.color=src.color.clone(); dl.color.setHex(0xffe0b0); dl.intensity=2.3;
       sc.traverse(o=>{ if(!o.isLight||o===dl) return;
         if(o.isAmbientLight){ o.intensity=1.0; }
         else if(o.isHemisphereLight){ o.intensity=0.85; }
