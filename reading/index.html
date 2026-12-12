@@ -4246,6 +4246,26 @@ window.__errs=[];window.addEventListener('error',function(e){try{window.__errs.p
    if(ch.isMesh&&(pa.width||0)>=100){ch.visible=false;hidden++;return;}
    if(ch.isMesh&&m.transparent&&g.type==='PlaneGeometry'&&(pa.width||0)>=20){ch.visible=false;hidden++;}
  });
+ // hide any standing portrait-shaped photo panel (the author photo must only live in «عن الكاتب»)
+ const photoMaps=[];
+ function hideAuthorPhoto(){
+   let n=0;
+   sc.traverse(o=>{ try{
+     if(!o.isMesh||o.__hall||!o.visible) return;
+     const m=o.material||{}, im=m.map&&m.map.image;
+     if(!im||!im.width||!im.height) return;
+     const pa=(o.geometry&&o.geometry.parameters)||{};
+     const h=pa.height||0, w=pa.width||0, ar=im.height/im.width, pr=(w>0&&h>0)?h/w:0;
+     const portraitish = (ar>1.7 && h>1.2 && h<2.4 && w<1.4);
+     const framedPhoto = (w>1.1 && w<2.2 && h>1.1 && h<2.2 && pr>0.8 && pr<1.35 && ar>0.85 && ar<1.25 && o.position.y<2);
+     if(portraitish || framedPhoto){ if(photoMaps.indexOf(m.map)<0) photoMaps.push(m.map); o.visible=false; n++; }
+   }catch(e){} });
+   sc.traverse(o=>{ try{ if(o.isMesh&&!o.__hall&&o.visible&&o.material&&photoMaps.indexOf(o.material.map)>=0){ o.visible=false; n++; } }catch(e){} });
+   window.__photoHidden=(window.__photoHidden||0)+n;
+   return n;
+ }
+ hideAuthorPhoto();
+ (function(){ let k=0; const iv=setInterval(function(){ hideAuthorPhoto(); if(++k>40) clearInterval(iv); },700); })();
  window.__hallHidden=hidden;
 
  // ---- harvest constructors
