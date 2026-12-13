@@ -47475,5 +47475,129 @@ ${i}`,suggestions:[`ملخص ${S.title}`,`دروس ${S.title}`]}}return{text:`ل
   },100);
 })();
 </script>
+
+<style id="sugIdeaCss">
+#sugIdeaFab{position:fixed;left:16px;bottom:16px;z-index:2147483000;display:flex;align-items:center;gap:8px;
+ background:rgba(18,15,10,.92);color:#e9d9a8;border:1px solid rgba(212,175,55,.45);border-radius:999px;
+ padding:10px 16px;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;cursor:pointer;
+ box-shadow:0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(6px);direction:rtl}
+#sugIdeaFab:hover{background:rgba(30,25,15,.96);border-color:rgba(212,175,55,.8)}
+#sugIdeaWrap{position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.62);display:flex;
+ align-items:center;justify-content:center;padding:16px;direction:rtl}
+#sugIdeaWrap[hidden]{display:none}
+#sugIdeaBox{width:min(460px,100%);background:#14110c;border:1px solid rgba(212,175,55,.35);border-radius:18px;
+ padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.6);font:14px/1.7 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#f0e6cf}
+#sugIdeaBox h3{margin:0 0 4px;font-size:18px;color:#f3dfa6}
+#sugIdeaSub{margin:0 0 12px;font-size:13px;color:#b7ab90}
+#sugIdeaName,#sugIdeaText{width:100%;box-sizing:border-box;background:rgba(0,0,0,.45);border:1px solid rgba(212,175,55,.28);
+ border-radius:10px;color:#f0e6cf;padding:10px 12px;font:inherit;margin-bottom:10px}
+#sugIdeaName{max-width:240px}
+#sugIdeaText{min-height:96px;resize:vertical}
+#sugIdeaName:focus,#sugIdeaText:focus{outline:none;border-color:rgba(212,175,55,.8)}
+#sugIdeaRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#sugIdeaSend,#sugIdeaClose{border-radius:10px;padding:9px 18px;font:600 14px/1 inherit;cursor:pointer}
+#sugIdeaSend{background:linear-gradient(180deg,#e6c465,#c8a032);color:#1a1409;border:0}
+#sugIdeaSend[disabled]{opacity:.55;cursor:default}
+#sugIdeaClose{background:transparent;color:#cfc2a4;border:1px solid rgba(212,175,55,.35)}
+#sugIdeaState{font-size:12.5px;color:#b7ab90;margin-top:8px;min-height:18px}
+#sugIdeaState.ok{color:#f3dfa6}
+#sugIdeaState.err{color:#ffb3a7}
+</style>
+<button id="sugIdeaFab" type="button" aria-label="اقترح فكرة">💡 اقترح فكرة</button>
+<div id="sugIdeaWrap" hidden>
+  <div id="sugIdeaBox" role="dialog" aria-modal="true" aria-label="اقترح فكرة">
+    <h3>اقترح فكرة</h3>
+    <p id="sugIdeaSub">عندك فكرة أو ملاحظة؟ اكتبها وهتوصلنا على طول.</p>
+    <input id="sugIdeaName" type="text" maxlength="60" placeholder="اسمك (اختياري)" autocomplete="off">
+    <textarea id="sugIdeaText" maxlength="1500" placeholder="اكتب فكرتك هنا…"></textarea>
+    <div id="sugIdeaRow">
+      <button id="sugIdeaSend" type="button">إرسال</button>
+      <button id="sugIdeaClose" type="button">إلغاء</button>
+    </div>
+    <div id="sugIdeaState"></div>
+  </div>
+</div>
+<script id="sugIdeaJs">
+(function(){
+  var APP = "المكتبة ٣D — القرية التراثية";
+  var KEY = 'e96b4387-5700-4d7e-8c8c-4641eb95df1a';
+  var QK = 'sugIdeaQueue::' + APP;
+  var busy = false, timer = null;
+  function $(id){ return document.getElementById(id); }
+  function q(){ try { var a = JSON.parse(localStorage.getItem(QK) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function save(a){ try { localStorage.setItem(QK, JSON.stringify(a)); } catch(e){} note(); }
+  function note(){
+    var n = q().length;
+    var sub = $('sugIdeaSub');
+    if (sub) sub.textContent = n ? ('في ' + n + ' اقتراح مستني النت يتبعت.') : 'عندك فكرة أو ملاحظة؟ اكتبها وهتوصلنا على طول.';
+  }
+  function state(t, c){ var e = $('sugIdeaState'); if (!e) return; e.textContent = t || ''; e.className = c || ''; }
+  function open(on){ var w = $('sugIdeaWrap'); if (!w) return; w.hidden = !on; if (on) { state(''); var t = $('sugIdeaText'); if (t) t.focus(); } }
+  function post(it){
+    return fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        access_key: KEY,
+        subject: 'اقتراح فكرة — ' + it.app,
+        from_name: it.name || 'بدون اسم',
+        'التطبيق': it.app,
+        'الاسم': it.name || 'بدون اسم',
+        'الفكرة': it.text,
+        'وقت الكتابة': it.at
+      })
+    }).then(function(r){ return r.json().catch(function(){ return {}; }); })
+      .then(function(j){ return !!(j && (j.success === true || j.success === 'true')); });
+  }
+  function flush(silent){
+    var list = q();
+    if (!list.length || busy) return Promise.resolve(0);
+    if (navigator.onLine === false) { if (!silent) state('مفيش نت دلوقتي — هيتحفظ ويتبعت لوحده لما النت يرجع', 'err'); return Promise.resolve(0); }
+    busy = true;
+    var done = 0;
+    function step(){
+      var it = q()[0];
+      if (!it) { busy = false; return Promise.resolve(done); }
+      return post(it).then(function(ok){
+        if (ok) { var a = q(); a.shift(); save(a); done++; return step(); }
+        busy = false; return done;
+      }).catch(function(){ busy = false; return done; });
+    }
+    return step().then(function(n){
+      note();
+      if (!silent) {
+        if (n > 0 && !q().length) state('اتبعتت، شكرًا لك', 'ok');
+        else if (q().length) state('مفيش نت — الاقتراح محفوظ وهيبعت لوحده', 'err');
+      }
+      return n;
+    });
+  }
+  function send(){
+    var t = ($('sugIdeaText').value || '').trim();
+    var n = ($('sugIdeaName').value || '').trim();
+    if (t.length < 3) { state('اكتب فكرتك الأول', 'err'); return; }
+    var a = q();
+    a.push({ id: 'i' + Date.now(), name: n, text: t, app: APP, at: new Date().toISOString() });
+    save(a);
+    $('sugIdeaText').value = '';
+    var b = $('sugIdeaSend'); if (b) b.disabled = true;
+    state('بنبعت…');
+    flush(false).then(function(){ if (b) b.disabled = false; if (!q().length) setTimeout(function(){ open(false); }, 1800); });
+  }
+  function start(){
+    note();
+    if (q().length) flush(true);
+    if (!timer) timer = setInterval(function(){ if (q().length) flush(true); }, 60000);
+  }
+  window.addEventListener('online', function(){ flush(false); });
+  document.addEventListener('DOMContentLoaded', function(){
+    if ($('sugIdeaFab')) $('sugIdeaFab').addEventListener('click', function(){ open($('sugIdeaWrap').hidden); });
+    if ($('sugIdeaClose')) $('sugIdeaClose').addEventListener('click', function(){ open(false); });
+    if ($('sugIdeaSend')) $('sugIdeaSend').addEventListener('click', send);
+    start();
+  });
+  if (document.readyState !== 'loading') setTimeout(start, 0);
+})();
+</script>
 </body>
 </html>
