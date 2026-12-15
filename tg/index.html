@@ -225,6 +225,7 @@
       html += (index || []).map(function (n) { return cardHTML(n, 'long'); }).join('');
     } else if (!sindex) {
       html += '<div class="loading">بجيب القصص…</div>';
+      if (!shortLoading) setTimeout(loadShort, 0);
     } else {
       html += sindex.map(function (x) { return cardHTML(x, 'short'); }).join('');
     }
@@ -247,10 +248,16 @@
     });
   }
 
+  var shortLoading = false;
   function loadShort() {
+    if (shortLoading) return;
+    shortLoading = true;
     fetch('data/short/index.json').then(function (r) { return r.json(); })
-      .then(function (list) { sindex = list; renderHome(); })
-      .catch(function () { $main.innerHTML = '<div class="loading">مش قادر أجيب القصص. جرّب تاني والنت شغال.</div>'; });
+      .then(function (list) { sindex = list; shortLoading = false; renderHome(); })
+      .catch(function () {
+        shortLoading = false;
+        $main.innerHTML = '<div class="loading">مش قادر أجيب القصص. جرّب تاني والنت شغال.</div>';
+      });
   }
 
   /* ---------- قائمة الفصول ---------- */

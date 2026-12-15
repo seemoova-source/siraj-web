@@ -1,79 +1,382 @@
-<!doctype html><meta charset="utf-8"><title>مكتبة السراج</title><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0d0904">
-<link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="مكتبة السراج">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="mobile-web-app-capable" content="yes"><body style="background:#0d0904;color:#e7c97a;font-family:system-ui;direction:rtl;padding:28px"><h1>مكتبة السراج</h1><ul style="line-height:2.2"><li><a style="color:#ffd98a" href="./reading/">تطبيق القراءة</a></li><li><a style="color:#ffd98a" href="./circuit/">العالم الذهبي</a></li><li><a style="color:#ffd98a" href="./village/">القرية التراثية</a></li></ul>
-<div class="pwa-install" id="pwaInstall" hidden>
-  <button type="button" id="pwaInstallBtn">⤓ ثبّت المكتبة على شاشتك</button>
-  <div class="pwa-ios-hint" id="pwaIosHint" hidden></div>
-</div>
-<style id="pwa-install-style">
-.pwa-install{width:min(100% - 28px,1120px);margin:0 auto 26px;display:flex;flex-direction:column;align-items:center;gap:10px;direction:rtl}
-.pwa-install[hidden]{display:none}
-#pwaInstallBtn{padding:13px 30px;border:1px solid #d4af37;border-radius:999px;background:linear-gradient(180deg,#2a2110,#14100a);color:#ffe8a1;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,232,161,.18)}
-#pwaInstallBtn:hover,#pwaInstallBtn:focus-visible{background:linear-gradient(180deg,#3a2c11,#1d160c);outline:2px solid #f2d67c;outline-offset:3px}
-.pwa-ios-hint{max-width:520px;padding:10px 16px;border:1px solid rgba(212,175,55,.4);border-radius:12px;background:#15110a;color:#f0dcb6;font-size:14px;line-height:1.9;text-align:center}
-.pwa-ios-hint[hidden]{display:none}
-@media(max-width:560px){.pwa-install{width:calc(100% - 20px);margin-bottom:20px}#pwaInstallBtn{font-size:15px;padding:12px 24px}}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>مكتبة السراج</title>
+<meta name="theme-color" content="#0a0908">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="مكتبة السراج">
+<meta property="og:title" content="مكتبة السراج — روايات حمدي خالد">
+<meta property="og:description" content="روايات حمدي خالد كاملة في مكان واحد: وادي السراج، الورقة السوداء، قلم وألم… اقرأ من غير نت، وبالوضع الليلي، ومن غير ما تفقد مكانك.">
+<meta property="og:image" content="https://seemoova-source.github.io/siraj-web/tg/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="غلاف رواية وادي السراج — مكتبة السراج">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:url" content="https://seemoova-source.github.io/siraj-web/tg/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{
+    --bg:#0a0908; --bg2:#12100c; --fg:#f2e8d5; --hint:#a2988a;
+    --accent:#d8b25c; --accent-fg:#0a0908; --line:rgba(216,178,92,.22);
+    --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+    --vh:100dvh;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    background:var(--bg);color:var(--fg);
+    font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+    -webkit-text-size-adjust:100%;overscroll-behavior-y:contain;
+  }
+  #app{height:var(--vh);display:flex;flex-direction:column;overflow:hidden}
+  header{
+    flex:0 0 auto;padding:calc(var(--safe-t) + 10px) 16px 10px;
+    display:flex;align-items:center;gap:10px;
+    border-bottom:1px solid var(--line);background:var(--bg2);
+  }
+  header h1{font-size:17px;margin:0;font-weight:700;color:var(--accent);flex:1;min-width:0;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header .sub{font-size:11.5px;color:var(--hint);font-weight:400;margin-top:2px}
+  .back{
+    border:1px solid var(--line);background:transparent;color:var(--fg);
+    border-radius:10px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer
+  }
+  main{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(var(--safe-b) + 22px)}
+  .card{display:flex;gap:12px;align-items:flex-start;padding:11px;border:1px solid var(--line);
+    border-radius:14px;background:var(--bg2);margin-bottom:10px;cursor:pointer;text-align:right}
+  .card img{width:62px;height:93px;border-radius:8px;object-fit:cover;background:#1a1610;flex:0 0 auto}
+  .card .t{font-size:15.5px;font-weight:700;margin:2px 0 3px}
+  .card .s{font-size:12px;color:var(--hint);line-height:1.6}
+  .card .n{font-size:11.5px;color:var(--accent);margin-top:6px}
+  .resume{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;
+    border:1px solid var(--accent);background:linear-gradient(180deg,rgba(216,178,92,.14),transparent);
+    margin-bottom:14px;cursor:pointer}
+  .resume b{display:block;font-size:14px}
+  .resume span{font-size:12px;color:var(--hint)}
+  ol.chapters{list-style:none;margin:0;padding:0}
+  ol.chapters li{border-bottom:1px solid var(--line)}
+  ol.chapters button{
+    width:100%;display:flex;gap:10px;align-items:center;padding:13px 4px;background:none;border:0;
+    color:var(--fg);font:inherit;font-size:14.5px;text-align:right;cursor:pointer
+  }
+  ol.chapters em{font-style:normal;color:var(--accent);font-size:12px;min-width:22px}
+  .reader{font-size:17px;line-height:2.05}
+  .reader p{margin:0 0 1.1em}
+  .reader h2{font-size:18px;color:var(--accent);margin:2px 0 14px;text-align:center}
+  .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;
+    padding:9px 14px calc(var(--safe-b) + 9px);border-top:1px solid var(--line);background:var(--bg2);flex:0 0 auto}
+  .bar button{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:10px;
+    padding:9px 13px;font:inherit;font-size:13px;cursor:pointer;min-width:44px}
+  .bar[hidden]{display:none}
+  .bar button[disabled]{opacity:.35}
+  .bar .mid{font-size:12px;color:var(--hint)}
+  .loading{padding:40px 0;text-align:center;color:var(--hint);font-size:13px}
+  .orn{color:var(--accent);text-align:center;font-size:12px;letter-spacing:6px;margin:6px 0 14px;opacity:.7}
+  .tabs{display:flex;gap:8px;margin:2px 0 12px}
+  .tab{flex:1;padding:9px 6px;border-radius:11px;border:1px solid var(--line);background:transparent;
+    color:var(--hint);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .tab b{font-size:12px;font-weight:700;margin-inline-start:5px;opacity:.85}
+  .tab.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+  ol.chapters li.af button em{font-size:11px}
+  ol.chapters li.af button span{color:var(--accent);font-weight:700}
+  .quote{font-size:12.5px;line-height:1.95;color:var(--hint);border-inline-start:2px solid var(--line);
+    padding-inline-start:10px;margin:0 2px 14px}
+  @media (prefers-reduced-motion:no-preference){ .card:active,.resume:active{transform:scale(.995)} }
 </style>
-<script id="pwa-install-script">(function(){
-  var standalone = (matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-  var mobile = (matchMedia && matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 900) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-  var iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var wrap = document.getElementById('pwaInstall'), btn = document.getElementById('pwaInstallBtn'), hint = document.getElementById('pwaIosHint');
-  var deferred = null;
-  window.__pwa = { standalone: standalone, mobile: mobile, iOS: iOS, shown: false, deferred: false };
-  function show(){ if (mobile && !standalone) { wrap.hidden = false; window.__pwa.shown = true; } }
-  function hide(){ wrap.hidden = true; window.__pwa.shown = false; }
-  addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; window.__pwa.deferred = true; show(); });
-  addEventListener('appinstalled', function(){ window.__pwa.installed = true; hide(); });
-  show();
-  btn.addEventListener('click', function(){
-    if (deferred) {
-      var d = deferred; deferred = null; window.__pwa.deferred = false;
-      d.prompt();
-      Promise.resolve(d.userChoice).then(function(r){ if (r && r.outcome === 'accepted') hide(); }).catch(function(){});
-      return;
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="back" id="backBtn" hidden>→</button>
+    <div style="flex:1;min-width:0">
+      <h1 id="title">مكتبة السراج</h1>
+      <div class="sub" id="subtitle">روايات حمدي خالد</div>
+    </div>
+  </header>
+  <main id="main"><div class="loading">لحظة…</div></main>
+  <div class="bar" id="bar" hidden>
+    <button id="prevBtn">→ السابق</button>
+    <span class="mid" id="pos">—</span>
+    <button id="nextBtn">التالي ←</button>
+  </div>
+</div>
+
+<script src="./telegram-web-app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var tg = (window.Telegram && window.Telegram.WebApp) || null;
+  var inTg = !!(tg && tg.initData !== undefined && tg.platform && tg.platform !== 'unknown');
+  var root = document.documentElement;
+
+  /* ---------- تليجرام: جاهزية وتوسيع ---------- */
+  if (tg) {
+    try { tg.ready(); } catch (e) {}
+    try { tg.expand(); } catch (e) {}
+  }
+
+  /* ---------- الألوان: من تليجرام، وإلا أسود ودهبي ---------- */
+  function hexA(hex, a) {
+    if (!hex || hex[0] !== '#') return 'rgba(216,178,92,' + a + ')';
+    var h = hex.slice(1);
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  function applyTheme() {
+    var p = (tg && tg.themeParams) || {};
+    if (!p.bg_color) return;                      // مش جوّه تليجرام: نسيب الأسود والدهبي
+    root.style.setProperty('--bg', p.bg_color);
+    root.style.setProperty('--bg2', p.secondary_bg_color || p.bg_color);
+    root.style.setProperty('--fg', p.text_color || '#f2e8d5');
+    root.style.setProperty('--hint', p.hint_color || '#a2988a');
+    root.style.setProperty('--accent', p.button_color || p.link_color || '#d8b25c');
+    root.style.setProperty('--accent-fg', p.button_text_color || '#0a0908');
+    root.style.setProperty('--line', hexA(p.hint_color || '#d8b25c', .28));
+    try { tg.setHeaderColor(p.bg_color); } catch (e) {}
+    try { tg.setBackgroundColor(p.bg_color); } catch (e) {}
+  }
+  applyTheme();
+  if (tg && tg.onEvent) {
+    try { tg.onEvent('themeChanged', applyTheme); } catch (e) {}
+  }
+
+  /* ---------- ارتفاع مضبوط على الموبايل ---------- */
+  function setVh() {
+    var h = (tg && tg.viewportStableHeight) || window.innerHeight;
+    root.style.setProperty('--vh', h + 'px');
+    if (tg && tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) {
+      root.style.setProperty('--safe-t', (tg.safeAreaInset ? tg.safeAreaInset.top : 0) + tg.contentSafeAreaInset.top + 'px');
     }
-    if (iOS) { hint.textContent = 'من زر المشاركة ↑ في سفاري اختار «إضافة إلى الشاشة الرئيسية»'; }
-    else { hint.textContent = 'من قائمة المتصفح ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»'; }
-    hint.hidden = !hint.hidden;
+  }
+  setVh();
+  window.addEventListener('resize', setVh);
+  window.addEventListener('orientationchange', function () { setTimeout(setVh, 120); });
+  if (tg && tg.onEvent) { try { tg.onEvent('viewportChanged', setVh); } catch (e) {} }
+
+  /* ---------- الحالة ---------- */
+  var KEY = 'tg-siraj-v1';
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  var state = load();
+  var index = null, sindex = null, smeta = null, novel = null, view = 'home', ci = 0;
+  var cache = {};
+
+  var $title = document.getElementById('title'), $sub = document.getElementById('subtitle'),
+      $main = document.getElementById('main'), $back = document.getElementById('backBtn'),
+      $bar = document.getElementById('bar'), $prev = document.getElementById('prevBtn'),
+      $next = document.getElementById('nextBtn'), $pos = document.getElementById('pos');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function setBack() {
+    var show = view !== 'home';
+    $back.hidden = !show;
+    if (tg && tg.BackButton) { try { show ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) {} }
+    if (tg) {
+      try {
+        if (view === 'reader') tg.enableClosingConfirmation();
+        else tg.disableClosingConfirmation();
+      } catch (e) {}
+    }
+  }
+
+  /* ---------- الرئيسية ---------- */
+  function cardHTML(x, kind) {
+    var n = (x.chapters && x.chapters.length) || x.n || 0;
+    var extra = x.extra ? ' · ' + ar(x.extra) + ' إضافي' : '';
+    return '<div class="card" data-kind="' + kind + '" data-id="' + esc(x.id) + '">' +
+      '<img loading="lazy" src="' + esc(x.cover) + '" alt="">' +
+      '<div><div class="t">' + esc(x.title) + '</div>' +
+      '<div class="s">' + esc(x.sub) + '</div>' +
+      '<div class="n">' + ar(n) + ' فصلًا' + extra + '</div></div></div>';
+  }
+
+  function renderHome() {
+    view = 'home';
+    var tab = state.tab === 'short' ? 'short' : 'long';
+    $title.textContent = 'مكتبة السراج';
+    $sub.textContent = tab === 'short' ? 'قصص قصيرة' : 'روايات حمدي خالد';
+    $bar.hidden = true;
+    setBack();
+    var longN = index ? index.length : 0;
+    var shortN = smeta ? smeta.stories : (sindex ? sindex.length : 0);
+    var html = '<div class="tabs">' +
+      '<button class="tab' + (tab === 'long' ? ' on' : '') + '" data-tab="long">الروايات الطويلة <b>' + ar(longN) + '</b></button>' +
+      '<button class="tab' + (tab === 'short' ? ' on' : '') + '" data-tab="short">القصص القصيرة <b>' + ar(shortN) + '</b></button>' +
+      '</div>';
+    var last = state.last;
+    if (last && last.id && last.ch != null) {
+      html += '<div class="resume" id="resume"><div style="flex:1">' +
+        '<b>كمّل القراءة: ' + esc(last.title || '') + '</b>' +
+        '<span>' + esc(last.chapter || '') + '</span></div><span style="color:var(--accent)">←</span></div>';
+    }
+    html += '<div class="orn">✦ ❖ ✦</div>';
+    if (tab === 'long') {
+      html += (index || []).map(function (n) { return cardHTML(n, 'long'); }).join('');
+    } else if (!sindex) {
+      html += '<div class="loading">بجيب القصص…</div>';
+      if (!shortLoading) setTimeout(loadShort, 0);
+    } else {
+      html += sindex.map(function (x) { return cardHTML(x, 'short'); }).join('');
+    }
+    $main.innerHTML = html;
+    $main.scrollTop = 0;
+    var r = document.getElementById('resume');
+    if (r) r.addEventListener('click', function () { openItem(last.kind || 'long', last.id, last.ch); });
+    [].forEach.call($main.querySelectorAll('.tab'), function (b) {
+      b.addEventListener('click', function () {
+        var t = b.getAttribute('data-tab');
+        if (t === tab) return;
+        state.tab = t; save(state);
+        if (t === 'short' && !sindex) loadShort(); else renderHome();
+      });
+    });
+    [].forEach.call($main.querySelectorAll('.card'), function (c) {
+      c.addEventListener('click', function () {
+        openItem(c.getAttribute('data-kind'), c.getAttribute('data-id'), 0);
+      });
+    });
+  }
+
+  var shortLoading = false;
+  function loadShort() {
+    if (shortLoading) return;
+    shortLoading = true;
+    fetch('data/short/index.json').then(function (r) { return r.json(); })
+      .then(function (list) { sindex = list; shortLoading = false; renderHome(); })
+      .catch(function () {
+        shortLoading = false;
+        $main.innerHTML = '<div class="loading">مش قادر أجيب القصص. جرّب تاني والنت شغال.</div>';
+      });
+  }
+
+  /* ---------- قائمة الفصول ---------- */
+  function renderNovel(n) {
+    view = 'novel';
+    $title.textContent = n.title;
+    $sub.textContent = n.sub || '';
+    $bar.hidden = true;
+    setBack();
+    var html = '<div class="orn">✦</div>';
+    if (n.quote) html += '<div class="quote">' + esc(n.quote) + '</div>';
+    if (n.dedication && n.dedication.length) html += '<div class="quote">' + esc(n.dedication.join(' ')) + '</div>';
+    html += '<ol class="chapters">';
+    n.chapters.forEach(function (c, i) {
+      html += '<li><button data-i="' + i + '"><em>' + ar(i + 1) + '</em><span>' + esc(c.t) + '</span></button></li>';
+    });
+    (n.after || []).forEach(function (c, j) {
+      html += '<li class="af"><button data-i="' + (n.chapters.length + j) + '"><em>✦</em><span>' + esc(c.t) + '</span></button></li>';
+    });
+    html += '</ol>';
+    $main.innerHTML = html;
+    $main.scrollTop = 0;
+    [].forEach.call($main.querySelectorAll('ol.chapters button'), function (b) {
+      b.addEventListener('click', function () { openChapter(+b.getAttribute('data-i')); });
+    });
+  }
+
+  /* ---------- القراءة ---------- */
+  function renderChapter() {
+    view = 'reader';
+    var ch = novel.list[ci];
+    $title.textContent = novel.title;
+    $sub.textContent = ch.t;
+    $bar.hidden = false;
+    setBack();
+    var parts = String(ch.x || '').split(/\n{2,}/);
+    var body = parts.map(function (p) {
+      return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>';
+    }).join('');
+    $main.innerHTML = '<div class="reader">' + body + '</div>';
+    $prev.disabled = ci <= 0;
+    $next.disabled = ci >= novel.list.length - 1;
+    $pos.textContent = ar(ci + 1) + ' / ' + ar(novel.list.length);
+    var k = 'y-' + novel.id + '-' + ci;
+    var y = state[k] || 0;
+    $main.scrollTop = y;
+    state.last = { kind: novel.kind || 'long', id: novel.id, ch: ci, title: novel.title, chapter: ch.t };
+    save(state);
+  }
+
+  $main.addEventListener('scroll', function () {
+    if (view !== 'reader' || !novel) return;
+    clearTimeout($main._t);
+    $main._t = setTimeout(function () {
+      state['y-' + novel.id + '-' + ci] = $main.scrollTop;
+      save(state);
+    }, 400);
   });
-  if ('serviceWorker' in navigator) {
-    addEventListener('load', function(){
-      navigator.serviceWorker.register('./sw.js').then(function(reg){
-        window.__pwa.sw = reg;
-        if (standalone && navigator.onLine && navigator.serviceWorker.controller) {
-          navigator.serviceWorker.controller.postMessage({ type: 'warm-reading' });
-        }
-      }).catch(function(e){ window.__pwa.swErr = String(e); });
+
+  function openItem(kind, id, startCh) {
+    $main.innerHTML = '<div class="loading">لحظة…</div>';
+    var k = kind + ':' + id;
+    var url = kind === 'short' ? 'data/short/' + id + '.json' : 'data/n/' + pad(id) + '.json';
+    var go = function (n) {
+      n.kind = kind;
+      n.list = n.chapters.concat(n.after || []);
+      novel = n;
+      if (startCh && startCh > 0 && startCh < n.list.length) {
+        renderNovel(n);
+        ci = startCh;
+        renderChapter();
+      } else {
+        renderNovel(n);
+      }
+    };
+    if (cache[k]) return go(cache[k]);
+    fetch(url).then(function (r) { return r.json(); })
+      .then(function (n) { cache[k] = n; go(n); })
+      .catch(function () { $main.innerHTML = '<div class="loading">مش قادر أجيب الفصل. جرّب تاني والنت شغال.</div>'; });
+  }
+
+  function openChapter(i) {
+    if (!novel) return;
+    ci = i;
+    renderChapter();
+    $main.scrollTop = 0;
+    state['y-' + novel.id + '-' + ci] = 0;
+    save(state);
+  }
+
+  function back() {
+    if (view === 'reader') { renderNovel(novel); return; }
+    if (view === 'novel') { renderHome(); return; }
+  }
+  $back.addEventListener('click', back);
+  $prev.addEventListener('click', function () { if (ci > 0) openChapter(ci - 1); });
+  $next.addEventListener('click', function () { if (novel && ci < novel.list.length - 1) openChapter(ci + 1); });
+
+  if (tg && tg.BackButton) { try { tg.BackButton.onClick(back); } catch (e) {} }
+
+  /* ---------- تشغيل ---------- */
+  fetch('data/index.json').then(function (r) { return r.json(); }).then(function (list) {
+    index = list;
+    return fetch('data/short/meta.json').then(function (r) { return r.json(); })
+      .catch(function () { return null; });
+  }).then(function (m) {
+    smeta = m;
+    renderHome();
+  }).catch(function () {
+    $main.innerHTML = '<div class="loading">مش قادر أجيب المكتبة. افتحها مرة والنت شغال.</div>';
+  });
+
+  /* ---------- service worker ---------- */
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
     });
   }
 })();
 </script>
-<footer class="hk-origin-bar" dir="rtl" aria-label="عن حمدي خالد">
-  <div class="hk-origin-copy">من عالم الروائي حمدي خالد — وادي السراج: سيرة الدم والنور</div>
-  <nav class="hk-origin-links" aria-label="روابط حمدي خالد">
-    <a href="https://seemoova-source.github.io/hamdy-apps/">صفحة البرامج</a>
-    <a href="https://t.me/hamdiapps">قناة تيليجرام @hamdiapps</a>
-    <a href="https://seemoova-source.github.io/hamdy-prompt-library/">مكتبة البرومبتات</a>
-    <a href="https://seemoova-source.github.io/siraj-war-2d/">حرب الروايات 2D</a>
-  </nav>
-  <button type="button" class="hk-origin-share" aria-label="شارك رابط الصفحة">شارك</button>
-</footer>
-<style id="hk-origin-bar-style">
-.hk-origin-bar,.hk-origin-bar *{box-sizing:border-box}
-.hk-origin-bar{direction:rtl;width:min(100% - 28px,1120px);margin:32px auto 18px;padding:18px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 20px;border:1px solid rgba(212,175,55,.48);border-radius:16px;background:linear-gradient(135deg,#17140b 0%,#08090c 65%,#11100b 100%);color:#f4e8bd;font-family:"Amiri","Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;font-size:15px;line-height:1.7;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.24)}
-.hk-origin-copy{flex:1 1 100%;font-weight:700;color:#f2d67c}
-.hk-origin-links{display:flex;flex:1 1 600px;flex-wrap:wrap;justify-content:center;gap:8px 16px}
-.hk-origin-bar a{color:#f4e8bd;text-decoration:underline;text-decoration-color:rgba(212,175,55,.55);text-underline-offset:3px;overflow-wrap:anywhere}
-.hk-origin-bar a:hover,.hk-origin-bar a:focus-visible{color:#fff3b8}
-.hk-origin-share{flex:0 0 auto;min-width:76px;padding:7px 16px;border:1px solid #d4af37;border-radius:999px;background:#251e0a;color:#ffe8a1;font:inherit;font-weight:700;cursor:pointer}
-.hk-origin-share:hover,.hk-origin-share:focus-visible{background:#42330c;outline:2px solid #f2d67c;outline-offset:2px}
-@media(max-width:560px){.hk-origin-bar{width:calc(100% - 20px);margin:22px auto 12px;padding:15px 12px;gap:10px}.hk-origin-copy{font-size:14px}.hk-origin-links{flex-basis:100%;gap:7px 13px;font-size:14px}.hk-origin-share{padding:6px 18px}}
-</style>
-<script id="hk-origin-bar-script">(function(){var b=document.querySelector('.hk-origin-share');if(!b)return;b.addEventListener('click',async function(){var data={title:document.title,url:location.href};if(navigator.share){try{await navigator.share(data);return}catch(e){if(e&&e.name==='AbortError')return}}try{await navigator.clipboard.writeText(data.url);var old=b.textContent;b.textContent='اتنسخ الرابط';setTimeout(function(){b.textContent=old},1800)}catch(e){window.prompt('انسخ رابط الصفحة',data.url)}})})();</script>
 </body>
+</html>

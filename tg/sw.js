@@ -1,7 +1,7 @@
 /* مكتبة السراج — نسخة تليجرام (Mini App)
    بيخزّن الصفحة والبيانات والأغلفة والفصول اللي القارئ فتحها، عشان تفتح من غير نت.
    لو غيّرت أي ملف، غيّر رقم النسخة في CACHE. */
-const CACHE = 'siraj-tg-v3';
+const CACHE = 'siraj-tg-v4';
 const CORE = ['./', './index.html', './telegram-web-app.js', './data/index.json', './manifest.webmanifest'];
 
 self.addEventListener('install', function (e) {
