@@ -1,0 +1,21 @@
+{
+  "name": "مكتبة السراج — روايات حمدي خالد",
+  "short_name": "مكتبة السراج",
+  "description": "مكتبة روايات حمدي خالد: قراءة كاملة، علامات، اقتباسات ودروس، وتعمل من غير نت بعد أول زيارة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "/siraj-web/",
+  "start_url": "./?src=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#0d0904",
+  "theme_color": "#0d0904",
+  "categories": ["books", "education"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

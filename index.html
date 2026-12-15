@@ -1,4 +1,59 @@
-<!doctype html><meta charset="utf-8"><title>مكتبة السراج</title><meta name="viewport" content="width=device-width,initial-scale=1"><body style="background:#0d0904;color:#e7c97a;font-family:system-ui;direction:rtl;padding:28px"><h1>مكتبة السراج</h1><ul style="line-height:2.2"><li><a style="color:#ffd98a" href="./reading/">تطبيق القراءة</a></li><li><a style="color:#ffd98a" href="./circuit/">العالم الذهبي</a></li><li><a style="color:#ffd98a" href="./village/">القرية التراثية</a></li></ul>
+<!doctype html><meta charset="utf-8"><title>مكتبة السراج</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d0904">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مكتبة السراج">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes"><body style="background:#0d0904;color:#e7c97a;font-family:system-ui;direction:rtl;padding:28px"><h1>مكتبة السراج</h1><ul style="line-height:2.2"><li><a style="color:#ffd98a" href="./reading/">تطبيق القراءة</a></li><li><a style="color:#ffd98a" href="./circuit/">العالم الذهبي</a></li><li><a style="color:#ffd98a" href="./village/">القرية التراثية</a></li></ul>
+<div class="pwa-install" id="pwaInstall" hidden>
+  <button type="button" id="pwaInstallBtn">⤓ ثبّت المكتبة على شاشتك</button>
+  <div class="pwa-ios-hint" id="pwaIosHint" hidden></div>
+</div>
+<style id="pwa-install-style">
+.pwa-install{width:min(100% - 28px,1120px);margin:0 auto 26px;display:flex;flex-direction:column;align-items:center;gap:10px;direction:rtl}
+.pwa-install[hidden]{display:none}
+#pwaInstallBtn{padding:13px 30px;border:1px solid #d4af37;border-radius:999px;background:linear-gradient(180deg,#2a2110,#14100a);color:#ffe8a1;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,232,161,.18)}
+#pwaInstallBtn:hover,#pwaInstallBtn:focus-visible{background:linear-gradient(180deg,#3a2c11,#1d160c);outline:2px solid #f2d67c;outline-offset:3px}
+.pwa-ios-hint{max-width:520px;padding:10px 16px;border:1px solid rgba(212,175,55,.4);border-radius:12px;background:#15110a;color:#f0dcb6;font-size:14px;line-height:1.9;text-align:center}
+.pwa-ios-hint[hidden]{display:none}
+@media(max-width:560px){.pwa-install{width:calc(100% - 20px);margin-bottom:20px}#pwaInstallBtn{font-size:15px;padding:12px 24px}}
+</style>
+<script id="pwa-install-script">(function(){
+  var standalone = (matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var mobile = (matchMedia && matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 900) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  var iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var wrap = document.getElementById('pwaInstall'), btn = document.getElementById('pwaInstallBtn'), hint = document.getElementById('pwaIosHint');
+  var deferred = null;
+  window.__pwa = { standalone: standalone, mobile: mobile, iOS: iOS, shown: false, deferred: false };
+  function show(){ if (mobile && !standalone) { wrap.hidden = false; window.__pwa.shown = true; } }
+  function hide(){ wrap.hidden = true; window.__pwa.shown = false; }
+  addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; window.__pwa.deferred = true; show(); });
+  addEventListener('appinstalled', function(){ window.__pwa.installed = true; hide(); });
+  show();
+  btn.addEventListener('click', function(){
+    if (deferred) {
+      var d = deferred; deferred = null; window.__pwa.deferred = false;
+      d.prompt();
+      Promise.resolve(d.userChoice).then(function(r){ if (r && r.outcome === 'accepted') hide(); }).catch(function(){});
+      return;
+    }
+    if (iOS) { hint.textContent = 'من زر المشاركة ↑ في سفاري اختار «إضافة إلى الشاشة الرئيسية»'; }
+    else { hint.textContent = 'من قائمة المتصفح ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»'; }
+    hint.hidden = !hint.hidden;
+  });
+  if ('serviceWorker' in navigator) {
+    addEventListener('load', function(){
+      navigator.serviceWorker.register('./sw.js').then(function(reg){
+        window.__pwa.sw = reg;
+        if (standalone && navigator.onLine && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage({ type: 'warm-reading' });
+        }
+      }).catch(function(e){ window.__pwa.swErr = String(e); });
+    });
+  }
+})();
+</script>
 <footer class="hk-origin-bar" dir="rtl" aria-label="عن حمدي خالد">
   <div class="hk-origin-copy">من عالم الروائي حمدي خالد — وادي السراج: سيرة الدم والنور</div>
   <nav class="hk-origin-links" aria-label="روابط حمدي خالد">

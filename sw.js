@@ -1,0 +1,145 @@
+/* مكتبة السراج — service worker
+   يخلي الموقع يفتح من غير نت بعد أول زيارة، ويخزّن صفحة القراءة (كل الفصول) والصور.
+   لو غيّرت أي ملف في الموقع، غيّر رقم VERSION عشان الكاش يتجدد. */
+const VERSION = 'v1';
+const CACHE = 'siraj-lib-' + VERSION;
+const OLD_PREFIX = 'siraj-lib-';
+
+const SCOPE = new URL(self.registration.scope).pathname; // /siraj-web/
+const SHELL = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png'
+];
+const READ_PAGE = './reading/index.html';
+
+/* ---------- install ---------- */
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await Promise.all(SHELL.map((url) =>
+      cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
+    ));
+    await self.skipWaiting();
+  })());
+});
+
+/* ---------- activate ---------- */
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k.startsWith(OLD_PREFIX) && k !== CACHE)
+      .map((k) => caches.delete(k)));
+    await self.clients.claim();
+    await trim();
+  })());
+});
+
+/* ---------- messages ---------- */
+self.addEventListener('message', (event) => {
+  const data = event.data || {};
+  if (data.type === 'warm-reading') {
+    event.waitUntil(warmReading());
+  }
+  if (data.type === 'version') {
+    const port = event.ports && event.ports[0];
+    if (port) port.postMessage({ version: VERSION, cache: CACHE });
+  }
+});
+
+/* ---------- helpers ---------- */
+function under(path, sub) {
+  return path.startsWith(SCOPE + sub);
+}
+
+function cacheable(url) {
+  const p = url.pathname;
+  if (!p.startsWith(SCOPE)) return false;
+  if (under(p, 'reading/')) return true;
+  if (under(p, 'museum/')) return true;
+  if (p === SCOPE || p === SCOPE + 'index.html') return true;
+  return /\/(manifest\.json|sw\.js|icon-[a-z0-9-]*\.png)$/.test(p);
+}
+
+async function warmReading() {
+  try {
+    const cache = await caches.open(CACHE);
+    const hit = await cache.match(READ_PAGE, { ignoreSearch: true });
+    if (hit) return;
+    const res = await fetch(READ_PAGE, { cache: 'reload' });
+    if (res && res.ok && res.type === 'basic') await cache.put(READ_PAGE, res.clone());
+  } catch (e) { /* offline or aborted: try again on a later visit */ }
+}
+
+async function trim() {
+  try {
+    const cache = await caches.open(CACHE);
+    const keys = await cache.keys();
+    const MAX = 600;
+    if (keys.length <= MAX) return;
+    for (const req of keys.slice(0, keys.length - MAX)) await cache.delete(req);
+  } catch (e) {}
+}
+
+async function networkFirstNav(req) {
+  const cache = await caches.open(CACHE);
+  const path = new URL(req.url).pathname;
+  try {
+    const res = await fetch(req);
+    if (res && res.ok) {
+      const key = path.startsWith(SCOPE + 'reading') ? READ_PAGE : req;
+      cache.put(key, res.clone()).catch(() => {});
+    }
+    return res;
+  } catch (e) {
+    const hit = (await cache.match(req, { ignoreSearch: true })) ||
+                (await cache.match(req.url, { ignoreSearch: true }));
+    if (hit) return hit;
+    if (path.startsWith(SCOPE + 'reading')) {
+      const reading = await cache.match(READ_PAGE, { ignoreSearch: true });
+      if (reading) return reading;
+    }
+    const shell = (await cache.match('./index.html')) || (await cache.match('./'));
+    if (shell) return shell;
+    return new Response(
+      '<!doctype html><meta charset="utf-8"><title>مكتبة السراج</title>' +
+      '<body style="background:#0d0904;color:#e7c97a;font-family:system-ui;direction:rtl;padding:28px">' +
+      '<h1>مكتبة السراج</h1><p>الصفحة مش متخزنة على جهازك لسه. افتحها مرة واحدة والنت شغال وهتشتغل بعدها من غيره.</p></body>',
+      { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+    );
+  }
+}
+
+async function staleWhileRevalidate(req) {
+  const cache = await caches.open(CACHE);
+  const hit = await cache.match(req, { ignoreSearch: true });
+  const network = fetch(req).then((res) => {
+    if (res && res.ok && res.type === 'basic') {
+      cache.put(req, res.clone()).catch(() => {});
+      trim();
+    }
+    return res;
+  }).catch(() => null);
+  if (hit) { network; return hit; }
+  const res = await network;
+  return res || new Response('', { status: 504, statusText: 'Offline' });
+}
+
+/* ---------- fetch ---------- */
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // الصوت والخطوط الخارجية تفضل على الشبكة
+
+  if (req.mode === 'navigate') {
+    event.respondWith(networkFirstNav(req));
+    return;
+  }
+  if (cacheable(url)) {
+    event.respondWith(staleWhileRevalidate(req));
+  }
+});
