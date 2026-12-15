@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>مكتبة السراج</title>
+<meta name="theme-color" content="#0a0908">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{
+    --bg:#0a0908; --bg2:#12100c; --fg:#f2e8d5; --hint:#a2988a;
+    --accent:#d8b25c; --accent-fg:#0a0908; --line:rgba(216,178,92,.22);
+    --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+    --vh:100dvh;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    background:var(--bg);color:var(--fg);
+    font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+    -webkit-text-size-adjust:100%;overscroll-behavior-y:contain;
+  }
+  #app{height:var(--vh);display:flex;flex-direction:column;overflow:hidden}
+  header{
+    flex:0 0 auto;padding:calc(var(--safe-t) + 10px) 16px 10px;
+    display:flex;align-items:center;gap:10px;
+    border-bottom:1px solid var(--line);background:var(--bg2);
+  }
+  header h1{font-size:17px;margin:0;font-weight:700;color:var(--accent);flex:1;min-width:0;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header .sub{font-size:11.5px;color:var(--hint);font-weight:400;margin-top:2px}
+  .back{
+    border:1px solid var(--line);background:transparent;color:var(--fg);
+    border-radius:10px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer
+  }
+  main{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(var(--safe-b) + 22px)}
+  .card{display:flex;gap:12px;align-items:flex-start;padding:11px;border:1px solid var(--line);
+    border-radius:14px;background:var(--bg2);margin-bottom:10px;cursor:pointer;text-align:right}
+  .card img{width:62px;height:93px;border-radius:8px;object-fit:cover;background:#1a1610;flex:0 0 auto}
+  .card .t{font-size:15.5px;font-weight:700;margin:2px 0 3px}
+  .card .s{font-size:12px;color:var(--hint);line-height:1.6}
+  .card .n{font-size:11.5px;color:var(--accent);margin-top:6px}
+  .resume{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;
+    border:1px solid var(--accent);background:linear-gradient(180deg,rgba(216,178,92,.14),transparent);
+    margin-bottom:14px;cursor:pointer}
+  .resume b{display:block;font-size:14px}
+  .resume span{font-size:12px;color:var(--hint)}
+  ol.chapters{list-style:none;margin:0;padding:0}
+  ol.chapters li{border-bottom:1px solid var(--line)}
+  ol.chapters button{
+    width:100%;display:flex;gap:10px;align-items:center;padding:13px 4px;background:none;border:0;
+    color:var(--fg);font:inherit;font-size:14.5px;text-align:right;cursor:pointer
+  }
+  ol.chapters em{font-style:normal;color:var(--accent);font-size:12px;min-width:22px}
+  .reader{font-size:17px;line-height:2.05}
+  .reader p{margin:0 0 1.1em}
+  .reader h2{font-size:18px;color:var(--accent);margin:2px 0 14px;text-align:center}
+  .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;
+    padding:9px 14px calc(var(--safe-b) + 9px);border-top:1px solid var(--line);background:var(--bg2);flex:0 0 auto}
+  .bar button{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:10px;
+    padding:9px 13px;font:inherit;font-size:13px;cursor:pointer;min-width:44px}
+  .bar[hidden]{display:none}
+  .bar button[disabled]{opacity:.35}
+  .bar .mid{font-size:12px;color:var(--hint)}
+  .loading{padding:40px 0;text-align:center;color:var(--hint);font-size:13px}
+  .orn{color:var(--accent);text-align:center;font-size:12px;letter-spacing:6px;margin:6px 0 14px;opacity:.7}
+  @media (prefers-reduced-motion:no-preference){ .card:active,.resume:active{transform:scale(.995)} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="back" id="backBtn" hidden>→</button>
+    <div style="flex:1;min-width:0">
+      <h1 id="title">مكتبة السراج</h1>
+      <div class="sub" id="subtitle">روايات حمدي خالد</div>
+    </div>
+  </header>
+  <main id="main"><div class="loading">لحظة…</div></main>
+  <div class="bar" id="bar" hidden>
+    <button id="prevBtn">→ السابق</button>
+    <span class="mid" id="pos">—</span>
+    <button id="nextBtn">التالي ←</button>
+  </div>
+</div>
+
+<script src="./telegram-web-app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var tg = (window.Telegram && window.Telegram.WebApp) || null;
+  var inTg = !!(tg && tg.initData !== undefined && tg.platform && tg.platform !== 'unknown');
+  var root = document.documentElement;
+
+  /* ---------- تليجرام: جاهزية وتوسيع ---------- */
+  if (tg) {
+    try { tg.ready(); } catch (e) {}
+    try { tg.expand(); } catch (e) {}
+  }
+
+  /* ---------- الألوان: من تليجرام، وإلا أسود ودهبي ---------- */
+  function hexA(hex, a) {
+    if (!hex || hex[0] !== '#') return 'rgba(216,178,92,' + a + ')';
+    var h = hex.slice(1);
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  function applyTheme() {
+    var p = (tg && tg.themeParams) || {};
+    if (!p.bg_color) return;                      // مش جوّه تليجرام: نسيب الأسود والدهبي
+    root.style.setProperty('--bg', p.bg_color);
+    root.style.setProperty('--bg2', p.secondary_bg_color || p.bg_color);
+    root.style.setProperty('--fg', p.text_color || '#f2e8d5');
+    root.style.setProperty('--hint', p.hint_color || '#a2988a');
+    root.style.setProperty('--accent', p.button_color || p.link_color || '#d8b25c');
+    root.style.setProperty('--accent-fg', p.button_text_color || '#0a0908');
+    root.style.setProperty('--line', hexA(p.hint_color || '#d8b25c', .28));
+    try { tg.setHeaderColor(p.bg_color); } catch (e) {}
+    try { tg.setBackgroundColor(p.bg_color); } catch (e) {}
+  }
+  applyTheme();
+  if (tg && tg.onEvent) {
+    try { tg.onEvent('themeChanged', applyTheme); } catch (e) {}
+  }
+
+  /* ---------- ارتفاع مضبوط على الموبايل ---------- */
+  function setVh() {
+    var h = (tg && tg.viewportStableHeight) || window.innerHeight;
+    root.style.setProperty('--vh', h + 'px');
+    if (tg && tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) {
+      root.style.setProperty('--safe-t', (tg.safeAreaInset ? tg.safeAreaInset.top : 0) + tg.contentSafeAreaInset.top + 'px');
+    }
+  }
+  setVh();
+  window.addEventListener('resize', setVh);
+  window.addEventListener('orientationchange', function () { setTimeout(setVh, 120); });
+  if (tg && tg.onEvent) { try { tg.onEvent('viewportChanged', setVh); } catch (e) {} }
+
+  /* ---------- الحالة ---------- */
+  var KEY = 'tg-siraj-v1';
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  var state = load();
+  var index = null, novel = null, view = 'home', ci = 0;
+  var cache = {};
+
+  var $title = document.getElementById('title'), $sub = document.getElementById('subtitle'),
+      $main = document.getElementById('main'), $back = document.getElementById('backBtn'),
+      $bar = document.getElementById('bar'), $prev = document.getElementById('prevBtn'),
+      $next = document.getElementById('nextBtn'), $pos = document.getElementById('pos');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function setBack() {
+    var show = view !== 'home';
+    $back.hidden = !show;
+    if (tg && tg.BackButton) { try { show ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) {} }
+    if (tg) {
+      try {
+        if (view === 'reader') tg.enableClosingConfirmation();
+        else tg.disableClosingConfirmation();
+      } catch (e) {}
+    }
+  }
+
+  /* ---------- الرئيسية ---------- */
+  function renderHome() {
+    view = 'home';
+    $title.textContent = 'مكتبة السراج';
+    $sub.textContent = 'روايات حمدي خالد';
+    $bar.hidden = true;
+    setBack();
+    var html = '<div class="orn">✦ ❖ ✦</div>';
+    var last = state.last;
+    if (last && last.id && last.ch != null) {
+      html += '<div class="resume" id="resume"><div style="flex:1">' +
+        '<b>كمّل القراءة: ' + esc(last.title || '') + '</b>' +
+        '<span>' + esc(last.chapter || '') + '</span></div><span style="color:var(--accent)">←</span></div>';
+    }
+    html += index.map(function (n) {
+      return '<div class="card" data-id="' + n.id + '">' +
+        '<img loading="lazy" src="' + esc(n.cover) + '" alt="">' +
+        '<div><div class="t">' + esc(n.title) + '</div>' +
+        '<div class="s">' + esc(n.sub) + '</div>' +
+        '<div class="n">' + ar(n.chapters.length) + ' فصلًا</div></div></div>';
+    }).join('');
+    $main.innerHTML = html;
+    $main.scrollTop = 0;
+    var r = document.getElementById('resume');
+    if (r) r.addEventListener('click', function () { openNovel(last.id, last.ch); });
+    [].forEach.call($main.querySelectorAll('.card'), function (c) {
+      c.addEventListener('click', function () { openNovel(+c.getAttribute('data-id'), 0); });
+    });
+  }
+
+  /* ---------- قائمة الفصول ---------- */
+  function renderNovel(n) {
+    view = 'novel';
+    $title.textContent = n.title;
+    $sub.textContent = n.sub || '';
+    $bar.hidden = true;
+    setBack();
+    var html = '<div class="orn">✦</div><ol class="chapters">';
+    n.chapters.forEach(function (c, i) {
+      html += '<li><button data-i="' + i + '"><em>' + ar(i + 1) + '</em><span>' + esc(c.t) + '</span></button></li>';
+    });
+    html += '</ol>';
+    $main.innerHTML = html;
+    $main.scrollTop = 0;
+    [].forEach.call($main.querySelectorAll('ol.chapters button'), function (b) {
+      b.addEventListener('click', function () { openChapter(+b.getAttribute('data-i')); });
+    });
+  }
+
+  /* ---------- القراءة ---------- */
+  function renderChapter() {
+    view = 'reader';
+    var ch = novel.chapters[ci];
+    $title.textContent = novel.title;
+    $sub.textContent = ch.t;
+    $bar.hidden = false;
+    setBack();
+    var parts = String(ch.x || '').split(/\n{2,}/);
+    var body = parts.map(function (p) {
+      return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>';
+    }).join('');
+    $main.innerHTML = '<div class="reader">' + body + '</div>';
+    $prev.disabled = ci <= 0;
+    $next.disabled = ci >= novel.chapters.length - 1;
+    $pos.textContent = ar(ci + 1) + ' / ' + ar(novel.chapters.length);
+    var k = 'y-' + novel.id + '-' + ci;
+    var y = state[k] || 0;
+    $main.scrollTop = y;
+    state.last = { id: novel.id, ch: ci, title: novel.title, chapter: ch.t };
+    save(state);
+  }
+
+  $main.addEventListener('scroll', function () {
+    if (view !== 'reader' || !novel) return;
+    clearTimeout($main._t);
+    $main._t = setTimeout(function () {
+      state['y-' + novel.id + '-' + ci] = $main.scrollTop;
+      save(state);
+    }, 400);
+  });
+
+  function openNovel(id, startCh) {
+    $main.innerHTML = '<div class="loading">لحظة…</div>';
+    var k = String(id);
+    var go = function (n) {
+      novel = n;
+      if (startCh && startCh > 0 && startCh < n.chapters.length) {
+        renderNovel(n);
+        ci = startCh;
+        renderChapter();
+      } else {
+        renderNovel(n);
+      }
+    };
+    if (cache[k]) return go(cache[k]);
+    fetch('data/n/' + pad(id) + '.json').then(function (r) { return r.json(); })
+      .then(function (n) { cache[k] = n; go(n); })
+      .catch(function () { $main.innerHTML = '<div class="loading">مش قادر أجيب الفصل. جرّب تاني والنت شغال.</div>'; });
+  }
+
+  function openChapter(i) {
+    if (!novel) return;
+    ci = i;
+    renderChapter();
+    $main.scrollTop = 0;
+    state['y-' + novel.id + '-' + ci] = 0;
+    save(state);
+  }
+
+  function back() {
+    if (view === 'reader') { renderNovel(novel); return; }
+    if (view === 'novel') { renderHome(); return; }
+  }
+  $back.addEventListener('click', back);
+  $prev.addEventListener('click', function () { if (ci > 0) openChapter(ci - 1); });
+  $next.addEventListener('click', function () { if (novel && ci < novel.chapters.length - 1) openChapter(ci + 1); });
+
+  if (tg && tg.BackButton) { try { tg.BackButton.onClick(back); } catch (e) {} }
+
+  /* ---------- تشغيل ---------- */
+  fetch('data/index.json').then(function (r) { return r.json(); }).then(function (list) {
+    index = list;
+    renderHome();
+  }).catch(function () {
+    $main.innerHTML = '<div class="loading">مش قادر أجيب المكتبة. افتحها مرة والنت شغال.</div>';
+  });
+
+  /* ---------- service worker ---------- */
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
