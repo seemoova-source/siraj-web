@@ -4820,5 +4820,155 @@ window.__portraitsDone=0;
  setTimeout(run,800);
 })();
 </script>
+
+<script id="siraj-resume-script">
+/* استكمال القراءة: يحفظ آخر رواية وفصل وموضع التمرير، ويرجّعك له أول ما تفتح. لا يلمس نص أي رواية. */
+(function(){
+  var KEY='siraj-pwa-resume-v1';
+  var restoring=false, cur=null;
+  try{ cur=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ cur=null; }
+  function save(o){ try{ localStorage.setItem(KEY, JSON.stringify(o)); cur=o; }catch(e){} }
+  function readerNode(){ return document.querySelector('.ov-rn'); }
+  function scroller(){
+    var list=document.querySelectorAll('div.ov'), best=null;
+    for(var i=0;i<list.length;i++){ var e=list[i]; if(e.scrollHeight>e.clientHeight+80){ best=e; } }
+    return best;
+  }
+  function scrollTopNow(){ var sc=scroller(); return sc?sc.scrollTop:window.scrollY||0; }
+  function scrollMax(){ var sc=scroller(); return sc?Math.max(1,sc.scrollHeight-sc.clientHeight):Math.max(1,(document.documentElement.scrollHeight-window.innerHeight)); }
+  function persist(){
+    if(restoring) return;
+    var rn=readerNode(); if(!rn) return;
+    var txt=(rn.textContent||'').trim(); var parts=txt.split('·');
+    if(parts.length<2) return;
+    var novel=parts[0].trim(), chap=parts[1].trim();
+    var idx=(cur && cur.novel===novel && cur.chap===chap && typeof cur.idx==='number') ? cur.idx : (cur&&cur.novel===novel?cur.idx:null);
+    var top=scrollTopNow(), max=scrollMax();
+    save({novel:novel, chap:chap, idx:idx, top:Math.round(top), ratio:+(top/max).toFixed(4), ts:Date.now()});
+  }
+  var t=null;
+  function schedule(){ if(t) return; t=setTimeout(function(){ t=null; persist(); }, 400); }
+  document.addEventListener('scroll', function(e){
+    var sc=scroller(); if(sc && (e.target===sc || e.target===document)) schedule();
+  }, true);
+  document.addEventListener('click', function(e){
+    var li=e.target && e.target.closest ? e.target.closest('ol.ov-list li') : null;
+    if(!li) return;
+    var items=[].slice.call(li.parentNode.children);
+    var idx=items.indexOf(li);
+    var label=(li.textContent||'').replace(/^\s*\d+\s*/,'').trim();
+    var h=document.querySelector('h2.ov-h2');
+    var novel=h?h.textContent.trim():((cur&&cur.novel)||'');
+    save({novel:novel, chap:label, idx:idx, top:0, ratio:0, ts:Date.now()});
+  }, true);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden') persist(); });
+  window.addEventListener('pagehide', persist);
+  setInterval(function(){ if(readerNode()) persist(); }, 2500);
+
+  function waitFor(sel, ms){
+    return new Promise(function(res,rej){
+      var t0=Date.now();
+      (function tick(){
+        var el=document.querySelector(sel);
+        if(el) return res(el);
+        if(Date.now()-t0>ms) return rej(new Error('timeout '+sel));
+        setTimeout(tick,120);
+      })();
+    });
+  }
+  function applyScroll(s){
+    var sc=scroller();
+    if(sc && sc.scrollHeight<=sc.clientHeight+80){ setTimeout(function(){ applyScroll(s); },250); return; }
+    if(sc){
+      var max=Math.max(1, sc.scrollHeight-sc.clientHeight);
+      sc.scrollTop = (s.top>0 && Math.abs(max-scrollMax())<50) ? s.top : Math.round((s.ratio||0)*max);
+    } else {
+      window.scrollTo(0, s.top||0);
+    }
+  }
+  function holdScroll(target){
+    var until=Date.now()+9000, stopFlag=false;
+    function stop(){ stopFlag=true; restoring=false; }
+    document.addEventListener('pointerdown', stop, {once:true, capture:true});
+    document.addEventListener('touchstart', stop, {once:true, capture:true});
+    document.addEventListener('keydown', stop, {once:true, capture:true});
+    window.__resume={calls:0,found:0,want:null,top:null};
+    (function loop(){
+      if(stopFlag) return;
+      if(Date.now()>until){ restoring=false; return; }
+      window.__resume.calls++;
+      var sc=scroller();
+      if(sc){ window.__resume.found++; window.__resume.want=(target.top>0)?target.top:null; window.__resume.top=sc.scrollTop; }
+      if(sc && sc.scrollHeight>sc.clientHeight+80){
+        var max=Math.max(1, sc.scrollHeight-sc.clientHeight);
+        var want = (target.top>0) ? Math.min(target.top, max) : Math.round((target.ratio||0)*max);
+        if(Math.abs(sc.scrollTop-want)>30) sc.scrollTop=want;
+      }
+      setTimeout(loop,200);
+    })();
+  }
+  function restore(){
+    if(!cur || !cur.novel) return;
+    var target={top:cur.top, ratio:cur.ratio, idx:cur.idx, chap:cur.chap, novel:cur.novel};
+    if(Date.now()-(cur.ts||0) > 1000*60*60*24*45) return;
+    if(readerNode()){ holdScroll(target); return; }
+    var book=null, all=document.querySelectorAll('button.hk-book');
+    for(var i=0;i<all.length;i++){ if((all[i].getAttribute('aria-label')||'').trim()===target.novel){ book=all[i]; break; } }
+    if(!book) return;
+    restoring=true;
+    try{ book.click(); }catch(e){ restoring=false; return; }
+    waitFor('h2.ov-h2', 9000).then(function(){
+      var start=null, els=document.querySelectorAll('button,[role=button],a,div,span');
+      for(var i=0;i<els.length;i++){ var e=els[i]; if(e.offsetParent && (e.textContent||'').trim()==='ابدأ القراءة'){ start=e; } }
+      if(!start) throw new Error('no start');
+      var target=start.closest('button,[role=button]')||start;
+      target.click();
+      return waitFor('ol.ov-list li button', 9000);
+    }).then(function(){
+      var items=document.querySelectorAll('ol.ov-list li button');
+      var btn=null;
+      if(typeof target.idx==='number' && items[target.idx]) btn=items[target.idx];
+      if(!btn){ for(var i=0;i<items.length;i++){ if((items[i].textContent||'').indexOf(target.chap)>=0){ btn=items[i]; break; } } }
+      if(!btn) throw new Error('no chapter');
+      btn.click();
+      return waitFor('.ov-rn', 9000);
+    }).then(function(){
+      holdScroll(target);
+    }).catch(function(){ restoring=false; });
+  }
+  function watchRestore(){
+    if(!cur || !cur.novel) return;
+    var target={top:cur.top||0, ratio:cur.ratio||0};
+    var t0=Date.now(), done=false; restoring=true;
+    function stop(){ done=true; restoring=false; }
+    ['pointerdown','touchstart','keydown','wheel'].forEach(function(ev){ document.addEventListener(ev, stop, {capture:true, passive:true}); });
+    window.__resume={calls:0,found:0,applied:0};
+    (function loop(){
+      if(done) return;
+      if(Date.now()-t0>15000){ restoring=false; return; }
+      window.__resume.calls++;
+      var rn=readerNode(), sc=scroller();
+      if(rn && sc && sc.scrollHeight>sc.clientHeight+80){
+        window.__resume.found++;
+        var max=sc.scrollHeight-sc.clientHeight;
+        var want = target.top>0 ? Math.min(target.top,max) : Math.round(target.ratio*max);
+        if(Math.abs(sc.scrollTop-want)>30){ sc.scrollTop=want; window.__resume.applied++; }
+      }
+      setTimeout(loop,200);
+    })();
+  }
+  function boot(){
+    var tries=0;
+    if(cur && cur.novel) watchRestore();
+    (function tick(){
+      if(document.querySelector('button.hk-book')){ restore(); return; }
+      if(++tries>80) return;
+      setTimeout(tick,120);
+    })();
+  }
+  if(document.readyState==='complete' || document.readyState==='interactive') setTimeout(boot,300);
+  else document.addEventListener('DOMContentLoaded', function(){ setTimeout(boot,300); });
+})();
+</script>
 </body>
 </html>
