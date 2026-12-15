@@ -87,6 +87,18 @@
     padding-inline-start:10px;margin:0 2px 14px}
   .apps{text-align:center;padding:16px 0 4px}
   .apps a{font-size:12px;color:var(--hint);text-decoration:none;border-bottom:1px dotted var(--line);padding-bottom:1px}
+  /* شاشات اللابتوب: حاوية متوسّطة بعرض ٩٦٠px، والكروت عمودين عشان الغلاف يفضل جنب عنوانه ومايبقاش فيه فراغ */
+  @media (min-width:820px){
+    header{padding-left:max(16px,calc((100% - 960px) / 2));padding-right:max(16px,calc((100% - 960px) / 2))}
+    main{
+      display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;
+      padding-left:max(18px,calc((100% - 960px) / 2));padding-right:max(18px,calc((100% - 960px) / 2));
+    }
+    main > .tabs, main > .orn, main > .resume, main > .apps, main > .loading, main > .reader{grid-column:1 / -1}
+    .card{margin-bottom:0}
+    .reader{max-width:760px;margin:0 auto;width:100%}
+    .bar{padding-left:max(14px,calc((100% - 960px) / 2));padding-right:max(14px,calc((100% - 960px) / 2))}
+  }
   @media (prefers-reduced-motion:no-preference){ .card:active,.resume:active{transform:scale(.995)} }
 </style>
 </head>
