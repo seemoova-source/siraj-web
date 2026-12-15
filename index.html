@@ -9,13 +9,14 @@
 <meta property="og:site_name" content="مكتبة السراج">
 <meta property="og:title" content="مكتبة السراج — روايات حمدي خالد">
 <meta property="og:description" content="روايات حمدي خالد كاملة في مكان واحد: وادي السراج، الورقة السوداء، قلم وألم… اقرأ من غير نت، وبالوضع الليلي، ومن غير ما تفقد مكانك.">
-<meta property="og:image" content="https://seemoova-source.github.io/siraj-web/tg/og-cover.jpg">
+<meta property="og:image" content="https://seemoova-source.github.io/siraj-web/og-cover.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="غلاف رواية وادي السراج — مكتبة السراج">
 <meta property="og:locale" content="ar_EG">
-<meta property="og:url" content="https://seemoova-source.github.io/siraj-web/tg/">
+<meta property="og:url" content="https://seemoova-source.github.io/siraj-web/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://seemoova-source.github.io/siraj-web/og-cover.jpg">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
   :root{
@@ -84,6 +85,8 @@
   ol.chapters li.af button span{color:var(--accent);font-weight:700}
   .quote{font-size:12.5px;line-height:1.95;color:var(--hint);border-inline-start:2px solid var(--line);
     padding-inline-start:10px;margin:0 2px 14px}
+  .apps{text-align:center;padding:16px 0 4px}
+  .apps a{font-size:12px;color:var(--hint);text-decoration:none;border-bottom:1px dotted var(--line);padding-bottom:1px}
   @media (prefers-reduced-motion:no-preference){ .card:active,.resume:active{transform:scale(.995)} }
 </style>
 </head>
@@ -229,6 +232,7 @@
     } else {
       html += sindex.map(function (x) { return cardHTML(x, 'short'); }).join('');
     }
+    html += '<div class="apps"><a href="https://seemoova-source.github.io/hamdy-apps/">باقي تطبيقاتي ←</a></div>';
     $main.innerHTML = html;
     $main.scrollTop = 0;
     var r = document.getElementById('resume');
