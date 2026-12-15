@@ -75,6 +75,15 @@
   .bar .mid{font-size:12px;color:var(--hint)}
   .loading{padding:40px 0;text-align:center;color:var(--hint);font-size:13px}
   .orn{color:var(--accent);text-align:center;font-size:12px;letter-spacing:6px;margin:6px 0 14px;opacity:.7}
+  .tabs{display:flex;gap:8px;margin:2px 0 12px}
+  .tab{flex:1;padding:9px 6px;border-radius:11px;border:1px solid var(--line);background:transparent;
+    color:var(--hint);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .tab b{font-size:12px;font-weight:700;margin-inline-start:5px;opacity:.85}
+  .tab.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+  ol.chapters li.af button em{font-size:11px}
+  ol.chapters li.af button span{color:var(--accent);font-weight:700}
+  .quote{font-size:12.5px;line-height:1.95;color:var(--hint);border-inline-start:2px solid var(--line);
+    padding-inline-start:10px;margin:0 2px 14px}
   @media (prefers-reduced-motion:no-preference){ .card:active,.resume:active{transform:scale(.995)} }
 </style>
 </head>
@@ -153,7 +162,7 @@
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
   function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   var state = load();
-  var index = null, novel = null, view = 'home', ci = 0;
+  var index = null, sindex = null, smeta = null, novel = null, view = 'home', ci = 0;
   var cache = {};
 
   var $title = document.getElementById('title'), $sub = document.getElementById('subtitle'),
@@ -182,33 +191,66 @@
   }
 
   /* ---------- الرئيسية ---------- */
+  function cardHTML(x, kind) {
+    var n = (x.chapters && x.chapters.length) || x.n || 0;
+    var extra = x.extra ? ' · ' + ar(x.extra) + ' إضافي' : '';
+    return '<div class="card" data-kind="' + kind + '" data-id="' + esc(x.id) + '">' +
+      '<img loading="lazy" src="' + esc(x.cover) + '" alt="">' +
+      '<div><div class="t">' + esc(x.title) + '</div>' +
+      '<div class="s">' + esc(x.sub) + '</div>' +
+      '<div class="n">' + ar(n) + ' فصلًا' + extra + '</div></div></div>';
+  }
+
   function renderHome() {
     view = 'home';
+    var tab = state.tab === 'short' ? 'short' : 'long';
     $title.textContent = 'مكتبة السراج';
-    $sub.textContent = 'روايات حمدي خالد';
+    $sub.textContent = tab === 'short' ? 'قصص قصيرة' : 'روايات حمدي خالد';
     $bar.hidden = true;
     setBack();
-    var html = '<div class="orn">✦ ❖ ✦</div>';
+    var longN = index ? index.length : 0;
+    var shortN = smeta ? smeta.stories : (sindex ? sindex.length : 0);
+    var html = '<div class="tabs">' +
+      '<button class="tab' + (tab === 'long' ? ' on' : '') + '" data-tab="long">الروايات الطويلة <b>' + ar(longN) + '</b></button>' +
+      '<button class="tab' + (tab === 'short' ? ' on' : '') + '" data-tab="short">القصص القصيرة <b>' + ar(shortN) + '</b></button>' +
+      '</div>';
     var last = state.last;
     if (last && last.id && last.ch != null) {
       html += '<div class="resume" id="resume"><div style="flex:1">' +
         '<b>كمّل القراءة: ' + esc(last.title || '') + '</b>' +
         '<span>' + esc(last.chapter || '') + '</span></div><span style="color:var(--accent)">←</span></div>';
     }
-    html += index.map(function (n) {
-      return '<div class="card" data-id="' + n.id + '">' +
-        '<img loading="lazy" src="' + esc(n.cover) + '" alt="">' +
-        '<div><div class="t">' + esc(n.title) + '</div>' +
-        '<div class="s">' + esc(n.sub) + '</div>' +
-        '<div class="n">' + ar(n.chapters.length) + ' فصلًا</div></div></div>';
-    }).join('');
+    html += '<div class="orn">✦ ❖ ✦</div>';
+    if (tab === 'long') {
+      html += (index || []).map(function (n) { return cardHTML(n, 'long'); }).join('');
+    } else if (!sindex) {
+      html += '<div class="loading">بجيب القصص…</div>';
+    } else {
+      html += sindex.map(function (x) { return cardHTML(x, 'short'); }).join('');
+    }
     $main.innerHTML = html;
     $main.scrollTop = 0;
     var r = document.getElementById('resume');
-    if (r) r.addEventListener('click', function () { openNovel(last.id, last.ch); });
-    [].forEach.call($main.querySelectorAll('.card'), function (c) {
-      c.addEventListener('click', function () { openNovel(+c.getAttribute('data-id'), 0); });
+    if (r) r.addEventListener('click', function () { openItem(last.kind || 'long', last.id, last.ch); });
+    [].forEach.call($main.querySelectorAll('.tab'), function (b) {
+      b.addEventListener('click', function () {
+        var t = b.getAttribute('data-tab');
+        if (t === tab) return;
+        state.tab = t; save(state);
+        if (t === 'short' && !sindex) loadShort(); else renderHome();
+      });
     });
+    [].forEach.call($main.querySelectorAll('.card'), function (c) {
+      c.addEventListener('click', function () {
+        openItem(c.getAttribute('data-kind'), c.getAttribute('data-id'), 0);
+      });
+    });
+  }
+
+  function loadShort() {
+    fetch('data/short/index.json').then(function (r) { return r.json(); })
+      .then(function (list) { sindex = list; renderHome(); })
+      .catch(function () { $main.innerHTML = '<div class="loading">مش قادر أجيب القصص. جرّب تاني والنت شغال.</div>'; });
   }
 
   /* ---------- قائمة الفصول ---------- */
@@ -218,9 +260,15 @@
     $sub.textContent = n.sub || '';
     $bar.hidden = true;
     setBack();
-    var html = '<div class="orn">✦</div><ol class="chapters">';
+    var html = '<div class="orn">✦</div>';
+    if (n.quote) html += '<div class="quote">' + esc(n.quote) + '</div>';
+    if (n.dedication && n.dedication.length) html += '<div class="quote">' + esc(n.dedication.join(' ')) + '</div>';
+    html += '<ol class="chapters">';
     n.chapters.forEach(function (c, i) {
       html += '<li><button data-i="' + i + '"><em>' + ar(i + 1) + '</em><span>' + esc(c.t) + '</span></button></li>';
+    });
+    (n.after || []).forEach(function (c, j) {
+      html += '<li class="af"><button data-i="' + (n.chapters.length + j) + '"><em>✦</em><span>' + esc(c.t) + '</span></button></li>';
     });
     html += '</ol>';
     $main.innerHTML = html;
@@ -233,7 +281,7 @@
   /* ---------- القراءة ---------- */
   function renderChapter() {
     view = 'reader';
-    var ch = novel.chapters[ci];
+    var ch = novel.list[ci];
     $title.textContent = novel.title;
     $sub.textContent = ch.t;
     $bar.hidden = false;
@@ -244,12 +292,12 @@
     }).join('');
     $main.innerHTML = '<div class="reader">' + body + '</div>';
     $prev.disabled = ci <= 0;
-    $next.disabled = ci >= novel.chapters.length - 1;
-    $pos.textContent = ar(ci + 1) + ' / ' + ar(novel.chapters.length);
+    $next.disabled = ci >= novel.list.length - 1;
+    $pos.textContent = ar(ci + 1) + ' / ' + ar(novel.list.length);
     var k = 'y-' + novel.id + '-' + ci;
     var y = state[k] || 0;
     $main.scrollTop = y;
-    state.last = { id: novel.id, ch: ci, title: novel.title, chapter: ch.t };
+    state.last = { kind: novel.kind || 'long', id: novel.id, ch: ci, title: novel.title, chapter: ch.t };
     save(state);
   }
 
@@ -262,12 +310,15 @@
     }, 400);
   });
 
-  function openNovel(id, startCh) {
+  function openItem(kind, id, startCh) {
     $main.innerHTML = '<div class="loading">لحظة…</div>';
-    var k = String(id);
+    var k = kind + ':' + id;
+    var url = kind === 'short' ? 'data/short/' + id + '.json' : 'data/n/' + pad(id) + '.json';
     var go = function (n) {
+      n.kind = kind;
+      n.list = n.chapters.concat(n.after || []);
       novel = n;
-      if (startCh && startCh > 0 && startCh < n.chapters.length) {
+      if (startCh && startCh > 0 && startCh < n.list.length) {
         renderNovel(n);
         ci = startCh;
         renderChapter();
@@ -276,7 +327,7 @@
       }
     };
     if (cache[k]) return go(cache[k]);
-    fetch('data/n/' + pad(id) + '.json').then(function (r) { return r.json(); })
+    fetch(url).then(function (r) { return r.json(); })
       .then(function (n) { cache[k] = n; go(n); })
       .catch(function () { $main.innerHTML = '<div class="loading">مش قادر أجيب الفصل. جرّب تاني والنت شغال.</div>'; });
   }
@@ -296,13 +347,17 @@
   }
   $back.addEventListener('click', back);
   $prev.addEventListener('click', function () { if (ci > 0) openChapter(ci - 1); });
-  $next.addEventListener('click', function () { if (novel && ci < novel.chapters.length - 1) openChapter(ci + 1); });
+  $next.addEventListener('click', function () { if (novel && ci < novel.list.length - 1) openChapter(ci + 1); });
 
   if (tg && tg.BackButton) { try { tg.BackButton.onClick(back); } catch (e) {} }
 
   /* ---------- تشغيل ---------- */
   fetch('data/index.json').then(function (r) { return r.json(); }).then(function (list) {
     index = list;
+    return fetch('data/short/meta.json').then(function (r) { return r.json(); })
+      .catch(function () { return null; });
+  }).then(function (m) {
+    smeta = m;
     renderHome();
   }).catch(function () {
     $main.innerHTML = '<div class="loading">مش قادر أجيب المكتبة. افتحها مرة والنت شغال.</div>';
