@@ -1,11 +1,11 @@
 {
-  "version": 6,
-  "generated_at": "2026-12-16T13:38:35+02:00",
+  "version": 7,
+  "generated_at": "2026-12-16T13:48:10+02:00",
   "updated_by": "Instinct (سَراب) — الملفات على GitHub، وترقيم الفصول وأسماء المكتبة مطابقة للتطبيق",
   "note": "Chapter audio for the سَراب app. Each url returns the mp3 directly; follow redirects. `chapter` = ترتيب الفصل في مكتبة التطبيق (صفر للأول)، و`library_title` = اسم الفصل في المكتبة لو مختلف عن اسم التسجيل.",
   "novel_count": 9,
-  "chapter_count": 68,
-  "total_duration_sec": 43800.36,
+  "chapter_count": 71,
+  "total_duration_sec": 47777.12,
   "novels": [
     {
       "id": "qalam-wa-alam",
@@ -482,6 +482,45 @@
           "format": "mp3",
           "bitrate_kbps": 112,
           "md5": "108c7db8cba17b92df6776c67d6453f4"
+        },
+        {
+          "chapter": 5,
+          "library_title": "الفصل الخامس: الرجل الذي باع يومه",
+          "chapter_id": "c11-006",
+          "title": "الفصل الخامس: الرجل الذي باع يومه",
+          "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/noah-wal-hudhud-ch05.mp3",
+          "duration_sec": 1289.68,
+          "duration": "21:29",
+          "size_bytes": 18056455,
+          "format": "mp3",
+          "bitrate_kbps": 112,
+          "md5": "652152959d95ef10f96af7c1009f5cc5"
+        },
+        {
+          "chapter": 6,
+          "library_title": "الفصل السادس: بيت أم نوح",
+          "chapter_id": "c11-007",
+          "title": "الفصل السادس: بيت أم نوح",
+          "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/noah-wal-hudhud-ch06.mp3",
+          "duration_sec": 1354.76,
+          "duration": "22:34",
+          "size_bytes": 18967450,
+          "format": "mp3",
+          "bitrate_kbps": 112,
+          "md5": "7cf4b8e34f5961916596eabd60ef1e03"
+        },
+        {
+          "chapter": 7,
+          "library_title": "الفصل السابع: العازف الذي نسي",
+          "chapter_id": "c11-008",
+          "title": "الفصل السابع: العازف الذي نسي",
+          "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/noah-wal-hudhud-ch07.mp3",
+          "duration_sec": 1332.32,
+          "duration": "22:12",
+          "size_bytes": 18653301,
+          "format": "mp3",
+          "bitrate_kbps": 112,
+          "md5": "77fcab0fe52c3aa9ded6b65e8f425fa4"
         }
       ]
     },
