@@ -1,11 +1,11 @@
 {
-  "version": 5,
-  "generated_at": "2026-12-16T13:31:12+02:00",
+  "version": 6,
+  "generated_at": "2026-12-16T13:38:35+02:00",
   "updated_by": "Instinct (سَراب) — الملفات على GitHub، وترقيم الفصول وأسماء المكتبة مطابقة للتطبيق",
   "note": "Chapter audio for the سَراب app. Each url returns the mp3 directly; follow redirects. `chapter` = ترتيب الفصل في مكتبة التطبيق (صفر للأول)، و`library_title` = اسم الفصل في المكتبة لو مختلف عن اسم التسجيل.",
   "novel_count": 9,
-  "chapter_count": 67,
-  "total_duration_sec": 42574.96,
+  "chapter_count": 68,
+  "total_duration_sec": 43800.36,
   "novels": [
     {
       "id": "qalam-wa-alam",
@@ -469,6 +469,19 @@
           "format": "mp3",
           "bitrate_kbps": 128,
           "md5": "3e32ed9e0e604ac3a2c44a0b937f9b33"
+        },
+        {
+          "chapter": 4,
+          "library_title": "الفصل الرابع: سوق الأيام المسروقة",
+          "chapter_id": "c11-005",
+          "title": "الفصل الرابع: سوق الأيام المسروقة",
+          "url": "https://github.com/seemoova-source/siraj-reading/releases/download/sarab-audio/noah-wal-hudhud-ch04.mp3",
+          "duration_sec": 1225.4,
+          "duration": "20:25",
+          "size_bytes": 17156433,
+          "format": "mp3",
+          "bitrate_kbps": 112,
+          "md5": "108c7db8cba17b92df6776c67d6453f4"
         }
       ]
     },
