@@ -135,6 +135,12 @@
   footer a{color:var(--gold);text-decoration:none;border-bottom:1px dotted rgba(216,178,92,.4)}
   footer .hr{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:0 0 12px}
 
+  /* ===== قنوات تيليجرام ===== */
+  a.card{text-decoration:none;color:inherit}
+  .card .h{display:block;font-size:11.5px;color:var(--gold);opacity:.85;margin-top:5px;letter-spacing:.2px}
+  .tile.tg{background:linear-gradient(160deg,#241a08,#0b0906)}
+  .tile.tg svg{width:22px;height:22px;display:block}
+
   /* ===== إطار التطبيق ===== */
   #frameWrap{
     position:fixed;inset:0;z-index:60;background:var(--bg);
@@ -290,6 +296,12 @@
     { n:'رونق الأنمي', d:'أندرويد وويندوز', a:['1.5.1','https://github.com/seemoova-source/rawnaq-anime/releases/download/v1.5.1/RawnaqAnime-v1.5.1.apk'], w:['1.5.1','https://github.com/seemoova-source/rawnaq-anime/releases/download/v1.5.1/RawnaqAnime-Windows-1.5.1.zip'] }
   ];
 
+  var CHANNELS = [
+    { n:'قناة التطبيقات', h:'@hamdiapps', d:'كل نسخة جديدة من برامجك تنزل هنا', u:'https://t.me/hamdiapps' },
+    { n:'قناة القصص القصيرة', h:'@seemoova_short', d:'١٠٥ قصة قصيرة — كل قصة سبعة فصول ونهاية مكتملة', u:'https://t.me/seemoova_short' },
+    { n:'قناة حكاية نوح والهدهد', h:'@seemoova_novels', d:'روايات وحكايات بالعربي — الفصول والحلقات الجديدة', u:'https://t.me/seemoova_novels' }
+  ];
+
   var $main = document.getElementById('main'), $q = document.getElementById('q');
   var filter = 'all', query = '';
 
@@ -321,13 +333,29 @@
       '<span></span></div>';
   }
 
+  var TG_PLANE = '<svg viewBox="0 0 24 24" fill="none" stroke="#d8b25c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 3.5 2.8 10.4l5.6 2.1 2.1 5.6 3-4.4 5.2 3.6z"/><path d="M8.4 12.5 21.5 3.5"/></svg>';
+  function chcard(o) {
+    return '<a class="card" href="' + esc(o.u) + '" data-ext="1">' +
+      '<span class="tile tg">' + TG_PLANE + '</span>' +
+      '<span class="body"><span class="t">' + esc(o.n) + '</span>' +
+      '<span class="s">' + esc(o.d) + '</span>' +
+      '<span class="h">' + esc(o.h) + '</span></span>' +
+      '<span class="go">‹</span></a>';
+  }
+
   function render() {
     var html = '', shown = 0;
 
+    var chs = CHANNELS.filter(function (o) { return match({ n: o.n, d: o.d + ' ' + o.h }); });
     var apps = APPS.filter(function (o) { return match(o); });
     var games = GAMES.filter(function (o) { return match(o); });
     var dls = DL.filter(function (o) { return match(o); });
 
+    if (filter === 'all' && chs.length) {
+      html += '<section class="sect"><h2>قنواتي على تيليجرام <span class="n">' + chs.length + '</span></h2>' +
+        chs.map(chcard).join('') + '</section>';
+      shown += chs.length;
+    }
     if ((filter === 'all' || filter === 'app') && apps.length) {
       html += '<section class="sect"><h2>تطبيقات تفتح على طول <span class="n">' + apps.length + '</span></h2>' +
         apps.map(card).join('') + '</section>';
@@ -398,6 +426,14 @@
       var u = a.getAttribute('href');
       if (tg && tg.openLink) { try { tg.openLink(u); return; } catch (err) {} }
       window.open(u, '_blank');
+      return;
+    }
+    var x = e.target.closest('a[data-ext]');
+    if (x) {
+      e.preventDefault();
+      var xu = x.getAttribute('href');
+      if (tg && tg.openLink) { try { tg.openLink(xu); return; } catch (err) {} }
+      window.open(xu, '_blank');
       return;
     }
     var c = e.target.closest('.card[data-u]');
