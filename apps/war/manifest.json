@@ -1,0 +1,35 @@
+{
+  "name": "حرب الروايات — مشهد المدينة ٢D",
+  "short_name": "حرب الروايات",
+  "description": "لعبة قتال جانبية ٢D في مدينة من عالم روايات حرب الروايات.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "/siraj-war-2d/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "fullscreen"
+  ],
+  "orientation": "portrait",
+  "background_color": "#0d0714",
+  "theme_color": "#0d0714",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

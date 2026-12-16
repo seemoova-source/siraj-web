@@ -1,0 +1,18 @@
+{
+  "name": "مكتبة حمدي خالد للبرومبتات",
+  "short_name": "برومبتات حمدي",
+  "description": "برومبتات أغلفة وشخصيات ومشاهد من روايات حمدي خالد، بنفس الكلمات في كل مرة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07080a",
+  "theme_color": "#0b0c0e",
+  "icons": [
+    { "src": "./3-icon-192-new.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./4-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./4-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

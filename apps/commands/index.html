@@ -1,0 +1,2543 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مكتبة حمدي خالد للبرومبتات</title>
+<meta name="description" content="مصنع برومبتات أغلفة وشخصيات ومشاهد روايات حمدي خالد — يشتغل مع أي مولّد صور، وأوفلاين بعد أول فتحة.">
+<link rel="manifest" href="./2-manifest.webmanifest">
+<meta name="theme-color" content="#0b0c0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مكتبة حمدي خالد">
+<link rel="apple-touch-icon" href="./3-icon-192-new.png">
+<link rel="icon" type="image/png" href="./3-icon-192-new.png">
+<style>
+html, body, #root { margin: 0; min-height: 100%; }
+body { background: #07080a; }
+
+.mfc {
+  --gold: #d8b25c;
+  --gold-l: #f5e3b4;
+  --line: rgba(216, 178, 92, .2);
+  --ink: #f2e8d5;
+  --dim: #a2988a;
+  background:
+    radial-gradient(1100px 460px at 50% -8%, rgba(216, 178, 92, .12), transparent 62%),
+    radial-gradient(700px 400px at 100% 100%, rgba(216, 178, 92, .06), transparent 60%),
+    #07080a;
+  color: var(--ink);
+  min-height: 100vh;
+  padding: clamp(14px, 3vw, 44px);
+  font-family: "Segoe UI", "Noto Naskh Arabic", Tahoma, system-ui, sans-serif;
+  box-sizing: border-box;
+}
+.mfc * { box-sizing: border-box; }
+
+.mfc-head { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; align-items: flex-end; }
+.mfc-brand { display: flex; align-items: center; gap: 14px; }
+.mfc-mark {
+  width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid rgba(216, 178, 92, .55);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--gold); font-size: 14px;
+  background: radial-gradient(circle at 50% 30%, rgba(216, 178, 92, .22), transparent 70%);
+}
+.mfc-brand h1 {
+  margin: 0;
+  font-family: "Amiri", "Noto Naskh Arabic", "Times New Roman", serif;
+  font-size: clamp(22px, 3.2vw, 32px);
+  letter-spacing: .5px;
+  background: linear-gradient(180deg, #fbf0cf, #c99b3f);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.mfc-brand p { margin: 4px 0 0; font-size: 12.5px; color: var(--dim); }
+.mfc-counts { display: flex; gap: 8px; flex-wrap: wrap; }
+.mfc-counts span { font-size: 11.5px; color: #8d8577; border: 1px solid var(--line); border-radius: 8px; padding: 4px 9px; }
+.mfc-counts b { color: var(--gold-l); font-size: 13px; }
+
+.mfc-orn { display: flex; align-items: center; gap: 10px; margin: 16px 0 22px; }
+.mfc-orn span { height: 1px; flex: 1; background: linear-gradient(90deg, transparent, rgba(216, 178, 92, .5), transparent); }
+.mfc-orn i { color: var(--gold); font-style: normal; font-size: 9px; }
+
+.mfc-search input {
+  width: 100%; padding: 14px 18px; border-radius: 14px;
+  background: #0c0e11; border: 1px solid var(--line); color: var(--ink);
+  font-size: 15px; font-family: inherit; outline: none;
+}
+.mfc-search input:focus { border-color: rgba(216, 178, 92, .55); }
+.mfc-filters, .mfc-filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.mfc-filter-label { font-size: 11.5px; color: #8d8577; }
+.mfc-chip {
+  padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: transparent; color: var(--ink); cursor: pointer; font-size: 13.5px;
+  font-family: inherit; transition: .15s;
+}
+.mfc-chip:hover { border-color: rgba(216, 178, 92, .5); }
+.mfc-chip.is-on { background: linear-gradient(180deg, #f2dba2, #c99b3f); color: #14100a; border-color: #e8cd8b; font-weight: 700; }
+.mfc-chip-sm { padding: 5px 11px; font-size: 12.5px; }
+.mfc-chipset { display: flex; gap: 7px; flex-wrap: wrap; }
+
+.mfc-section {
+  margin: 32px 0 14px; font-size: 17px; color: var(--gold-l);
+  font-family: "Amiri", "Noto Naskh Arabic", serif; letter-spacing: .3px;
+}
+.mfc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(248px, 1fr)); gap: 14px; }
+.mfc-card {
+  position: relative; border: 1px solid var(--line); border-radius: 18px;
+  background: linear-gradient(160deg, #121418, #0a0b0d);
+  transition: .18s; overflow: hidden;
+}
+.mfc-card:hover { border-color: rgba(216, 178, 92, .5); transform: translateY(-2px); }
+.mfc-card-open { all: unset; display: block; padding: 18px 18px 16px; cursor: pointer; width: 100%; }
+.mfc-card h3 { margin: 10px 0 6px; font-size: 16.5px; line-height: 1.55; color: #fdf7ea; font-weight: 700; }
+.mfc-from { display: inline-block; margin: 0 0 6px; font-size: 10.5px; letter-spacing: .6px; color: #b9985a; }
+.mfc-card p { margin: 0; color: var(--dim); font-size: 13px; line-height: 1.8; }
+.mfc-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.mfc-tag {
+  font-size: 10.5px; color: #14100a; padding: 3px 9px; border-radius: 6px; font-weight: 700;
+  background: linear-gradient(180deg, #ecd39a, #c69a41);
+}
+.mfc-no { font-size: 11.5px; color: var(--gold); }
+.mfc-card-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; font-size: 11px; color: #8d8577; }
+.mfc-card-meta span { border: 1px solid rgba(216, 178, 92, .16); border-radius: 6px; padding: 2px 7px; }
+.mfc-open-line { display: inline-block; margin-top: 12px; font-size: 12.5px; color: var(--gold-l); }
+.mfc-fav {
+  position: absolute; top: 12px; inset-inline-end: 12px; width: 34px; height: 34px;
+  border-radius: 50%; border: 1px solid var(--line); background: rgba(0, 0, 0, .4);
+  color: var(--gold); cursor: pointer; font-size: 15px; line-height: 1; font-family: inherit;
+}
+.mfc-fav.is-on { color: #ff6b81; border-color: #ff6b81; }
+
+.mfc-back {
+  background: none; border: 0; color: var(--gold-l); cursor: pointer;
+  font-size: 13.5px; padding: 0; margin: 4px 0 14px; font-family: inherit;
+}
+.mfc-eyebrow { font-size: 11.5px; color: var(--gold); letter-spacing: 1.2px; }
+.mfc-tpl-head h1 {
+  margin: 8px 0 8px; font-size: clamp(20px, 3vw, 30px); color: #fdf7ea;
+  font-family: "Amiri", "Noto Naskh Arabic", serif; line-height: 1.4;
+}
+.mfc-tpl-head p { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.8; max-width: 70ch; }
+.mfc-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+.mfc-btn {
+  padding: 11px 16px; border-radius: 12px; border: 1px solid var(--line);
+  background: #0c0e11; color: var(--ink); cursor: pointer; font-size: 13.5px; font-family: inherit;
+}
+.mfc-btn:hover { border-color: rgba(216, 178, 92, .5); }
+.mfc-btn.is-on { color: #ff6b81; border-color: #ff6b81; }
+.mfc-msg { font-size: 12.5px; color: var(--gold-l); margin: 10px 0 0; }
+
+.mfc-cols { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 18px; margin-top: 22px; align-items: start; }
+.mfc-panel {
+  border: 1px solid var(--line); border-radius: 20px;
+  background: linear-gradient(180deg, #0e1014, #0a0b0d); padding: 18px;
+}
+.mfc-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.mfc-panel-head h2 { margin: 0; font-size: 15.5px; color: var(--gold-l); font-weight: 700; }
+.mfc-panel-head span { font-size: 11.5px; color: #8d8577; }
+.mfc-lang { display: flex; gap: 6px; }
+.mfc-field { border-top: 1px solid rgba(216, 178, 92, .1); padding: 14px 0; }
+.mfc-field-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.mfc-field-n {
+  width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: var(--gold);
+}
+.mfc-field-label { font-size: 13.5px; color: #f0e6d2; }
+.mfc-badge { font-size: 10px; padding: 2px 7px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, .14); color: #9d9587; }
+.mfc-badge.is-text { color: #9fd3a6; border-color: rgba(159, 211, 166, .4); }
+.mfc-field input, .mfc-field select, .mfc-field textarea {
+  width: 100%; background: #0a0c0f; border: 1px solid rgba(216, 178, 92, .2);
+  border-radius: 10px; padding: 11px 12px; color: var(--ink); font-size: 14px;
+  font-family: inherit; outline: none;
+}
+.mfc-field input:focus, .mfc-field select:focus, .mfc-field textarea:focus { border-color: rgba(216, 178, 92, .55); }
+.mfc-field textarea { resize: vertical; line-height: 1.9; }
+.mfc-hint { font-size: 11.5px; color: #8d8577; margin: 7px 0 0; line-height: 1.7; }
+.mfc-quote {
+  font-size: 11.5px; color: #b9a978; margin: 7px 0 0; line-height: 1.8;
+  border-inline-start: 2px solid rgba(216, 178, 92, .4); padding-inline-start: 9px;
+}
+.mfc-preview-hint { font-size: 12px; color: #8d8577; margin: 0 0 10px; }
+.mfc-out {
+  white-space: pre-wrap; word-break: break-word; font-family: inherit;
+  font-size: 14.5px; line-height: 2; background: #08090b;
+  border: 1px solid rgba(216, 178, 92, .14); border-radius: 14px;
+  padding: 16px; margin: 0; color: #f6efdd;
+}
+.mfc-panel-foot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.mfc-note { font-size: 12px; color: #8d8577; line-height: 1.9; margin-top: 18px; }
+.mfc-foot { margin-top: 34px; font-size: 12px; color: #7f7768; text-align: center; }
+.mfc-foot p { margin: 6px 0 0; line-height: 1.9; }
+.mfc-saved { color: #6f6859; }
+.mfc-empty { color: var(--dim); padding: 26px 0; }
+
+@media (max-width: 900px) {
+  .mfc-cols { grid-template-columns: 1fr; }
+  .mfc-card-open { padding: 16px; }
+  .mfc-out { font-size: 14px; }
+}
+
+.mfc-actions .file-button, .mfc-panel-foot .file-button {
+  background: linear-gradient(180deg, #f2dba2, #c99b3f) !important;
+  color: #14100a !important; border-color: #e8cd8b !important; font-weight: 700 !important;
+  border-radius: 12px !important; box-shadow: none !important;
+}
+.mfc-actions .file-button svg, .mfc-panel-foot .file-button svg { color: #14100a !important; }
+
+.mfc-gold { padding: 11px 18px; border-radius: 12px; border: 1px solid #e8cd8b; cursor: pointer;
+  background: linear-gradient(180deg, #f2dba2, #c99b3f); color: #14100a; font-weight: 700; font-size: 13.5px; font-family: inherit;
+  display: inline-block; text-align: center; text-decoration: none; }
+.mfc-gold:hover { filter: brightness(1.05); }
+.mfc-addlink { margin-top: 10px; }
+.mfc-copypanel { margin-top: 14px; border: 1px solid rgba(216,178,92,.45); border-radius: 14px; background: #0b0d10; padding: 12px; }
+.mfc-copypanel-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.mfc-copypanel-head strong { color: #f5e3b4; font-size: 13.5px; }
+.mfc-copypanel-head span { color: #a2988a; font-size: 11.5px; line-height: 1.7; }
+.mfc-covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 10px; }
+.mfc-cover { padding: 0; border: 1px solid rgba(216,178,92,.18); border-radius: 10px; background: #0b0d10; cursor: pointer; overflow: hidden; text-align: center; }
+.mfc-cover img { width: 100%; display: block; aspect-ratio: 2 / 3; object-fit: cover; }
+.mfc-cover span { display: block; font-size: 9.5px; color: #c9b98f; padding: 4px 3px; line-height: 1.3; }
+.mfc-cover.is-on { border-color: #e8cd8b; box-shadow: 0 0 0 1px #e8cd8b inset; }
+.mfc-coverbox { display: flex; gap: 12px; align-items: center; margin-top: 12px; padding: 10px; border: 1px dashed rgba(216,178,92,.3); border-radius: 12px; }
+.mfc-coverbox img { width: 86px; border-radius: 8px; display: block; }
+.mfc-coverbox strong { display: block; font-size: 13px; color: #f5e3b4; }
+.mfc-coverbox span { font-size: 11px; color: #a2988a; }
+.mfc-coverbox.is-empty { justify-content: center; min-height: 86px; }
+.mfc-coverph { font-size: 12px; color: #8d8577; }
+.mfc-extra { margin-top: 10px; border-top: 1px solid rgba(216,178,92,.12); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.mfc-extra-head { font-size: 11.5px; color: #b9985a; margin: 0; }
+.mfc-mini { font-size: 12px; color: #f0e6d2; display: flex; flex-direction: column; gap: 5px; }
+.mfc-copybox { width: 100%; min-height: 190px; resize: vertical; background: #07080a; color: #f6efdd;
+  border: 1px solid rgba(216,178,92,.25); border-radius: 10px; padding: 12px; font-size: 13.5px;
+  line-height: 1.9; font-family: inherit; direction: rtl; }
+.mfc-field input[type=file] { width: 100%; font-size: 12px; color: #c9b98f; background: #07080a;
+  border: 1px dashed rgba(216,178,92,.35); border-radius: 10px; padding: 10px; font-family: inherit; }
+.mfc-hiddenbox { position: absolute; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; }
+.mfc-pubsummary { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.mfc-pubsummary div { display: flex; gap: 10px; align-items: baseline; border-bottom: 1px solid rgba(216,178,92,.12); padding-bottom: 6px; }
+.mfc-pubsummary span { font-size: 11px; color: #b9985a; min-width: 58px; }
+.mfc-pubsummary strong { font-size: 12.5px; color: #f0e6d2; font-weight: 500; line-height: 1.8; }
+.mfc-navwrap { margin: 12px 0 18px; }
+.mfc-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.mfc-navlink { padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(216,178,92,.28); color: #e8d9b4;
+  text-decoration: none; font-size: 12.5px; background: #0b0d10; }
+.mfc-navlink.is-on { background: linear-gradient(180deg, #f2dba2, #c99b3f); color: #14100a; border-color: #e8cd8b; font-weight: 700; }
+.mfc-hero { margin: 10px 0 6px; }
+.mfc-hero h1 { font-size: 22px; color: #f5e3b4; margin: 0 0 6px; }
+.mfc-hero p { color: #a2988a; font-size: 12.5px; line-height: 1.9; margin: 0; }
+.mfc-fam { margin: 18px 0; }
+.mfc-fam-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-bottom: 10px; }
+.mfc-fam-head h2 { font-size: 15px; color: #f5e3b4; margin: 0; }
+.mfc-fam-head span { font-size: 11.5px; color: #8d8577; }
+.mfc-shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.mfc-shape { display: block; padding: 12px; border: 1px solid rgba(216,178,92,.2); border-radius: 12px;
+  background: #0b0d10; text-decoration: none; }
+.mfc-shape:hover { border-color: #e8cd8b; }
+.mfc-shape-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.mfc-shape-name { color: #f5e3b4; font-size: 13.5px; font-weight: 700; }
+.mfc-shape-ratio { color: #b9985a; font-size: 10.5px; }
+.mfc-shape p { margin: 6px 0 8px; font-size: 11.5px; color: #a2988a; line-height: 1.8; }
+.mfc-shape-count { font-size: 10.5px; color: #8d8577; border: 1px solid rgba(216,178,92,.2); border-radius: 999px; padding: 3px 8px; }
+.mfc-gpanel { margin: 12px 0 18px; }
+.mfc-grow { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; }
+.mfc-grow-label { font-size: 11px; color: #b9985a; min-width: 44px; padding-top: 6px; }
+.mfc-gchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mfc-search-sm { margin-bottom: 10px; }
+.mfc-sizes { display: flex; flex-direction: column; gap: 8px; }
+.mfc-sizerow { display: flex; gap: 12px; align-items: baseline; padding: 10px 12px; border: 1px solid rgba(216,178,92,.18);
+  border-radius: 10px; background: #0b0d10; text-decoration: none; }
+.mfc-sizerow strong { color: #f5e3b4; font-size: 13px; min-width: 110px; }
+.mfc-sizerow span { color: #e8d9b4; font-size: 12.5px; }
+.mfc-sizerow em { margin-inline-start: auto; color: #8d8577; font-size: 11px; font-style: normal; }
+.mfc-genrelist { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.mfc-genreitem { padding: 10px 12px; border: 1px solid rgba(216,178,92,.18); border-radius: 10px; background: #0b0d10; text-decoration: none; }
+.mfc-genreitem strong { display: block; color: #f5e3b4; font-size: 12.5px; margin-bottom: 4px; }
+.mfc-genreitem span { color: #a2988a; font-size: 11px; line-height: 1.7; }
+.mfc-pubcard { padding: 14px; }
+.mfc-pubcard h3 { margin: 6px 0 2px; font-size: 15px; color: #f5e3b4; }
+.mfc-pubcard p { margin: 6px 0 0; font-size: 12px; color: #a2988a; line-height: 1.8; }
+.mfc-grouphead { margin: 16px 0 6px; font-size: 12.5px; color: #f5e3b4; font-weight: 700; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.mfc-grouphead span { font-size: 10.5px; color: #8d8577; font-weight: 400; }
+.mfc-n7search { width: 100%; margin: 4px 0 6px; background: #07080a; color: #f6efdd; border: 1px solid rgba(216,178,92,.28); border-radius: 10px; padding: 9px 11px; font-size: 12.5px; font-family: inherit; }
+.mfc-n7count { margin: 0 0 4px; font-size: 10.5px; color: #b9985a; min-height: 14px; }
+.mfc-cover.noimg span { padding: 16px 4px; font-size: 10.5px; line-height: 1.35; }
+.mfc-coverquote { display: block; font-size: 10.5px; color: #b9985a; line-height: 1.7; margin-top: 4px; }
+.mfc-genbox { margin: 14px 0 4px; padding: 12px; border: 1px solid rgba(216,178,92,.35); border-radius: 14px; background: #0b0d10; }
+.mfc-genload { margin: 0 0 8px; font-size: 13px; color: #f5e3b4; }
+.mfc-genimg { display: block; width: 100%; max-width: 420px; margin: 0 auto 10px; border-radius: 10px; border: 1px solid rgba(216,178,92,.25); }
+.mfc-genbtns { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.mfc-minegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.mfc-minecard { padding: 10px; border: 1px solid rgba(216,178,92,.2); border-radius: 12px; background: #0b0d10; }
+.mfc-minecard img { width: 100%; border-radius: 8px; display: block; margin-bottom: 8px; }
+.mfc-minecard strong { display: block; color: #f5e3b4; font-size: 12.5px; }
+.mfc-minecard span { display: block; color: #a2988a; font-size: 11px; }
+.mfc-minedate { color: #8d8577 !important; font-size: 10.5px !important; margin-top: 2px; }
+
+</style>
+<script src="../telegram-web-app.js"></script>
+</head>
+<body>
+<div class="mfc" id="app"></div>
+<script>
+var DATA = {
+  brand: { name: "حمدي خالد", author: "حمدي خالد", tag: "مصنع المحتوى — برومبتات رواياتي: أغلفة، شخصيات، مشاهد" },
+  novels: [
+    {
+      id: "aghniyat", title: "أغنية الأثير", sub: "رحلة آدم وسارة وحب لا ينطفئ", genre: "فانتازيا",
+      L: {
+        world: { a: "مدينة الظلال: أبراج رمادية تخنق السماء، شوارع طويلة بلا نهاية، وناس بتمشي كظلال بلا ملامح", e: "the City of Shadows: grey towers choking the sky, endless streets, people walking as faceless shadows" },
+        palette: { a: "فحمي داكن، ذهبي باهت، أزرق ليلي", e: "charcoal, faded gold, midnight blue" },
+        light: { a: "ضوء بارد بيرشح من فوق كأنه من ورا ستارة، ولمعة نور دافئ بتطلع من العباءة", e: "cold light seeping from above like through a curtain, warm glow spilling from a cloak" },
+        style: { a: "أنمي سينمائي فاخر، خطوط نظيفة، تدرجات ناعمة، تفاصيل عالية", e: "luxury cinematic anime, clean linework, soft gradients, high detail" },
+        m1: { a: "مفتاح نحاسي قديم", e: "an old brass key" },
+        m2: { a: "دائرة ضوء متلألئة", e: "a shimmering ring of light" },
+        m3: { a: "عباءة من نور", e: "a cloak of light" },
+        coverIdea: { a: "ليلى واقفة في شباك صغير عالي فوق مدينة رمادية، المفتاح النحاسي في إيدها، وخلفها دائرة ضوء بتتفتح على عالم بلوري", e: "Layla standing in a small high window above a grey city, the brass key in her hand, a ring of light opening behind her onto a crystal world" },
+        empty: { a: "النص العلوي من الكادر فاضي لاسم الرواية، والزاوية السفلية فاضية لاسم المؤلف", e: "the top of the frame empty for the title, the bottom corner empty for the author name" }
+      },
+      chars: [
+        { id: "layla", name: "ليلى", role: "بطلة الرحلة، بتدوّر على المفتاح", c: {
+          age: { a: "بنت في أوائل العشرينيات، قصيرة القامة، نحيفة", e: "young woman in her early twenties, small and slight", s: "l" },
+          face: { a: "وش شاحب من قلة الشمس، ملامح حادة", e: "pale sun-starved face, sharp features", s: "l" },
+          hair: { a: "شعر داكن طويل مربوط للخلف", e: "long dark hair tied back", s: "l" },
+          eyes: { a: "عينان واسعتان بيلمع فيهم بريق غريب", e: "wide eyes with a strange glint", s: "t", q: "كانت ليلى تقف، عيناها تلمعان ببريق غريب، كأنها تحمل في داخلها سرًا لا يعرفه أحد" },
+          cloth: { a: "معطف رمادي رثّ فوق فستان داكن", e: "a worn grey coat over a dark dress", s: "l" },
+          mark: { a: "مفتاح نحاسي قديم معلّق في رقبتها", e: "an old brass key hanging at her neck", s: "t", q: "أنا ليلى، أبحث عن المفتاح" } } },
+        { id: "adam", name: "آدم", role: "حكيم الأثير، دليل الرحلة", c: {
+          age: { a: "راجل طويل القامة في الأربعينيات", e: "tall man in his forties", s: "l" },
+          face: { a: "ملامح طويلة هادية، لحية قصيرة", e: "long calm features, short beard", s: "l" },
+          hair: { a: "شعر أسود مموج يخالطه الشيب", e: "wavy black hair streaked with grey", s: "l" },
+          eyes: { a: "عينان فيهم عمق العصور", e: "eyes holding the depth of ages", s: "t", q: "ظهر رجل يرتدي عباءة من نور، عيناه تحملان عمق العصور" },
+          cloth: { a: "عباءة من نور بتلمع من غير نار", e: "a cloak of light glowing without fire", s: "t", q: "ظهر رجل يرتدي عباءة من نور" },
+          mark: { a: "أثر نور رفيع على جبهته", e: "a thin trace of light on his forehead", s: "l" } } }
+      ]
+    },
+    {
+      id: "ithar", title: "إثار والكتاب الذي غنّى", sub: "رواية", genre: "فانتازيا",
+      L: {
+        world: { a: "مخزن كتب قديم في دار نشر، وبوابات بتودّي لقصر ملكي وسوق قديم", e: "an old book warehouse in a publishing house, and doorways into a royal palace and an old market" },
+        palette: { a: "بني ورق قديم، ذهبي عتيق، أحمر مخمل", e: "old paper brown, antique gold, velvet red" },
+        light: { a: "لمبة صفرا ضعيفة في المخزن، ونور أحمر بيطلع من وسادة مخمل", e: "a weak yellow bulb in the warehouse, red light rising from a velvet cushion" },
+        style: { a: "أنمي دافئ بتفاصيل ورقية، خطوط مرنة", e: "warm anime with papery textures, elastic linework" },
+        m1: { a: "كتاب أسود بنقوش ذهبية", e: "a black book with gold ornament" },
+        m2: { a: "نوتات موسيقية طايرة في الهوا", e: "musical notes floating in the air" },
+        m3: { a: "ورق مصفرّ بيتطاير", e: "yellowed paper blowing about" },
+        coverIdea: { a: "إثار ماسكة كتاب أسود بنقوش ذهبية، الكتاب مفتوح والكلمات بتطلع منه على شكل نوتات ونور، والخلفية مخزن كتب قديم", e: "Ithar holding a black book with gold ornament, open, words rising from it as notes and light, an old book warehouse behind her" },
+        empty: { a: "مساحة فوق الكتاب لاسم الرواية، وتحتها سطر للمؤلف", e: "space above the book for the title, and below it a line for the author" }
+      },
+      chars: [
+        { id: "ithar", name: "إثار", role: "بطلة الرواية، موظفة في مخزن دار نشر وبتحبش الكتب", c: {
+          age: { a: "بنت في منتصف العشرينيات، قامة متوسطة", e: "woman in her mid twenties, average build", s: "l" },
+          face: { a: "وش مستدير، حاجبين رفيعين", e: "round face, thin brows", s: "l" },
+          hair: { a: "شعر بني مموج مربوط برباط", e: "wavy brown hair tied with a ribbon", s: "l" },
+          eyes: { a: "عينان بنيتان واسعتان", e: "wide brown eyes", s: "l" },
+          cloth: { a: "ثوب أبيض بسيط، وفي إيدها كتاب مفتوح", e: "a simple white dress, an open book in her hand", s: "t", q: "رأت إثار نفسها واقفة في غرفة لم تدخلها من قبل، ترتدي ثوبًا أبيض، وتحمل كتابًا مفتوحًا بين يديها" },
+          mark: { a: "خاتم رفيع في إصبعها", e: "a thin ring on her finger", s: "l" } } },
+        { id: "younes", name: "يونس", role: "رفيقها في العوالم، بيعرف المدينة", c: {
+          age: { a: "شاب في منتصف العشرينيات", e: "young man in his mid twenties", s: "t", q: "بدا في منتصف العشرينيات، بملامح هادئة وعينين تلمعان بذكاء ساخر" },
+          face: { a: "ملامح هادية", e: "calm features", s: "t", q: "بدا في منتصف العشرينيات، بملامح هادئة وعينين تلمعان بذكاء ساخر" },
+          hair: { a: "شعر أسود قصير تحت العمامة", e: "short black hair under a turban", s: "l" },
+          eyes: { a: "عينان بيلمع فيهم ذكاء ساخر", e: "eyes glinting with dry wit", s: "t", q: "بعينين تلمعان بذكاء ساخر" },
+          cloth: { a: "قفطان داكن وعمامة بيضا", e: "a dark caftan and a white turban", s: "t", q: "كان يقف أمامها شاب يرتدي قفطانًا داكنًا وعمامة بيضاء" },
+          mark: { a: "كيس خبز تحت إبطه", e: "a bag of bread under his arm", s: "t", q: "ويحمل كيسًا من الخبز تحت ذراعه" } } }
+      ]
+    },
+    {
+      id: "noah", title: "حكاية نوح والهدهد", sub: "حكاية ساعات وأيام وقلب برج لا يزال ينبض", genre: "فانتازيا واقعية",
+      L: {
+        world: { a: "حارة قديمة فيها دكان ساعات صغير، برج ساعات، نهر، وخيام سوق", e: "an old quarter with a tiny clock shop, a clock tower, a river and market tents" },
+        palette: { a: "نحاسي دافئ، بني خشب، أزرق خفيف", e: "warm brass, wood brown, pale blue" },
+        light: { a: "شمس خريف من شباك، ولمبة صفرا فوق منضدة العمل", e: "autumn sun through a window, a yellow lamp over the workbench" },
+        style: { a: "أنمي دافئ بتفاصيل يدوية، ملمس خشب ونحاس", e: "warm handcrafted anime, wood and brass texture" },
+        m1: { a: "ساعة جيب مفتوحة", e: "an open pocket watch" },
+        m2: { a: "تاج ريش صغير", e: "a small feathered crest" },
+        m3: { a: "برج ساعات", e: "a clock tower" },
+        coverIdea: { a: "نوح قاعد على منضدة العمل بيصلّح ساعة، والهدهد واقف على كتفه بتاجه، والخلفية رفوف فيها مية ساعة", e: "Nuh at the workbench repairing a watch, the hoopoe on his shoulder with its crest, shelves of a hundred clocks behind" },
+        empty: { a: "فوق الرفوف مساحة لاسم الرواية", e: "space above the shelves for the title" }
+      },
+      chars: [
+        { id: "nuh", name: "نوح", role: "ساعاتي في حارة قديمة، ابن سبعين", c: {
+          age: { a: "ابن سبعين سنة، قامة متوسطة", e: "seventy years old, medium build", s: "t", q: "أنا نوح بن سليمان، ابن سبعين عامًا، أصلح الساعات، ولا أشرب إلا الشاي بالنعناع" },
+          face: { a: "وش نحيف، تجاعيد حوالين عينيه، شوارب بيضا", e: "thin face, wrinkles round the eyes, white moustache", s: "l" },
+          hair: { a: "شعر أبيض خفيف تحت طاقية صوف", e: "thin white hair under a wool cap", s: "l" },
+          eyes: { a: "عينان صغيرتان حادتان", e: "small sharp eyes", s: "l" },
+          cloth: { a: "جلباب بيج ومريلة جلد بني", e: "a beige galabeya and a brown leather apron", s: "l" },
+          mark: { a: "نظارة على طرف أنفه", e: "glasses on the tip of his nose", s: "t", q: "رفع نظّارته، فرأى طائرًا بتاجٍ من الريش المنقوش" } } },
+        { id: "hudhud", name: "الهدهد", role: "الطائر اللي دخل حياته", c: {
+          age: { a: "طائر صغير في حجم كف", e: "a small bird the size of a palm", s: "l" },
+          face: { a: "منقار طويل منحني", e: "a long curved beak", s: "l" },
+          hair: { a: "", e: "", s: "l" },
+          eyes: { a: "عينان بيلمعوا كحبتَي عنبر", e: "eyes gleaming like two beads of amber", s: "t", q: "طائرًا بتاجٍ من الريش المنقوش، جناحه مجروحٌ، وعيناه تلمعان كحبّتَي عنبرٍ" },
+          cloth: { a: "جناح مربوط بقماشة بيضا", e: "a wing bound in white cloth", s: "t", q: "طائرًا بتاجٍ من الريش المنقوش، جناحه مجروح" },
+          mark: { a: "تاج من ريش منقوش", e: "a crest of engraved feathers", s: "t", q: "طائرًا بتاجٍ من الريش المنقوش" } } }
+      ]
+    },
+    {
+      id: "ahd", title: "عهد الأبدية", sub: "رواية", genre: "خيال علمي",
+      L: {
+        world: { a: "مدينة سيموفا: ممرات فولاذ صدئ، توابيت البعث، وسماء بيضا ميتة", e: "Simova: corridors of rusted steel, resurrection coffins, a dead white sky" },
+        palette: { a: "رمادي فولاذي، أحمر صدأ، ذهبي باهت", e: "steel grey, rust red, faded gold" },
+        light: { a: "ضوء أبيض ميت من فوق، ومشاعل برتقالي في الممرات", e: "dead white light from above, orange torchlight in the corridors" },
+        style: { a: "أنمي سينمائي قاتم، تباين عالي، تفاصيل معدنية", e: "grim cinematic anime, high contrast, metallic detail" },
+        m1: { a: "سيف مثلم", e: "a notched sword" },
+        m2: { a: "ريشة بيضا", e: "a white feather" },
+        m3: { a: "تابوت فولاذي مفتوح", e: "an open steel coffin" },
+        coverIdea: { a: "حمدي واقف فوق أنقاض قصر، سيفه المثلم في إيده وجراحه بتنزف، وخلفه تابوت فولاذي مفتوح وسماء بيضا ميتة", e: "Hamdy standing on palace rubble, his notched sword in hand, wounds bleeding, an open steel coffin and a dead white sky behind" },
+        empty: { a: "مساحة فوق في السما لاسم الرواية", e: "space in the sky above for the title" }
+      },
+      chars: [
+        { id: "hamdy", name: "حمدي", role: "السجين صفر صفر واحد، البطل اللي بقى سلاح", c: {
+          age: { a: "راجل في التلاتينيات، عريض المنكبين", e: "man in his thirties, broad shouldered", s: "l" },
+          face: { a: "وش متعب، فك حاد، لحية قصيرة", e: "tired face, hard jaw, short beard", s: "l" },
+          hair: { a: "شعر أسود قصير مبلول بالعرق", e: "short black hair wet with sweat", s: "l" },
+          eyes: { a: "عينان رماديتان ثابتتان", e: "steady grey eyes", s: "l" },
+          cloth: { a: "درع صدئ فوق هدوم رمادية ممزقة", e: "rusted armour over torn grey clothes", s: "l" },
+          mark: { a: "سيف مثلم في إيده وجرح رصاصة في كتفه", e: "a notched sword in hand and a bullet wound in his shoulder", s: "t", q: "وقف حمدي فوق أنقاض القصر الأخير، منهكًا، جراحه تنزف، وسيفه المثلم في يده" } } },
+        { id: "ilaria", name: "إيلاريا", role: "الإمبراطورة الغامضة، كيان نوراني بيعرض الموت الحقيقي", c: {
+          age: { a: "شكل امرأة في التلاتينيات، ما بتلمسش الأرض", e: "a woman in her thirties, never touching the ground", s: "t", q: "كانت تمشي ولا تترك أثرًا" },
+          face: { a: "ملامح هادية بلا تعبير", e: "calm featureless expression", s: "l" },
+          hair: { a: "شعر فضي بيتحرك كأن تحته ميه", e: "silver hair moving as if water runs beneath it", s: "t", q: "شعرها فضّي يتحرك كأن تحته ماءً" },
+          eyes: { a: "عينان بيشعّوا بنور ذهبي غريب", e: "eyes radiating a strange golden light", s: "t", q: "عيناها تشعّان بنور ذهبي غريب" },
+          cloth: { a: "ثوب أبيض ما بتمسّه ذرة رماد", e: "a white robe untouched by a speck of ash", s: "t", q: "ثوبها أبيض لا تمسّه ذرة رماد" },
+          mark: { a: "هالة نور بتفصل بينها وبين الأرض", e: "a halo of light between her and the ground", s: "t", q: "كانت تمشي ولا تترك أثرًا" } } }
+      ]
+    },
+    {
+      id: "qatil", title: "قاتل الخلود", sub: "رواية", genre: "خيال علمي",
+      L: {
+        world: { a: "زنزانة حجر أسود رطب، ممرات بمشاعل، ومدينة تحت الأرض", e: "a wet black stone cell, torch-lit corridors, an underground city" },
+        palette: { a: "أسود حجري، برتقالي مشاعل، فضي باهت", e: "stone black, torch orange, faded silver" },
+        light: { a: "نور مشاعل متقطع، وظل بيبلع نص الكادر", e: "broken torchlight, shadow swallowing half the frame" },
+        style: { a: "أنمي قاتم، خطوط حادة، تظليل عميق", e: "dark anime, hard lines, deep shading" },
+        m1: { a: "مشعل على حجر", e: "a torch on stone" },
+        m2: { a: "سلاسل", e: "chains" },
+        m3: { a: "شعر فضي بينسدل", e: "silver hair falling" },
+        coverIdea: { a: "حمدي قاعد على أرض الزنزانة ضهره للحجر وسيفه جنبه، وفي الظل واقفة امرأة بشعر فضي وعينين ذهبيتين مش لامسة الأرض", e: "Hamdy sitting on the cell floor, back to the stone, sword beside him, and in the shadow a woman with silver hair and golden eyes not touching the ground" },
+        empty: { a: "مساحة على جنب لاسم الرواية", e: "space on one side for the title" }
+      },
+      chars: [
+        { id: "hamdy", name: "حمدي", role: "سجين في الجحيم، بيكتشف إنه مش بيموت", c: {
+          age: { a: "راجل في التلاتينيات، جسم نحيل مشدود", e: "man in his thirties, lean and taut", s: "l" },
+          face: { a: "وش طويل، عضم بارز، شفايف مشدودة", e: "long face, sharp bones, tight lips", s: "l" },
+          hair: { a: "شعر أسود قصير مبلول", e: "short wet black hair", s: "l" },
+          eyes: { a: "عينان محمرّتين من قلة النوم", e: "eyes reddened from sleeplessness", s: "l" },
+          cloth: { a: "هدوم رمادية ممزقة وسيف قديم في إيده", e: "torn grey clothes, an old sword in hand", s: "l" },
+          mark: { a: "خطوط شقوق الحجر مطبوعة على ضهر إيده", e: "stone crack lines pressed into the back of his hand", s: "l" } } },
+        { id: "lilith", name: "ليليث", role: "المرأة اللي بتعرف كل حاجة، بتتحرك في صمت", c: {
+          age: { a: "شكلها بين الطفولة والكهولة، صعب تحديد عمرها", e: "between girlhood and age, hard to place", s: "t", q: "فتاة، أو امرأة، يصعب تحديد عمرها" },
+          face: { a: "وش شاحب بلا تعبير", e: "pale expressionless face", s: "l" },
+          hair: { a: "شعر فضي بينسدل بتقل كأنه شايل تاريخ", e: "silver hair falling heavily as if carrying history", s: "t", q: "شعرها فضي، لا يلمع، بل ينسدل بثقل، كأنه يحمل تاريخًا" },
+          eyes: { a: "عينان ذهبيتان بتبص من غير ما تراقب", e: "golden eyes that know rather than watch", s: "t", q: "عيناها ذهبيتان، لا تراقبان، بل تعرفان" },
+          cloth: { a: "ثوب رمادي طويل بيغطي رجليها", e: "a long grey robe covering her feet", s: "l" },
+          mark: { a: "قدماها ما بتلمسش الأرض", e: "her feet do not touch the ground", s: "t", q: "قدماها لم تلمسا الأرض" } } }
+      ]
+    },
+    {
+      id: "qalam", title: "قلم وألم", sub: "رواية", genre: "دراما",
+      L: {
+        world: { a: "شقة قديمة في القاهرة، درج، مكتب عليه أوراق مصفرّة، وساعة متوقفة في الممر", e: "an old Cairo flat, a stairway, a desk of yellowed papers, a stopped clock in the hall" },
+        palette: { a: "بني دافئ، بيج ورقي، أزرق باهت", e: "warm brown, paper beige, faded blue" },
+        light: { a: "نور نافذة عصر، ولمبة صفرا فوق المكتب", e: "afternoon window light, a yellow lamp over the desk" },
+        style: { a: "أنمي واقعي هادي، تفاصيل ملموسة", e: "quiet realistic anime, tangible detail" },
+        m1: { a: "قلم أزرق مخدوش", e: "a scratched blue pen" },
+        m2: { a: "أوراق مصفرّة", e: "yellowed papers" },
+        m3: { a: "صورة عائلية باهتة", e: "a faded family photo" },
+        coverIdea: { a: "آدم قاعد على الأرض جنب مكتب أبوه، القلم الأزرق في إيده، وحواليه أوراق مصفرّة وصورة عائلية باهتة", e: "Adam sitting on the floor beside his father's desk, the blue pen in his hand, yellowed papers and a faded family photo around him" },
+        empty: { a: "مساحة في النص العلوي لاسم الرواية", e: "space in the upper part for the title" }
+      },
+      chars: [
+        { id: "adam", name: "آدم", role: "بيكتب كلام الناس، ومش قادر يقول كلامه", c: {
+          age: { a: "راجل في التلاتينيات", e: "man in his thirties", s: "l" },
+          face: { a: "وش طويل شاحب، هالات تحت عينيه", e: "long pale face, shadows under the eyes", s: "l" },
+          hair: { a: "شعر أسود قصير مرتب بعناية", e: "short, carefully kept black hair", s: "l" },
+          eyes: { a: "عينان بنيتان هاديتان", e: "quiet brown eyes", s: "l" },
+          cloth: { a: "قميص أبيض مكمّم وبنطلون غامق", e: "a white cuffed shirt and dark trousers", s: "l" },
+          mark: { a: "قلم أزرق مخدوش في إيده", e: "a scratched blue pen in his hand", s: "t", q: "حمل آدم القلم بين أصابعه، ومرّر إبهامه فوق الخدش القديم" } } },
+        { id: "mariam", name: "مريم", role: "أخته، اللي اشتغلت في دار النشر", c: {
+          age: { a: "امرأة في التلاتينيات", e: "woman in her thirties", s: "l" },
+          face: { a: "وش مستدير وضحكة خفيفة", e: "round face, light laugh", s: "l" },
+          hair: { a: "شعر بني مرفوع", e: "brown hair pinned up", s: "l" },
+          eyes: { a: "عينان بنيتان دافيتان", e: "warm brown eyes", s: "l" },
+          cloth: { a: "قميص قطن فاتح وسكارف رقيق", e: "a light cotton shirt and a thin scarf", s: "l" },
+          mark: { a: "دفتر صغير في إيدها", e: "a small notebook in her hand", s: "l" } } }
+      ]
+    }
+    ,{
+      id: "mamlaka", title: "مملكة ما وراء الزمن", sub: "رسالة وصلت متأخرة", genre: "فانتازيا",
+      L: {
+        world: { a: "ورشة ساعات، برج ساعات كبير، مرفأ، ورفوف عليها صدَف بحري مربوط ببطاقات", e: "a watch workshop, a great clock tower, a harbour, shelves of sea shells tied to little cards" },
+        palette: { a: "نحاسي، أزرق بحري، أبيض صدفي", e: "brass, sea blue, shell white" },
+        light: { a: "نور فجر رمادي، ولمعة نحاس", e: "grey dawn light, brass glints" },
+        style: { a: "أنمي حالم بتفاصيل دقيقة", e: "dreamy anime with fine detail" },
+        m1: { a: "صدفة بيضا ببطاقة", e: "a white shell on a card" },
+        m2: { a: "ترس نحاسي", e: "a brass gear" },
+        m3: { a: "ساعة كبيرة معلقة", e: "a great hanging clock" },
+        coverIdea: { a: "إيليان واقف في برج الساعات، في إيده صدفة بيضا مفتوحة وبيطلع منها نور، وحواليه تروس كبيرة بتدور", e: "Elian in the clock tower, an open white shell in his hand giving out light, big gears turning around him" },
+        empty: { a: "مساحة في وسط السما لاسم الرواية", e: "space in the middle of the sky for the title" }
+      },
+      chars: [
+        { id: "elian", name: "إيليان", role: "ابن الساعاتي، اللي دايمًا بيتأخر", c: {
+          age: { a: "شاب في أوائل العشرينيات", e: "young man in his early twenties", s: "l" },
+          face: { a: "وش نحيف بملامح هادية", e: "thin face with calm features", s: "l" },
+          hair: { a: "شعر بني قصير", e: "short brown hair", s: "l" },
+          eyes: { a: "عينان عسليتان قلقان", e: "anxious hazel eyes", s: "l" },
+          cloth: { a: "قميص كتان ومريلة عمل جلد", e: "a linen shirt and a leather work apron", s: "l" },
+          mark: { a: "عدسة ساعة معلقة في رقبته", e: "a watch loupe hanging at his neck", s: "l" } } },
+        { id: "noor", name: "نور", role: "البنت اللي طلبت ساعة من وقته", c: {
+          age: { a: "بنت في أوائل العشرينيات", e: "young woman in her early twenties", s: "l" },
+          face: { a: "وش هادي، ملامح رقيقة", e: "quiet face, soft features", s: "l" },
+          hair: { a: "شعر داكن طويل", e: "long dark hair", s: "l" },
+          eyes: { a: "عينان بتفتحهم بهدوء وتتنفس", e: "eyes that open and breathe calmly", s: "t", q: "فتحت نور عينيها وتنفست بهدوء" },
+          cloth: { a: "فستان بسيط بلون البحر", e: "a simple sea-coloured dress", s: "l" },
+          mark: { a: "كوب صغير في إيدها", e: "a small cup in her hand", s: "t", q: "«هذه للتجارب»، قالت نور وهي تضع آخر كوب على حافة الطاولة" } } }
+      ]
+    },
+    {
+      id: "mankatabna", title: "من كتبنا؟", sub: "رواية", genre: "فانتازيا",
+      L: {
+        world: { a: "وادي السراج، عرش، مكتبة قديمة برفوف وغبار، وسماء فيها عين ضخمة", e: "the Siraj valley, a throne, an old dusty library, a sky holding one huge eye" },
+        palette: { a: "أسود حبر، ذهبي، رمادي غبار", e: "ink black, gold, dust grey" },
+        light: { a: "نور شمعة، وظل بيبلع الغرفة", e: "candlelight, shadow swallowing the room" },
+        style: { a: "أنمي قاتم بأسلوب حبر وورق", e: "dark anime in ink and paper style" },
+        m1: { a: "كتاب مفتوح فوق طاولة", e: "an open book on a table" },
+        m2: { a: "حبر أسود على الأرض", e: "black ink pooled on the floor" },
+        m3: { a: "عين ضخمة في السما", e: "a huge eye in the sky" },
+        coverIdea: { a: "حمدي واقف في مكتبة قديمة، في إيده كتاب مفتوح بيطلع منه حبر أسود، وخلفه رفوف وغبار وشباك فيه عين ضخمة", e: "Hamdy in an old library, an open book in his hand leaking black ink, shelves and dust behind him, a huge eye in the window" },
+        empty: { a: "مساحة فوق لاسم الرواية", e: "space above for the title" }
+      },
+      chars: [
+        { id: "hamdy", name: "حمدي", role: "الكاتب اللي لقى نفسه جوّا اللي كتبه", c: {
+          age: { a: "راجل في التلاتينيات", e: "man in his thirties", s: "l" },
+          face: { a: "وش متعب، لحية خفيفة", e: "tired face, light beard", s: "l" },
+          hair: { a: "شعر أسود مبعزق", e: "messy black hair", s: "l" },
+          eyes: { a: "عينان واسعتان مش مصدّقين", e: "wide disbelieving eyes", s: "l" },
+          cloth: { a: "قميص قطن وجاكيت خفيف", e: "a cotton shirt and a light jacket", s: "l" },
+          mark: { a: "كتاب مفتوح في إيده", e: "an open book in his hand", s: "l" } } },
+        { id: "arkan", name: "أركان", role: "رفيقه في الوادي، سيفه في إيده", c: {
+          age: { a: "راجل في التلاتينيات، عريض", e: "broad man in his thirties", s: "l" },
+          face: { a: "وش حاد ونظرة ثابتة", e: "sharp face, steady gaze", s: "l" },
+          hair: { a: "شعر أسود مربوط", e: "black hair tied back", s: "l" },
+          eyes: { a: "عينان سوداوان", e: "black eyes", s: "l" },
+          cloth: { a: "عباءة داكنة فوق هدوم سفر", e: "a dark cloak over travelling clothes", s: "l" },
+          mark: { a: "سيف مرفوع في إيده", e: "a raised sword in his hand", s: "t", q: "رفع أركان سيفه، وصعد هذه المرة دون أن ينتظر" } } }
+      ]
+    },
+    {
+      id: "wadi", title: "وادي السراج", sub: "سيرة الدم والنور", genre: "دراما",
+      L: {
+        world: { a: "وادي السراج: بيت كبير فيه نار، عين ميه، سرداب طويل، وخريطة قديمة", e: "the Siraj valley: a big house with a fire, a water spring, a long tunnel, an old map" },
+        palette: { a: "برتقالي نار، بني ترابي، أسود سرداب", e: "fire orange, earth brown, tunnel black" },
+        light: { a: "نور نار من تحت، وظلمة سرداب", e: "firelight from below, tunnel darkness" },
+        style: { a: "أنمي ريفي دافئ بتفاصيل ترابية", e: "warm rural anime with earthy detail" },
+        m1: { a: "خريطة قديمة على الأرض", e: "an old map on the floor" },
+        m2: { a: "نار في قلب البيت", e: "a fire in the heart of the house" },
+        m3: { a: "عين ميه", e: "a water spring" },
+        coverIdea: { a: "أركان واقف عند عين الميه بالليل، النار بعيدة ورا البيت، والخريطة مفرودة على الأرض", e: "Arkan at the water spring at night, the fire far behind the house, the old map spread on the ground" },
+        empty: { a: "مساحة فوق لاسم الرواية", e: "space above for the title" }
+      },
+      chars: [
+        { id: "arkan", name: "أركان", role: "الولد اللي اتكتب عليه العهد", c: {
+          age: { a: "راجل في التلاتينيات", e: "man in his thirties", s: "l" },
+          face: { a: "وش مصري حاد، لحية قصيرة", e: "sharp Egyptian face, short beard", s: "l" },
+          hair: { a: "شعر أسود كثيف", e: "thick black hair", s: "l" },
+          eyes: { a: "عينان سوداوان واسعتان", e: "wide black eyes", s: "l" },
+          cloth: { a: "عباءة صوف فوق جلباب بلدي", e: "a wool cloak over a country galabeya", s: "l" },
+          mark: { a: "خيط جلدي في رقبته", e: "a leather cord at his neck", s: "l" } } },
+        { id: "abdelrahman", name: "عبد الرحمن السرايا", role: "جد العيلة، صاحب الخريطة والعهد", c: {
+          age: { a: "راجل في السبعينيات", e: "man in his seventies", s: "l" },
+          face: { a: "وش مجعّد، لحية بيضا", e: "lined face, white beard", s: "l" },
+          hair: { a: "شعر أبيض تحت عمامة", e: "white hair under a turban", s: "l" },
+          eyes: { a: "عينان حادتان", e: "sharp eyes", s: "l" },
+          cloth: { a: "جلباب بلدي غامق وعمامة", e: "a dark country galabeya and a turban", s: "l" },
+          mark: { a: "خاتم فضة كبير في إيده", e: "a large silver ring on his hand", s: "l" } } }
+      ]
+    },
+    {
+      id: "wasf", title: "وصف الصمت", sub: "رواية", genre: "دراما",
+      L: {
+        world: { a: "قرية ساحلية اسمها رأس الريح، بيت خشبي، مقهى على الناصية، وشاطئ", e: "a coastal village called Ras el-Rih, a wooden house, a corner café, a shore" },
+        palette: { a: "أزرق بحري باهت، أبيض ملحي، خشب بني", e: "faded sea blue, salt white, wood brown" },
+        light: { a: "نور شمس مالح، وضلمة غرفة الترميم", e: "salty sunlight, the dimness of the repair room" },
+        style: { a: "أنمي هادي بتفاصيل ورقية وملمس خشب", e: "quiet anime with papery and wood textures" },
+        m1: { a: "مخطوطة قديمة ومشرط دقيق", e: "an old manuscript and a fine scalpel" },
+        m2: { a: "ساعة متوقفة", e: "a stopped clock" },
+        m3: { a: "وشاح أصفر", e: "a yellow scarf" },
+        coverIdea: { a: "ياسين قاعد على طاولة الترميم، في إيده مشرط ومخطوطة، والساعة الواقفة على الحيطة، وفي الشباك بنت بوشاح أصفر على الشاطئ", e: "Yassin at the repair table, scalpel and manuscript in hand, the stopped clock on the wall, a girl in a yellow scarf on the shore outside the window" },
+        empty: { a: "مساحة فوق لاسم الرواية", e: "space above for the title" }
+      },
+      chars: [
+        { id: "yassin", name: "ياسين", role: "مرمّم كتب، ساكت من تلات سنين", c: {
+          age: { a: "راجل في التلاتينيات", e: "man in his thirties", s: "l" },
+          face: { a: "وش نحيف فيه هدوء تقيل", e: "thin face with a heavy calm", s: "l" },
+          hair: { a: "شعر أسود قصير", e: "short black hair", s: "l" },
+          eyes: { a: "عينان هاديتان بيراقبوا", e: "quiet watching eyes", s: "l" },
+          cloth: { a: "قميص كتان ومريلة عمل", e: "a linen shirt and a work apron", s: "l" },
+          mark: { a: "أثر غراء نباتي على صوابعه", e: "plant glue on his fingers", s: "l" } } },
+        { id: "noor", name: "نور", role: "الجارة الجديدة، بوشاح أصفر ودفتر وآلة تصوير", c: {
+          age: { a: "بنت في منتصف العشرينيات", e: "young woman in her mid twenties", s: "l" },
+          face: { a: "وش مفتوح وضحكة سريعة", e: "open face, quick laugh", s: "l" },
+          hair: { a: "شعر بني مربوط", e: "brown hair tied back", s: "l" },
+          eyes: { a: "عينان بتتابعوا بانتباه حاد", e: "eyes following with sharp attention", s: "t", q: "رأى عينيها تتابعان وجهه بانتباه حاد" },
+          cloth: { a: "وشاح أصفر وهدوم بسيطة", e: "a yellow scarf and simple clothes", s: "t", q: "فتاة بوشاح أصفر تتمشّى عند حافة الماء، تحمل دفترًا وآلة تصوير" },
+          mark: { a: "دفتر وآلة تصوير في إيدها", e: "a notebook and a camera in her hand", s: "t", q: "تحمل دفترًا وآلة تصوير" } } },
+        { id: "morsi", name: "العم مرسي", role: "صاحب المقهى، رفيق الشطرنج", c: {
+          age: { a: "ابن الستين، قصير القامة عريض الكتفين", e: "sixty, short and broad shouldered", s: "t", q: "العم مرسي رجل في الستين، قصير القامة عريض الكتفين" },
+          face: { a: "شاربين بيض بيلمعوا", e: "two white moustaches", s: "t", q: "بشاربين أبيضين يمسح بهما فنجان القهوة قبل أن يشرب" },
+          hair: { a: "شعر أبيض قصير تحت طاقية", e: "short white hair under a cap", s: "l" },
+          eyes: { a: "عينان ضيّقتان", e: "narrow eyes", s: "l" },
+          cloth: { a: "قميص صيفي فاتح وفوطة على كتفه", e: "a light summer shirt, a towel on his shoulder", s: "l" },
+          mark: { a: "فنجان قهوة في إيده", e: "a coffee cup in his hand", s: "l" } } }
+      ]
+    },
+    {
+      id: "yassinbook", title: "وصف الصمت: كتاب ياسين", sub: "ملحق رواية وصف الصمت", genre: "خواطر",
+      L: {
+        world: { a: "بيت ساحلي فيه ساعة واقفة، ودفتر مفتوح على طاولة خشب", e: "a coastal house with a stopped clock, a notebook open on a wooden table" },
+        palette: { a: "أبيض ورقي، أزرق باهت، ذهبي خفيف", e: "paper white, faded blue, soft gold" },
+        light: { a: "نور نافذة هادي", e: "quiet window light" },
+        style: { a: "أنمي بسيط بتفاصيل ورقية", e: "simple anime with papery detail" },
+        m1: { a: "دفتر مفتوح وقلم", e: "an open notebook and a pen" },
+        m2: { a: "ساعة واقفة", e: "a stopped clock" },
+        m3: { a: "أجراس بحرية", e: "sea bells" },
+        coverIdea: { a: "دفتر مفتوح على طاولة خشب، جنبه ساعة واقفة وأجراس بحرية، ونور نافذة واقع على الورق", e: "an open notebook on a wooden table, a stopped clock and sea bells beside it, window light falling on the page" },
+        empty: { a: "مساحة في النص العلوي للعنوان", e: "space in the upper part for the title" }
+      },
+      chars: [
+        { id: "yassin", name: "ياسين", role: "الكاتب الصامت", c: {
+          age: { a: "راجل في التلاتينيات", e: "man in his thirties", s: "l" },
+          face: { a: "وش نحيف، نظرة داخلية", e: "thin face, inward gaze", s: "l" },
+          hair: { a: "شعر أسود قصير", e: "short black hair", s: "l" },
+          eyes: { a: "عينان هاديتان", e: "quiet eyes", s: "l" },
+          cloth: { a: "قميص كتان بسيط", e: "a simple linen shirt", s: "l" },
+          mark: { a: "قلم في إيده", e: "a pen in his hand", s: "l" } } }
+      ]
+    }
+  ],
+  templates: [
+    {
+      id: "cover", no: "01", cat: "غلاف", name: "غلاف رواية", level: "سهل", badge: "جاهز في دقيقة",
+      desc: "وصف كامل لغلاف رواية: الموضوع، الإضاءة، الأسلوب، ومساحة فاضية للعنوان.",
+      fields: [
+        { id: "novel", type: "novel", label: "الرواية", hint: "اختار رواية من رواياتنا عشان البرومبت ياخد شكل غلافها وأسلوبها — أو اكتب اسم روايتك انت." },
+        { id: "title", type: "text", label: "العنوان على الغلاف", auto: "title" },
+        { id: "tagline", type: "text", label: "السطر تحت العنوان", auto: "sub" },
+        { id: "place", type: "chips", label: "مكان العنوان", options: ["أعلى الكادر", "وسط الكادر", "أسفل الكادر"], def: "أعلى الكادر" },
+        { id: "format", type: "chips", label: "مقاس الغلاف", options: ["رأسي 2:3", "مربع 1:1"], def: "رأسي 2:3" },
+        { id: "extra", type: "text", label: "حاجة تحب تظهر زيادة (اختياري)", optional: true }
+      ],
+      lines: [
+        { a: "صمّم غلاف رواية عربي فاخر، مقاس {{f.format}}، لرواية «{{f.title}}» بقلم {{brand.author}}.", e: "Design a luxury Arabic novel cover, {{f.format}} format, for the novel «{{f.title}}» by {{brand.author}}." },
+        { a: "الموضوع الأساسي: {{n.coverIdea}}.", e: "Main subject: {{n.coverIdea}}." },
+        { a: "العالم: {{n.world}}.", e: "World: {{n.world}}." },
+        { a: "اللوحة اللونية: {{n.palette}}.", e: "Colour palette: {{n.palette}}." },
+        { a: "الإضاءة: {{n.light}}.", e: "Lighting: {{n.light}}." },
+        { a: "الأسلوب: {{n.style}}، فخم، أسود وذهبي، جودة طباعة.", e: "Style: {{n.style}}, luxurious, black and gold, high detail, print quality." },
+        { a: "رموز ثابتة لازم تظهر: {{n.m1}}، {{n.m2}}، {{n.m3}}.", e: "Fixed motifs that must appear: {{n.m1}}, {{n.m2}}, {{n.m3}}." },
+        { a: "المساحة الفاضية: {{n.empty}}.", e: "Empty space: {{n.empty}}." },
+        { a: "العنوان «{{f.title}}» بخط عربي فخم في {{f.place}}.", e: "The title «{{f.title}}» in a luxurious Arabic typeface at the {{f.place}}." },
+        { a: "وتحت العنوان السطر: {{f.tagline}}، واسم «{{brand.author}}» صغير في أسفل الكادر.", e: "Below the title, the line: {{f.tagline}}, and the name «{{brand.author}}» small at the bottom." },
+        { a: "{{f.extra}}", e: "{{f.extra}}" },
+        { a: "ممنوع: أي كتابة زيادة، شعارات، علامات مائية، وجوه مشوّهة، أو أي عنصر من رواية تانية.", e: "No extra text, no logos, no watermarks, no distorted faces, and no element from another novel." }
+      ]
+    },
+    {
+      id: "char", no: "02", cat: "شخصية", name: "شخصية", level: "متوسط", badge: "الأهم للثبات",
+      desc: "وصف البطل بكل تفاصيله المستخرجة من نص روايته، بنفس الكلمات في كل صورة.",
+      fields: [
+        { id: "novel", type: "novel", label: "الرواية" },
+        { id: "char", type: "char", label: "الشخصية", hint: "كل شخصية ليها وصفها المحفوظ من النص." },
+        { id: "age", type: "canon", key: "age", label: "العمر والبنية" },
+        { id: "face", type: "canon", key: "face", label: "الوجه" },
+        { id: "hair", type: "canon", key: "hair", label: "الشعر" },
+        { id: "eyes", type: "canon", key: "eyes", label: "العينان" },
+        { id: "cloth", type: "canon", key: "cloth", label: "اللباس" },
+        { id: "mark", type: "canon", key: "mark", label: "علامة مميزة" },
+        { id: "pose", type: "chips", label: "الوضعية", options: ["واقف، نص الجسم، بيبص للكاميرا", "واقف، جسم كامل", "قاعد، بيبص بعيد", "ماشي، حركة خفيفة"], def: "واقف، نص الجسم، بيبص للكاميرا" },
+        { id: "bg", type: "chips", label: "الخلفية", options: ["خلفية داكنة محايدة", "خلفية من عالم الرواية"], def: "خلفية داكنة محايدة" }
+      ],
+      lines: [
+        { a: "صمّم شخصية «{{c.name}}» من رواية «{{t.title}}»، صورة فخمة، {{f.bg}}.", e: "Design the character «{{c.name}}» from the novel «{{t.title}}», luxury portrait, {{f.bg}}." },
+        { a: "الرواية: «{{t.title}}» — {{t.sub}}، والنوع: {{t.genre}}.", e: "The novel: «{{t.title}}» — {{t.sub}}, genre: {{t.genre}}." },
+        { a: "الدور: {{c.role}}.", e: "Role: {{c.role}}." },
+        { a: "العمر والبنية: {{f.age}}.", e: "Age and build: {{f.age}}." },
+        { a: "الوجه: {{f.face}}.", e: "Face: {{f.face}}." },
+        { a: "الشعر: {{f.hair}}.", e: "Hair: {{f.hair}}." },
+        { a: "العينان: {{f.eyes}}.", e: "Eyes: {{f.eyes}}." },
+        { a: "اللباس: {{f.cloth}}.", e: "Clothing: {{f.cloth}}." },
+        { a: "علامة مميزة: {{f.mark}}.", e: "Distinguishing mark: {{f.mark}}." },
+        { a: "الوضعية: {{f.pose}}.", e: "Pose: {{f.pose}}." },
+        { a: "الإضاءة: {{n.light}}. اللوحة اللونية: {{n.palette}}. الأسلوب: {{n.style}}، فخم، أسود وذهبي.", e: "Lighting: {{n.light}}. Palette: {{n.palette}}. Style: {{n.style}}, luxurious, black and gold." },
+        { a: "ثبات الشكل: نفس الوش ونفس الشعر ونفس الملابس ونفس العلامة في كل صورة، من غير أي تغيير.", e: "Consistency: the same face, hair, clothing and mark in every image, unchanged." },
+        { a: "ممنوع: تغيير الملامح، شعارات، علامات مائية، أو كتابة على الصورة.", e: "No changed features, no logos, no watermarks, no text on the image." }
+      ]
+    },
+    {
+      id: "scene", no: "03", cat: "مشهد", name: "مشهد أنمي", level: "متوسط", badge: "من نص الفصل",
+      desc: "تكتب سطر أو فقرة من الفصل، فيطلع وصف المشهد كامل: كاميرا، إضاءة، حركة.",
+      fields: [
+        { id: "novel", type: "novel", label: "الرواية" },
+        { id: "line", type: "area", label: "سطر من الفصل", hint: "انسخ سطر أو فقرة زي ما هي من الرواية.", auto: "opening" },
+        { id: "shot", type: "chips", label: "نوع اللقطة", options: ["لقطة واسعة", "لقطة متوسطة", "كلوز أب"], def: "لقطة متوسطة" },
+        { id: "time", type: "chips", label: "وقت اليوم", options: ["نهار", "ليل", "غروب"], def: "ليل" },
+        { id: "char", type: "char", label: "الشخصية في الكادر (اختياري)", optional: true }
+      ],
+      lines: [
+        { a: "حوّل السطر ده من رواية «{{t.title}}» لمشهد أنمي سينمائي: «{{f.line}}».", e: "Turn this line from the novel «{{t.title}}» into a cinematic anime scene: «{{f.line}}»." },
+        { a: "الكاميرا: {{f.shot}}، عدسة 35mm، عمق ميدان ضيق.", e: "Camera: {{f.shot}}, 35mm lens, shallow depth of field." },
+        { a: "المكان: {{n.world}}.", e: "Setting: {{n.world}}." },
+        { a: "الوقت: {{f.time}}. الإضاءة: {{n.light}}.", e: "Time: {{f.time}}. Lighting: {{n.light}}." },
+        { a: "الحركة: غبار خفيف في الهوا، هدوم بتتحرك، تعبير الوش واضح.", e: "Motion: fine dust in the air, clothes moving, a clear facial expression." },
+        { a: "اللوحة اللونية: {{n.palette}}. الأسلوب: {{n.style}}.", e: "Palette: {{n.palette}}. Style: {{n.style}}." },
+        { a: "الشخصية في الكادر: {{c.name}} — {{c.age}}، {{c.face}}، {{c.hair}}، {{c.eyes}}، {{c.cloth}}، {{c.mark}}.", e: "Character in frame: {{c.name}} — {{c.age}}, {{c.face}}, {{c.hair}}, {{c.eyes}}, {{c.cloth}}, {{c.mark}}." },
+        { a: "رموز من عالم الرواية: {{n.m1}}، {{n.m2}}.", e: "Motifs from the novel's world: {{n.m1}}, {{n.m2}}." },
+        { a: "من غير أي نصوص أو كتابة جوه الصورة، ولا شعارات، ولا علامات مائية.", e: "No text or writing inside the image, no logos, no watermarks." }
+      ]
+    },
+    {
+      id: "poster", no: "04", cat: "بوستر", name: "بوستر فيلم", level: "متقدم", badge: "نفس الشخصية",
+      desc: "بوستر سينمائي لرواية: البطل، الخلفية، العنوان، وسطر الإنتاج.",
+      fields: [
+        { id: "novel", type: "novel", label: "الرواية" },
+        { id: "title", type: "text", label: "العنوان على البوستر", auto: "title" },
+        { id: "tagline", type: "text", label: "السطر الترويجي", auto: "sub" },
+        { id: "char", type: "char", label: "البطل على البوستر" },
+        { id: "format", type: "chips", label: "مقاس البوستر", options: ["رأسي", "أفقي"], def: "رأسي" },
+        { id: "credit", type: "text", label: "سطر الإنتاج", def: "من روايات حمدي خالد" }
+      ],
+      lines: [
+        { a: "صمّم بوستر فيلم سينمائي عربي فاخر، مقاس {{f.format}}، مقتبس من رواية «{{f.title}}».", e: "Design a luxury Arabic film poster, {{f.format}} format, adapted from the novel «{{f.title}}»." },
+        { a: "البطل في البوستر: {{c.name}} — {{c.age}}، {{c.face}}، {{c.hair}}، {{c.eyes}}، {{c.cloth}}، {{c.mark}}.", e: "Hero on the poster: {{c.name}} — {{c.age}}, {{c.face}}, {{c.hair}}, {{c.eyes}}, {{c.cloth}}, {{c.mark}}." },
+        { a: "التكوين: البطل في نص الكادر بيبص للكاميرا، وخلفه {{n.coverIdea}}.", e: "Composition: the hero centred, facing camera, with {{n.coverIdea}} behind." },
+        { a: "العالم: {{n.world}}.", e: "World: {{n.world}}." },
+        { a: "اللوحة اللونية: {{n.palette}}. الإضاءة: {{n.light}}. الأسلوب: {{n.style}}، أسود وذهبي.", e: "Palette: {{n.palette}}. Lighting: {{n.light}}. Style: {{n.style}}, black and gold." },
+        { a: "العنوان «{{f.title}}» بخط عربي عريض فوق.", e: "Title «{{f.title}}» in a bold Arabic face above." },
+        { a: "وتحت العنوان: {{f.tagline}}.", e: "Below the title: {{f.tagline}}." },
+        { a: "مساحة أسفل البوستر لسطر صغير: {{f.credit}}.", e: "Space at the bottom of the poster for a small line: {{f.credit}}." },
+        { a: "رموز: {{n.m1}}، {{n.m2}}، {{n.m3}}.", e: "Motifs: {{n.m1}}, {{n.m2}}, {{n.m3}}." },
+        { a: "ممنوع: كتابة زيادة، شعارات، علامات مائية، أو عنصر من رواية تانية.", e: "No extra text, no logos, no watermarks, and no element from another novel." }
+      ]
+    },
+    {
+      id: "ad", no: "05", cat: "إعلان", name: "إعلان رواية", level: "سهل", badge: "ريلز وبوستات",
+      desc: "إعلان سوشيال لرواية بجملة كبيرة، شخصية، ودعوة أسفل الكادر.",
+      fields: [
+        { id: "novel", type: "novel", label: "الرواية" },
+        { id: "hook", type: "text", label: "الجملة الكبيرة", auto: "hook" },
+        { id: "size", type: "chips", label: "المقاس", options: ["ريلز 9:16", "مربع 1:1"], def: "ريلز 9:16" },
+        { id: "char", type: "char", label: "الشخصية (اختياري)", optional: true },
+        { id: "cta", type: "text", label: "الدعوة أسفل الكادر", def: "الرواية متاحة الآن" }
+      ],
+      lines: [
+        { a: "صمّم إعلان سوشيال ميديا لرواية «{{t.title}}»، مقاس {{f.size}}، بشكل فخم أسود وذهبي.", e: "Design a social media ad for the novel «{{t.title}}», {{f.size}} format, luxurious black and gold." },
+        { a: "الجملة الكبيرة: «{{f.hook}}» بخط عربي عريض في أعلى الكادر.", e: "Headline: «{{f.hook}}» in a bold Arabic face at the top of the frame." },
+        { a: "الشخصية: {{c.name}} — {{c.age}}، {{c.face}}، {{c.cloth}}، {{c.mark}}، في نص الكادر.", e: "Character: {{c.name}} — {{c.age}}, {{c.face}}, {{c.cloth}}, {{c.mark}}, centred." },
+        { a: "الخلفية: {{n.world}}، بألوان {{n.palette}}، وإضاءة {{n.light}}.", e: "Background: {{n.world}}, in {{n.palette}}, with {{n.light}}." },
+        { a: "رموز: {{n.m1}}، {{n.m3}}.", e: "Motifs: {{n.m1}}, {{n.m3}}." },
+        { a: "أسفل الكادر: شريط ذهبي فيه «{{f.cta}}».", e: "Bottom of the frame: a gold band reading «{{f.cta}}»." },
+        { a: "الأسلوب: {{n.style}}، إعلان فاخر، تفاصيل عالية.", e: "Style: {{n.style}}, premium advertising, high detail." },
+        { a: "ممنوع: شعارات، علامات مائية، أو كتابة غير المكتوبة فوق.", e: "No logos, no watermarks, and no text beyond what is written above." }
+      ]
+    }
+  ],
+  ui: {
+    howto: [
+      "اختار قالب من القايمة اللي على الجنب.",
+      "الخانات بتتملى لوحدها من الرواية. عدّل اللي تحبه، والقيمة بتتحفظ في المتصفح.",
+      "النص النهائي بيتكوّن قدامك وأنت بتكتب. انسخه أو نزّله ملف نصي."
+    ],
+    note: "الأوصاف المكتوبة عليها «من النص» مأخوذة بكلماتها من روايتك. اللي عليها «مثبّت» اختارها المصنع مرة واحدة عشان الوصف يكمل، وتقدر تغيّرها وهتفضل ثابتة بعد كده."
+  }
+  ,
+  openings: {
+    aghniyat: "كانت ليلى تقف في النافذة الصغيرة، عيناها تلمعان ببريق غريب، والمدينة تحتها تسير كظلال بلا ملامح.",
+    ithar: "انفتح الباب ببطء، وظهر في الداخل كتاب واحد موضوع فوق وسادة من المخمل الأحمر.",
+    noah: "في صباحٍ ندِيٍّ من أواخر الخريف، سمع نوح طَرْقةً خفيفةً على زجاج النافذة.",
+    ahd: "وقف. تحرّك الباب المنزلق، وفتح على ممر طويل من الفولاذ الصدئ.",
+    qatil: "حين فتح حمدي عينيه، لم يحتج أن يسأل أين هو. الجدران كانت كافية للإجابة.",
+    qalam: "في صباح موت أبيه، تلقّى مكالمة من أحد عملائه يسأله إن كان يستطيع تسليم خطاب اعتذار قبل نهاية اليوم.",
+    mamlaka: "استيقظ إيليان على الدقات قبل أن يفتح عينيه.",
+    mankatabna: "ربما يدك هي التي أمسكت بالكتاب، وعيناك هما اللتان بدأتا في قراءة هذه الكلمات.",
+    wadi: "قعدوا في البيت الكبير، قدّام نار مشتعلة، صوتها بيكسر سكون الليل.",
+    wasf: "ياسين لا يكتب الكلمات، إنه يداويها.",
+    yassinbook: "لم يُكتب هذا الكتاب في لحظة إلهام، بل في لحظات انكسار."
+  },
+  hooks: {
+    aghniyat: "كل عالم بيكشف حاجة جوّاك",
+    ithar: "كتاب واحد يقلب حياتها",
+    noah: "الزمن بيت كبير، والساعات مفاتيحه",
+    ahd: "الموت بقى عقوبة… والخلود بقى لعنة",
+    qatil: "جربوا يقتلوه… فاكتشف إنه مش بيموت",
+    qalam: "كل واحد عنده كلمة ما قالهاش",
+    mamlaka: "رسالة وصلت متأخرة… بس وصلت",
+    mankatabna: "اللي كتبته بقى بيمشي قدامك",
+    wadi: "العهد اللي اتكتب بالدم، هيتقري بالدم",
+    wasf: "ساكت تلات سنين… لحد ما حد سمع",
+    yassinbook: "درجات الصمت، من الوجع للشفاء"
+  },
+  shapes: [
+    { id: "novel916", name: "غلاف رواية", ratio: "٩:١٦ طولي", place: "التلت الأعلى من الكادر",
+      block: "تكوين رأسي طويل، عنصر أساسي واحد في نص الكادر، والعنوان في التلت الأعلى، وفراغ في الأسفل لاسم المؤلف",
+      empty: "فراغ في أسفل الكادر لاسم المؤلف", neg: "أي كتابة غير العنوان والسطر واسم المؤلف",
+      e: { name: "novel cover", ratio: "9:16 portrait", block: "tall vertical composition, one main subject in the middle, title in the top third, empty space at the bottom for the author name", place: "top third", empty: "space at the bottom for the author name", neg: "any text beyond the title, tagline and author name" } },
+    { id: "square", name: "غلاف مربع", ratio: "١:١", place: "فوق العنصر الأساسي",
+      block: "تكوين مربع متوازن، العنصر الأساسي في النص، وإطار مزخرف رفيع حوالين الكادر",
+      empty: "فراغ في زاوية الكادر", neg: "أي كتابة غير العنوان والمؤلف",
+      e: { name: "square cover", ratio: "1:1 square", block: "balanced square composition, main subject centred, a thin ornamental frame around the frame", place: "above the main subject", empty: "space in one corner", neg: "any text beyond the title and author" } },
+    { id: "short", name: "غلاف قصة قصيرة", ratio: "٩:١٦ طولي", place: "وسط الكادر فوق العنصر",
+      block: "تكوين رأسي هادي، عنصر واحد فقط، مساحة ورقية كبيرة، إحساس أدبي بسيط",
+      empty: "مساحة ورقية فاضية حوالين العنصر", neg: "زحمة عناصر، أو أي كتابة غير العنوان",
+      e: { name: "short story cover", ratio: "9:16 portrait", block: "quiet vertical composition, a single subject, generous paper space, simple literary feel", place: "centre above the subject", empty: "empty paper space around the subject", neg: "clutter, or any text beyond the title" } },
+    { id: "poster", name: "بوستر فيلم", ratio: "٢:٣ رأسي", place: "التلت السفلي",
+      block: "بوستر سينمائي رأسي، البطل في نص الكادر، إضاءة درامية، سطر ترويجي صغير فوق العنوان، وسطر إنتاج أسفل الكادر",
+      empty: "شريط أسفل الكادر لسطر الإنتاج", neg: "أي كتابة غير العنوان والسطر الترويجي وسطر الإنتاج",
+      e: { name: "film poster", ratio: "2:3 portrait", block: "vertical cinematic poster, hero centred, dramatic lighting, a small tagline above the title, a production line at the bottom", place: "bottom third", empty: "a strip at the bottom for the production line", neg: "any text beyond the title, tagline and production line" } },
+    { id: "kids", prep: "كتاب أطفال", prepE: "children's book", name: "غلاف كتاب أطفال", ratio: "١:١", place: "أعلى الكادر بحروف كبيرة",
+      block: "تكوين بسيط، شخصية كرتونية كبيرة في النص، خطوط سميكة، خلفية بسيطة، ومساحة للعنوان بحروف كبيرة",
+      empty: "فراغ أعلى الكادر للعنوان", neg: "تفاصيل معقدة، أو أي كتابة غير العنوان واسم المؤلف",
+      e: { name: "children's book cover", ratio: "1:1 square", block: "simple composition, one large cartoon character centred, thick outlines, simple background, room for a big title", place: "top of the frame in big letters", empty: "space at the top for the title", neg: "complex detail, or any text beyond the title and author" } },
+    { id: "banner", name: "بانر", ratio: "١٦:٩ أفقي", place: "الجنب الفاضي",
+      block: "شريط أفقي عريض، العنصر الأساسي على جنب، والعنوان على الجنب التاني، وتكوين مفتوح للأطراف",
+      empty: "الطرف التاني فاضي للعنوان", neg: "أي كتابة غير العنوان والسطر",
+      e: { name: "banner", ratio: "16:9 landscape", block: "wide horizontal strip, main subject on one side, title on the other, composition open at the edges", place: "the empty side", empty: "the other side empty for the title", neg: "any text beyond the title and tagline" } }
+  ],
+  kinds: [
+    { id: "horror", prep: "رواية رعب", prepE: "horror novel", name: "رعب", desc: "رهبة وظل بيبلع النور", mood: "رهبة وقلق، حاجة مستخبية في الضلمة",
+      palette: "أسود، أحمر دم غامق، رمادي بارد", light: "نور قمر بارد وظل حاد طويل", style: "أنمي رعب سينمائي، تباين عالي، ضباب خفيف على الأطراف",
+      font: "حاد متشقق", props: "باب موارب، ظل مش من صاحبه، عين في الضلمة",
+      e: { name: "horror", mood: "dread and unease, something hiding in the dark", palette: "black, deep blood red, cold grey", light: "cold moonlight and long hard shadows", style: "cinematic horror anime, high contrast, light fog at the edges", font: "cracked and sharp", props: "a half-open door, a shadow that does not belong, an eye in the dark" } },
+    { id: "romance", prep: "رواية رومانسية", prepE: "romance novel", name: "رومانسي", desc: "دفء وشوق", mood: "دفء وشوق وهدوء",
+      palette: "وردي باهت، ذهبي، كريمي", light: "نور غروب ناعم", style: "أنمي رومانسي ناعم، تدرجات دافئة",
+      font: "رقيق مايل", props: "إيدين قريبين، بتلات، ضوء شباك",
+      e: { name: "romance", mood: "warmth, longing and calm", palette: "soft pink, gold, cream", light: "gentle sunset light", style: "soft romance anime, warm gradients", font: "thin and slanted", props: "two hands close together, petals, window light" } },
+    { id: "history", prep: "رواية تاريخية", prepE: "historical novel", name: "تاريخي", desc: "فخامة وهيبة", mood: "فخامة وهيبة وسكون قديم",
+      palette: "ذهبي عتيق، بني جلدي، أخضر غامق", light: "نور شمعدان دافئ", style: "أنمي تاريخي بتفاصيل نسيج ونقوش",
+      font: "ثلث فخم", props: "مخطوطة، خاتم، قنديل",
+      e: { name: "historical", mood: "grandeur and quiet age", palette: "antique gold, leather brown, deep green", light: "warm candlelight", style: "historical anime with textile and ornament detail", font: "ornate thuluth", props: "a manuscript, a seal, an oil lamp" } },
+    { id: "crime", prep: "رواية بوليسية", prepE: "crime novel", name: "بوليسي", desc: "توتر وتحقيق", mood: "توتر وترقب، سؤال بلا جواب",
+      palette: "أزرق ليلي، رمادي دخان، أصفر لمبة", light: "نور لمبة بارد وظل شباك", style: "أنمي نوار، تباين عالي، مطر على الزجاج",
+      font: "عريض حديث", props: "ملف، مفتاح، ظل راجل على الحيطة",
+      e: { name: "crime", mood: "tension and suspense, a question without an answer", palette: "midnight blue, smoke grey, lamp yellow", light: "cold lamp light and window shadows", style: "noir anime, high contrast, rain on glass", font: "bold modern", props: "a case file, a key, a man's shadow on the wall" } },
+    { id: "scifi", prep: "رواية خيال علمي", prepE: "science-fiction novel", name: "خيال علمي", desc: "اتساع وبرودة مستقبلية", mood: "اتساع وبرودة مستقبلية",
+      palette: "أزرق كهربي، فضي، أسود", light: "نور أزرق بارد مع لمعان", style: "أنمي سايبربانك نظيف، خطوط حادة",
+      font: "هندسي حديث", props: "خطوط ضوء، دائرة بيانات، مدينة بعيدة",
+      e: { name: "science fiction", mood: "vast and coldly futuristic", palette: "electric blue, silver, black", light: "cold blue light with glare", style: "clean cyberpunk anime, hard lines", font: "geometric modern", props: "light lines, a data ring, a distant city" } },
+    { id: "social", prep: "رواية اجتماعية", prepE: "social drama novel", name: "اجتماعي", desc: "واقع هادي وحزن دافئ", mood: "واقع هادي، حزن دافئ، صدق",
+      palette: "بني دافئ، بيج، أزرق باهت", light: "نور نافذة عصر", style: "أنمي واقعي هادي، تفاصيل ملموسة",
+      font: "بسيط واضح", props: "كرسي فاضي، كوب شاي، درج بيت",
+      e: { name: "social drama", mood: "quiet realism, warm sadness, honesty", palette: "warm brown, beige, faded blue", light: "afternoon window light", style: "quiet realistic anime, tangible detail", font: "simple and clear", props: "an empty chair, a glass of tea, a doorway" } },
+    { id: "fantasy", prep: "رواية فانتازيا", prepE: "fantasy novel", name: "فانتازيا", desc: "عظمة وخيال", mood: "عظمة وخيال وسحر",
+      palette: "ذهبي، أزرق ليلي، أخضر زمردي", light: "نور سحري من مصدر مش ظاهر", style: "أنمي فانتازيا سينمائي، تفاصيل عالية",
+      font: "مزخرف فخم", props: "بوابة نور، تعويذة، طائر",
+      e: { name: "fantasy", mood: "grand and magical", palette: "gold, midnight blue, emerald", light: "magical light from an unseen source", style: "cinematic fantasy anime, high detail", font: "ornate and rich", props: "a gate of light, a charm, a bird" } },
+    { id: "bio", prep: "كتاب سيرة", prepE: "memoir", name: "سيرة", desc: "صدق ووقار", mood: "صدق ووقار وذاكرة",
+      palette: "سيبيا، أبيض ورقي، ذهبي خفيف", light: "نور جانبي هادي", style: "أنمي واقعي بلمسة ورقية",
+      font: "نسخ أنيق", props: "صورة قديمة، قلم، شباك",
+      e: { name: "memoir", mood: "honesty, dignity, memory", palette: "sepia, paper white, soft gold", light: "quiet side light", style: "realistic anime with a papery touch", font: "elegant naskh", props: "an old photo, a pen, a window" } },
+    { id: "kids", prep: "كتاب أطفال", prepE: "children's book", name: "أطفال", desc: "بهجة وبساطة", mood: "بهجة وبساطة ولعب",
+      palette: "أزرق سماوي، أصفر، أخضر فاتح", light: "نور نهار مشمس", style: "أنمي بسيط بخطوط سميكة وألوان مسطحة",
+      font: "كرتوني مدوّر", props: "نجوم، بالون، عصفور",
+      e: { name: "children", mood: "joyful and simple", palette: "sky blue, yellow, light green", light: "bright sunny daylight", style: "simple anime with thick outlines and flat colours", font: "round cartoon", props: "stars, a balloon, a bird" } }
+  ],
+  libLines: [
+    { a: "صمّم {{s.name}} {{s.ratio}} لـ{{k.prep}} بعنوان «{{f.title}}».", e: "Design a {{s.name}} in {{s.ratio}} for a {{k.prepE}} titled «{{f.title}}»." },
+    { a: "التكوين: {{s.block}}.", e: "Composition: {{s.block}}." },
+    { a: "المزاج: {{k.mood}}.", e: "Mood: {{k.mood}}." },
+    { a: "الشخصية أو الموضوع: {{f.subject}}.", e: "Character or subject: {{f.subject}}." },
+    { a: "المكان: {{f.place}}.", e: "Place: {{f.place}}." },
+    { a: "اللون: {{f.color}}.", e: "Colour: {{f.color}}." },
+    { a: "الإضاءة: {{k.light}}.", e: "Lighting: {{k.light}}." },
+    { a: "الأسلوب: {{k.style}}، فخم، تفاصيل عالية.", e: "Style: {{k.style}}, premium, high detail." },
+    { a: "عناصر رمزية: {{k.props}}.", e: "Symbolic elements: {{k.props}}." },
+    { a: "العنوان «{{f.title}}» بخط عربي {{k.font}} في {{s.place}}، وتحته السطر: {{f.tagline}}، واسم المؤلف {{f.author}} صغير.", e: "The title «{{f.title}}» in a {{k.font}} Arabic face at the {{s.place}}, below it the line: {{f.tagline}}, and the author name {{f.author}} small." },
+    { a: "مساحة فاضية: {{s.empty}}.", e: "Empty space: {{s.empty}}." },
+    { a: "ممنوع: {{s.neg}}، ولا شعارات، ولا علامات مائية، ولا وجوه مشوّهة.", e: "No {{s.neg}}, no logos, no watermarks, no distorted faces." }
+  ],
+  libFields: [
+    { id: "title", type: "text", label: "العنوان", def: "عنوان الرواية" },
+    { id: "tagline", type: "text", label: "سطر تحت العنوان", def: "سطر قصير يشد القارئ" },
+    { id: "author", type: "text", label: "اسم المؤلف", def: "حمدي خالد" },
+    { id: "subject", type: "text", label: "الشخصية أو الموضوع", def: "بنت واقفة في نص الكادر، بتبص للكاميرا" },
+    { id: "place", type: "text", label: "المكان", def: "مكان مهجور بالليل" },
+    { id: "color", type: "text", label: "اللون", def: "أسود وذهبي" }
+  ]
+
+};
+</script>
+<script>
+/* أنواع الروايات — بيانات، والقوالب بتتولّد منها تلقائي لكل شكل */
+var GENRES = [
+  { id:"romance", group:"حياة", name:"رومانسي", prep:"رواية رومانسية", prepE:"romance novel",
+    desc:"حكاية حب في قلبها اختيار صعب",
+    mood:"دفء وشوق وقلق خفيف، قلبين قريبين وحاجة بينهم",
+    palette:"وردي باهت، ذهبي، كريمي", light:"نور غروب ناعم ومنعكس على الوش",
+    style:"أنمي رومانسي ناعم، تدرجات دافئة، خطوط رقيقة",
+    font:"رقيق مايل", props:"إيدين قريبين، بتلات طايرة، ضوء شباك، خطاب مطوي",
+    e:{ name:"romance", mood:"warmth, longing and a light ache", palette:"soft pink, gold, cream", light:"gentle sunset glow on the face", style:"soft romance anime, warm gradients, delicate linework", font:"thin and slanted", props:"two hands close together, drifting petals, window light, a folded letter" } },
+
+  { id:"historical", group:"أدب", name:"تاريخي", prep:"رواية تاريخية", prepE:"historical novel",
+    desc:"زمن قديم بريحه وحجارته وسيوفه",
+    mood:"هيبة ووقار وثقل زمن فات",
+    palette:"عنبري، بني عتيق، ذهبي مطفي", light:"شمس عصرية مايلة وظلال طويلة",
+    style:"أنمي تاريخي فخم، تفاصيل أقمشة وحجر، تدرج ترابي",
+    font:"نسخي عتيق", props:"سيف قديم، مشربية، خرائط ورقية، فانوس",
+    e:{ name:"historical", mood:"gravity and the weight of an old era", palette:"amber, aged brown, muted gold", light:"late afternoon sun and long shadows", style:"sumptuous historical anime, fabric and stone detail, earthy grading", font:"old calligraphic", props:"an old sword, a mashrabiya window, paper maps, a lantern" } },
+
+  { id:"crime", group:"تشويق", name:"بوليسي / جريمة", prep:"رواية بوليسية", prepE:"crime novel",
+    desc:"جريمة، تحقيق، وخيط بيفضل يفلت",
+    mood:"توتر بارد وعقل شغال ومدينة مش نايمة",
+    palette:"أزرق ليلي، رمادي معدني، أحمر تحذيري", light:"نيون بارد وأضواء سيارات على أسفلت مبلول",
+    style:"أنمي نوار سينمائي، تباين عالي، انعكاسات",
+    font:"عريض حاد", props:"دليل مكتوم، شريط تحقيق، مطر على الأسفلت، ظل مراقب",
+    e:{ name:"crime", mood:"cold tension, a working mind, a city that never sleeps", palette:"night blue, steel grey, warning red", light:"cold neon and car lights on wet asphalt", style:"cinematic noir anime, high contrast, reflections", font:"bold and sharp", props:"sealed evidence, police tape, rain on asphalt, a watcher's shadow" } },
+
+  { id:"thriller", group:"تشويق", name:"إثارة وتشويق", prep:"رواية إثارة", prepE:"thriller",
+    desc:"عدّاد بيلف ومفيش وقت",
+    mood:"خفقان وسرعة وقرار في ثانية",
+    palette:"أسود، برتقالي محروق، أبيض بارد", light:"ضوء مسلّط من فوق وظلمة حواليه",
+    style:"أنمي حركة سينمائي، عدسة عريضة، حركة ضبابية خفيفة",
+    font:"مائل عريض", props:"عدّاد وقت، هاتف بيرن، باب بيتقفل، ظل جري",
+    e:{ name:"thriller", mood:"racing pulse, speed, a split-second choice", palette:"black, burnt orange, cold white", light:"hard overhead light with darkness around", style:"cinematic action anime, wide lens, slight motion blur", font:"bold italic", props:"a ticking timer, a ringing phone, a closing door, a running shadow" } },
+
+  { id:"mystery", group:"تشويق", name:"غموض ولغز", prep:"رواية غموض", prepE:"mystery novel",
+    desc:"سؤال مفتوح وكل إجابة تفتح باب",
+    mood:"هدوء مش مطمّن وفضول بيلحّ",
+    palette:"أخضر باهت، رمادي دخاني، ذهبي خفيف", light:"ضوء قنديل ضيق وسط ضباب",
+    style:"أنمي غامض، عمق ميداني، ضباب طبقي",
+    font:"رفيع بمسافات", props:"غرفة مقفولة، مفتاح، رسالة ناقصة، ساعة واقفة",
+    e:{ name:"mystery", mood:"calm that is not safe, a nagging curiosity", palette:"pale green, smoky grey, faint gold", light:"a narrow lamp in fog", style:"mysterious anime, shallow depth, layered fog", font:"thin with wide spacing", props:"a locked room, a key, an unfinished letter, a stopped clock" } },
+
+  { id:"scifi", group:"خيال", name:"خيال علمي", prep:"رواية خيال علمي", prepE:"science fiction novel",
+    desc:"مستقبل بتكنولوجيا بتغيّر الإنسان",
+    mood:"دهشة باردة وسؤال عن الإنسان",
+    palette:"سماوي معدني، أزرق كهربي، فضي", light:"إضاءة صناعية بيضاء وشرائط ضوء",
+    style:"أنمي خيال علمي نظيف، أسطح لامعة، تفاصيل تقنية",
+    font:"هندسي حديث", props:"كوكب بعيد، واجهة هولوجرام، كبسولة، سلك ضوء",
+    e:{ name:"science fiction", mood:"cold wonder and a question about being human", palette:"metallic cyan, electric blue, silver", light:"white industrial light and glowing strips", style:"clean sci-fi anime, glossy surfaces, technical detail", font:"modern geometric", props:"a distant planet, a holographic interface, a capsule, a thread of light" } },
+
+  { id:"fantasy", group:"خيال", name:"فانتازيا", prep:"رواية فانتازيا", prepE:"fantasy novel",
+    desc:"عالم تاني بقوانينه وسحره",
+    mood:"رهبة ساحرة وانبهار بلا حدود",
+    palette:"أخضر زمردي، بنفسجي، ذهبي", light:"نور سحري متوهج من مصدر غير مرئي",
+    style:"أنمي فانتازيا ملحمي، تفاصيل نباتية وحجرية",
+    font:"مزخرف فخم", props:"بوابة حجرية، تعويذة مضيئة، مخلوق أسطوري، غابة مسحورة",
+    e:{ name:"fantasy", mood:"enchanted awe and boundlessness", palette:"emerald, violet, gold", light:"glowing magic light from an unseen source", style:"epic fantasy anime, botanical and stone detail", font:"ornate and regal", props:"a stone gateway, a glowing sigil, a mythic creature, an enchanted forest" } },
+
+  { id:"horror", group:"خيال", name:"رعب", prep:"رواية رعب", prepE:"horror novel",
+    desc:"رهبة وظل بيبلع النور",
+    mood:"رهبة وقلق، حاجة مستخبية في الضلمة",
+    palette:"أسود، أحمر دم غامق، رمادي بارد", light:"نور قمر بارد وظل حاد طويل",
+    style:"أنمي رعب سينمائي، تباين عالي، ضباب خفيف على الأطراف",
+    font:"حاد متشقق", props:"باب موارب، ظل مش من صاحبه، عين في الضلمة",
+    e:{ name:"horror", mood:"dread and unease, something hiding in the dark", palette:"black, deep blood red, cold grey", light:"cold moonlight and long hard shadows", style:"cinematic horror anime, high contrast, light fog at the edges", font:"cracked and sharp", props:"a half-open door, a shadow that does not belong, an eye in the dark" } },
+
+  { id:"paranormal", group:"خيال", name:"ما وراء الطبيعة", prep:"رواية ما وراء الطبيعة", prepE:"supernatural novel",
+    desc:"حاجة مش من عالمنا بتتدخّل",
+    mood:"غموض ثقيل وهوا بارد مش من هنا",
+    palette:"أزرق مخضر، رمادي، أبيض شفاف", light:"نور شفاف غامض وضباب منخفض",
+    style:"أنمي فوق طبيعي، شفافية وأطياف، تدرج بارد",
+    font:"رفيع غامض", props:"طيف في المراية، شمعة، خط على الأرض، ريح مفيش مصدرها",
+    e:{ name:"supernatural", mood:"heavy unease and air that is not from here", palette:"blue-green, grey, translucent white", light:"translucent eerie glow and low fog", style:"supernatural anime, translucency and apparitions, cold grading", font:"thin and eerie", props:"a spectre in the mirror, a candle, a line on the floor, wind with no source" } },
+
+  { id:"social", group:"أدب", name:"اجتماعي", prep:"رواية اجتماعية", prepE:"social novel",
+    desc:"ناس وحياتهم وضغط المجتمع عليهم",
+    mood:"دفء إنساني وثقل يومي",
+    palette:"ترابي دافئ، أخضر مطفأ، بيج", light:"نور نهار طبيعي من شباك",
+    style:"أنمي واقعي هادي، تفاصيل حياة يومية",
+    font:"بسيط واضح", props:"بيت شعبي، مائدة، أيدٍ تعمل، شباك مفتوح",
+    e:{ name:"social", mood:"human warmth and everyday weight", palette:"warm earth, muted green, beige", light:"natural daylight through a window", style:"quiet realistic anime, everyday detail", font:"simple and clear", props:"a neighbourhood house, a shared table, working hands, an open window" } },
+
+  { id:"psychological", group:"تشويق", name:"نفسي", prep:"رواية نفسية", prepE:"psychological novel",
+    desc:"صراع جوه الراس مش برّاها",
+    mood:"قلق داخلي وتشويش بين الحقيقي والوهم",
+    palette:"رمادي أزرق، أبيض باهت، أحمر خافت", light:"نور متفاوت ومصادر مش واضحة",
+    style:"أنمي نفسي، تشويه خفيف، انعكاسات وتكرار",
+    font:"متباعد مضطرب", props:"مراية مشغولة، بابين لنفس الغرفة، ظل مكرر، ساعة بتلف بسرعة",
+    e:{ name:"psychological", mood:"inner anxiety and blur between real and imagined", palette:"blue grey, pale white, faint red", light:"uneven light from unclear sources", style:"psychological anime, slight distortion, reflections and repetition", font:"uneven and spaced", props:"a cracked mirror, two doors to one room, a repeated shadow, a spinning clock" } },
+
+  { id:"political", group:"حياة", name:"سياسي", prep:"رواية سياسية", prepE:"political novel",
+    desc:"سلطة ومصلحة ولعبة كراسي",
+    mood:"برود محسوب وتوتر تحت الطاولة",
+    palette:"كحلي، ذهبي داكن، رمادي رخام", light:"إضاءة قاعات رسمية وستائر ثقيلة",
+    style:"أنمي رسمي فخم، تفاصيل خشب ورخام",
+    font:"رسمي فخم", props:"قاعة اجتماعات، أوراق مختومة، ميكروفون، خريطة",
+    e:{ name:"political", mood:"calculated coldness and tension under the table", palette:"navy, dark gold, marble grey", light:"formal hall lighting and heavy curtains", style:"stately anime, wood and marble detail", font:"formal and weighty", props:"a meeting hall, sealed papers, a microphone, a map" } },
+
+  { id:"philosophical", group:"حياة", name:"فلسفي / تأملي", prep:"رواية تأملية", prepE:"philosophical novel",
+    desc:"سؤال كبير بيتحكّى في حياة صغيرة",
+    mood:"سكون وتأمل ووحدة شفيفة",
+    palette:"رمادي فاتح، أزرق سماوي، أبيض", light:"نور منتشر واسع من غير ظل حاد",
+    style:"أنمي تأملي بسيط، مساحات فاضية، خطوط نظيفة",
+    font:"رفيع أنيق", props:"شخص وحده في مساحة واسعة، ظل طويل، كتاب مفتوح، أفق",
+    e:{ name:"philosophical", mood:"stillness, reflection, a transparent solitude", palette:"light grey, sky blue, white", light:"wide diffuse light with no hard shadow", style:"minimal contemplative anime, empty space, clean lines", font:"thin and elegant", props:"a lone figure in a wide space, a long shadow, an open book, a horizon" } },
+
+  { id:"realistic", group:"أدب", name:"واقعي", prep:"رواية واقعية", prepE:"realist novel",
+    desc:"حياة زي ما هي، بتفاصيلها",
+    mood:"صدق هادي وتفاصيل محسوسة",
+    palette:"طبيعي، أخضر مطفأ، بني", light:"نور طبيعي عادي",
+    style:"أنمي واقعي، تفاصيل ملموسة، ألوان محايدة",
+    font:"واضح محايد", props:"شارع، كوباية شاي، شقة صغيرة، دراجة",
+    e:{ name:"realist", mood:"quiet honesty and tangible detail", palette:"natural, muted green, brown", light:"ordinary natural light", style:"realist anime, tactile detail, neutral colour", font:"plain and neutral", props:"a street, a glass of tea, a small flat, a bicycle" } },
+
+  { id:"classic", group:"أدب", name:"كلاسيكي", prep:"رواية كلاسيكية", prepE:"classic novel",
+    desc:"أدب قديم بلسانه ووقاره",
+    mood:"وقار هادي وحنين لزمن الأدب",
+    palette:"بني جلدي، ذهبي عتيق، أسود", light:"نور شمعة دافي وظل ناعم",
+    style:"أنمي كلاسيكي، ملمس ورق وقديم، تدرج دافي",
+    font:"نسخي كلاسيكي", props:"مكتبة قديمة، كرسي جلد، قلم ريشة، صفحات مصفرّة",
+    e:{ name:"classic", mood:"quiet dignity and literary nostalgia", palette:"leather brown, antique gold, black", light:"warm candlelight and soft shadow", style:"classic anime, paper texture, warm grading", font:"classic calligraphic", props:"an old library, a leather chair, a quill, yellowed pages" } },
+
+  { id:"memoir", group:"أدب", name:"سيرة ذاتية", prep:"سيرة ذاتية", prepE:"memoir",
+    desc:"حياة إنسان مكتوبة بصوته",
+    mood:"صدق شخصي ودفء ذكريات",
+    palette:"سيبيا، بيج، بني فاتح", light:"نور ناعم زي صورة قديمة",
+    style:"أنمي بورتريه دافي، ملمس صور فوتوغرافية قديمة",
+    font:"يدوي دافي", props:"صور قديمة، دفتر مذكرات، إيد بتكتب، شباك",
+    e:{ name:"memoir", mood:"personal honesty and warm memory", palette:"sepia, beige, light brown", light:"soft light like an old photograph", style:"warm portrait anime, vintage photo texture", font:"handwritten and warm", props:"old photographs, a diary, a writing hand, a window" } },
+
+  { id:"comedy", group:"حياة", name:"كوميدي / ساخر", prep:"رواية كوميدية", prepE:"comic novel",
+    desc:"ضحك وسخرية على وشوش الواقع",
+    mood:"خفة ومرح وسخرية ذكية",
+    palette:"أصفر، تركواز، أحمر فاتح", light:"نور ساطع مرح وظلال خفيفة",
+    style:"أنمي كوميدي، تعبيرات مبالغ فيها، خطوط كرتونية",
+    font:"مرح دائري", props:"تعبيرات مبالغ فيها، فوضى لطيفة، أكواب مقلوبة، فقاعات",
+    e:{ name:"comic", mood:"lightness, fun and smart satire", palette:"yellow, turquoise, light red", light:"bright playful light and soft shadows", style:"comic anime, exaggerated expressions, cartoon linework", font:"round and playful", props:"exaggerated expressions, gentle chaos, tipped cups, speech puffs" } },
+
+  { id:"drama", group:"أدب", name:"دراما", prep:"رواية درامية", prepE:"drama novel",
+    desc:"مشاعر عالية وقرارات بتوجع",
+    mood:"انفعال محبوس ودموع قريبة",
+    palette:"أحمر داكن، رمادي، ذهبي خافت", light:"نور جانبي حاد على الوش",
+    style:"أنمي درامي، كلوز أب عاطفي، تباين ناعم",
+    font:"ثقيل بخطوط ناعمة", props:"إيدين متشابكين، دمعة، باب مقفول، ضوء شباك",
+    e:{ name:"drama", mood:"held-back emotion and tears close to the surface", palette:"dark red, grey, faint gold", light:"hard side light on the face", style:"dramatic anime, emotional close-up, soft contrast", font:"heavy with soft strokes", props:"clasped hands, a tear, a closed door, window light" } },
+
+  { id:"epic", group:"أدب", name:"ملحمي", prep:"رواية ملحمية", prepE:"epic novel",
+    desc:"حكاية كبيرة بأجيال وأرض واسعة",
+    mood:"عظمة واتساع وإحساس بالتاريخ",
+    palette:"ذهبي، قرمزي، رمادي عاصف", light:"شمس منخفضة واسعة وظلال طويلة",
+    style:"أنمي ملحمي واسع، كادر بانورامي، تفاصيل كثيفة",
+    font:"عظيم مزخرف", props:"سهول واسعة، جيش بعيد، راية، عاصفة",
+    e:{ name:"epic", mood:"grandeur, scale and a sense of history", palette:"gold, crimson, storm grey", light:"wide low sun and long shadows", style:"epic panoramic anime, dense detail", font:"grand and ornate", props:"wide plains, a distant army, a banner, a storm" } },
+
+  { id:"adventure", group:"حياة", name:"مغامرات", prep:"رواية مغامرات", prepE:"adventure novel",
+    desc:"رحلة وخطر وكنز في الآخر",
+    mood:"حماس وحركة وحماس اكتشاف",
+    palette:"أخضر غابة، برتقالي، أزرق سماء", light:"شمس نهار قوية وظلال ملونة",
+    style:"أنمي مغامرات، حركة واسعة، ألوان مشبعة",
+    font:"عريض حيوي", props:"خريطة قديمة، حبل، جبل، صندوق مقفول",
+    e:{ name:"adventure", mood:"excitement, motion, the thrill of discovery", palette:"forest green, orange, sky blue", light:"strong daylight and colourful shadows", style:"adventure anime, wide motion, saturated colour", font:"bold and lively", props:"an old map, a rope, a mountain, a locked chest" } },
+
+  { id:"ya", group:"حياة", name:"شبابي", prep:"رواية شبابية", prepE:"young adult novel",
+    desc:"سن أول قرارات كبيرة",
+    mood:"طاقة وتردد وأمل مش متأكد",
+    palette:"أزرق فاتح، وردي، أصفر", light:"نور نهار نضيف وظلال خفيفة",
+    style:"أنمي شبابي حديث، ألوان نضيفة، تعبيرات واضحة",
+    font:"حديث ودود", props:"شنطة مدرسية، سماعات، دراجة، سطح بيت",
+    e:{ name:"young adult", mood:"energy, hesitation and uncertain hope", palette:"light blue, pink, yellow", light:"clean daylight and soft shadows", style:"modern young-adult anime, clean colour, clear expressions", font:"modern and friendly", props:"a school bag, headphones, a bicycle, a rooftop" } },
+
+  { id:"kids", group:"حياة", name:"أطفال", prep:"حكاية أطفال", prepE:"children's story",
+    desc:"حكاية بسيطة جميلة للصغار",
+    mood:"بهجة وأمان وخيال بريء",
+    palette:"ألوان باستيل مبهجة", light:"نور ناعم دافي",
+    style:"أنمي أطفال، أشكال بسيطة، خطوط ناعمة",
+    font:"دائري كبير", props:"حيوان صغير، بالون، شجرة، نجوم",
+    e:{ name:"children's story", mood:"joy, safety and innocent imagination", palette:"bright pastels", light:"soft warm light", style:"children's anime, simple shapes, soft outlines", font:"large and round", props:"a small animal, a balloon, a tree, stars" } },
+
+  { id:"religious", group:"حياة", name:"ديني", prep:"رواية دينية", prepE:"religious novel",
+    desc:"إيمان وسؤال روحي وطريق هداية",
+    mood:"سكينة وتأمل وخشوع",
+    palette:"أبيض، أخضر فاتح، ذهبي", light:"نور علوي هادي وشفق",
+    style:"أنمي روحاني نظيف، تفاصيل معمارية إسلامية",
+    font:"نسخي وقور", props:"محراب، سجادة، نور من شباك، سِبق",
+    e:{ name:"religious", mood:"serenity, reflection and humility", palette:"white, pale green, gold", light:"calm overhead light and dawn glow", style:"serene spiritual anime, Islamic architectural detail", font:"dignified calligraphic", props:"a mihrab, a prayer rug, window light, prayer beads" } },
+
+  { id:"rural", group:"أدب", name:"ريفي / تراثي", prep:"رواية ريفية", prepE:"rural novel",
+    desc:"أرض وطين وناس على الفطرة",
+    mood:"دفء الأرض وبساطة فيها قسوة",
+    palette:"أخضر زراعي، طيني، ذهبي قمح", light:"شمس حقل قوية وغبار خفيف",
+    style:"أنمي ريفي، تفاصيل طين ونبات، تدرج دافي",
+    font:"بسيط قوي", props:"حقل، جاموسة، بيت طين، جرّة مية",
+    e:{ name:"rural", mood:"the warmth of land, simplicity with hardship", palette:"crop green, mud, wheat gold", light:"strong field sun and light dust", style:"rural anime, mud and plant detail, warm grading", font:"simple and strong", props:"a field, a water buffalo, a mud-brick house, a water jar" } },
+
+  { id:"dystopia", group:"خيال", name:"ديستوبيا", prep:"رواية ديستوبيا", prepE:"dystopian novel",
+    desc:"عالم بيتحكم في الناس وخوف دايم",
+    mood:"كبت وخوف ونظام بلا وش",
+    palette:"رمادي خرساني، أصفر سام، أسود", light:"نور صناعي قاسي وظلال حادة",
+    style:"أنمي ديستوبي، خرسانة وشاشات، تدرج بارد",
+    font:"مربع قاسي", props:"سور عالي، كاميرا مراقبة، رقم على اليد، مطر رمادي",
+    e:{ name:"dystopian", mood:"oppression, fear and a faceless system", palette:"concrete grey, toxic yellow, black", light:"harsh artificial light and hard shadows", style:"dystopian anime, concrete and screens, cold grading", font:"square and harsh", props:"a high wall, a surveillance camera, a number on a hand, grey rain" } },
+
+  { id:"cyberpunk", group:"خيال", name:"سايبر بانك", prep:"رواية سايبر بانك", prepE:"cyberpunk novel",
+    desc:"مدينة نيوتكنولوجي وجسد بيتباع",
+    mood:"كهرباء ونيون وسرعة مخدرة",
+    palette:"نيون بنفسجي، سيان، أسود", light:"نيون ملوّن وانعكاسات على مية",
+    style:"أنمي سايبربانك، نيون، تفاصيل تقنية عالية",
+    font:"ديجيتال حاد", props:"شرائح تحت الجلد، لوحة نيون، مطر ونيون، دراجة طايرة",
+    e:{ name:"cyberpunk", mood:"electricity, neon and narcotic speed", palette:"neon violet, cyan, black", light:"coloured neon and water reflections", style:"cyberpunk anime, neon, high-tech detail", font:"sharp digital", props:"subdermal chips, a neon sign, rain and neon, a hover bike" } },
+
+  { id:"steampunk", group:"خيال", name:"ستيم بانك", prep:"رواية ستيم بانك", prepE:"steampunk novel",
+    desc:"بخار ونحاس ومحركات قديمة متطورة",
+    mood:"صنعة وهوا بخار وحنين لمستقبل قديم",
+    palette:"نحاسي، بني داكن، ذهبي", light:"نور فوانيس ودخان بخار",
+    style:"أنمي ستيمبانك، نحاس وتروس، تفاصيل ميكانيكية",
+    font:"حديدي مزخرف", props:"تروس، أنابيب بخار، ساعة جيب، نظارة نحاس",
+    e:{ name:"steampunk", mood:"craft, steam and nostalgia for a past future", palette:"copper, dark brown, gold", light:"lantern light and steam haze", style:"steampunk anime, brass and gears, mechanical detail", font:"ornate ironwork", props:"gears, steam pipes, a pocket watch, brass goggles" } },
+
+  { id:"mythic", group:"خيال", name:"أسطوري", prep:"رواية أسطورية", prepE:"mythic novel",
+    desc:"حكاية من زمن الأساطير",
+    mood:"هيبة قديمة وقدر بيحكم",
+    palette:"ذهبي قديم، أزرق ليلي، رملي", light:"نور سماوي ونار قرابين",
+    style:"أنمي أسطوري، نقوش قديمة، تفاصيل رملية",
+    font:"هيروغليفي مزخرف", props:"تمثال قديم، نار، قرابين، رمز مقدس",
+    e:{ name:"mythic", mood:"ancient awe and fate in control", palette:"old gold, night blue, sand", light:"celestial glow and sacrificial fire", style:"mythic anime, ancient carvings, sandy detail", font:"ornate hieroglyphic", props:"an ancient statue, fire, offerings, a sacred symbol" } },
+
+  { id:"spy", group:"تشويق", name:"جاسوسي", prep:"رواية جاسوسية", prepE:"spy novel",
+    desc:"ملفات سرية وهويات مزيفة",
+    mood:"برود محترف وخطر هادي",
+    palette:"رمادي فولاذي، أسود، أخضر زيتي", light:"إضاءة باردة خفيفة وظلال طويلة",
+    style:"أنمي جاسوسي، تكوينات هادية، تفاصيل دقيقة",
+    font:"نظيف رسمي", props:"حقيبة دبلوماسية، سماعة، جواز سفر، ظل مراقب",
+    e:{ name:"spy", mood:"professional cool and quiet danger", palette:"steel grey, black, olive", light:"low cold light and long shadows", style:"spy anime, quiet compositions, precise detail", font:"clean and official", props:"a diplomatic bag, an earpiece, a passport, a watcher's shadow" } },
+
+  { id:"war", group:"تشويق", name:"حربي", prep:"رواية حرب", prepE:"war novel",
+    desc:"جبهة وغبار وقرار بيموت عليه ناس",
+    mood:"ثقل ودم وغبار وصداقة تحت النار",
+    palette:"زيتي، رمادي دخان، برتقالي نار", light:"نور نار وظل دخان كثيف",
+    style:"أنمي حربي، غبار ودخان، تفاصيل عسكرية",
+    font:"عسكري قوي", props:"خوذة، أطلال، علم ممزق، دخان",
+    e:{ name:"war", mood:"weight, blood, dust and friendship under fire", palette:"olive, smoke grey, fire orange", light:"firelight and thick smoke shadow", style:"war anime, dust and smoke, military detail", font:"strong military", props:"a helmet, ruins, a torn flag, smoke" } },
+
+  { id:"medical", group:"تشويق", name:"طبي", prep:"رواية طبية", prepE:"medical novel",
+    desc:"حياة على سرير وقرار في ثانية",
+    mood:"توتر نظيف وأمل بين إيدين",
+    palette:"أبيض طبي، أزرق فاتح، رمادي", light:"نور أبيض نضيف وظلال حادة",
+    style:"أنمي طبي نظيف، تفاصيل معملية",
+    font:"نظيف حديث", props:"سماعة طبية، أشعة، ساعة مراقبة، إيدين معقّمين",
+    e:{ name:"medical", mood:"clean tension and hope in careful hands", palette:"medical white, light blue, grey", light:"clean white light and crisp shadows", style:"clean medical anime, clinical detail", font:"clean and modern", props:"a stethoscope, an x-ray, a monitor, gloved hands" } },
+
+  { id:"sports", group:"حياة", name:"رياضي", prep:"رواية رياضية", prepE:"sports novel",
+    desc:"ملعب وحلم وعرق",
+    mood:"تحدي وطاقة وأمل في الفوز",
+    palette:"أخضر ملعب، أحمر، أبيض", light:"كشافات ملعب قوية",
+    style:"أنمي رياضي، حركة قوية، منظور ديناميكي",
+    font:"عريض رياضي", props:"كرة، شبكة، ملعب، عرق",
+    e:{ name:"sports", mood:"challenge, energy and hope of winning", palette:"pitch green, red, white", light:"strong stadium floodlights", style:"sports anime, strong motion, dynamic perspective", font:"bold athletic", props:"a ball, a net, a stadium, sweat" } },
+
+  { id:"legal", group:"تشويق", name:"قضائي", prep:"رواية قضائية", prepE:"legal novel",
+    desc:"قاعة محكمة وحق بيدافع عن نفسه",
+    mood:"جدل منطقي وتوتر محترم",
+    palette:"خشبي داكن، كريمي، ذهبي خافت", light:"نور قاعة رسمي من فوق",
+    style:"أنمي قضائي رسمي، خشب وورق، تفاصيل هادية",
+    font:"رسمي واضح", props:"منصة قاضي، ملفات، مطرقة، شاهد",
+    e:{ name:"legal", mood:"logical argument and respectful tension", palette:"dark wood, cream, faint gold", light:"formal overhead court light", style:"legal anime, wood and paper, quiet detail", font:"formal and clear", props:"a judge's bench, case files, a gavel, a witness" } },
+
+  { id:"epistolary", group:"أدب", name:"رسائل", prep:"رواية رسائل", prepE:"epistolary novel",
+    desc:"حكاية بتتبني من رسائل",
+    mood:"حميمية وانتظار ولهفة",
+    palette:"ورقي كريمي، حبر أزرق، بني", light:"نور مكتب دافي",
+    style:"أنمي ورقي، خطوط يد، تفاصيل أظرف",
+    font:"يدوي", props:"ظرف مفتوح، حبر، طابع بريد، مكتب",
+    e:{ name:"epistolary", mood:"intimacy, waiting and longing", palette:"cream paper, blue ink, brown", light:"warm desk light", style:"paper-textured anime, handwriting, envelope detail", font:"handwritten", props:"an opened envelope, ink, a postage stamp, a desk" } },
+
+  { id:"stream", group:"أدب", name:"تيار الوعي", prep:"رواية تيار وعي", prepE:"stream-of-consciousness novel",
+    desc:"أفكار بتجري زي النهر",
+    mood:"تشويش شعوري وسيلان داخلي",
+    palette:"أزرق مائي، أبيض، رمادي فاتح", light:"نور مائي متحرك",
+    style:"أنمي سوريالي خفيف، طبقات شفافة، حركة سائلة",
+    font:"متداخل متموج", props:"ماء، انعكاس، نص متداخل، ظلال شفافة",
+    e:{ name:"stream of consciousness", mood:"emotional blur and inner flow", palette:"water blue, white, light grey", light:"moving water-like light", style:"lightly surreal anime, translucent layers, fluid motion", font:"interwoven and wavy", props:"water, reflections, overlapping text, translucent shadows" } },
+
+  { id:"experimental", group:"أدب", name:"تجريبي", prep:"رواية تجريبية", prepE:"experimental novel",
+    desc:"شكل جديد ومحاولة مش مألوفة",
+    mood:"غرابة إبداعية وحيرة ممتعة",
+    palette:"تباين قوي، ألوان صناعية", light:"إضاءة غير طبيعية وزوايا غريبة",
+    style:"أنمي تجريدي، تكوين غير مألوف، طبقات هندسية",
+    font:"هندسي مكسور", props:"أشكال هندسية، تكرار، فراغ، خطوط متقاطعة",
+    e:{ name:"experimental", mood:"creative strangeness and pleasant confusion", palette:"strong contrast, artificial colour", light:"unnatural light and odd angles", style:"abstract anime, unconventional composition, geometric layers", font:"broken geometric", props:"geometric shapes, repetition, void, crossing lines" } },
+
+  { id:"novella", group:"أدب", name:"نوفيلا", prep:"نوفيلا", prepE:"novella",
+    desc:"حكاية قصيرة مركزة",
+    mood:"تكثيف وهدوء وضربة واحدة",
+    palette:"لون واحد قوي وخلفية هادية", light:"مصدر نور واحد",
+    style:"أنمي بسيط مركز، عنصر واحد، مساحة كبيرة",
+    font:"نظيف كبير", props:"عنصر واحد رمزي، فراغ واسع",
+    e:{ name:"novella", mood:"compression, calm and one clean strike", palette:"one strong colour on a quiet ground", light:"a single light source", style:"minimal focused anime, one subject, generous space", font:"clean and large", props:"one symbolic object, wide empty space" } },
+
+  { id:"techno", group:"تشويق", name:"إثارة تقنية", prep:"رواية إثارة تقنية", prepE:"techno-thriller",
+    desc:"كود وسيرفرات وخطر بيتنقل في ثانية",
+    mood:"برود تقني وتوتر رقمي",
+    palette:"أسود، سيان، أخضر تيرمينال", light:"نور شاشات وانعكاس كود",
+    style:"أنمي تقني، شاشات وكود، تفاصيل دقيقة",
+    font:"مونو حاد", props:"شاشات، كود، سيرفر، كابل",
+    e:{ name:"techno-thriller", mood:"technical coolness and digital tension", palette:"black, cyan, terminal green", light:"screen glow and code reflections", style:"technical anime, screens and code, precise detail", font:"sharp mono", props:"screens, code, a server, a cable" } },
+
+  { id:"histfantasy", group:"خيال", name:"فانتازيا تاريخية", prep:"رواية فانتازيا تاريخية", prepE:"historical fantasy novel",
+    desc:"تاريخ حقيقي بسحر مستخبي",
+    mood:"وقار تاريخي ولمسة سحرية",
+    palette:"ذهبي عتيق، أخضر داكن، رملي", light:"شمس قديمة ونور سحري خفيف",
+    style:"أنمي فانتازيا تاريخية، أقمشة وحجر ولمسة سحرية",
+    font:"نسخي مزخرف", props:"قلعة، تعويذة، سيف، خرائط قديمة",
+    e:{ name:"historical fantasy", mood:"historical gravity with a magical touch", palette:"antique gold, dark green, sand", light:"old sunlight and faint magic glow", style:"historical fantasy anime, fabric, stone and magic", font:"ornate calligraphic", props:"a castle, a sigil, a sword, old maps" } },
+
+  { id:"romhist", group:"أدب", name:"رومانسي تاريخي", prep:"رواية رومانسية تاريخية", prepE:"historical romance novel",
+    desc:"حب في زمن قديم بقواعده",
+    mood:"شوق مؤدب وحرارة مكتومة",
+    palette:"خمري، ذهبي، كريمي", light:"نور شموع دافي وظل ناعم",
+    style:"أنمي رومانسي تاريخي، أقمشة فخمة، تدرج دافي",
+    font:"رقيق مزخرف", props:"فستان قديم، رسالة مختومة، شمعة، حديقة",
+    e:{ name:"historical romance", mood:"polite longing and held heat", palette:"burgundy, gold, cream", light:"warm candlelight and soft shadow", style:"historical romance anime, rich fabric, warm grading", font:"delicate ornate", props:"an old dress, a sealed letter, a candle, a garden" } }
+];
+
+DATA.kinds = GENRES;
+/* أشكال زيادة: غلاف خلفي، ظهر الغلاف، إعلان رواية */
+var EXTRA_SHAPES = [
+  { id: "back", name: "غلاف خلفي", ratio: "٢:٣ رأسي", place: "وسط الكادر",
+    block: "تكوين هادي واسع، فراغ كبير في الوسط للنص، وعنصر رمزي صغير في زاوية واحدة",
+    empty: "فراغ واسع في وسط الكادر للنص", neg: "أي كتابة غير العنوان وسطرين الوصف",
+    e: { name: "back cover", ratio: "2:3 portrait", block: "quiet wide composition, a large empty area in the middle for text, one small symbolic element in a corner", place: "centre", empty: "a wide empty area in the middle for text", neg: "any text beyond the title and two lines of description" } },
+  { id: "spine", name: "ظهر الغلاف", ratio: "١:٨ شريط طولي", place: "أعلى الشريط",
+    block: "شريط رأسي ضيق جداً، العنوان مكتوب رأسياً، وعنصر واحد صغير في الأعلى",
+    empty: "فراغ رأسي على طول الشريط", neg: "أي عنصر عريض أو تكوين أفقي",
+    e: { name: "book spine", ratio: "1:8 narrow vertical strip", block: "a very narrow vertical strip, title running vertically, one small element at the top", place: "top of the strip", empty: "vertical space along the strip", neg: "any wide element or horizontal composition" } },
+  { id: "ad", name: "إعلان رواية", ratio: "٤:٥", place: "التلت العلوي",
+    block: "تكوين إعلاني جذاب، العنصر الأساسي في النص، ومساحة قوية للعنوان والسطر تحته",
+    empty: "مساحة قوية للعنوان والسطر", neg: "أي كتابة غير العنوان والسطر واسم المؤلف",
+    e: { name: "novel promo", ratio: "4:5", block: "attractive promo composition, main subject centred, strong space for the title and tagline", place: "top third", empty: "strong space for title and tagline", neg: "any text beyond the title, tagline and author name" } }
+];
+DATA.shapes = DATA.shapes.concat(EXTRA_SHAPES);
+
+/* مجموعات المقاسات */
+var SIZE_FAMILIES = [
+  { id: "tall", name: "مقاسات طولية", note: "أغلفة الكتب والروايات — الأكثر استخدامًا", shapes: ["novel916","short","poster","back","spine"] },
+  { id: "square", name: "مقاسات مربعة", note: "مناسبة للسوشيال والبوستات", shapes: ["square","ad"] },
+  { id: "wide", name: "مقاسات عرضية", note: "بانرات وصور غلاف عريضة", shapes: ["banner"] }
+];
+
+/* وقت اليوم — بيعدّل الإضاءة والظل والألوان جوه البرومبت، مش سطر زيادة */
+var TODS = [
+  { id:'auto',  name:'تلقائي',  light:'', color:'', shadow:'' },
+  { id:'day',   name:'نهاري',   light:'شمس عالية في السما وظلال قصيرة واضحة',
+    color:'ألوان مشبعة وسماء صافية زرقا', shadow:'ظل قصير تحت العناصر، تباين حاد' },
+  { id:'night', name:'ليلي',    light:'قمر ونجوم وإضاءة صناعية خفيفة',
+    color:'أزرق داكن وأسود، ولمعات باردة', shadow:'ظلال طويلة حادة ومساحات ضلمة كبيرة' },
+  { id:'sunset',name:'غروب',    light:'شمس مايلة على الأفق وهالة دافية حوالين الحدود',
+    color:'برتقالي وأحمر وذهبي دافي', shadow:'ظلال طويلة ناعمة متدرجة' },
+  { id:'dawn',  name:'ضحى',     light:'ضوء بارد وردي خفيف مع شبورة',
+    color:'وردي فاتح وأزرق باهت، تباين منخفض', shadow:'ظل ناعم جداً شبه ملامحه ضايعة' },
+  { id:'fajr',  name:'فجر',     light:'ضوء أزرق رمادي قبل الشروق وشبورة خفيفة',
+    color:'أزرق رمادي وسما باهتة', shadow:'ظل طويل باهت منخفض التباين' },
+  { id:'asr',   name:'عصر',     light:'شمس منخفضة دافية وظل طويل على الأرض',
+    color:'ذهبي دافي وأخضر مطفأ', shadow:'ظل طويل واضح على الأرض' },
+  { id:'over',  name:'غائم / ممطر', light:'سما مغيّمة وضوء منتشر ناعم، وقطر مطر خفيف',
+    color:'رمادي وأخضر مطفأ وألوان مهدّية', shadow:'ظل ضعيف منتشر مفيش ظل حاد' },
+  { id:'nosun', name:'بلا شمس', light:'نور منتشر من غير مصدر واضح ولا شمس',
+    color:'ألوان محايدة هادية', shadow:'مفيش ظل حاد، تدرج ناعم بس' }
+];
+var TOD_BY_NAME = {};
+TODS.forEach(function(t){ TOD_BY_NAME[t.name]=t; });
+
+/* الوقت المناسب لكل نوع لو المستخدم ساب «تلقائي» */
+var TOD_AUTO = {
+  horror:'ليلي', romance:'غروب', comedy:'نهاري', kids:'نهاري', drama:'عصر',
+  crime:'ليلي', thriller:'ليلي', mystery:'ليلي', psychological:'ليلي',
+  scifi:'ليلي', cyberpunk:'ليلي', dystopia:'غائم / ممطر', fantasy:'غروب',
+  mythic:'ضحى', histfantasy:'عصر', historical:'عصر', romhist:'غروب',
+  epic:'غروب', war:'غائم / ممطر', spy:'ليلي', techno:'ليلي', medical:'نهاري',
+  sports:'نهاري', social:'عصر', realistic:'نهاري', classic:'عصر', memoir:'عصر',
+  rural:'ضحى', religious:'فجر', philosophical:'ضحى', stream:'بلا شمس',
+  experimental:'بلا شمس', novella:'بلا شمس', epistolary:'عصر', legal:'نهاري',
+  political:'نهاري', paranormal:'ليلي', steampunk:'غائم / ممطر', adventure:'نهاري', ya:'نهاري'
+};
+
+/* اسم وقت اليوم الفعلي لقالب معيّن */
+function todName(tpl,v){
+  var chosen=v&&v.tod?v.tod:'تلقائي';
+  if(chosen&&chosen!=='تلقائي') return chosen;
+  var kid=(v&&v.kind)||(tpl&&tpl.kind)||'';
+  if(TOD_AUTO[kid]) return TOD_AUTO[kid];
+  var cat=tpl&&tpl.cat?tpl.cat:'';
+  var hit=DATA.kinds.filter(function(k){ return k.name===cat; })[0];
+  if(hit&&TOD_AUTO[hit.id]) return TOD_AUTO[hit.id];
+  return 'نهاري';
+}
+function todVal(tpl,v,key){
+  var t=TOD_BY_NAME[todName(tpl,v)]||TOD_BY_NAME['نهاري'];
+  if(key==='name') return t.name;
+  return t[key]||'';
+}
+
+/* ضيف خانة «وقت اليوم» لكل القوالب، واربطها بسطور الإضاءة واللون */
+(function(){
+  var names=TODS.map(function(t){ return t.name; });
+  var field={ id:'tod', type:'chips', label:'وقت اليوم', options:names, def:'تلقائي' };
+  if(!DATA.libFields.some(function(f){ return f.id==='tod'; })) DATA.libFields.push(field);
+  DATA.libLines.forEach(function(l){
+    if(l.a.indexOf('الإضاءة: {{k.light}}')===0) l.a='الإضاءة: {{k.light}} — ووقت اليوم {{tod.name}}: {{tod.light}}، {{tod.shadow}}.';
+    if(l.e&&l.e.indexOf('Lighting: {{k.light}}')===0) l.e='Lighting: {{k.light}} — time of day {{tod.name}}: {{tod.light}}, {{tod.shadow}}.';
+    if(l.a.indexOf('اللون: {{f.color}}')===0) l.a='اللون: {{f.color}}، ومع وقت اليوم: {{tod.color}}.';
+    if(l.e&&l.e.indexOf('Colour: {{f.color}}')===0) l.e='Colour: {{f.color}}, with the time of day: {{tod.color}}.';
+  });
+  DATA.templates.forEach(function(t){
+    if(!t.fields.some(function(f){ return f.id==='tod'; })) t.fields.push({ id:'tod', type:'chips', label:'وقت اليوم', options:names, def:'تلقائي' });
+    var already=t.lines.some(function(l){ return l.a.indexOf('وقت اليوم')>=0; });
+    if(!already){
+      t.lines.splice(1,0,{ a:'وقت اليوم {{tod.name}}: {{tod.light}}، {{tod.shadow}}، والألوان {{tod.color}}.',
+        e:'Time of day {{tod.name}}: {{tod.light}}, {{tod.shadow}}, colours {{tod.color}}.' });
+    }
+  });
+})();
+
+</script>
+<script src="./covers.js"></script>
+<script src="./novels7.js"></script>
+<script src="./fonts.js"></script>
+<script>
+/* مكتبة حمدي خالد للبرومبتات — نسخة تعمل أوفلاين */
+function norm(s){ return String(s||'').replace(/[«»"'’“”\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase(); }
+function allNovels(){ var a=DATA.novels.slice(); if(typeof NOVELS7!=='undefined'&&NOVELS7&&NOVELS7.length) a=a.concat(NOVELS7); return a; }
+function novelById(id){ return allNovels().filter(function(n){return n.id===id;})[0] || null; }
+function novelOf(v){ return novelById(v.novelId); }
+function matchNovel(text){ var t=norm(text); if(!t) return null; var all=allNovels();
+  return all.filter(function(n){ return norm(n.title)===t; })[0] ||
+         all.filter(function(n){ return norm(n.title).indexOf(t)===0 && t.length>3; })[0] || null; }
+function matchChar(n,text){ if(!n) return null; var t=norm(text); if(!t) return null;
+  return (n.chars||[]).filter(function(c){ return norm(c.name)===t; })[0] || null; }
+function charOf(n,v){ if(!n) return null; var cs=n.chars||[]; return cs.filter(function(c){return c.id===v.charId;})[0] || null; }
+function templateList(){
+  var out=[];
+  DATA.templates.forEach(function(t){ var o={}; for(var k in t) o[k]=t[k]; o.group='mine'; out.push(o); });
+  DATA.shapes.forEach(function(s){ DATA.kinds.forEach(function(k){
+    out.push({ id:'lib-'+s.id+'-'+k.id, no:'', group:'lib', cat:k.name, shape:s.id, kind:k.id,
+      name:s.name+' '+s.ratio+' — '+k.name,
+      desc:'وصف كامل لـ'+s.name+' '+k.name+': '+k.desc+'.',
+      level:'سهل', badge:'يشتغل مع أي مولّد', fields:DATA.libFields, lines:DATA.libLines });
+  });});
+  return out;
+}
+var TEMPLATES=templateList();
+function defaultsFor(tpl){
+  var v={};
+  if(tpl.group==='lib'){
+    v.novel=DATA.novels[0].id;
+    DATA.libFields.forEach(function(f){ v[f.id]=f.def||''; });
+    v.shape=tpl.shape; v.kind=tpl.kind; return v;
+  }
+  var novel=DATA.novels[0];
+  var c=(novel.chars||[])[0];
+  v.novel=novel.title; v.novelId=novel.id;
+  v.char=c?c.name:''; v.charId=c?c.id:'';
+  tpl.fields.forEach(function(f){
+    if(f.type==='novel'||f.type==='char') return;
+    if(f.type==='canon'){ v[f.id]=(c&&c.c&&c.c[f.key])?c.c[f.key].a:''; return; }
+    if(f.auto==='title') v[f.id]=novel.title;
+    else if(f.auto==='sub') v[f.id]=novel.sub;
+    else if(f.auto==='hook') v[f.id]=DATA.hooks[novel.id]||novel.hk||novel.sub;
+    else if(f.auto==='opening') v[f.id]=DATA.openings[novel.id]||novel.op||'';
+    else if(f.type==='chips') v[f.id]=f.def||(f.options||[])[0]||'';
+    else v[f.id]=f.def||'';
+  });
+  v.n_world=''; v.n_style='';
+  return v;
+}
+function applyNovel(tpl,v,text){
+  var next={}; for(var k in v) next[k]=v[k];
+  next.novel=text;
+  var novel=matchNovel(text);
+  next.novelId=novel?novel.id:'';
+  var c=novel&&novel.chars&&novel.chars[0]?novel.chars[0]:null;
+  next.char=c?c.name:'';
+  next.charId=c?c.id:'';
+  tpl.fields.forEach(function(f){
+    if(f.auto==='title') next[f.id]=novel?novel.title:text;
+    else if(f.auto==='sub') next[f.id]=novel?novel.sub:'';
+    else if(f.auto==='hook') next[f.id]=novel?(DATA.hooks[novel.id]||novel.hk||novel.sub):'';
+    else if(f.auto==='opening') next[f.id]=novel?(DATA.openings[novel.id]||novel.op||''):'';
+    else if(f.type==='canon') next[f.id]=(c&&c.c&&c.c[f.key])?c.c[f.key].a:'';
+  });
+  if(novel){ next.n_world=''; next.n_style=''; }
+  return next;
+}
+function applyChar(tpl,v,text){
+  var next={}; for(var k in v) next[k]=v[k];
+  next.char=text;
+  var novel=novelOf(next);
+  var c=matchChar(novel,text);
+  next.charId=c?c.id:'';
+  tpl.fields.forEach(function(f){ if(f.type==='canon') next[f.id]=(c&&c.c&&c.c[f.key])?c.c[f.key].a:''; });
+  return next;
+}
+function canonMeta(v){
+  var novel=novelOf(v), c=charOf(novel,v), out={};
+  if(!c||!c.c) return out;
+  for(var k in c.c){ out[k]={s:c.c[k].s, q:c.c[k].q||''}; }
+  return out;
+}
+function canonText(v,key,lang){
+  var novel=novelOf(v), c=charOf(novel,v);
+  var slot=(c&&c.c)?c.c[key]:null;
+  if(!slot) return '';
+  return lang==='a'?slot.a:slot.e;
+}
+function fill(line,lang,tpl,v){
+  var novel=novelOf(v), c=charOf(novel,v);
+  var shape=DATA.shapes.filter(function(s){return s.id===(v.shape||tpl.shape);})[0]||DATA.shapes[0];
+  var kind=DATA.kinds.filter(function(k){return k.id===(v.kind||tpl.kind);})[0]||DATA.kinds[0];
+  var empty=false;
+  var out=line.replace(/\{\{([a-zA-Z0-9.]+)\}\}/g,function(_m,path){
+    var parts=path.split('.'), root=parts[0], key=parts[1], val='';
+    if(root==='brand') val=DATA.brand[key]||'';
+    else if(root==='n'){ if(novel){ val=novel.L[key]?novel.L[key][lang]:''; }
+      else { if(key==='world') val=v.n_world||''; else if(key==='palette'||key==='style') val=v.n_style||''; else val=''; } }
+    else if(root==='t') val=key==='title'?(novel?novel.title:(v.novel||'')):key==='sub'?(novel?novel.sub:(v.tagline||'')):key==='genre'?(novel?novel.genre:''):'';
+    else if(root==='c'){ if(key==='name') val=novel?(c?c.name:(v.char||'')):(v.char||''); else if(key==='role') val=(novel&&c)?c.role:(v.role||''); else val=canonText(v,key,lang); }
+    else if(root==='s') val=lang==='a'?(shape[key]||''):((shape.e&&shape.e[key]!==undefined)?shape.e[key]:(shape[key]||''));
+    else if(root==='k') val=lang==='a'?(kind[key]||''):((kind.e&&kind.e[key]!==undefined)?kind.e[key]:(kind[key]||''));
+    else if(root==='tod') val=todVal(tpl,v,key);
+    else if(root==='f') val=(v[key]==null)?'':String(v[key]);
+    if(val==null) val='';
+    if(String(val).trim()==='') empty=true;
+    return String(val);
+  });
+  return empty?null:out;
+}
+function compose(tpl,v,lang){
+  var lines=[];
+  (tpl.lines||[]).forEach(function(l){
+    var src=lang==='a'?l.a:(l.e||l.a);
+    var f=fill(src,lang,tpl,v);
+    if(f&&f.trim()) lines.push(f.trim());
+  });
+  return lines.join('\n\n');
+}
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+var LS='hamdy-library.v1';
+var state={favs:[],vals:{}};
+try{ var raw=localStorage.getItem(LS); if(raw) state=JSON.parse(raw); }catch(e){}
+if(!state.favs) state.favs=[]; if(!state.vals) state.vals={};
+function save(){ try{ localStorage.setItem(LS,JSON.stringify(state)); }catch(e){} }
+var ui={q:'', filter:'all', lang:'a', msg:'', copyOpen:false};
+
+function orn(){ return '<div class="mfc-orn" aria-hidden="true"><span></span><i>◆</i><span></span></div>'; }
+function head(){
+  return '<header class="mfc-head"><div class="mfc-brand"><span class="mfc-mark">◆</span><div>'
+    +'<h1>'+esc(DATA.brand.name)+'</h1><p>'+esc(DATA.brand.tag)+'</p></div></div>'
+    +'<div class="mfc-counts"><span><b>'+TEMPLATES.length+'</b> قالب</span><span><b>'+allNovels().length+'</b> رواية</span>'
+    +'<span><b>'+DATA.shapes.length+'</b> أشكال</span><span><b>'+DATA.kinds.length+'</b> أنواع</span></div></header>'
+    +'<div class="mfc-navwrap"><a class="mfc-navlink" href="./text.html">أوامر الكتابة والتحليل</a></div>';
+}
+function libView(){
+  var needle=ui.q.trim();
+  var list=TEMPLATES.filter(function(t){
+    if(ui.filter==='mine'&&t.group!=='mine') return false;
+    if(ui.filter==='lib'&&t.group!=='lib') return false;
+    if(ui.filter==='fav'&&state.favs.indexOf(t.id)<0) return false;
+    if(ui.filter.indexOf('shape:')===0&&t.shape!==ui.filter.slice(6)) return false;
+    if(ui.filter.indexOf('kind:')===0&&t.cat!==ui.filter.slice(5)) return false;
+    if(!needle) return true;
+    return (t.name+' '+t.cat+' '+t.desc).indexOf(needle)>=0;
+  });
+  function card(t){
+    var on=state.favs.indexOf(t.id)>=0;
+    return '<article class="mfc-card"><button class="mfc-card-open" data-open="'+t.id+'">'
+      +'<div class="mfc-card-top"><span class="mfc-tag">'+(t.group==='mine'?'رواياتي':esc(t.cat))+'</span>'+(t.no?'<span class="mfc-no">'+t.no+'</span>':'')+'</div>'
+      +'<h3>'+esc(t.name)+'</h3><span class="mfc-from">من مكتبة حمدي خالد</span><p>'+esc(t.desc)+'</p>'
+      +'<div class="mfc-card-meta"><span>'+t.fields.length+' خانات</span><span>'+esc(t.level)+'</span><span>'+esc(t.badge)+'</span></div>'
+      +'<span class="mfc-open-line">افتح القالب ←</span></button>'
+      +'<button class="mfc-fav'+(on?' is-on':'')+'" data-fav="'+t.id+'" aria-label="مفضلة">'+(on?'♥':'♡')+'</button></article>';
+  }
+  var mine=list.filter(function(t){return t.group==='mine';});
+  var lib=list.filter(function(t){return t.group==='lib';});
+  var chips=[['all','الكل'],['mine','رواياتي ('+TEMPLATES.filter(function(t){return t.group==='mine';}).length+')'],
+    ['lib','مكتبة الأغلفة ('+TEMPLATES.filter(function(t){return t.group==='lib';}).length+')'],['fav','المفضلة ♥']];
+  var h='<div class="mfc-search"><input id="q" value="'+esc(ui.q)+'" placeholder="ابحث في القوالب…" aria-label="بحث"></div>';
+  h+='<div class="mfc-filters">'+chips.map(function(c){ return '<button class="mfc-chip'+(ui.filter===c[0]?' is-on':'')+'" data-filter="'+c[0]+'">'+c[1]+'</button>'; }).join('')+'</div>';
+  h+='<div class="mfc-filter-row"><span class="mfc-filter-label">بالشكل</span>'+DATA.shapes.map(function(s){
+    return '<button class="mfc-chip mfc-chip-sm'+(ui.filter==='shape:'+s.id?' is-on':'')+'" data-filter="shape:'+s.id+'">'+esc(s.name)+'</button>';}).join('')+'</div>';
+  var kGroups={},kOrder=[];
+  DATA.kinds.forEach(function(k){ var g=k.group||'أنواع'; if(!kGroups[g]){ kGroups[g]=[]; kOrder.push(g); } kGroups[g].push(k); });
+  kOrder.forEach(function(g){
+    var ks=kGroups[g];
+    if(ui.q.trim()){ var nd=ui.q.trim(); ks=ks.filter(function(k){ return (k.name+' '+(k.desc||'')).indexOf(nd)>=0; }); }
+    if(!ks.length) return;
+    h+='<div class="mfc-filter-row"><span class="mfc-filter-label">'+esc(g)+'</span>'+ks.map(function(k){
+      return '<button class="mfc-chip mfc-chip-sm'+(ui.filter==='kind:'+k.name?' is-on':'')+'" data-filter="kind:'+esc(k.name)+'">'+esc(k.name)+'</button>';}).join('')+'</div>';
+  });
+  if(mine.length) h+='<h2 class="mfc-section">قوالب رواياتي</h2><div class="mfc-grid">'+mine.map(card).join('')+'</div>';
+  if(lib.length) h+='<h2 class="mfc-section">مكتبة الأغلفة</h2><div class="mfc-grid">'+lib.map(card).join('')+'</div>';
+  if(!list.length) h+='<p class="mfc-empty">مفيش قالب بالاسم ده. جرّب كلمة تانية.</p>';
+  return h;
+}
+function coverBox(v){
+  var n=novelOf(v);
+  if(n){
+    return '<div class="mfc-coverbox"><img src="'+esc(COVERS[n.id]||n.thumb||'')+'" alt="غلاف '+esc(n.title)+'" onerror="this.style.display=\'none\'"><div><strong>'+esc(n.title)+'</strong><span>'+esc(n.sub||'')+'</span>'
+      +(n.hk?'<span class="mfc-coverquote">من الرواية: «'+esc(n.hk)+'»</span>':'')+'</div></div>';
+  }
+  return '<div class="mfc-coverbox is-empty"><div class="mfc-coverph">غلاف روايتك هيظهر هنا</div></div>';
+}
+function extraFields(v){
+  return '<div class="mfc-extra"><p class="mfc-extra-head">رواية جديدة؟ كمّل بكلمتين، والباقي هيتولّد زي ما هو.</p>'
+    +'<label class="mfc-mini">عالم روايتك<input data-f="n_world" value="'+esc(v.n_world||'')+'" placeholder="مثال: قرية على النيل، بيوت طين، وليل طويل"></label>'
+    +'<label class="mfc-mini">اللون والأسلوب<input data-f="n_style" value="'+esc(v.n_style||'')+'" placeholder="مثال: أخضر غامق وذهبي، أنمي سينمائي"></label></div>';
+}
+var HINTS={
+  novel:'اختار رواية من رواياتنا عشان البرومبت ياخد شكل غلافها وأسلوبها — أو اكتب اسم روايتك انت.',
+  char:'اختار شخصية من الرواية، أو اكتب اسم شخصيتك انت.',
+  title:'الاسم اللي هيتكتب على الغلاف.',
+  tagline:'سطر قصير تحت العنوان يشد القارئ.',
+  place:'مكان العنوان في الكادر.',
+  format:'مقاس الصورة اللي هتطلع.',
+  extra:'أي حاجة تحب تظهر زيادة (اختياري).',
+  age:'العمر والبنية — من وصف الرواية، وتقدر تعدّله.',
+  face:'ملامح الوش — من وصف الرواية.',
+  hair:'الشعر — من وصف الرواية.',
+  eyes:'العينين — من وصف الرواية.',
+  cloth:'اللباس — من وصف الرواية.',
+  mark:'الحاجة المميزة اللي تفضل مع الشخصية في كل صورة.',
+  pose:'شكل الشخصية في الكادر.',
+  bg:'الخلفية اللي ورا الشخصية.',
+  line:'انسخ سطر أو فقرة من الفصل زي ما هي، والمشهد هيتوصف منها.',
+  shot:'قرب الكاميرا من المشهد.',
+  time:'وقت النهار اللي المشهد فيه.',
+  hook:'الجملة الكبيرة اللي تلفت النظر.',
+  size:'مقاس الإعلان.',
+  cta:'الدعوة اللي تحت الكادر.',
+  credit:'سطر صغير أسفل البوستر.',
+  author:'اسم المؤلف اللي هيتكتب على الغلاف.',
+  subject:'مين أو إيه اللي في الكادر.',
+  color:'الألوان الأساسية للصورة.'
+};
+var HINTS_LIB={place:'المكان اللي المشهد فيه.',title:'اسم الكتاب أو الرواية.',tagline:'سطر تحت العنوان.',author:'اسم المؤلف.',subject:'مين أو إيه اللي في الكادر.',color:'الألوان الأساسية.'};
+function hintFor(tpl,f){
+  if(f.hint) return f.hint;
+  if(tpl.group==='lib' && HINTS_LIB[f.id]) return HINTS_LIB[f.id];
+  return HINTS[f.id]||'';
+}
+function fieldView(tpl,v,f,i,canon){
+  var val=(v[f.id]==null)?'':v[f.id];
+  var meta=f.type==='canon'?canon[f.key]:null;
+  var badge=meta?(meta.s==='t'?'<span class="mfc-badge is-text">من النص</span>':'<span class="mfc-badge">مثبّت</span>'):'';
+  var body='';
+  if(f.type==='novel'){
+    var n7=(typeof NOVELS7!=='undefined'&&NOVELS7)?NOVELS7:[];
+    body='<input list="dl-novels" data-f="'+f.id+'" value="'+esc(val)+'" placeholder="اكتب اسم روايتك، أو دوس على غلاف من تحت">'
+      +'<datalist id="dl-novels">'+DATA.novels.concat(n7).map(function(n){return '<option value="'+esc(n.title)+'"></option>';}).join('')+'</datalist>'
+      +'<p class="mfc-grouphead">روايات حمدي الـ١١ <span>'+DATA.novels.length+' رواية — غلاف حقيقي لكل واحدة</span></p>'
+      +'<div class="mfc-covers">'+DATA.novels.map(function(n){
+          return '<button type="button" class="mfc-cover'+(v.novelId===n.id?' is-on':'')+'" data-pick="'+esc(n.title)+'" title="'+esc(n.title)+'">'
+            +'<img src="'+(COVERS[n.id]||'')+'" alt="غلاف '+esc(n.title)+'" loading="lazy"><span>'+esc(n.title)+'</span></button>';
+        }).join('')+'</div>'
+      +(n7.length?'<p class="mfc-grouphead">روايات الـ٧ فصول <span>'+n7.length+' رواية — أغلفتها من موقعها، والبرومبت من نصها</span></p>'
+        +'<input id="n7search" class="mfc-n7search" placeholder="ابحث بالاسم أو النوع أو المكان…">'
+        +'<p class="mfc-n7count" id="n7count"></p>'
+        +'<div class="mfc-covers" id="n7grid">'+n7.map(function(n){
+            return '<button type="button" class="mfc-cover mfc-n7'+(v.novelId===n.id?' is-on':'')+'" data-pick="'+esc(n.title)+'" data-s="'+esc(norm(n.title+' '+n.genre+' '+(n.sub||'')))+'" title="'+esc(n.title+' — '+(n.sub||''))+'"'
+              +'><img src="'+esc(n.thumb||'')+'" alt="غلاف '+esc(n.title)+'" loading="lazy" onerror="this.parentNode.classList.add(\'noimg\');this.remove();"><span>'+esc(n.title)+'</span></button>';
+          }).join('')+'</div>'
+        :'')
+      +coverBox(v)
+      +(v.novelId?'':extraFields(v));
+  }
+  else if(f.type==='char'){ var nv=novelOf(v); var cs=nv?(nv.chars||[]):[]; body='<input list="dl-chars" data-f="'+f.id+'" value="'+esc(val)+'" placeholder="اسم الشخصية">'
+      +'<datalist id="dl-chars">'+cs.map(function(c){return '<option value="'+esc(c.name)+'"></option>';}).join('')+'</datalist>'
+      +(cs.length?'':'<p class="mfc-hint">'+(nv&&nv.thumb?'روايات الـ٧ فصول لسه من غير تحليل شخصيات: اكتب اسم البطل ووصفه في الخانات اللي تحت، والبرومبت هيستخدم اللي تكتبه.':'رواية جديدة: اكتب اسم الشخصية ووصفها في الخانات اللي تحت.')+'</p>'); }
+  else if(f.type==='chips'){ body='<div class="mfc-chipset">'+(f.options||[]).map(function(o){return '<button class="mfc-chip mfc-chip-sm'+(val===o?' is-on':'')+'" data-opt="'+f.id+'" data-val="'+esc(o)+'">'+esc(o)+'</button>';}).join('')+'</div>'; }
+  else if(f.type==='area'){ body='<textarea rows="4" data-f="'+f.id+'">'+esc(val)+'</textarea>'; }
+  else { body='<input data-f="'+f.id+'" value="'+esc(val)+'">'; }
+  return '<div class="mfc-field"><label class="mfc-field-head"><span class="mfc-field-n">'+(i+1)+'</span><span class="mfc-field-label">'+esc(f.label)+'</span>'+badge+'</label>'
+    +body+(hintFor(tpl,f)?'<p class="mfc-hint">'+esc(hintFor(tpl,f))+'</p>':'')+(meta&&meta.q?'<p class="mfc-quote">من الرواية: «'+esc(meta.q)+'»</p>':'')+'</div>';
+}
+function tplView(tpl){
+  var v=state.vals[tpl.id]||defaultsFor(tpl);
+  var prompt=compose(tpl,v,ui.lang);
+  var canon=canonMeta(v);
+  var done=tpl.fields.filter(function(f){ return v[f.id]!=null && String(v[f.id]).trim()!==''; }).length;
+  var on=state.favs.indexOf(tpl.id)>=0;
+  var h='<button class="mfc-back" data-back="1">→ المكتبة</button>';
+  h+='<header class="mfc-tpl-head"><span class="mfc-eyebrow">'+(tpl.group==='mine'?'رواياتي':esc(tpl.cat))+(tpl.no?' · '+tpl.no:'')+'</span>'
+   +'<h1>'+esc(tpl.name)+'</h1><span class="mfc-from">من مكتبة حمدي خالد</span><p>'+esc(tpl.desc)+'</p>'
+   +'<div class="mfc-card-meta"><span>'+tpl.fields.length+' خانات</span><span>'+esc(tpl.level)+'</span><span>'+esc(tpl.badge)+'</span><span>'+prompt.length+' حرف</span></div>'
+   +'<div class="mfc-actions"><button class="mfc-gold" data-copy="1">انسخ البرومبت</button>'
+   +'<button class="mfc-btn" data-dl="1">نزّل ملف نصي</button>'
+   +'<button class="mfc-btn'+(on?' is-on':'')+'" data-fav="'+tpl.id+'">'+(on?'♥ في المفضلة':'♡ ضيف للمفضلة')+'</button></div>'
+   +(ui.msg?'<p class="mfc-msg">'+esc(ui.msg)+'</p>':'')+'</header>';
+  h+='<div class="mfc-cols"><section class="mfc-panel"><div class="mfc-panel-head"><h2>عبّي الخانات</h2><span>'+done+' من '+tpl.fields.length+' جاهزة</span></div>'
+   +tpl.fields.map(function(f,i){return fieldView(tpl,v,f,i,canon);}).join('')
+   +'<div class="mfc-panel-foot"><button class="mfc-btn" data-reset="1">رجّع القيم الأصلية</button><button class="mfc-btn" data-clear="1">فضّي الخانات</button></div></section>';
+  h+='<section class="mfc-panel mfc-preview"><div class="mfc-panel-head"><h2>المعاينة المباشرة</h2><div class="mfc-lang">'
+   +'<button class="mfc-chip mfc-chip-sm'+(ui.lang==='a'?' is-on':'')+'" data-lang="a">عربي</button>'
+   +'<button class="mfc-chip mfc-chip-sm'+(ui.lang==='e'?' is-on':'')+'" data-lang="e">English</button></div></div>'
+   +'<p class="mfc-preview-hint">البرومبت بيتكوّن قدامك، بنفس الكلمات في كل مرة.'+(ui.lang==='e'?' النسخة الإنجليزي بتستخدم نفس القيم اللي كتبتها فوق، فاكتبها بالإنجليزي لو المولّد محتاج كده.':'')+'</p>'
+   +'<pre class="mfc-out" dir="'+(ui.lang==='a'?'rtl':'ltr')+'">'+esc(prompt)+'</pre>'
+   +'<div class="mfc-panel-foot"><button class="mfc-gold" data-copy="1">انسخ البرومبت</button>'
+   +(ui.copyOpen?'<button class="mfc-btn" data-copyclose="1">قفل لوحة النص</button>':'')+'</div>'
+   +(ui.copyOpen?'<div class="mfc-copypanel"><div class="mfc-copypanel-head"><strong>النص جاهز</strong><span>لو النسخ التلقائي ما اشتغلش: النص كله محدد — اضغط Ctrl+C (أو ⌘+C).</span></div><textarea readonly class="mfc-copybox" id="mfc-copybox">'+esc(prompt)+'</textarea></div>':'')
+   +'</section></div>';
+  h+='<p class="mfc-note">'+esc(DATA.ui.note)+'</p>';
+  return h;
+}
+function currentTpl(){
+  var h=location.hash||'';
+  if(h.indexOf('#/t/')===0){ var id=decodeURIComponent(h.slice(4)); return TEMPLATES.filter(function(t){return t.id===id;})[0]; }
+  return null;
+}
+function render(){
+  var tpl=currentTpl();
+  var app=document.getElementById('app');
+  var body=tpl?tplView(tpl):libView();
+  app.innerHTML=head()+orn()+body+'<footer class="mfc-foot">'+orn()+'<p>مكتبة حمدي خالد. كل الأوصاف متسحبة من نصوص رواياتي، والقيم بتتحفظ في المتصفح من غير تسجيل.</p></footer>';
+  if(!tpl){ var q=document.getElementById('q'); if(q){ q.addEventListener('input',function(e){ ui.q=e.target.value; var pos=e.target.selectionStart; render(); var q2=document.getElementById('q'); if(q2){q2.focus(); q2.setSelectionRange(pos,pos);} }); } }
+  else { var s7=document.getElementById('n7search'); if(s7){ s7.addEventListener('input',function(e){ n7Filter(e.target.value); }); } }
+}
+function n7Filter(q){
+  var t=norm(q), grid=document.getElementById('n7grid'); if(!grid) return;
+  var items=grid.querySelectorAll('.mfc-n7'), shown=0;
+  for(var i=0;i<items.length;i++){ var it=items[i]; var s=it.getAttribute('data-s')||''; var ok=!t||s.indexOf(t)>=0; it.style.display=ok?'':'none'; if(ok) shown++; }
+  var c=document.getElementById('n7count'); if(c) c.textContent = t ? (shown+' رواية من '+items.length) : '';
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-open],[data-fav],[data-filter],[data-back],[data-copy],[data-copyclose],[data-dl],[data-reset],[data-clear],[data-lang],[data-opt],[data-pick]');
+  if(!t) return;
+  if(t.hasAttribute('data-open')){ var id=t.getAttribute('data-open'); if(!state.vals[id]) state.vals[id]=defaultsFor(TEMPLATES.filter(function(x){return x.id===id;})[0]); save(); location.hash='#/t/'+id; render(); return; }
+  if(t.hasAttribute('data-fav')){ var fid=t.getAttribute('data-fav'); var i=state.favs.indexOf(fid); if(i<0) state.favs.push(fid); else state.favs.splice(i,1); save(); render(); return; }
+  if(t.hasAttribute('data-filter')){ ui.filter=t.getAttribute('data-filter'); render(); return; }
+  if(t.hasAttribute('data-back')){ location.hash='#/'; render(); return; }
+  if(t.hasAttribute('data-lang')){ ui.lang=t.getAttribute('data-lang'); render(); return; }
+  var tpl=currentTpl(); if(!tpl) return;
+  var v=state.vals[tpl.id]||defaultsFor(tpl);
+  if(t.hasAttribute('data-pick')){
+    var nm=t.getAttribute('data-pick');
+    state.vals[tpl.id]=applyNovel(tpl,v,nm); save(); render(); return;
+  }
+  if(t.hasAttribute('data-opt')){ var fid2=t.getAttribute('data-opt'); v[fid2]=t.getAttribute('data-val'); state.vals[tpl.id]=v; save(); render(); return; }
+  if(t.hasAttribute('data-reset')){ state.vals[tpl.id]=defaultsFor(tpl); save(); ui.msg=''; render(); return; }
+  if(t.hasAttribute('data-clear')){ var d=defaultsFor(tpl); tpl.fields.forEach(function(f){ if(f.type==='text'||f.type==='area') d[f.id]=''; }); state.vals[tpl.id]=d; save(); ui.msg=''; render(); return; }
+  if(t.hasAttribute('data-copy')){
+    var text=compose(tpl,v,ui.lang);
+    ui.copyOpen=true; ui.msg='';
+    state.vals[tpl.id]=v; save();
+    render();
+    var box=document.getElementById('mfc-copybox');
+    var ok=false;
+    if(box){
+      try{ box.focus(); box.select(); box.setSelectionRange(0, box.value.length); ok=document.execCommand('copy'); }catch(e1){ ok=false; }
+      if(!ok){ try{ box.focus(); box.select(); }catch(e2){} }
+    }
+    ui.msg = ok ? 'اتنسخ تلقائيًا، والنص قدامك كمان لو حبيت تنسخه بإيدك.' : 'النص كامل ومحدد تحت — اضغط Ctrl+C (أو ⌘+C) وهو هيتنسخ.';
+    var m=document.querySelector('.mfc-msg');
+    if(m){ m.textContent=ui.msg; } else { render(); }
+    return;
+  }
+  if(t.hasAttribute('data-copyclose')){
+    ui.copyOpen=false; ui.msg=''; render(); return;
+  }
+  if(t.hasAttribute('data-dl')){
+    var txt=compose(tpl,v,ui.lang);
+    try{
+      var blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a'); a.href=url; a.download='حمدي-خالد-'+tpl.id+'.txt';
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      ui.msg='تم تنزيل الملف النصي.'; render();
+    }catch(err){ ui.msg='التنزيل مقفول هنا. انسخ النص بدل كده.'; render(); }
+    return;
+  }
+});
+document.addEventListener('change',function(e){
+  var el=e.target; if(!el.hasAttribute||!el.hasAttribute('data-f')) return;
+  var tpl=currentTpl(); if(!tpl) return;
+  var v=state.vals[tpl.id]||defaultsFor(tpl);
+  var id=el.getAttribute('data-f'); var f=tpl.fields.filter(function(x){return x.id===id;})[0];
+  var next=v; next[id]=el.value;
+  if(f&&f.type==='novel') next=applyNovel(tpl,next,el.value);
+  if(f&&f.type==='char') next=applyChar(tpl,next,el.value);
+  state.vals[tpl.id]=next; save(); render();
+});
+document.addEventListener('input',function(e){
+  var el=e.target; if(!el.hasAttribute||!el.hasAttribute('data-f')) return;
+  if(el.tagName!=='INPUT'&&el.tagName!=='TEXTAREA') return;
+  var tpl=currentTpl(); if(!tpl) return;
+  var v=state.vals[tpl.id]||defaultsFor(tpl);
+  v[el.getAttribute('data-f')]=el.value; state.vals[tpl.id]=v; save();
+  var pre=document.querySelector('.mfc-out'); if(pre){ pre.textContent=compose(tpl,v,ui.lang); }
+  var meta=document.querySelector('.mfc-tpl-head .mfc-card-meta'); if(meta){ var sp=meta.querySelectorAll('span'); if(sp.length>3) sp[3].textContent=pre.textContent.length+' حرف'; }
+});
+window.addEventListener('hashchange',function(){ ui.msg=''; ui.copyOpen=false; render(); window.scrollTo(0,0); });
+render();
+
+/* PWA: تسجيل service worker عشان الصفحة تشتغل أوفلاين بعد أول فتحة */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./1-sw.js').catch(function () {});
+  });
+}
+
+/* قسم «أضف روايتك» — قراءة الملف جوه المتصفح، توليد البرومبت، والنشر بعد المراجعة */
+(function(){
+  var LIMIT=50000;
+  var pub={author:'',title:'',desc:'',world:'',style:'',tagline:'',chars:'',note:'',fileName:'',sents:[],open:false,showRaw:false,msg:''};
+  var published=null;
+
+  /* ---------- تنظيف الحالة القديمة: كانت الخانة بتعرض كود الرواية بدل اسمها ---------- */
+  (function migrate(){
+    var changed=false;
+    Object.keys(state.vals||{}).forEach(function(k){
+      var v=state.vals[k]; if(!v||!v.novel) return;
+      var byId=novelById(v.novel);
+      if(byId){ v.novel=byId.title; v.novelId=byId.id; changed=true; }
+    });
+    if(changed) save();
+  })();
+
+  /* ---------- قراءة الملفات ---------- */
+  function xmlToText(xml){
+    var t=xml.replace(/<w:p\b[^>]*\/>/g,'\n').replace(/<\/w:p>/g,'\n')
+             .replace(/<w:tab\b[^>]*\/>/g,'\t').replace(/<w:br\b[^>]*\/>/g,'\n');
+    t=t.replace(/<[^>]+>/g,'');
+    t=t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+    return t;
+  }
+  function docxXml(buf){
+    var dv=new DataView(buf.buffer?buf.buffer:buf);
+    var bytes=buf;
+    var eocd=-1, stop=Math.max(0,bytes.length-66000);
+    for(var i=bytes.length-22;i>=stop;i--){ if(dv.getUint32(i,true)===0x06054b50){ eocd=i; break; } }
+    if(eocd<0) throw new Error('zip');
+    var n=dv.getUint16(eocd+10,true), off=dv.getUint32(eocd+16,true);
+    for(var k=0;k<n;k++){
+      if(dv.getUint32(off,true)!==0x02014b50) break;
+      var method=dv.getUint16(off+10,true), csize=dv.getUint32(off+20,true);
+      var nameLen=dv.getUint16(off+28,true), extraLen=dv.getUint16(off+30,true), cmtLen=dv.getUint16(off+32,true);
+      var lho=dv.getUint32(off+42,true);
+      var name=new TextDecoder().decode(bytes.subarray(off+46,off+46+nameLen));
+      if(name==='word/document.xml'){
+        var lnameLen=dv.getUint16(lho+26,true), lextraLen=dv.getUint16(lho+28,true);
+        var start=lho+30+lnameLen+lextraLen;
+        var data=bytes.subarray(start,start+csize);
+        if(method===0) return {xml:new TextDecoder().decode(data), deferred:null};
+        if(typeof DecompressionStream==='undefined') throw new Error('nodeflate');
+        return {deferred:new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()
+          .then(function(ab){ return new TextDecoder().decode(ab); })};
+      }
+      off+=46+nameLen+extraLen+cmtLen;
+    }
+    throw new Error('nodoc');
+  }
+  function readFile(file){
+    var name=(file.name||'').toLowerCase();
+    if(/\.txt$/.test(name)||/\.md$/.test(name)){
+      return file.text().then(function(t){ return {text:t}; });
+    }
+    if(/\.docx$/.test(name)){
+      return file.arrayBuffer().then(function(ab){
+        var r=docxXml(new Uint8Array(ab));
+        if(r.deferred) return r.deferred.then(function(xml){ return {text:xmlToText(xml)}; });
+        return {text:xmlToText(r.xml)};
+      });
+    }
+    if(/\.pdf$/.test(name)) return Promise.reject(new Error('pdf'));
+    return Promise.reject(new Error('type'));
+  }
+
+  /* ---------- تحليل النص ---------- */
+  var STOP='و في من على عن الى إلى ثم قد كان كانت كانوا ما لا أن ان هو هي هم أنا انا نحن انت أنت لكن بل لم لن كل بعض بين عند حتى إذا اذا كما هذا هذه ذلك تلك الذي التي الذين له لها به بها فيه فيها عليه عليها منه منها انه أنه أنها غير سوى حيث منذ خلال بعد قبل حول دون ضد نحو'.split(' ');
+  var STOPSET={}; STOP.forEach(function(w){ STOPSET[w]=1; });
+  var NOTNAME='بصوت صوت نفسه نفسها بعين عين يده يدها قلبه قلب راسه رأسها وجه ظهر دم هواء الوقت وقت رجل امرأة فتاة ولد شيء شى حاجة أيضا ايضا الان الآن هنا هناك ليل نهار باب طريق بيت ارض أرض سماء ماء نار راس رأس الفصل الجزء الفهرس أحد احد الأمر أمر النهاية نهاية صوت الوقت وقت'.split(' ');
+  var NNSET={}; NOTNAME.forEach(function(w){ NNSET[w]=1; });
+  var VERB='(?:قال|قالت|قالوا|أجاب|أجابت|همس|همست|صاح|صاحت|ابتسم|ابتسمت|نظر|نظرت|سأل|سألت|ردّ|رد|تمتم|تمتمت|أضاف|أضافت|هتف|هتفت)';
+  function strip(w){
+    w=String(w||'').replace(/[»«:"،.…!؟]/g,'').replace(/\s+/g,' ').trim();
+    if(w.length>4&&/^[وف]/.test(w)) w=w.slice(1);
+    return w;
+  }
+  function analyze(raw){
+    var t=raw.replace(/\r/g,'').replace(/\u00a0/g,' ');
+    var lines=t.split('\n').map(function(s){ return s.replace(/\s+/g,' ').trim(); }).filter(Boolean);
+    var title='';
+    for(var i=0;i<lines.length&&i<12;i++){
+      var L=lines[i];
+      if(L.length>=3&&L.length<=80&&L.indexOf('◆')<0&&!/^[\d\s.،,-]+$/.test(L)&&!/^(الفصل|الجزء|الفهرس|رواية|مقدمة|الإهداء)/.test(L)){ title=L; break; }
+    }
+    var near={}, m;
+    var rx1=new RegExp(VERB+'\\s+([ء-ي]{3,}(?:\\s+[ء-ي]{3,})?)','g');
+    while((m=rx1.exec(t))){
+      var full=strip(m[1]), first=strip(m[1].split(' ')[0]);
+      if(full&&!STOPSET[full]&&!NNSET[full.split(' ')[0]]) near[full]=1;
+      if(first&&!STOPSET[first]&&!NNSET[first]) near[first]=1;
+    }
+    var rx2=new RegExp('(?:^|[.!؟…]\\s+)([ء-ي]{3,}(?:\\s+[ء-ي]{3,})?)\\s+(?='+VERB+')','g');
+    while((m=rx2.exec(t))){
+      var c2=strip(m[1]), f2=strip(m[1].split(' ')[0]);
+      if(c2&&!STOPSET[c2]&&!NNSET[c2.split(' ')[0]]) near[c2]=1;
+      if(f2&&!STOPSET[f2]&&!NNSET[f2]) near[f2]=1;
+    }
+    var scored=[];
+    Object.keys(near).forEach(function(nm){
+      if(nm.length>16) return;
+      var safe=nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      var re=new RegExp('(^|[\\s،.:«»"])'+safe+'(?=[\\s،.:»"!؟…]|$)','g');
+      var cnt=(t.match(re)||[]).length;
+      if(cnt<3) return;
+      scored.push({n:nm,c:cnt});
+    });
+    scored.sort(function(a,b){ return b.c-a.c; });
+    var chars=scored.slice(0,6).map(function(o){ return o.n; });
+    var pool=[];
+    for(var j=0;j<lines.length;j++){
+      var ln=lines[j];
+      if(ln.length<40||ln.indexOf('◆')>=0) continue;
+      if(/^(الفصل|الجزء|الفهرس|رواية|مقدمة|الإهداء|إلى كل)/.test(ln)) continue;
+      var parts=ln.replace(/([.!؟…])\s*/g,'$1|').split('|');
+      for(var k=0;k<parts.length;k++){
+        var sn=parts[k].trim();
+        if(sn.length>=45&&sn.length<=170&&pool.indexOf(sn)<0) pool.push(sn);
+      }
+      if(pool.length>=12) break;
+    }
+    return {title:title, chars:chars, sents:pool.slice(0,5)};
+  }
+
+  /* ---------- البرومبت ---------- */
+  function pubPrompt(p){
+    var t=(p.title||'').trim(), a=(p.author||'').trim(), d=(p.desc||'').trim();
+    if(!t) return '';
+    var out=[];
+    out.push('صمّم غلاف رواية عربي فاخر، مقاس رأسي 2:3، لرواية «'+t+'»'+(a?' بقلم '+a:'')+'.');
+    if(d) out.push('موضوع الغلاف: '+d+'.');
+    if((p.world||'').trim()) out.push('عالم الرواية: '+p.world.trim()+'.');
+    if((p.style||'').trim()) out.push('اللون والأسلوب: '+p.style.trim()+'.');
+    out.push('العنوان «'+t+'» بخط عربي فخم في أعلى الكادر.');
+    if((p.tagline||'').trim()) out.push('وتحت العنوان السطر: '+p.tagline.trim()+'.');
+    if(a) out.push('واسم «'+a+'» صغير في أسفل الكادر.');
+    out.push('ممنوع: أي كتابة زيادة، شعارات، علامات مائية، وجوه مشوّهة، أو أي عنصر من رواية تانية.');
+    return out.join('\n\n');
+  }
+  function firstLines(t,n){
+    var ls=String(t||'').split('\n').map(function(x){return x.trim();}).filter(Boolean).slice(0,n);
+    return ls.join(' / ');
+  }
+  function nowISO(){
+    var d=new Date(), off=-d.getTimezoneOffset(), s=off>=0?'+':'-', h=Math.floor(Math.abs(off)/60), mi=Math.abs(off)%60;
+    function p(n){ return (n<10?'0':'')+n; }
+    return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+s+p(h)+':'+p(mi);
+  }
+  function pubMessage(){
+    var o={author:(pub.author||'').trim(), title:(pub.title||'').trim(), description:(pub.desc||'').trim(), prompt:pubPrompt(pub), date:nowISO()};
+    return 'NEWNOVEL\n'+JSON.stringify(o);
+  }
+
+  /* ---------- الواجهة ---------- */
+  function addField(label,id,val,ph,area){
+    return '<div class="mfc-field"><label class="mfc-field-head"><span class="mfc-field-label">'+esc(label)+'</span></label>'
+      +(area?'<textarea rows="4" data-pub="'+id+'" placeholder="'+esc(ph)+'">'+esc(val)+'</textarea>'
+            :'<input data-pub="'+id+'" value="'+esc(val)+'" placeholder="'+esc(ph)+'">')+'</div>';
+  }
+  function addView(){
+    var prompt=pubPrompt(pub);
+    var h='<button class="mfc-back" data-pubback="1">→ المكتبة</button>';
+    h+='<header class="mfc-tpl-head"><span class="mfc-eyebrow">أضف روايتك</span><h1>روايتك تبقى في المكتبة</h1>'
+     +'<span class="mfc-from">من مكتبة حمدي خالد</span>'
+     +'<p>ارفع ملف روايتك أو اكتب وصفها، والموقع يجهّز برومبت الغلاف لوحده. الملف بيتقرا جوه متصفحك بس.</p></header>';
+    h+='<div class="mfc-cols"><section class="mfc-panel"><div class="mfc-panel-head"><h2>بياناتك</h2><span>الملف ما بيطلعش من جهازك</span></div>';
+    h+=addField('اسم الكاتب','author',pub.author,'اكتب اسمك زي ما تحب يظهر على الغلاف');
+    h+=addField('اسم الرواية','title',pub.title,'اسم روايتك');
+    h+='<div class="mfc-field"><label class="mfc-field-head"><span class="mfc-field-label">ارفع ملف روايتك</span></label>'
+     +'<input type="file" data-upload="1" accept=".docx,.txt,.md,.pdf">'
+     +'<p class="mfc-hint">ارفع ملف روايتك والموقع يقراه ويجهّز البرومبت لوحده — الملف بيتم قراءته على جهازك ومش بيترفع لأي مكان.</p>'
+     +(pub.fileName?'<p class="mfc-quote">الملف: '+esc(pub.fileName)+(pub.note?' — '+esc(pub.note):'')+'</p>':'')+'</div>';
+    h+=addField('أو اكتب وصف روايتك','desc',pub.desc,'سطرين عن الحكاية، المكان، والشخصية الأساسية',true);
+    h+=addField('عالم روايتك','world',pub.world,'مثال: قرية على النيل، بيوت طين، وليل طويل');
+    h+=addField('اللون والأسلوب','style',pub.style,'مثال: أخضر غامق وذهبي، أنمي سينمائي');
+    h+=addField('السطر اللي تحت العنوان','tagline',pub.tagline,'جملة واحدة قوية من روايتك');
+    h+=addField('الشخصيات','chars',pub.chars,'أسماء الشخصيات، مفصولة بفاصلة');
+    if(pub.sents&&pub.sents.length){
+      h+='<div class="mfc-field"><label class="mfc-field-head"><span class="mfc-field-label">جمل من روايتك تصلح للغلاف</span></label><div class="mfc-chipset">'
+        +pub.sents.map(function(sn,si){ return '<button type="button" class="mfc-chip mfc-chip-sm" data-sent="'+si+'">'+esc(sn.length>70?sn.slice(0,70)+'…':sn)+'</button>'; }).join('')
+        +'</div><p class="mfc-hint">دوس على جملة تنزلها تحت العنوان، أو اكتب اللي انت عايزه.</p></div>';
+    }
+    h+='</section>';
+    h+='<section class="mfc-panel mfc-preview"><div class="mfc-panel-head"><h2>المعاينة المباشرة</h2><span>'+(prompt?prompt.length+' حرف':'')+'</span></div>'
+     +'<p class="mfc-preview-hint">البرومبت بيتكوّن قدامك، وكل خانة تقدر تعدّلها بإيدك.</p>'
+     +'<pre class="mfc-out" dir="rtl">'+esc(prompt||'لسه مفيش اسم رواية — اكتب الاسم أو ارفع الملف.')+'</pre>'
+     +'<div class="mfc-panel-foot"><button class="mfc-gold" data-publish="1">انشر روايتك</button>'
+     +(pub.open?'<button class="mfc-btn" data-pubclose="1">قفل الرسالة</button>':'')+'</div>'
+     +(pub.msg?'<p class="mfc-msg">'+esc(pub.msg)+'</p>':'')
+     +(pub.open?'<div class="mfc-copypanel"><div class="mfc-copypanel-head"><strong>الطلب جاهز</strong><span>دوس «افتح @HamdiAppsbot» والصق الطلب في الشات وابعته. مش هتتنشر غير بعد المراجعة.</span></div>'
+        +'<div class="mfc-pubsummary">'
+        +'<div><span>الرواية</span><strong>'+esc((pub.title||'').trim())+'</strong></div>'
+        +(pub.author.trim()?'<div><span>الكاتب</span><strong>'+esc(pub.author.trim())+'</strong></div>':'')
+        +(pub.desc.trim()?'<div><span>الوصف</span><strong>'+esc(firstLines(pub.desc,2))+'</strong></div>':'')
+        +'<div><span>البرومبت</span><strong>'+esc(firstLines(pubPrompt(pub),1))+'</strong></div>'
+        +'<div><span>التاريخ</span><strong>'+esc(nowISO().slice(0,16).replace('T',' '))+'</strong></div>'
+        +'</div>'
+        +(pub.showRaw?'<p class="mfc-hint">النسخ التلقائي مقفول هنا — النص اهو، حدده وانسخه بإيدك (Ctrl+C أو ⌘+C).</p>'
+            +'<textarea readonly class="mfc-copybox" id="mfc-pubbox">'+esc(pubMessage())+'</textarea>'
+            :'<textarea readonly class="mfc-hiddenbox" id="mfc-pubbox">'+esc(pubMessage())+'</textarea>')
+        +'<div class="mfc-panel-foot"><a class="mfc-gold" href="https://t.me/HamdiAppsbot" target="_blank" rel="noopener">افتح @HamdiAppsbot</a>'
+        +'<button class="mfc-btn" data-pubcopy="1">انسخ الطلب</button></div></div>':'')
+     +'</section></div>';
+    h+='<p class="mfc-note">'+esc(DATA.ui.note)+'</p>';
+    return h;
+  }
+
+  /* ---------- تركيب القسم على الصفحة ---------- */
+  var baseRender=render, baseHead=head, baseLib=libView;
+  render=function(){
+    if((location.hash||'').indexOf('#/add')===0){
+      document.getElementById('app').innerHTML=baseHead()+orn()+addView()
+        +'<footer class="mfc-foot">'+orn()+'<p>مكتبة حمدي خالد. الملفات بتتقرا على جهازك، والروايات بتتنشر بعد المراجعة.</p></footer>';
+      return;
+    }
+    baseRender();
+  };
+  head=function(){ return baseHead(); };
+  libView=function(){
+    var h=baseLib();
+    if(published&&published.length){
+      var cards=published.map(function(n){
+        return '<article class="mfc-card mfc-pubcard"><div class="mfc-card-top"><span class="mfc-tag">من القراء</span></div>'
+          +'<h3>'+esc(n.title||'')+'</h3><span class="mfc-from">'+esc(n.author||'')+'</span>'
+          +'<p>'+esc(n.description||'')+'</p></article>';
+      }).join('');
+      h+='<h2 class="mfc-section">روايات القراء ('+published.length+')</h2><div class="mfc-grid">'+cards+'</div>';
+    }
+    return h;
+  };
+
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('[data-pubback],[data-publish],[data-pubclose],[data-pubcopy],[data-sent]');
+    if(!t) return;
+    if(t.hasAttribute('data-pubback')){ location.hash='#/'; render(); return; }
+    if(t.hasAttribute('data-sent')){ var si=parseInt(t.getAttribute('data-sent'),10); if(pub.sents&&pub.sents[si]){ pub.tagline=pub.sents[si]; render(); } return; }
+    if(t.hasAttribute('data-pubclose')){ pub.open=false; pub.msg=''; render(); return; }
+    if(t.hasAttribute('data-publish')){
+      if(!(pub.title||'').trim()){ pub.msg='اكتب اسم الرواية الأول (أو ارفع الملف) عشان الرسالة تتبعت كاملة.'; render(); return; }
+      pub.open=true; pub.msg='';
+      render();
+      var box=document.getElementById('mfc-pubbox'), ok=false;
+      if(box){ try{ box.focus(); box.select(); ok=document.execCommand('copy'); }catch(err){ ok=false; } }
+      pub.msg=ok?'الطلب اتنسخ — افتح البوت والصقه وابعته.':'النسخ التلقائي مقفول هنا — النص قدامك تحت، حدده وانسخه بإيدك.';
+      pub.showRaw=!ok;
+      render();
+      return;
+    }
+    if(t.hasAttribute('data-pubcopy')){
+      var b=document.getElementById('mfc-pubbox'), ok2=false;
+      if(b){ try{ b.focus(); b.select(); ok2=document.execCommand('copy'); }catch(err2){ ok2=false; } }
+      pub.msg=ok2?'الطلب اتنسخ — افتح البوت والصقه وابعته.':'النص محدد تحت — اضغط Ctrl+C (أو ⌘+C).';
+      render(); return;
+    }
+  });
+
+  document.addEventListener('input',function(e){
+    var el=e.target;
+    if(!el.hasAttribute||!el.hasAttribute('data-pub')) return;
+    pub[el.getAttribute('data-pub')]=el.value;
+    var pre=document.querySelector('.mfc-preview .mfc-out');
+    if(pre){ var p=pubPrompt(pub); pre.textContent=p||'لسه مفيش اسم رواية — اكتب الاسم أو ارفع الملف.'; }
+  });
+
+  document.addEventListener('change',function(e){
+    var el=e.target;
+    if(!el.hasAttribute||!el.hasAttribute('data-upload')) return;
+    var f=el.files&&el.files[0];
+    if(!f) return;
+    pub.fileName=f.name; pub.note='جاري القراءة…'; pub.msg=''; render();
+    readFile(f).then(function(res){
+      var text=res.text||'';
+      if(!text.trim()) throw new Error('empty');
+      var big=text.length>LIMIT;
+      var part=big?text.slice(0,LIMIT):text;
+      var info=analyze(part);
+      if(!pub.title&&info.title) pub.title=info.title;
+      if(!pub.chars&&info.chars.length) pub.chars=info.chars.join('، ');
+      if(!pub.tagline&&info.sents.length) pub.tagline=info.sents[0];
+      if(!pub.desc&&info.sents.length) pub.desc=info.sents.slice(0,2).join(' ');
+      pub.sents=info.sents||[];
+      pub.note=(big?'الملف كبير — قريت أول '+LIMIT.toLocaleString('en-US')+' حرف بس، وده كفاية للتحليل':'اتقرا '+text.length.toLocaleString('en-US')+' حرف')
+        +(info.chars.length?' · شخصيات: '+info.chars.slice(0,4).join('، '):'');
+      render();
+    }).catch(function(err){
+      var m=err&&err.message;
+      pub.note = m==='pdf' ? 'حوّل الملف لـ Word (.docx) أو الصق الوصف هنا — أسرع وأنظف.'
+              : m==='nodeflate' ? 'المتصفح ده قديم شوية لقراءة الـdocx — حوّلها .txt أو انسخ الوصف.'
+              : m==='empty' ? 'الملف فاضي أو مش مقروء.'
+              : m==='type' ? 'الامتداد ده مش مدعوم — استخدم .docx أو .txt.'
+              : 'مش قادر أقرا الملف ده. جرّب .docx أو .txt، أو اكتب الوصف بإيدك.';
+      render();
+    });
+  });
+
+  /* الروايات المنشورة */
+  try{
+    fetch('./novels.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(a){
+      published=Array.isArray(a)?a:[];
+      if(published.length&&!(location.hash||'').indexOf('#/add')===0) render();
+    }).catch(function(){ published=[]; });
+  }catch(e){ published=[]; }
+
+  render();
+
+  if(typeof window!=='undefined'){ window.__hamdyTest={analyze:analyze, readFile:readFile, pubPrompt:pubPrompt, pubMessage:pubMessage, pub:pub, state:state}; }
+})();
+
+/* تنظيم الصفحة: منيو + صفحة لكل شكل + مجموعات المقاسات + الأنواع */
+(function(){
+  var SHAPE_PAGES = [
+    { id:'novel916', name:'غلاف رواية', note:'الغلاف الأساسي لأي رواية' },
+    { id:'back',     name:'غلاف خلفي', note:'الوش التاني للكتاب: نص ووصف' },
+    { id:'spine',    name:'ظهر الغلاف', note:'شريط الكتاب الضيق' },
+    { id:'banner',   name:'بانر', note:'صورة عريضة للسوشيال والمتجر' },
+    { id:'poster',   name:'بوستر فيلم', note:'بوستر رأسي بستايل سينمائي' },
+    { id:'short',    name:'غلاف قصة قصيرة', note:'غلاف هادي لقصة واحدة' },
+    { id:'ad',       name:'إعلان رواية', note:'بوست إعلاني جاهز للنشر' },
+    { id:'square',   name:'غلاف مربع', note:'غلاف ١:١ للسوشيال' },
+    { id:'character',name:'شخصية', note:'وصف البطل بنفس الكلمات كل مرة', tpl:'char' },
+    { id:'scene',    name:'مشهد أنمي', note:'من سطر في الفصل لمشهد كامل', tpl:'scene' }
+  ];
+  var uiG = { genre: 'رومانسي', q: '' };
+
+  function shapeById(id){ return DATA.shapes.filter(function(s){ return s.id===id; })[0] || null; }
+  function libFor(shapeId){ return TEMPLATES.filter(function(t){ return t.group==='lib' && t.shape===shapeId; }); }
+  function tplFor(shapeId, genre){ return TEMPLATES.filter(function(t){ return t.group==='lib' && t.shape===shapeId && t.cat===genre; })[0] || null; }
+  function groupsOf(){
+    var g={}, order=[];
+    DATA.kinds.forEach(function(k){ var n=k.group||'أنواع'; if(!g[n]){ g[n]=[]; order.push(n); } g[n].push(k); });
+    return {g:g, order:order};
+  }
+
+  function nav(){
+    var h=location.hash||'';
+    function on(pre){ return h.indexOf(pre)===0?' is-on':''; }
+    return '<nav class="mfc-nav">'
+      +'<a href="#/" class="mfc-navlink'+(h===''||h==='#/'?' is-on':'')+'">أشكال</a>'
+      +'<a href="#/sizes" class="mfc-navlink'+on('#/sizes')+'">مقاسات</a>'
+      +'<a href="#/genres" class="mfc-navlink'+on('#/genres')+'">أنواع</a>'
+      +'<a href="#/mine" class="mfc-navlink'+on('#/mine')+'">صوري</a>'
+      +'<a href="#/add" class="mfc-navlink'+on('#/add')+'">+ أضف روايتك</a>'
+      +'</nav>';
+  }
+
+  function shapeCard(sp){
+    var n = sp.tpl ? TEMPLATES.filter(function(t){ return t.id===sp.tpl; }).length : libFor(sp.id).length;
+    var sh = shapeById(sp.id);
+    return '<a class="mfc-shape" href="#/s/'+sp.id+'"><div class="mfc-shape-top"><span class="mfc-shape-name">'+esc(sp.name)+'</span>'
+      +(sh?'<span class="mfc-shape-ratio">'+esc(sh.ratio)+'</span>':'')
+      +'</div><p>'+esc(sp.note)+'</p>'
+      +'<span class="mfc-shape-count">'+(n>1? n+' قالب' : n+' قالب')+'</span></a>';
+  }
+
+  function homeView(){
+    var fam=SIZE_FAMILIES.map(function(f){
+      var cards=f.shapes.map(function(sid){ var sp=SHAPE_PAGES.filter(function(x){return x.id===sid;})[0]; return sp?shapeCard(sp):''; }).join('');
+      return '<section class="mfc-fam"><div class="mfc-fam-head"><h2>'+esc(f.name)+'</h2><span>'+esc(f.note)+'</span></div>'
+        +'<div class="mfc-shapes">'+cards+'</div></section>';
+    }).join('');
+    var others=SHAPE_PAGES.filter(function(sp){ return sp.id==='character'||sp.id==='scene'; }).map(shapeCard).join('');
+    return '<div class="mfc-hero"><h1>اختار الشكل اللي عايزه</h1>'
+      +'<p>كل شكل له صفحته: مقاسه، وقوالبه مقسّمة على أنواع الروايات. دوسة واحدة وتوصل.</p></div>'
+      +'<div class="mfc-navwrap">'+nav()+'</div>'
+      +fam
+      +'<section class="mfc-fam"><div class="mfc-fam-head"><h2>مشاهد وشخصيات</h2><span>من نص الرواية نفسه</span></div><div class="mfc-shapes">'+others+'</div></section>';
+  }
+
+  function genreFilter(){
+    var go=groupsOf(), h='';
+    h+='<div class="mfc-search mfc-search-sm"><input id="gq" value="'+esc(uiG.q)+'" placeholder="ابحث في الأنواع…" aria-label="بحث في الأنواع"></div>';
+    go.order.forEach(function(g){
+      var ks=go.g[g];
+      if(uiG.q.trim()){ var nd=uiG.q.trim(); ks=ks.filter(function(k){ return (k.name+' '+(k.desc||'')).indexOf(nd)>=0; }); }
+      if(!ks.length) return;
+      h+='<div class="mfc-grow"><span class="mfc-grow-label">'+esc(g)+'</span><div class="mfc-gchips">'
+        +ks.map(function(k){ return '<button class="mfc-chip mfc-chip-sm'+(uiG.genre===k.name?' is-on':'')+'" data-genre="'+esc(k.name)+'">'+esc(k.name)+'</button>'; }).join('')
+        +'</div></div>';
+    });
+    return h;
+  }
+
+  function card(t){
+    var on=state.favs.indexOf(t.id)>=0;
+    return '<article class="mfc-card"><button class="mfc-card-open" data-open="'+t.id+'">'
+      +'<div class="mfc-card-top"><span class="mfc-tag">'+esc(t.cat)+'</span></div>'
+      +'<h3>'+esc(t.name)+'</h3><span class="mfc-from">من مكتبة حمدي خالد</span><p>'+esc(t.desc)+'</p>'
+      +'<div class="mfc-card-meta"><span>'+t.fields.length+' خانات</span><span>'+esc(t.level)+'</span><span>'+esc(t.badge)+'</span></div>'
+      +'<span class="mfc-open-line">افتح القالب ←</span></button>'
+      +'<button class="mfc-fav'+(on?' is-on':'')+'" data-fav="'+t.id+'" aria-label="مفضلة">'+(on?'♥':'♡')+'</button></article>';
+  }
+
+  function shapePageView(id){
+    var sp=SHAPE_PAGES.filter(function(x){ return x.id===id; })[0];
+    if(!sp) return null;
+    var sh=shapeById(id);
+    var h='<a class="mfc-back" href="#/">→ كل الأشكال</a>';
+    h+='<header class="mfc-tpl-head"><span class="mfc-eyebrow">شكل</span><h1>'+esc(sp.name)+'</h1>'
+      +(sh?'<span class="mfc-from">المقاس: '+esc(sh.ratio)+'</span>':'<span class="mfc-from">'+esc(sp.note)+'</span>')
+      +'<p>'+esc(sp.note)+'</p></header>';
+    h+='<div class="mfc-navwrap">'+nav()+'</div>';
+    if(sp.tpl){
+      var t=TEMPLATES.filter(function(x){ return x.id===sp.tpl; })[0];
+      h+='<div class="mfc-grid">'+(t?card(t):'')+'</div>'
+        +'<p class="mfc-note">القالب ده بيشتغل على أي رواية من رواياتك، وبياخد تفاصيلها من النص.</p>';
+      return h;
+    }
+    var tpl=tplFor(id, uiG.genre) || libFor(id)[0];
+    h+='<section class="mfc-panel mfc-gpanel"><div class="mfc-panel-head"><h2>الأنواع</h2><span>'+DATA.kinds.length+' نوع</span></div>'
+      +genreFilter()+'</section>';
+    h+='<h2 class="mfc-section">قالب '+esc(uiG.genre)+' — '+esc(sp.name)+'</h2><div class="mfc-grid">'+(tpl?card(tpl):'<p class="mfc-empty">مفيش قالب للنوع ده في الشكل ده.</p>')+'</div>';
+    return h;
+  }
+
+  function sizesView(){
+    var h='<a class="mfc-back" href="#/">→ كل الأشكال</a><header class="mfc-tpl-head"><span class="mfc-eyebrow">مقاسات</span><h1>المقاسات</h1>'
+      +'<p>كل المقاسات اللي بتشتغل عليها المكتبة، مجموعة بالشكل اللي يفيدك.</p></header><div class="mfc-navwrap">'+nav()+'</div>';
+    SIZE_FAMILIES.forEach(function(f){
+      var rows=f.shapes.map(function(sid){
+        var sh=shapeById(sid), sp=SHAPE_PAGES.filter(function(x){return x.id===sid;})[0];
+        if(!sh||!sp) return '';
+        return '<a class="mfc-sizerow" href="#/s/'+sid+'"><strong>'+esc(sh.ratio)+'</strong><span>'+esc(sp.name)+'</span>'
+          +'<em>'+libFor(sid).length+' قالب</em></a>';
+      }).join('');
+      h+='<section class="mfc-fam"><div class="mfc-fam-head"><h2>'+esc(f.name)+'</h2><span>'+esc(f.note)+'</span></div><div class="mfc-sizes">'+rows+'</div></section>';
+    });
+    return h;
+  }
+
+  function genresView(){
+    var go=groupsOf();
+    var h='<a class="mfc-back" href="#/">→ كل الأشكال</a><header class="mfc-tpl-head"><span class="mfc-eyebrow">أنواع</span><h1>أنواع الروايات</h1>'
+      +'<p>'+DATA.kinds.length+' نوع، ولكل نوع وصف عالمه وألوانه وأسلوبه. دوس على النوع تشوف قوالبه في كل شكل.</p></header><div class="mfc-navwrap">'+nav()+'</div>';
+    go.order.forEach(function(g){
+      h+='<section class="mfc-fam"><div class="mfc-fam-head"><h2>'+esc(g)+'</h2><span>'+go.g[g].length+' نوع</span></div><div class="mfc-genrelist">'
+        +go.g[g].map(function(k){ return '<a class="mfc-genreitem" href="#/s/novel916"><strong>'+esc(k.name)+'</strong><span>'+esc(k.desc||'')+'</span></a>'; }).join('')
+        +'</div></section>';
+    });
+    return h;
+  }
+
+  /* تركيب على الصفحة */
+  var prevRender=render;
+  render=function(){
+    var h=location.hash||'';
+    if(h.indexOf('#/s/')===0){
+      var id=decodeURIComponent(h.slice(4));
+      var body=shapePageView(id);
+      if(body!==null){
+        document.getElementById('app').innerHTML=head()+orn()+body+'<footer class="mfc-foot">'+orn()+'<p>مكتبة حمدي خالد. كل الأوصاف متسحبة من نصوص رواياتي.</p></footer>';
+        return;
+      }
+    }
+    if(h==='#/sizes'||h==='#/genres'||h==='#/'||h===''){
+      var b=h==='#/sizes'?sizesView():(h==='#/genres'?genresView():homeView());
+      document.getElementById('app').innerHTML=head()+orn()+b+'<footer class="mfc-foot">'+orn()+'<p>مكتبة حمدي خالد. كل الأوصاف متسحبة من نصوص رواياتي.</p></footer>';
+      if(h==='#/'){ var q=document.getElementById('gq'); }
+      return;
+    }
+    prevRender();
+    if(h.indexOf('#/t/')===0){
+      var appEl=document.getElementById('app');
+      var back=appEl?appEl.querySelector('.mfc-back'):null;
+      if(back&&!appEl.querySelector('.mfc-nav')) back.insertAdjacentHTML('afterend','<div class="mfc-navwrap">'+nav()+'</div>');
+    }
+  };
+
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('[data-genre]');
+    if(!t) return;
+    uiG.genre=t.getAttribute('data-genre');
+    render();
+    var gp=document.querySelector('.mfc-gpanel'); if(gp) gp.scrollIntoView({block:'start'});
+  });
+
+  document.addEventListener('input',function(e){
+    var el=e.target;
+    if(!el.id||el.id!=='gq') return;
+    uiG.q=el.value;
+    var pos=el.selectionStart;
+    render();
+    var q=document.getElementById('gq');
+    if(q){ q.focus(); try{ q.setSelectionRange(pos,pos); }catch(err){} }
+  });
+
+  render();
+})();
+
+/* إنشاء الصور مجانًا (من غير حساب ولا مفتاح) + الحفظ على الجهاز والمشاركة وصفحة «صوري» */
+var GEN = { busy:false, url:'', blob:null, tplId:'', tplName:'', title:'', prompt:'', w:0, h:0, msg:'', saved:false };
+
+function genSize(tpl,v){
+  var f=String(v.format||'')+' '+String(v.size||'');
+  if(/1:1|مربع/.test(f)) return [1024,1024];
+  if(/9:16|ريلز/.test(f)) return [768,1344];
+  if(/2:3|رأسي/.test(f)) return [832,1248];
+  if(/أفقي|16:9|عرضي/.test(f)) return [1344,768];
+  var m={novel916:[832,1248],back:[832,1248],poster:[832,1248],short:[768,1152],spine:[320,1600],banner:[1344,768],square:[1024,1024],ad:[1024,1280],char:[896,1152],scene:[1344,768]};
+  return m[tpl.shape||'']||[832,1248];
+}
+function genUrlFor(prompt,w,h,seed){
+  return 'https://image.pollinations.ai/prompt/'+encodeURIComponent(String(prompt||'').slice(0,900))
+    +'?model=sana&width='+w+'&height='+h+'&nologo=true&seed='+seed;
+}
+/* برومبت الرسم بس: بنشيل كل سطر بيتكلم عن كتابة أو خط أو اسم مؤلف، وبنطلب صريح إن مفيش أي حروف */
+function composeArt(tpl,v){
+  var lines=[];
+  (tpl.lines||[]).forEach(function(l){
+    var src=l.e||l.a;
+    if(/\{\{f\.title\}\}|\{\{f\.tagline\}\}|\{\{brand\.author\}\}|typeface|Arabic face/.test(src)) return;
+    var f=fill(src,'e',tpl,v);
+    if(f&&f.trim()) lines.push(f.trim());
+  });
+  lines.push('The image is artwork only: no text, no letters, no words, no writing, no title, no caption, no signature, no logo, no watermark anywhere. Leave a clean empty band across the top and another across the bottom.');
+  return lines.join('\n\n');
+}
+/* ---- تركيب النص العربي على الصورة ---- */
+var FONT_OK=false;
+function loadFonts(){
+  if(FONT_OK) return Promise.resolve(true);
+  if(typeof FONTS==='undefined'||!window.FontFace) return Promise.resolve(false);
+  try{
+    var f1=new FontFace('HamdyTitle','url('+FONTS.title+')');
+    var f2=new FontFace('HamdyName','url('+FONTS.name+')');
+    document.fonts.add(f1); document.fonts.add(f2);
+    return Promise.all([f1.load(),f2.load()]).then(function(){ FONT_OK=true; return true; }).catch(function(){ return false; });
+  }catch(e){ return Promise.resolve(false); }
+}
+function goldFill(g,y1,y2){
+  var gr=g.createLinearGradient(0,y1,0,y2);
+  gr.addColorStop(0,'#f7e6b8'); gr.addColorStop(.45,'#e2c078'); gr.addColorStop(.55,'#c99b3f'); gr.addColorStop(1,'#f2dba2');
+  return gr;
+}
+function wrapLines(g,text,maxW,maxLines){
+  var words=String(text||'').split(/\s+/).filter(Boolean), lines=[], cur='';
+  for(var i=0;i<words.length;i++){
+    var t=cur?cur+' '+words[i]:words[i];
+    if(g.measureText(t).width<=maxW||!cur){ cur=t; } else { lines.push(cur); cur=words[i]; }
+  }
+  if(cur) lines.push(cur);
+  if(lines.length>maxLines){
+    var keep=lines.slice(0,maxLines); keep[maxLines-1]=keep[maxLines-1]+'…'; lines=keep;
+  }
+  return lines;
+}
+function drawCover(g,W,H,opts,haveFonts){
+  var m=Math.min(W,H);
+  var i1=m*0.030, i2=m*0.046, lw1=Math.max(2,m*0.0055), lw2=Math.max(1,m*0.0022);
+  /* إطار ذهبي مزدوج */
+  g.strokeStyle=goldFill(g,0,H); g.lineWidth=lw1;
+  g.strokeRect(i1,i1,W-i1*2,H-i1*2);
+  g.lineWidth=lw2; g.globalAlpha=.9;
+  g.strokeRect(i2,i2,W-i2*2,H-i2*2);
+  g.globalAlpha=1;
+  var narrow=(W/H)<0.42;
+  var title=String(opts.title||'').trim();
+  var author=String(opts.author||'حمدي خالد').trim();
+  if(!haveFonts) return;
+  g.textAlign='center'; g.textBaseline='middle';
+  g.shadowColor='rgba(0,0,0,.55)'; g.shadowBlur=m*0.012;
+  g.fillStyle=goldFill(g,i2,H*0.35);
+  if(narrow){
+    /* ظهر الكتاب: العنوان رأسي */
+    var size=Math.min(W*0.52,H*0.11);
+    g.font='700 '+size+'px HamdyTitle, serif';
+    var tw=g.measureText(title).width;
+    if(tw>H*0.74){ size=size*(H*0.74/tw); g.font='700 '+size+'px HamdyTitle, serif'; }
+    g.save(); g.translate(W/2,H*0.46); g.rotate(-Math.PI/2);
+    g.fillText(title,0,0);
+    g.restore();
+    g.font='400 '+(size*0.5)+'px HamdyName, serif';
+    g.fillText(author,W/2,H*0.93);
+    g.shadowBlur=0; return;
+  }
+  var tSize=Math.min(W*0.115,H*0.085);
+  g.font='700 '+tSize+'px HamdyTitle, serif';
+  var lines=wrapLines(g,title,W-i2*2-m*0.05,2);
+  var lineH=tSize*1.28;
+  var topY=i2+m*0.05+tSize*0.62;
+  lines.forEach(function(ln,i){ g.fillText(ln,W/2,topY+i*lineH); });
+  /* اسم المؤلف */
+  var aSize=Math.min(tSize*0.44,W*0.055);
+  g.font='400 '+aSize+'px HamdyName, serif';
+  g.fillText(author,W/2,H-i2-m*0.055);
+  g.shadowBlur=0;
+}
+function composeImage(blob,opts){
+  return loadFonts().then(function(ok){
+    return new Promise(function(res){
+      var img=new Image(), u=URL.createObjectURL(blob);
+      img.onload=function(){
+        try{
+          var cut=Math.round(img.height*0.09);   /* بنقص آخر ٧٪: علامة الخدمة المجانية + هامش */
+          var W=img.width, H=img.height-cut;
+          var c=document.createElement('canvas'); c.width=W; c.height=H;
+          var g=c.getContext('2d');
+          g.drawImage(img,0,0,img.width,img.height,0,0,W,H);
+          /* تعتيم خفيف فوق وتحت عشان النص الذهبي يبان على أي صورة */
+          var tg=g.createLinearGradient(0,0,0,H*0.22);
+          tg.addColorStop(0,'rgba(6,6,8,.62)'); tg.addColorStop(1,'rgba(6,6,8,0)');
+          g.fillStyle=tg; g.fillRect(0,0,W,H*0.22);
+          var bg=g.createLinearGradient(0,H,0,H*0.84);
+          bg.addColorStop(0,'rgba(6,6,8,.74)'); bg.addColorStop(1,'rgba(6,6,8,0)');
+          g.fillStyle=bg; g.fillRect(0,H*0.84,W,H*0.16);
+          /* شريط غامق في آخر الصورة يغطي أي أثر لكلام الخدمة */
+          var bandH=Math.max(10,Math.round(H*0.03));
+          var bb=g.createLinearGradient(0,H-bandH*2.2,0,H);
+          bb.addColorStop(0,'rgba(6,6,8,0)'); bb.addColorStop(.5,'rgba(6,6,8,.95)'); bb.addColorStop(1,'rgba(6,6,8,1)');
+          g.fillStyle=bb; g.fillRect(0,H-bandH*2.2,W,bandH*2.2);
+          drawCover(g,W,H,opts,ok);
+          c.toBlob(function(b){ URL.revokeObjectURL(u); res(b||blob); },'image/jpeg',0.93);
+        }catch(e){ URL.revokeObjectURL(u); res(blob); }
+      };
+      img.onerror=function(){ URL.revokeObjectURL(u); res(blob); };
+      img.src=u;
+    });
+  });
+}
+function genFetch(url, tries){
+  return fetch(url, {mode:'cors'}).then(function(r){
+    if(r.ok) return r.blob();
+    return r.text().then(function(txt){
+      var wait=45;
+      try{ var j=JSON.parse(txt); var m=/after (\d+)s/.exec(String((j.error&&j.error.message)||'')); if(m) wait=parseInt(m[1],10)+2; }catch(e){}
+      if(tries<=0) throw new Error('rate');
+      GEN.msg='الخدمة المجانية بتسمح بصورة كل ٤٥ ثانية تقريبًا — هستنى '+wait+' ثانية وأجرّب تاني لوحدي.';
+      genPaint();
+      return new Promise(function(res){ setTimeout(res, wait*1000); })
+        .then(function(){ return genFetch(genUrlFor(GEN.prompt,GEN.w,GEN.h,Math.floor(Math.random()*1000000)), tries-1); });
+    });
+  });
+}
+function genPaint(){
+  var box=document.getElementById('mfc-gen'); if(!box) return;
+  var h='';
+  if(GEN.busy){
+    h='<div class="mfc-genbox"><p class="mfc-genload">الصورة بتتولّد… عادةً من ٥ لـ٣٠ ثانية.</p>'
+     +'<p class="mfc-hint">'+esc(GEN.msg||'بتتولّد من نفس البرومبت اللي قدامك (بالإنجليزي عشان المولّد يفهمه أحسن) — مجانًا، من غير حساب ولا رصيد.')+'</p></div>';
+  } else if(GEN.url){
+    h='<div class="mfc-genbox"><img class="mfc-genimg" src="'+GEN.url+'" alt="صورة مولّدة من مكتبة حمدي خالد">'
+     +'<div class="mfc-genbtns">'
+     +'<button class="mfc-gold" data-gsave="1">حفظ على الجهاز</button>'
+     +'<button class="mfc-btn" data-gshare="1">مشاركة</button>'
+     +'<button class="mfc-btn" data-gkeep="1">'+(GEN.saved?'✓ محفوظة في صوري':'حفظ على الموقع')+'</button>'
+     +'<button class="mfc-btn" data-gen="1">صورة تانية</button>'
+     +'</div>'
+     +(GEN.msg?'<p class="mfc-hint">'+esc(GEN.msg)+'</p>':'')
+     +'<p class="mfc-hint">الصورة دي مولّدة مجانًا عن طريق خدمة Pollinations.</p></div>';
+  } else if(GEN.msg){
+    h='<div class="mfc-genbox"><p class="mfc-hint">'+esc(GEN.msg)+'</p>'
+     +'<div class="mfc-genbtns"><button class="mfc-btn" data-gen="1">جرّب تاني</button></div></div>';
+  }
+  box.innerHTML=h;
+}
+function genStart(tpl,v){
+  if(GEN.busy) return;
+  GEN.busy=true; GEN.url=''; GEN.blob=null; GEN.msg=''; GEN.saved=false;
+  GEN.tplId=tpl.id; GEN.tplName=tpl.name; GEN.title=(v.title||v.novel||'');
+  GEN.prompt=composeArt(tpl,v);
+  var sz=genSize(tpl,v); GEN.w=sz[0]; GEN.h=sz[1];
+  genPaint();
+  genFetch(genUrlFor(GEN.prompt,GEN.w,GEN.h,Math.floor(Math.random()*1000000)),1).then(function(b){
+    return composeImage(b,{title:(v.title||v.novel||tpl.name), author:'حمدي خالد'});
+  }).then(function(b){
+    GEN.blob=b; GEN.url=URL.createObjectURL(b); GEN.busy=false; GEN.msg=''; genPaint();
+    var el=document.getElementById('mfc-gen'); if(el) el.scrollIntoView({block:'center'});
+  }).catch(function(){
+    GEN.busy=false;
+    GEN.msg='الخدمة المجانية مش مدّية صورة دلوقتي. جرّب تاني بعد دقيقة، أو انسخ البرومبت وشغّله في أي مولّد صور.';
+    genPaint();
+  });
+}
+function genFileName(ext){
+  var base='حمدي-خالد-'+(GEN.tplId||'صورة');
+  return base+'.'+(ext||'jpg');
+}
+function genDownload(){
+  if(!GEN.url) return;
+  try{
+    var a=document.createElement('a'); a.href=GEN.url; a.download=genFileName('jpg');
+    document.body.appendChild(a); a.click(); a.remove();
+    GEN.msg='اتنزلت على جهازك.'; genPaint();
+  }catch(e){ GEN.msg='التنزيل مقفول هنا — دوس على الصورة بزرار الماوس واختار «حفظ الصورة باسم».'; genPaint(); }
+}
+function genShare(){
+  if(!GEN.blob) return;
+  var file=null;
+  try{ file=new File([GEN.blob], genFileName('jpg'), {type:GEN.blob.type||'image/jpeg'}); }catch(e){ file=null; }
+  if(navigator.canShare && file && navigator.canShare({files:[file]})){
+    navigator.share({files:[file], title:'صورة من مكتبة حمدي خالد'}).catch(function(){});
+    return;
+  }
+  if(navigator.share){
+    navigator.share({title:'صورة من مكتبة حمدي خالد', text:GEN.title||'صورة من مكتبة حمدي خالد'}).catch(function(){});
+    return;
+  }
+  GEN.msg='المشاركة مش متاحة في المتصفح ده — الصورة هتتنزل على جهازك، وتبعتها من المعرض أو واتساب.';
+  genPaint(); genDownload();
+}
+
+/* ---- حفظ في المتصفح (IndexedDB) ---- */
+function idbOpen(){
+  return new Promise(function(res,rej){
+    if(!window.indexedDB){ rej(new Error('no-idb')); return; }
+    var r=indexedDB.open('hamdy-library',1);
+    r.onupgradeneeded=function(){ if(!r.result.objectStoreNames.contains('images')) r.result.createObjectStore('images',{keyPath:'id'}); };
+    r.onsuccess=function(){ res(r.result); };
+    r.onerror=function(){ rej(r.error); };
+  });
+}
+function idbPut(rec){
+  return idbOpen().then(function(db){
+    return new Promise(function(res,rej){
+      var t=db.transaction('images','readwrite'); t.objectStore('images').put(rec);
+      t.oncomplete=function(){ res(true); }; t.onerror=function(){ rej(t.error); };
+    });
+  });
+}
+function idbAll(){
+  return idbOpen().then(function(db){
+    return new Promise(function(res,rej){
+      var t=db.transaction('images','readonly'); var q=t.objectStore('images').getAll();
+      q.onsuccess=function(){ res(q.result||[]); }; q.onerror=function(){ rej(q.error); };
+    });
+  });
+}
+function idbDel(id){
+  return idbOpen().then(function(db){
+    return new Promise(function(res,rej){
+      var t=db.transaction('images','readwrite'); t.objectStore('images').delete(id);
+      t.oncomplete=function(){ res(true); }; t.onerror=function(){ rej(t.error); };
+    });
+  });
+}
+function genKeep(){
+  if(!GEN.blob) return;
+  var rec={ id:'img-'+Date.now()+'-'+Math.floor(Math.random()*1000), ts:Date.now(), tplId:GEN.tplId, tplName:GEN.tplName,
+            title:GEN.title||'', prompt:GEN.prompt||'', w:GEN.w, h:GEN.h, blob:GEN.blob };
+  idbPut(rec).then(function(){
+    GEN.saved=true; GEN.msg='اتحفظت في «صوري» — هتلاقيها لما ترجع، وحتى من غير نت.';
+    genPaint();
+  }).catch(function(){
+    GEN.msg='المتصفح مش راضي يحفظ هنا (ممكن يكون في وضع التصفح المتخفي). نزّلها على جهازك.';
+    genPaint();
+  });
+}
+
+/* ---- صفحة «صوري» ---- */
+function mineView(){
+  var h='<a class="mfc-back" href="#/">→ المكتبة</a><header class="mfc-tpl-head"><span class="mfc-eyebrow">صوري</span><h1>صوري</h1>'
+   +'<span class="mfc-from">من مكتبة حمدي خالد</span><p>كل صورة عملتها وحفظتها هنا. بتفضل محفوظة على جهازك، وتفتح حتى من غير نت.</p></header>';
+  h+='<div id="mfc-mine"><p class="mfc-hint">بجيب صورك…</p></div>';
+  return h;
+}
+function minePaint(items){
+  var box=document.getElementById('mfc-mine'); if(!box) return;
+  if(!items.length){ box.innerHTML='<p class="mfc-empty">لسه مفيش صور محفوظة. افتح أي قالب، دوس «إنشاء الصورة»، وبعدها «حفظ على الموقع».</p>'; return; }
+  items=items.sort(function(a,b){ return b.ts-a.ts; });
+  box.innerHTML='<div class="mfc-minegrid">'+items.map(function(it){
+    var u=URL.createObjectURL(it.blob);
+    return '<div class="mfc-minecard"><img src="'+u+'" alt="صورة محفوظة">'
+      +'<strong>'+esc(it.tplName||'صورة')+'</strong>'
+      +'<span>'+esc(it.title||'')+'</span>'
+      +'<span class="mfc-minedate">'+new Date(it.ts).toLocaleDateString('ar-EG')+'</span>'
+      +'<div class="mfc-genbtns"><button class="mfc-gold" data-msave="'+esc(it.id)+'">حفظ على الجهاز</button>'
+      +'<button class="mfc-btn" data-mshare="'+esc(it.id)+'">مشاركة</button>'
+      +'<button class="mfc-btn" data-mdel="'+esc(it.id)+'">حذف</button></div></div>';
+  }).join('')+'</div>';
+}
+function mineLoad(){ idbAll().then(minePaint).catch(function(){ var b=document.getElementById('mfc-mine'); if(b) b.innerHTML='<p class="mfc-empty">المتصفح مش بيسمح بالتخزين هنا.</p>'; }); }
+
+var MINE_CACHE={};
+function mineFind(id){ return MINE_CACHE[id]||null; }
+function mineShare(id){
+  var it=mineFind(id); if(!it) return;
+  var file=null;
+  try{ file=new File([it.blob], 'حمدي-خالد-'+it.tplId+'.jpg', {type:it.blob.type||'image/jpeg'}); }catch(e){}
+  if(navigator.canShare && file && navigator.canShare({files:[file]})){ navigator.share({files:[file]}).catch(function(){}); return; }
+  if(navigator.share){ navigator.share({title:it.tplName||'صورة من مكتبة حمدي خالد'}).catch(function(){}); return; }
+  mineDownload(id);
+}
+function mineDownload(id){
+  var it=mineFind(id); if(!it) return;
+  var u=URL.createObjectURL(it.blob);
+  var a=document.createElement('a'); a.href=u; a.download='حمدي-خالد-'+(it.tplId||'صورة')+'.jpg';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---- تركيب: زر الإنشاء + لينك «صوري» + الراوت ---- */
+(function(){
+  var _tplView=tplView;
+  tplView=function(tpl){
+    var h=_tplView(tpl);
+    h=h.replace('data-copy="1">انسخ البرومبت</button>', 'data-copy="1">انسخ البرومبت</button><button class="mfc-gold" data-gen="1">إنشاء الصورة</button>');
+    h=h.replace('<p class="mfc-note">', '<div id="mfc-gen"></div><p class="mfc-note">');
+    return h;
+  };
+  var _render=render;
+  render=function(){
+    var hash=location.hash||'';
+    if(hash==='#/mine'){
+      document.getElementById('app').innerHTML=head()+orn()+mineView()+'<footer class="mfc-foot">'+orn()+'<p>مكتبة حمدي خالد — صورك محفوظة على جهازك.</p></footer>';
+      mineLoad();
+      return;
+    }
+    _render();
+    if(GEN.url && hash.indexOf('#/t/')===0) genPaint();
+  };
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('[data-gen],[data-gsave],[data-gshare],[data-gkeep],[data-msave],[data-mshare],[data-mdel]');
+    if(!t) return;
+    if(t.hasAttribute('data-gen')){ var tpl=currentTpl(); if(!tpl) return; genStart(tpl, state.vals[tpl.id]||defaultsFor(tpl)); return; }
+    if(t.hasAttribute('data-gsave')){ genDownload(); return; }
+    if(t.hasAttribute('data-gshare')){ genShare(); return; }
+    if(t.hasAttribute('data-gkeep')){ genKeep(); return; }
+    if(t.hasAttribute('data-msave')){ mineDownload(t.getAttribute('data-msave')); return; }
+    if(t.hasAttribute('data-mshare')){ mineShare(t.getAttribute('data-mshare')); return; }
+    if(t.hasAttribute('data-mdel')){
+      var id=t.getAttribute('data-mdel');
+      idbDel(id).then(function(){ mineLoad(); }).catch(function(){});
+      return;
+    }
+  });
+  try{ render(); }catch(e){}   /* أول تحميل على لينك قالب مباشر لازم ياخد الزرار */
+  var _minePaint=minePaint;
+  minePaint=function(items){
+    MINE_CACHE={}; items.forEach(function(it){ MINE_CACHE[it.id]=it; });
+    _minePaint(items);
+  };
+})();
+
+</script>
+<footer class="hk-origin-bar" dir="rtl" aria-label="عن حمدي خالد">
+  <div class="hk-origin-copy">من عالم الروائي حمدي خالد — وادي السراج: سيرة الدم والنور</div>
+  <nav class="hk-origin-links" aria-label="روابط حمدي خالد">
+    <a href="https://seemoova-source.github.io/hamdy-apps/">صفحة البرامج</a>
+    <a href="https://t.me/hamdiapps">قناة تيليجرام @hamdiapps</a>
+    <a href="https://seemoova-source.github.io/hamdy-prompt-library/">مكتبة البرومبتات</a>
+    <a href="https://seemoova-source.github.io/siraj-war-2d/">حرب الروايات 2D</a>
+  </nav>
+  <button type="button" class="hk-origin-share" aria-label="شارك رابط الصفحة">شارك</button>
+</footer>
+<style id="hk-origin-bar-style">
+.hk-origin-bar,.hk-origin-bar *{box-sizing:border-box}
+.hk-origin-bar{direction:rtl;width:min(100% - 28px,1120px);margin:32px auto 18px;padding:18px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 20px;border:1px solid rgba(212,175,55,.48);border-radius:16px;background:linear-gradient(135deg,#17140b 0%,#08090c 65%,#11100b 100%);color:#f4e8bd;font-family:"Amiri","Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;font-size:15px;line-height:1.7;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.24)}
+.hk-origin-copy{flex:1 1 100%;font-weight:700;color:#f2d67c}
+.hk-origin-links{display:flex;flex:1 1 600px;flex-wrap:wrap;justify-content:center;gap:8px 16px}
+.hk-origin-bar a{color:#f4e8bd;text-decoration:underline;text-decoration-color:rgba(212,175,55,.55);text-underline-offset:3px;overflow-wrap:anywhere}
+.hk-origin-bar a:hover,.hk-origin-bar a:focus-visible{color:#fff3b8}
+.hk-origin-share{flex:0 0 auto;min-width:76px;padding:7px 16px;border:1px solid #d4af37;border-radius:999px;background:#251e0a;color:#ffe8a1;font:inherit;font-weight:700;cursor:pointer}
+.hk-origin-share:hover,.hk-origin-share:focus-visible{background:#42330c;outline:2px solid #f2d67c;outline-offset:2px}
+@media(max-width:560px){.hk-origin-bar{width:calc(100% - 20px);margin:22px auto 12px;padding:15px 12px;gap:10px}.hk-origin-copy{font-size:14px}.hk-origin-links{flex-basis:100%;gap:7px 13px;font-size:14px}.hk-origin-share{padding:6px 18px}}
+</style>
+<script id="hk-origin-bar-script">(function(){var b=document.querySelector('.hk-origin-share');if(!b)return;b.addEventListener('click',async function(){var data={title:document.title,url:location.href};if(navigator.share){try{await navigator.share(data);return}catch(e){if(e&&e.name==='AbortError')return}}try{await navigator.clipboard.writeText(data.url);var old=b.textContent;b.textContent='اتنسخ الرابط';setTimeout(function(){b.textContent=old},1800)}catch(e){window.prompt('انسخ رابط الصفحة',data.url)}})})();</script>
+<script>
+(function(){var tg=window.Telegram&&window.Telegram.WebApp;if(!tg)return;
+ try{tg.ready();tg.expand();}catch(e){}
+ try{tg.setHeaderColor('#0b0c0e');tg.setBackgroundColor('#07080a');}catch(e){}
+ try{tg.disableVerticalSwipes&&tg.disableVerticalSwipes();}catch(e){}
+ function deep(){var h=location.hash||'';return !!(h&&h!=='#/'&&h!=='#');}
+ function sync(){try{deep()?tg.BackButton.show():tg.BackButton.hide();}catch(e){}}
+ try{tg.BackButton&&tg.BackButton.onClick(function(){if(deep()){history.back();}else{try{tg.close();}catch(e){}}});}catch(e){}
+ window.addEventListener('hashchange',sync);setTimeout(sync,400);sync();
+})();
+</script>
+</body>
+      </html>

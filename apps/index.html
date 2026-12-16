@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>تطبيقات حمدي خالد</title>
+<meta name="theme-color" content="#07080a">
+<meta name="description" content="كل برامج حمدي خالد في بوابة واحدة تفتح جوّه تليجرام: المكتبة، الأوامر، الألعاب، سَراب، روّنق، والتحميل المباشر.">
+<meta property="og:title" content="تطبيقات حمدي خالد">
+<meta property="og:description" content="كل برامجك في مكان واحد، وتفتح جوّه تليجرام من غير تحميل.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<link rel="icon" href="./icon.png">
+<style>
+  :root{
+    --bg:#07080a; --bg2:#0e0d0b; --bg3:#141110;
+    --fg:#f2e8d5; --hint:#a2988a;
+    --gold:#d8b25c; --gold-l:#f5e3b4; --gold-d:#a8813a;
+    --line:rgba(216,178,92,.22); --line2:rgba(216,178,92,.12);
+    --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+    --vh:100dvh;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(900px 420px at 50% -10%, rgba(216,178,92,.16), transparent 62%),
+      radial-gradient(700px 300px at 90% 4%, rgba(216,178,92,.06), transparent 70%),
+      var(--bg);
+    color:var(--fg);
+    font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+    -webkit-text-size-adjust:100%;
+    overscroll-behavior-y:contain;
+  }
+  #app{min-height:var(--vh);display:flex;flex-direction:column}
+
+  /* ===== الترويسة ===== */
+  header{
+    position:sticky;top:0;z-index:20;
+    padding:calc(var(--safe-t) + 14px) 16px 10px;
+    background:linear-gradient(180deg,rgba(7,8,10,1) 0%,rgba(7,8,10,1) 84%,rgba(7,8,10,.92) 100%);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  .brand{display:flex;align-items:center;gap:11px}
+  .seal{
+    width:42px;height:42px;flex:0 0 auto;border-radius:13px;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#1d1608,#0a0806);
+    border:1px solid rgba(216,178,92,.42);
+    box-shadow:0 6px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,224,168,.14);
+    color:var(--gold);font-size:19px;font-weight:700;line-height:1;
+  }
+  .brand h1{margin:0;font-size:18px;font-weight:700;letter-spacing:.2px;color:var(--gold-l)}
+  .brand .sub{font-size:11.5px;color:var(--hint);margin-top:3px;font-weight:400}
+
+  .search{
+    margin-top:11px;display:flex;align-items:center;gap:8px;
+    background:rgba(20,17,14,.9);border:1px solid var(--line);border-radius:13px;
+    padding:9px 12px;transition:border-color .18s,box-shadow .18s;
+  }
+  .search:focus-within{border-color:rgba(216,178,92,.55);box-shadow:0 0 0 3px rgba(216,178,92,.1)}
+  .search svg{flex:0 0 auto;opacity:.7}
+  .search input{
+    flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--fg);
+    font:inherit;font-size:14px;padding:2px 0;
+  }
+  .search input::placeholder{color:#7d7568}
+
+  .chips{display:flex;gap:7px;margin-top:10px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;border:1px solid var(--line);background:rgba(20,17,14,.75);color:var(--hint);
+    border-radius:999px;padding:6px 13px;font:inherit;font-size:12.5px;cursor:pointer;
+    transition:all .16s;
+  }
+  .chip.on{
+    background:linear-gradient(180deg,var(--gold-l),var(--gold));color:#241705;border-color:transparent;
+    font-weight:700;box-shadow:0 4px 14px rgba(216,178,92,.25);
+  }
+
+  /* ===== المحتوى ===== */
+  main{flex:1 1 auto;padding:4px 14px calc(var(--safe-b) + 26px)}
+  .sect{margin-top:16px}
+  .sect > h2{
+    display:flex;align-items:center;gap:9px;
+    font-size:12.5px;font-weight:700;color:var(--gold);letter-spacing:.6px;
+    margin:0 0 9px;padding:0 2px;
+  }
+  .sect > h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+  .sect > h2 .n{
+    font-size:11px;color:var(--hint);font-weight:400;background:rgba(216,178,92,.1);
+    border:1px solid var(--line2);border-radius:999px;padding:1px 7px;
+  }
+
+  .card{
+    display:grid;grid-template-columns:auto 1fr auto;gap:11px;align-items:center;
+    width:100%;text-align:right;font:inherit;color:inherit;cursor:pointer;
+    background:linear-gradient(180deg,rgba(22,19,16,.92),rgba(12,11,9,.92));
+    border:1px solid var(--line);border-radius:15px;padding:11px 12px;margin-bottom:9px;
+    box-shadow:0 3px 12px rgba(0,0,0,.35);
+    transition:transform .12s,border-color .16s,box-shadow .16s;
+  }
+  .card:active{transform:scale(.985);border-color:rgba(216,178,92,.5)}
+  .tile{
+    width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#221a0b,#0b0906);
+    border:1px solid rgba(216,178,92,.34);
+    box-shadow:inset 0 1px 0 rgba(255,224,168,.12);
+    color:var(--gold);font-size:19px;font-weight:700;
+    text-shadow:0 0 14px rgba(216,178,92,.45);
+  }
+  .card .t{display:block;font-size:15px;font-weight:700;margin:0 0 3px;color:var(--fg)}
+  .card .s{display:block;font-size:11.8px;color:var(--hint);line-height:1.55;margin:0}
+  .card .go{color:var(--gold);opacity:.65;font-size:17px;padding-inline-start:2px}
+
+  /* بطاقة التحميل */
+  .card.dl{cursor:default}
+  .dl .body{min-width:0}
+  .dl .btns{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;text-decoration:none;
+    border:1px solid var(--line);border-radius:10px;padding:7px 12px;
+    font:inherit;font-size:12.5px;font-weight:600;color:var(--fg);
+    background:rgba(216,178,92,.07);transition:all .15s;
+  }
+  .btn:active{background:rgba(216,178,92,.2)}
+  .btn.gold{background:linear-gradient(180deg,var(--gold-l),var(--gold));color:#241705;border-color:transparent}
+  .btn .v{font-size:10.5px;opacity:.75;font-weight:400}
+
+  .empty{text-align:center;color:var(--hint);font-size:13px;padding:34px 10px;line-height:1.8}
+
+  footer{
+    padding:6px 16px calc(var(--safe-b) + 22px);text-align:center;color:var(--hint);font-size:11.5px;line-height:1.9;
+  }
+  footer a{color:var(--gold);text-decoration:none;border-bottom:1px dotted rgba(216,178,92,.4)}
+  footer .hr{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:0 0 12px}
+
+  /* ===== إطار التطبيق ===== */
+  #frameWrap{
+    position:fixed;inset:0;z-index:60;background:var(--bg);
+    display:none;flex-direction:column;
+    padding-top:var(--safe-t);
+  }
+  #frameWrap.on{display:flex}
+  #frameBar{
+    flex:0 0 auto;display:flex;align-items:center;gap:9px;
+    padding:7px 12px;background:rgba(14,13,11,.98);
+    border-bottom:1px solid var(--line);
+  }
+  #frameBack{
+    display:inline-flex;align-items:center;gap:5px;
+    border:1px solid var(--line);background:rgba(216,178,92,.1);color:var(--gold-l);
+    border-radius:10px;padding:6px 11px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+  }
+  #frameBack:active{background:rgba(216,178,92,.24)}
+  #frameTitle{
+    flex:1;min-width:0;font-size:13px;color:var(--hint);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  #frame{flex:1 1 auto;width:100%;border:0;background:var(--bg);display:block}
+  #load{
+    position:absolute;inset:calc(var(--safe-t) + 44px) 0 0;display:none;
+    align-items:center;justify-content:center;color:var(--gold);font-size:13px;
+    background:rgba(7,8,10,.86);z-index:2;
+  }
+  #load.on{display:flex}
+  .spin{
+    width:26px;height:26px;border-radius:50%;border:2px solid rgba(216,178,92,.25);
+    border-top-color:var(--gold);animation:sp .8s linear infinite;margin-inline-end:9px;
+  }
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="seal">ح</div>
+      <div style="min-width:0">
+        <h1>تطبيقات حمدي خالد</h1>
+        <div class="sub">كل برامجك في بوابة واحدة · تفتح جوّه تليجرام من غير تحميل</div>
+      </div>
+    </div>
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d8b25c" stroke-width="2" stroke-linecap="round">
+        <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path>
+      </svg>
+      <input id="q" type="search" placeholder="دوّر على برنامج…" autocomplete="off" enterkeyhint="search">
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip on" data-f="all">الكل</button>
+      <button class="chip" data-f="app">تطبيقات</button>
+      <button class="chip" data-f="game">ألعاب</button>
+      <button class="chip" data-f="dl">تحميل</button>
+    </div>
+  </header>
+
+  <main id="main"></main>
+
+  <footer>
+    <div class="hr"></div>
+    <div>قناة التطبيقات <a href="https://t.me/hamdiapps" data-ext="1">@hamdiapps</a> · قناة الروايات <a href="https://t.me/seemoova_novels" data-ext="1">seemoova_novels</a></div>
+    <div style="opacity:.75">كل النسخ والتحميلات على <a href="https://seemoova-source.github.io/hamdy-apps/" data-ext="1">موقع البرامج</a></div>
+  </footer>
+</div>
+
+<div id="frameWrap">
+  <div id="frameBar">
+    <button id="frameBack">→ رجوع</button>
+    <div id="frameTitle"></div>
+  </div>
+  <div style="position:relative;flex:1 1 auto;display:flex">
+    <div id="load"><span class="spin"></span> بفتح…</div>
+    <iframe id="frame" title="التطبيق" allow="fullscreen; autoplay; encrypted-media; gamepad; accelerometer; gyroscope; clipboard-write" allowfullscreen></iframe>
+  </div>
+</div>
+
+<script src="./telegram-web-app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var tg = (window.Telegram && window.Telegram.WebApp) || null;
+  var root = document.documentElement;
+
+  /* ---------- تليجرام: جاهزية وتوسيع ---------- */
+  if (tg) { try { tg.ready(); } catch (e) {} try { tg.expand(); } catch (e) {} }
+
+  function applyTheme() {
+    var p = (tg && tg.themeParams) || {};
+    if (!p.bg_color) return;
+    root.style.setProperty('--bg', p.bg_color);
+    root.style.setProperty('--bg2', p.secondary_bg_color || p.bg_color);
+    root.style.setProperty('--fg', p.text_color || '#f2e8d5');
+    root.style.setProperty('--hint', p.hint_color || '#a2988a');
+    try { tg.setHeaderColor(p.bg_color); } catch (e) {}
+    try { tg.setBackgroundColor(p.bg_color); } catch (e) {}
+  }
+  applyTheme();
+  if (tg && tg.onEvent) { try { tg.onEvent('themeChanged', applyTheme); } catch (e) {} }
+
+  function setVh() {
+    var h = (tg && tg.viewportStableHeight) || window.innerHeight;
+    root.style.setProperty('--vh', h + 'px');
+  }
+  setVh();
+  window.addEventListener('resize', setVh);
+  if (tg && tg.onEvent) { try { tg.onEvent('viewportChanged', setVh); } catch (e) {} }
+
+  /* ---------- البيانات ---------- */
+  var P = 'https://seemoova-source.github.io/';
+  var APPS = [
+    { n:'مكتبة السراج', d:'الروايات الطويلة ١١ والقصص القصيرة ١٠٥ — قراءة، وضع ليلي، وحفظ مكانك', u:'../tg/', l:'م' },
+    { n:'مكتبة الأوامر', d:'برومبتات الأغلفة والشخصيات والمشاهد من رواياتك — بنفس الكلمات كل مرة', u:'./commands/', l:'أ' },
+    { n:'سَراب', d:'النسخة الجديدة — المصحف على الموبايل وقراءة بالصفحات', u:'../sarab/', l:'س' },
+    { n:'سَراب AI', d:'المساعد الذكي — يسأل ويجاوب من محتوى المكتبة', u:'../sarab-ai/', l:'ذ' },
+    { n:'سَراب فويس', d:'توليد صوت عربي بصوتك على جهازك', u:'../sarab-voice/', l:'ص' },
+    { n:'روّنق', d:'دفترك الصوتي — تفريغ وترجمة وتلخيص', u:'../rawnaq/', l:'ر' },
+    { n:'روّنق بريدج', d:'نافذة الخادم اللي بتوصل روّنق بالصوت على الكمبيوتر', u:'../rawnaq-bridge/', l:'ب' },
+    { n:'المتحف', d:'متحف روّنق — تماثيل شخصيات رواياتك', u:'../museum/', l:'ت' },
+    { n:'ستوديو الكتاب ٣D', d:'الكتاب ثلاثي الأبعاد — تقليب وإضاءة ذهبية', u:'../studio/', l:'س' },
+    { n:'المكتبة 3D — العالم الذهبي', d:'الأعمدة الذهبية وغلاف كل رواية هولوجرام', u:'../circuit/', l:'٣' },
+    { n:'المكتبة 3D — القرية', d:'القرية التراثية — تتمشى بين بيوتها وتفتح رواياتك', u:'../village/', l:'ق' },
+    { n:'مكتبة السراج — الويب', d:'نسخة الويب الكاملة بكل الفصول والاقتباسات', u:'../reading/', l:'و' },
+    { n:'رواية الـ٧ فصول', d:'موقع القراءة الكامل للروايات والقصص', u:P + 'seven-chapters/', l:'٧' },
+    { n:'ديوان الروائي', d:'يومياتك تتحول إلى رواية كل ليلة', u:P + 'hamdy-apps/diwan.html', l:'د' },
+    { n:'استوديو الروائي', d:'مصنع المحتوى — صور وفيديو وأغلفة ونصوص', u:P + 'rawi-studio/', l:'إ' },
+    { n:'أوامر الكتابة والتحليل', d:'أوامر جاهزة للكتابة والتحليل — نص كامل', u:P + 'hamdy-prompt-library/text.html', l:'ن' },
+    { n:'رونق الأنمي', d:'مشغّل الأنمي المحلي مع متصفح المصادر', u:P + 'rawnaq-anime/', l:'أ' },
+    { n:'موقع البرامج', d:'كل البرامج بشرحها وروابط تحميلها', u:P + 'hamdy-apps/', l:'ع' }
+  ];
+  var GAMES = [
+    { n:'حرب الروايات ٢D', d:'لعبة قتال جانبية في مدينة من عالم رواياتك — تشتغل باللمس', u:'./war/', l:'ح' },
+    { n:'حرب الروايات 3D', d:'بوابات وادي السراج — عالم مفتوح ثلاثي الأبعاد', u:'../games/wadi-alsiraj/', l:'ح' },
+    { n:'بوابات وادي السراج', d:'لعبة الراوي — البوابات والاختيارات', u:'../games/rawi/', l:'و' },
+    { n:'بوابات وادي السراج ٣D', d:'نسخة ثلاثية الأبعاد من بوابات الراوي', u:'../games/rawi3d/', l:'و' }
+  ];
+  var DL = [
+    { n:'مكتبة السراج', d:'القراءة — أندرويد وويندوز', a:['v3.8.0','https://github.com/seemoova-source/siraj-reading/releases/download/v3.8.0/siraj-reading-3.8.0.apk'], w:['v3.8.0','https://github.com/seemoova-source/siraj-reading/releases/download/v3.8.0/Siraj-Reading-win-x64.zip'] },
+    { n:'المكتبة 3D — العالم الذهبي', d:'أندرويد وويندوز', a:['v5.7.0','https://github.com/seemoova-source/siraj-3d/releases/download/v5.7.0/siraj-3d-5.7.0.apk'], w:['v5.7.0','https://github.com/seemoova-source/siraj-3d/releases/download/v5.7.0/Siraj-World-win-x64.zip'] },
+    { n:'المكتبة 3D — القرية', d:'أندرويد وويندوز', a:['v2.5.0','https://github.com/seemoova-source/siraj-village/releases/download/v2.5.0/siraj-village-2.5.0.apk'], w:['v2.5.0','https://github.com/seemoova-source/siraj-village/releases/download/v2.5.0/Siraj-Village-win-x64.zip'] },
+    { n:'سَراب', d:'أندرويد وويندوز', a:['1.7.87','https://github.com/seemoova-source/siraj-reading/releases/download/sarrab-android-v1.7.87/Sarrab-1.7.87-android.apk'], w:['1.7.87','https://github.com/seemoova-source/siraj-reading/releases/download/sarrab-v1.7.87/Sarrab-1.7.87-win-x64.zip'] },
+    { n:'سَراب AI', d:'ويندوز — ملف واحد', w:['0.3.1','https://github.com/seemoova-source/siraj-reading/releases/download/sarab-ai-v6/SarabAI-0.3.1-onefile.exe'] },
+    { n:'سَراب فويس', d:'ويندوز — ملف واحد', w:['أحدث نسخة','https://github.com/seemoova-source/sarab-voice/releases/download/latest/Sarab.exe'] },
+    { n:'المتحف', d:'أندرويد وويندوز', a:['v1.4.3','https://github.com/seemoova-source/siraj-web/releases/download/museum-v1.4.3/museum-raunaq-v1.4.3.apk'], w:['v1.4.1','https://github.com/seemoova-source/siraj-web/releases/download/museum-v1.4.1/museum-raunaq-win-v1.4.1.7z'] },
+    { n:'حرب الروايات', d:'أندرويد وويندوز', a:['1.2.0','https://github.com/seemoova-source/rawi-game/releases/download/harb-al-riwayat-v1.2.0/Harb-Al-Riwayat-1.2.0-android.apk'], w:['1.2.0','https://github.com/seemoova-source/rawi-game/releases/download/harb-al-riwayat-v1.2.0/Harb-Al-Riwayat-1.2.0-win-x64.exe'] },
+    { n:'وادي السراج', d:'أندرويد وويندوز', a:['1.0.2','https://github.com/seemoova-source/rawi-game/releases/download/rawi-valley-v1.0.2/Rawi-Valley-1.0.2-android.apk'], w:['1.0.1','https://github.com/seemoova-source/rawi-game/releases/download/rawi-valley-v1.0.1/Rawi-Valley-1.0.1-win-x64.exe'] },
+    { n:'ديوان الروائي', d:'أندرويد', a:['v1.1','https://github.com/seemoova-source/diwan-rawi/releases/download/v1.1/diwan-rawi-v1.1.apk'] },
+    { n:'روّنق', d:'أندرويد وويندوز', a:['1.0.1','https://github.com/seemoova-source/rawnaq/releases/download/v1.0.1/rawnaq-1.0.1-release.apk'], w:['1.0.2','https://github.com/seemoova-source/rawnaq/releases/download/v1.0.2-windows/rawnaq-1.0.2-windows-x64.zip'] },
+    { n:'جسر روّنق', d:'ويندوز — ملف واحد', w:['v2','https://github.com/seemoova-source/rawnaq-bridge/releases/download/bridge-v2/RawnaqBridge.exe'] },
+    { n:'رونق الأنمي', d:'أندرويد وويندوز', a:['1.5.1','https://github.com/seemoova-source/rawnaq-anime/releases/download/v1.5.1/RawnaqAnime-v1.5.1.apk'], w:['1.5.1','https://github.com/seemoova-source/rawnaq-anime/releases/download/v1.5.1/RawnaqAnime-Windows-1.5.1.zip'] }
+  ];
+
+  var $main = document.getElementById('main'), $q = document.getElementById('q');
+  var filter = 'all', query = '';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function match(o) {
+    if (!query) return true;
+    var t = (o.n + ' ' + o.d).toLowerCase();
+    return t.indexOf(query) !== -1;
+  }
+  function card(o) {
+    return '<button class="card" data-u="' + esc(o.u) + '" data-n="' + esc(o.n) + '">' +
+      '<span class="tile">' + esc(o.l) + '</span>' +
+      '<span class="body"><span class="t">' + esc(o.n) + '</span>' +
+      '<span class="s">' + esc(o.d) + '</span></span>' +
+      '<span class="go">‹</span></button>';
+  }
+  function dlcard(o) {
+    var b = '';
+    if (o.a) b += '<a class="btn gold" href="' + esc(o.a[1]) + '" data-dl="1">أندرويد <span class="v">' + esc(o.a[0]) + '</span></a>';
+    if (o.w) b += '<a class="btn" href="' + esc(o.w[1]) + '" data-dl="1">ويندوز <span class="v">' + esc(o.w[0]) + '</span></a>';
+    return '<div class="card dl">' +
+      '<span class="tile">↓</span>' +
+      '<div class="body"><div class="t">' + esc(o.n) + '</div>' +
+      '<div class="s">' + esc(o.d) + '</div><div class="btns">' + b + '</div></div>' +
+      '<span></span></div>';
+  }
+
+  function render() {
+    var html = '', shown = 0;
+
+    var apps = APPS.filter(function (o) { return match(o); });
+    var games = GAMES.filter(function (o) { return match(o); });
+    var dls = DL.filter(function (o) { return match(o); });
+
+    if ((filter === 'all' || filter === 'app') && apps.length) {
+      html += '<section class="sect"><h2>تطبيقات تفتح على طول <span class="n">' + apps.length + '</span></h2>' +
+        apps.map(card).join('') + '</section>';
+      shown += apps.length;
+    }
+    if ((filter === 'all' || filter === 'game') && games.length) {
+      html += '<section class="sect"><h2>ألعاب <span class="n">' + games.length + '</span></h2>' +
+        games.map(card).join('') + '</section>';
+      shown += games.length;
+    }
+    if ((filter === 'all' || filter === 'dl') && dls.length) {
+      html += '<section class="sect"><h2>تحميل البرامج <span class="n">' + dls.length + '</span></h2>' +
+        dls.map(dlcard).join('') + '</section>';
+      shown += dls.length;
+    }
+    if (!shown) html = '<div class="empty">مفيش حاجة بالاسم ده.<br>جرّب كلمة تانية.</div>';
+    $main.innerHTML = html;
+  }
+
+  render();
+
+  /* ---------- بحث وفلتر ---------- */
+  $q.addEventListener('input', function () { query = $q.value.trim().toLowerCase(); render(); });
+  document.getElementById('chips').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip'); if (!b) return;
+    filter = b.getAttribute('data-f');
+    [].forEach.call(this.querySelectorAll('.chip'), function (c) { c.classList.toggle('on', c === b); });
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* ---------- فتح تطبيق ---------- */
+  var wrap = document.getElementById('frameWrap'), frame = document.getElementById('frame'),
+      ftitle = document.getElementById('frameTitle'), fload = document.getElementById('load');
+  var openNow = null;
+
+  function openApp(url, name) {
+    openNow = { url: url, name: name };
+    ftitle.textContent = name || '';
+    fload.classList.add('on');
+    frame.src = url;
+    wrap.classList.add('on');
+    document.body.style.overflow = 'hidden';
+    if (tg && tg.BackButton) { try { tg.BackButton.show(); } catch (e) {} }
+    try { history.pushState({ app: 1 }, '', '#' + encodeURIComponent(name || '')); } catch (e) {}
+  }
+  function closeApp(fromPop) {
+    if (!openNow) return;
+    openNow = null;
+    wrap.classList.remove('on');
+    fload.classList.remove('on');
+    frame.src = 'about:blank';
+    document.body.style.overflow = '';
+    if (tg && tg.BackButton) { try { tg.BackButton.hide(); } catch (e) {} }
+    if (!fromPop) { try { history.back(); } catch (e) {} }
+  }
+  frame.addEventListener('load', function () { fload.classList.remove('on'); });
+  document.getElementById('frameBack').addEventListener('click', function () { closeApp(false); });
+  if (tg && tg.BackButton && tg.BackButton.onClick) {
+    try { tg.BackButton.onClick(function () { closeApp(false); }); } catch (e) {}
+  }
+  window.addEventListener('popstate', function () { if (openNow) closeApp(true); });
+
+  $main.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-dl]');
+    if (a) {
+      e.preventDefault();
+      var u = a.getAttribute('href');
+      if (tg && tg.openLink) { try { tg.openLink(u); return; } catch (err) {} }
+      window.open(u, '_blank');
+      return;
+    }
+    var c = e.target.closest('.card[data-u]');
+    if (!c) return;
+    openApp(c.getAttribute('data-u'), c.getAttribute('data-n'));
+  });
+
+  document.querySelectorAll('footer a[data-ext]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var u = a.getAttribute('href');
+      if (tg && tg.openLink) { try { tg.openLink(u); return; } catch (err) {} }
+      window.open(u, '_blank');
+    });
+  });
+})();
+</script>
+</body>
+</html>
