@@ -186,6 +186,7 @@ export class Effects {
   }
 
   shake(amount = 0.16) {
+    if (typeof window !== 'undefined' && window.__QUIET_FX) amount *= 0.22;
     this.shakeAmp = Math.max(this.shakeAmp, amount);
     this.shakeT = 0.28;
   }
@@ -195,6 +196,7 @@ export class Effects {
   }
 
   flash(alpha = 0.35) {
+    if (typeof window !== 'undefined' && window.__QUIET_FX) alpha *= 0.22;
     if (!this.flashEl) return;
     this.flashEl.style.transition = 'none';
     this.flashEl.style.opacity = String(alpha);

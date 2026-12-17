@@ -1239,9 +1239,15 @@ function spawnBoss() {
 }
 
 function spawnGift(pos) {
+  if (!pos || !isFinite(pos.x) || !isFinite(pos.z)) {
+    const fwd = hero ? hero.forward.clone().setY(0) : new THREE.Vector3(0, 0, -1);
+    if (fwd.lengthSq() < 0.001) fwd.set(0, 0, -1);
+    fwd.normalize();
+    pos = (hero ? hero.pos.clone() : new THREE.Vector3()).addScaledVector(fwd, 2.6);
+  }
   const g = new THREE.Group();
-  const wood = new THREE.MeshToonMaterial({ color: 0x6a3f22, gradientMap: gradientMap() });
-  const gold = new THREE.MeshToonMaterial({ color: 0xe0b452, gradientMap: gradientMap() });
+  const wood = new THREE.MeshToonMaterial({ color: 0x8a5424, gradientMap: gradientMap() });
+  const gold = new THREE.MeshToonMaterial({ color: 0xf5c94f, gradientMap: gradientMap() });
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.4), wood);
   body.position.y = 0.17;
   const lid = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.14, 0.44), wood);
@@ -1250,14 +1256,21 @@ function spawnGift(pos) {
   band.position.y = 0.335;
   const strap = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.37, 0.42), gold);
   strap.position.y = 0.185;
-  for (const m of [body, lid, band, strap]) {
+  const gem = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.12, 0),
+    new THREE.MeshToonMaterial({ color: 0xffe9a8, gradientMap: gradientMap(), emissive: 0xffc93c, emissiveIntensity: 1.4 })
+  );
+  gem.position.y = 0.66;
+  for (const m of [body, lid, band, strap, gem]) {
     m.castShadow = true;
     g.add(m);
   }
   g.position.set(pos.x, heightAt(pos.x, pos.z) + 0.02, pos.z);
+  g.scale.setScalar(1.75);
+  g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   scene.add(g);
-  gifts.push({ g, t: Math.random() * 3 });
-  fx.ring(pos.clone(), 0xffd27a, 3.2);
+  gifts.push({ g, gem, t: Math.random() * 3 });
+  fx.ring(pos.clone(), 0xffd27a, 1.5);
   return g;
 }
 
@@ -1266,10 +1279,11 @@ function updateGifts(dt) {
     const it = gifts[i];
     it.t += dt;
     it.g.rotation.y += dt * 0.85;
+    if (it.gem) { it.gem.rotation.y -= dt * 2.2; it.gem.position.y = 0.66 + Math.sin(it.t * 2.6) * 0.05; }
     it.g.position.y = heightAt(it.g.position.x, it.g.position.z) + 0.02 + Math.sin(it.t * 2.1) * 0.05;
     if (!hero || hero.dead) continue;
     const d = Math.hypot(it.g.position.x - hero.pos.x, it.g.position.z - hero.pos.z);
-    if (d > 1.9) continue;
+    if (!isFinite(d) || d > 1.9) continue;
     scene.remove(it.g);
     gifts.splice(i, 1);
     hero.awardXp(150);
