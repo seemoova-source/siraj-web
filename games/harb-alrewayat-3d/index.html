@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>سراج الحرب ٣D — المشهد الأول</title>
+<style>
+  :root{
+    --gold:#f0c56a; --gold-dim:#a8802f; --ink:#0b0e14;
+    --panel:rgba(10,13,20,.66); --edge:rgba(240,197,106,.32);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; height:100%; overflow:hidden; background:#0b0e14;
+    font-family:"Segoe UI","Tahoma","Noto Naskh Arabic",system-ui,sans-serif; color:#fff;
+    -webkit-user-select:none; user-select:none;}
+  #scene{position:fixed; inset:0; width:100%; height:100%; display:block;}
+
+  .hud{position:fixed; inset:0; pointer-events:none; z-index:10;}
+
+  /* ---------- top ---------- */
+  #chapter{position:absolute; top:12px; left:50%; transform:translateX(-50%);
+    padding:6px 18px; border-radius:999px; background:linear-gradient(180deg,rgba(12,16,26,.8),rgba(12,16,26,.55));
+    border:1px solid var(--edge); box-shadow:0 6px 22px rgba(0,0,0,.45);
+    font-size:13px; white-space:nowrap;}
+  #chapter b{color:var(--gold); font-weight:600;}
+
+  #hint{position:absolute; top:52px; left:50%; transform:translateX(-50%);
+    font-size:12px; color:#dbe4f2; background:rgba(10,13,20,.6); padding:5px 14px;
+    border-radius:999px; border:1px solid rgba(255,255,255,.1); white-space:nowrap;
+    transition:opacity .6s;}
+
+  /* ---------- enemy bar ---------- */
+  #enemy-bar{position:absolute; width:150px; margin-left:-75px; opacity:0; transition:opacity .2s; text-align:center;}
+  #enemy-bar .nm{font-size:11px; color:#ffd9a8; text-shadow:0 1px 3px #000; margin-bottom:3px;}
+  #enemy-bar .bar{height:8px;}
+
+  /* ---------- bottom row: one clean line ---------- */
+  #bottom{position:absolute; left:0; right:0; bottom:0;
+    display:flex; align-items:flex-end; justify-content:space-between;
+    gap:14px; padding:16px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+    pointer-events:none;}
+  #bottom > *{pointer-events:auto;}
+
+  #actions{display:flex; gap:12px; align-items:flex-end; flex:0 0 auto;}
+  #skills{display:flex; gap:12px; align-items:flex-end; flex:0 0 auto; margin:0 auto; position:relative;}
+  #skills .page{display:flex; gap:12px; align-items:flex-end;}
+  #skills .page[hidden]{display:none;}
+  #page-next{position:absolute; right:-13px; top:50%; transform:translateY(-50%); width:20px; height:20px;
+    border-radius:50%; border:1px solid rgba(255,255,255,.26); background:rgba(12,16,26,.8);
+    color:#dfe8fa; display:flex; align-items:center; justify-content:center; font-size:10px; cursor:pointer;
+    user-select:none; z-index:3;}
+  #page-dots{position:absolute; bottom:-11px; left:50%; transform:translateX(-50%); display:flex; gap:5px;}
+  #page-dots i{width:5px; height:5px; border-radius:50%; background:rgba(255,255,255,.26); display:block;}
+  #page-dots i.on{background:#f0c56a; box-shadow:0 0 6px rgba(240,197,106,.8);}
+
+  .btn{position:relative; width:64px; height:64px; border-radius:50%; display:grid; place-items:center;
+    background:radial-gradient(circle at 40% 28%, rgba(66,82,110,.95), rgba(12,16,26,.94));
+    border:1px solid var(--edge); color:#f6e6c2;
+    box-shadow:0 8px 22px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14);
+    transition:transform .08s, box-shadow .12s; touch-action:none;}
+  .btn:active,.btn.press{transform:scale(.92); box-shadow:0 3px 10px rgba(0,0,0,.5);}
+  .btn small{position:absolute; bottom:-15px; font-size:10px; color:#cfd8e8; letter-spacing:.2px;}
+  .btn svg{display:block;}
+
+  #btn-attack{width:74px; height:74px; border-color:rgba(255,150,90,.6);}
+  #btn-fire{border-color:rgba(255,130,70,.55);}
+  #btn-bolt{border-color:rgba(130,190,255,.55);}
+  #btn-spin{border-color:rgba(240,197,106,.55);}
+  #btn-ultimate{border-color:rgba(255,240,180,.65);}
+  #btn-ultimate::after{content:""; position:absolute; inset:-4px; border-radius:50%;
+    border:1px solid rgba(255,240,180,.25);}
+
+  /* ---------- hero panel ---------- */
+  #hero-panel{width:250px; flex:0 0 auto;
+    padding:9px 12px 11px; border-radius:14px; background:var(--panel);
+    border:1px solid var(--edge); backdrop-filter:blur(6px);
+    box-shadow:0 10px 30px rgba(0,0,0,.45);}
+  #hero-top{display:flex; align-items:center; gap:9px; margin-bottom:7px;}
+  #hero-avatar{width:34px; height:34px; border-radius:10px; flex:0 0 auto;
+    background:radial-gradient(circle at 35% 30%, #6ea8ff, #1d3a6b 70%);
+    border:1px solid rgba(240,197,106,.5); display:grid; place-items:center;}
+  #hero-name{font-size:13px; font-weight:600;}
+  #hero-lvl{font-size:10px; color:#b9c6da;}
+  .bar{position:relative; height:15px; border-radius:8px; background:rgba(255,255,255,.12);
+    overflow:hidden; border:1px solid rgba(255,255,255,.13);}
+  .bar > i{position:absolute; inset:0; transform-origin:right center; display:block; transition:transform .18s ease-out;}
+  #hp-fill{background:linear-gradient(90deg,#ff6b6b,#e03b3b);}
+  #xp-fill{background:linear-gradient(90deg,#6ee7ff,#3a8fe0);}
+  #hp-label{position:absolute; inset:0; display:grid; place-items:center; font-size:10px; line-height:1; color:#fff;
+    font-weight:700; letter-spacing:.4px; background:linear-gradient(180deg, rgba(0,0,0,.34), rgba(0,0,0,.16));
+    text-shadow:0 0 3px rgba(0,0,0,.9), 0 1px 2px rgba(0,0,0,.95);}
+  #xp-wrap{margin-top:5px; height:5px;}
+  #shard-row{margin-top:6px; display:flex; align-items:center; gap:5px; font-size:9.5px;
+    color:#9fc6dc; letter-spacing:.2px;}
+  #shard-row svg{width:12px; height:12px; flex:0 0 auto;}
+  #shard-row #shard-count{color:#bfe8ff; font-weight:600;}
+  #shard-row.ready, #shard-row.ready #shard-count{color:#ffe08a;}
+  #shard-row.ready svg path{fill:#ffe08a;}
+  #merge-toast{position:absolute; left:20px; bottom:160px; padding:6px 13px; border-radius:10px;
+    font-size:12px; font-weight:700; color:#20160a; letter-spacing:.2px;
+    background:linear-gradient(180deg,#ffe6a0,#e8b44a); border:1px solid rgba(255,244,205,.95);
+    box-shadow:0 10px 24px rgba(0,0,0,.5); opacity:0; transform:translateY(8px);
+    transition:opacity .18s ease-out, transform .18s ease-out; pointer-events:none;}
+  #merge-toast.show{opacity:1; transform:translateY(0);}
+  #merge-toast.warn{background:linear-gradient(180deg,#ffd0a0,#c98a44);}
+
+  /* ---------- joystick (touch) ---------- */
+  #joy{display:none; position:relative; width:112px; height:112px; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,255,.1), rgba(255,255,255,.02) 70%);
+    border:1px solid rgba(255,255,255,.2); touch-action:none; flex:0 0 auto;}
+  #joy-knob{position:absolute; left:50%; top:50%; width:46px; height:46px; margin:-23px 0 0 -23px;
+    border-radius:50%; background:radial-gradient(circle at 40% 30%, #f0c56a, #a8802f);
+    box-shadow:0 6px 16px rgba(0,0,0,.5);}
+
+  #flash{position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:9;}
+
+  /* ---------- start screen ---------- */
+  #loader{position:fixed; inset:0; z-index:50; display:grid; place-items:center;
+    background:radial-gradient(circle at 50% 38%, #1d2a44, #06080e 78%);
+    transition:opacity .6s;}
+  #loader .box{text-align:center; max-width:90vw;}
+  #loader h1{margin:0 0 6px; font-size:26px; letter-spacing:1px; color:var(--gold); font-weight:600;}
+  #loader .sub{margin:0 0 18px; font-size:13px; color:#9fb0c8;}
+  #lbar{width:260px; max-width:70vw; height:5px; border-radius:3px; background:rgba(255,255,255,.12);
+    overflow:hidden; margin:0 auto 18px;}
+  #lbar i{display:block; height:100%; width:0%; background:linear-gradient(90deg,#f0c56a,#ff9d5c); transition:width .25s;}
+  #start{display:none; margin:0 auto; padding:11px 34px; border-radius:999px; cursor:pointer;
+    font-family:inherit; font-size:15px; color:#0b0e14; font-weight:700; letter-spacing:.3px;
+    background:linear-gradient(180deg,#f7d98a,#d8a83c); border:none;
+    box-shadow:0 10px 26px rgba(216,168,60,.35);}
+  #start:active{transform:scale(.97);}
+  #keys{margin-top:16px; font-size:12px; color:#8fa1ba; line-height:1.9; display:none;}
+  #keys kbd{display:inline-block; min-width:20px; padding:1px 6px; margin:0 2px; border-radius:5px;
+    background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.16); font-family:inherit; font-size:11px;}
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 760px){
+    #chapter{font-size:11px; padding:5px 12px; top:8px;}
+    #hint{display:none;}
+    #joy{display:block;}
+    #bottom{flex-wrap:wrap; gap:10px; padding:12px 12px calc(12px + env(safe-area-inset-bottom, 0px));}
+    #hero-panel{order:-1; width:100%; padding:7px 10px;}
+    #hero-avatar{width:28px; height:28px;}
+    #hero-name{font-size:12px;} #hero-lvl{display:none;}
+    #actions{gap:9px;} #skills{gap:9px; margin:0;}
+    .btn{width:54px; height:54px;}
+    #btn-attack{width:62px; height:62px;}
+    #joy{width:92px; height:92px;}
+    #joy-knob{width:40px; height:40px; margin:-20px 0 0 -20px;}
+    .btn small{font-size:9px; bottom:-13px;}
+  }
+  @media (max-width: 420px){
+    .btn{width:48px; height:48px;}
+    #btn-attack{width:56px; height:56px;}
+    #actions{gap:7px;} #skills{gap:7px;}
+    #joy{width:82px; height:82px;}
+    .btn small{display:none;}
+  }
+  @media (min-width: 761px){
+    #keys{display:block;}
+  }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div class="hud">
+  <div id="chapter">الفصل الأول · <b>بذرة الحكاية</b></div>
+  <div id="hint">WASD حركة · مسافة نطة · J سيف · Q نار · E برق · R قاضية</div>
+
+  <div id="enemy-bar"><div class="nm">حارس الظل</div><div class="bar"><i id="enemy-fill"></i></div></div>
+
+  <div id="bottom">
+    <div id="actions">
+      <div class="btn" id="btn-attack">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M14.5 3.5l6 6-9.5 9.5H6v-5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M6 18l-2 2" stroke="currentColor" stroke-width="1.7"/></svg>
+        <small>هجوم</small>
+      </div>
+      <div class="btn" id="btn-jump">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 20V6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M6 12l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <small>نطة</small>
+      </div>
+      <div id="joy"><div id="joy-knob"></div></div>
+    </div>
+
+    <div id="skills">
+      <div class="page" id="page-1">
+      <div class="btn" id="btn-fire">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2c2.2 3.6 6 5.4 6 9.4A6 6 0 1 1 6 11.4C6 7.4 9.8 5.6 12 2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 11c1 1.6 2.4 2.3 2.4 4a2.4 2.4 0 1 1-4.8 0c0-1.7 1.4-2.4 2.4-4z" fill="currentColor" opacity=".85"/></svg>
+        <small>نار</small>
+      </div>
+      <div class="btn" id="btn-bolt">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="currentColor"/></svg>
+        <small>برق</small>
+      </div>
+      <div class="btn" id="btn-spin">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 3v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <small>دوران</small>
+      </div>
+      <div class="btn" id="btn-ultimate">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <small>قاضية</small>
+      </div>
+      </div>
+      <div class="page" id="page-2" hidden>
+        <div class="btn" id="btn-ice">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2v20M4 6l16 12M20 6L4 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12 6l-2.4 2.4M12 6l2.4 2.4M12 18l-2.4-2.4M12 18l2.4-2.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <small>تلج</small>
+        </div>
+        <div class="btn" id="btn-wind">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 13h14a3 3 0 1 1-3 3M3 18h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <small>ريح</small>
+        </div>
+        <div class="btn" id="btn-light">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <small>ضوء</small>
+        </div>
+        <div class="btn" id="btn-shadow">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 7 7 0 0 1 0-18z" fill="currentColor" opacity=".85"/><circle cx="15.5" cy="8" r="1.4" fill="#0b0f18"/></svg>
+          <small>ظل</small>
+        </div>
+      </div>
+      <div id="page-next" title="صفحة المهارات">‹</div>
+      <div id="page-dots"><i class="on"></i><i></i></div>
+    </div>
+
+    <div id="hero-panel">
+      <div id="hero-top">
+        <div id="hero-avatar">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3l7 3v5c0 4.2-3 7.6-7 9-4-1.4-7-4.8-7-9V6z" fill="none" stroke="#f0c56a" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div id="hero-name">فارس السراج</div>
+          <div id="hero-lvl">المستوى ١ · <span id="weapon-name">سيف</span></div>
+        </div>
+      </div>
+      <div class="bar"><i id="hp-fill"></i><div id="hp-label">١٠٠ / ١٠٠</div></div>
+      <div class="bar" id="xp-wrap"><i id="xp-fill"></i></div>
+      <div id="shard-row" title="٣ شظايا = ترقية السلاح">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l6 10-6 10-6-10z" fill="#bfe8ff"/></svg>
+        <span id="shard-count">٠/٣</span><span>شظايا · <kbd>M</kbd> دمج</span>
+      </div>
+    </div>
+  </div>
+  <div id="merge-toast"></div>
+</div>
+
+<div id="flash"></div>
+
+<div id="loader"><div class="box">
+  <h1>سراج الحرب</h1>
+  <div class="sub">الفصل الأول · بذرة الحكاية</div>
+  <div id="lbar"><i></i></div>
+  <button id="start">ابدأ</button>
+  <div id="keys"><kbd>WASD</kbd> حركة · <kbd>مسافة</kbd> نطة · <kbd>J</kbd> سيف · <kbd>Q</kbd> نار · <kbd>E</kbd> برق · <kbd>R</kbd> قاضية · <kbd>M</kbd> دمج</div>
+</div></div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
