@@ -2767,6 +2767,7 @@
     adhanPlaying = false;
     var bar = $('adhanBar');
     if (bar) bar.hidden = true;
+    document.documentElement.classList.remove('adhan-playing');
     if (islPray) islPray.textContent = nextPrayer();
   }
   function adhanVol() {
@@ -2785,6 +2786,7 @@
         adhanAudio.addEventListener('ended', function () {
           adhanPlaying = false;
           var b = $('adhanBar'); if (b) b.hidden = true;
+          document.documentElement.classList.remove('adhan-playing');
           if (islPray) islPray.textContent = nextPrayer();
           /* القرآن مربوط بنفس النظام: آية بعد الأذان */
           if (store.settings.quranAtPrayer !== false) setTimeout(function () { ayahTick(true); }, 900);
@@ -2798,6 +2800,7 @@
     } catch (e) { toast('تعذّر تشغيل صوت الأذان'); }
     var bar = $('adhanBar'), nm = $('adhanName');
     if (bar) bar.hidden = false;
+    document.documentElement.classList.add('adhan-playing');
     if (nm) nm.textContent = 'حان الآن وقت صلاة ' + name;
     if (islPray) islPray.textContent = 'أذان ' + name;
     notify('الأذان: ' + name);
@@ -2830,7 +2833,7 @@
 
   /* ---------------- تبويب الأذان (v1.7.44) ---------------- */
   var ADHAN_VOICES = [
-    { f: 'audio/adhan.ogg', n: 'أذان هادئ', d: '٢:٣٤' },
+    { f: 'audio/adhan.ogg', n: 'أذان هادئ', d: '٣:٠٦' },
     { f: 'audio/adhan_aaqib.mp3', n: 'أذان عقيب عزيز', d: '١:٢٦' },
     { f: 'audio/adhan_fakhry.mp3', n: 'أذان صباح فخري', d: '٢:٣٨' }
   ];
