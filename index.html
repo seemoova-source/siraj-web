@@ -85,6 +85,12 @@
   ol.chapters li.af button span{color:var(--accent);font-weight:700}
   .quote{font-size:12.5px;line-height:1.95;color:var(--hint);border-inline-start:2px solid var(--line);
     padding-inline-start:10px;margin:0 2px 14px}
+  .seven-series{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:11px 14px;margin:0 0 14px;border:1px solid var(--line);border-radius:14px;
+    background:var(--bg2);color:var(--fg);text-decoration:none}
+  .seven-series strong{display:block;font-size:14px;color:var(--accent)}
+  .seven-series small{display:block;font-size:12px;color:var(--hint);line-height:1.5}
+  .seven-series:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .apps{text-align:center;padding:16px 0 4px}
   .apps a{font-size:12px;color:var(--hint);text-decoration:none;border-bottom:1px dotted var(--line);padding-bottom:1px}
   /* شاشات اللابتوب: حاوية متوسّطة بعرض ٩٦٠px، والكروت عمودين عشان الغلاف يفضل جنب عنوانه ومايبقاش فيه فراغ */
@@ -94,7 +100,7 @@
       display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;
       padding-left:max(18px,calc((100% - 960px) / 2));padding-right:max(18px,calc((100% - 960px) / 2));
     }
-    main > .tabs, main > .orn, main > .resume, main > .apps, main > .loading, main > .reader{grid-column:1 / -1}
+    main > .tabs, main > .orn, main > .resume, main > .seven-series, main > .apps, main > .loading, main > .reader{grid-column:1 / -1}
     .card{margin-bottom:0}
     .reader{max-width:760px;margin:0 auto;width:100%}
     .bar{padding-left:max(14px,calc((100% - 960px) / 2));padding-right:max(14px,calc((100% - 960px) / 2))}
@@ -235,6 +241,9 @@
         '<b>كمّل القراءة: ' + esc(last.title || '') + '</b>' +
         '<span>' + esc(last.chapter || '') + '</span></div><span style="color:var(--accent)">←</span></div>';
     }
+    html += '<a class="seven-series" href="https://seemoova-source.github.io/seven-chapters/">' +
+      '<span><strong>رواية الـ٧ فصول</strong><small>تصفّح الروايات الجديدة وابحث حسب الموضوع</small></span>' +
+      '<span aria-hidden="true">←</span></a>';
     html += '<div class="orn">✦ ❖ ✦</div>';
     if (tab === 'long') {
       html += (index || []).map(function (n) { return cardHTML(n, 'long'); }).join('');
@@ -259,7 +268,7 @@
     });
     [].forEach.call($main.querySelectorAll('.card'), function (c) {
       c.addEventListener('click', function () {
-        openItem(c.getAttribute('data-kind'), c.getAttribute('data-id'), 0);
+        openItem(c.getAttribute('data-kind'), c.getAttribute('data-id'));
       });
     });
   }
@@ -324,13 +333,19 @@
     save(state);
   }
 
+  function rememberScroll() {
+    if (view !== 'reader' || !novel) return false;
+    state['y-' + novel.id + '-' + ci] = $main.scrollTop;
+    return true;
+  }
+
   $main.addEventListener('scroll', function () {
-    if (view !== 'reader' || !novel) return;
+    if (!rememberScroll()) return;
     clearTimeout($main._t);
-    $main._t = setTimeout(function () {
-      state['y-' + novel.id + '-' + ci] = $main.scrollTop;
-      save(state);
-    }, 400);
+    $main._t = setTimeout(function () { save(state); }, 400);
+  });
+  window.addEventListener('pagehide', function () {
+    if (rememberScroll()) save(state);
   });
 
   function openItem(kind, id, startCh) {
@@ -341,8 +356,7 @@
       n.kind = kind;
       n.list = n.chapters.concat(n.after || []);
       novel = n;
-      if (startCh && startCh > 0 && startCh < n.list.length) {
-        renderNovel(n);
+      if (Number.isInteger(startCh) && startCh >= 0 && startCh < n.list.length) {
         ci = startCh;
         renderChapter();
       } else {
@@ -357,15 +371,14 @@
 
   function openChapter(i) {
     if (!novel) return;
+    rememberScroll();
     ci = i;
-    renderChapter();
-    $main.scrollTop = 0;
     state['y-' + novel.id + '-' + ci] = 0;
-    save(state);
+    renderChapter();
   }
 
   function back() {
-    if (view === 'reader') { renderNovel(novel); return; }
+    if (view === 'reader') { rememberScroll(); save(state); renderNovel(novel); return; }
     if (view === 'novel') { renderHome(); return; }
   }
   $back.addEventListener('click', back);
