@@ -1245,6 +1245,14 @@ function spawnGift(pos) {
     fwd.normalize();
     pos = (hero ? hero.pos.clone() : new THREE.Vector3()).addScaledVector(fwd, 2.6);
   }
+  if (hero) {
+    const away = new THREE.Vector3().subVectors(hero.pos, pos).setY(0);
+    if (away.lengthSq() > 0.001) {
+      away.normalize();
+      pos = pos.clone().add(new THREE.Vector3(-away.z, 0, away.x).multiplyScalar(1.25));
+      pos.y = heightAt(pos.x, pos.z);
+    }
+  }
   const g = new THREE.Group();
   const wood = new THREE.MeshToonMaterial({ color: 0x8a5424, gradientMap: gradientMap() });
   const gold = new THREE.MeshToonMaterial({ color: 0xf5c94f, gradientMap: gradientMap() });
@@ -1257,10 +1265,11 @@ function spawnGift(pos) {
   const strap = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.37, 0.42), gold);
   strap.position.y = 0.185;
   const gem = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.12, 0),
-    new THREE.MeshToonMaterial({ color: 0xffe9a8, gradientMap: gradientMap(), emissive: 0xffc93c, emissiveIntensity: 1.4 })
+    new THREE.OctahedronGeometry(0.055, 0),
+    new THREE.MeshToonMaterial({ color: 0xfff0bf, gradientMap: gradientMap(), emissive: 0xffb020, emissiveIntensity: 0.55 })
   );
-  gem.position.y = 0.66;
+  gem.position.y = 0.52;
+  gem.scale.set(1, 1.35, 1);
   for (const m of [body, lid, band, strap, gem]) {
     m.castShadow = true;
     g.add(m);
@@ -1279,7 +1288,7 @@ function updateGifts(dt) {
     const it = gifts[i];
     it.t += dt;
     it.g.rotation.y += dt * 0.85;
-    if (it.gem) { it.gem.rotation.y -= dt * 2.2; it.gem.position.y = 0.66 + Math.sin(it.t * 2.6) * 0.05; }
+    if (it.gem) { it.gem.rotation.y -= dt * 2.2; it.gem.position.y = 0.52 + Math.sin(it.t * 2.6) * 0.025; }
     it.g.position.y = heightAt(it.g.position.x, it.g.position.z) + 0.02 + Math.sin(it.t * 2.1) * 0.05;
     if (!hero || hero.dead) continue;
     const d = Math.hypot(it.g.position.x - hero.pos.x, it.g.position.z - hero.pos.z);
