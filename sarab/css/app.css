@@ -2371,7 +2371,7 @@ body.mini .orb-hint{font-size:10.5px}
 /* ============================================================
    قسم الأذكار (١٠٠ ذكر بصوت الراوي)
    ============================================================ */
-.view-adhkar{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:22px 18px 96px;background:rgba(var(--surf-rgb),.93)}
+.view-adhkar{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:22px 18px 134px;background:rgba(var(--surf-rgb),.93)}
 .az-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .az-titles{min-width:0}
 .az-title{font-size:19px;font-weight:800;color:var(--txt);letter-spacing:0;line-height:1.7}
