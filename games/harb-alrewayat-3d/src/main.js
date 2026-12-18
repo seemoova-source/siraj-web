@@ -1346,6 +1346,41 @@ function updateGifts(dt) {
   }
 }
 
+let spawnTimer = 0;
+const GRUNT_KINDS = [
+  { tint: 0x6a4a3a, cloak: 0x2a1a14, trim: 0x8a6a2f, weapon: 'sword', name: 'حارس الظل' },
+  { tint: 0x44505a, cloak: 0x1a2028, trim: 0x7a8a9a, weapon: 'spear', name: 'رمّاح الظل' },
+  { tint: 0x5a3f52, cloak: 0x241a2a, trim: 0x9a4a6a, weapon: 'axe', name: 'فارس الفأس' },
+];
+
+/**
+ * Keep the street populated and tidy: the chapter loop needs grunts to kill
+ * for the counter, so refill up to four whenever the player clears them, and
+ * drop long-dead bodies out of the scene so the array does not grow forever.
+ */
+function maintainEnemies(dt) {
+  if (!hero || !spawnEnemyRef) return;
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const e = enemies[i];
+    if (e.dead && !e.isBoss && e.deadT > 7) {
+      scene.remove(e.root);
+      deadSeen.delete(e);
+      enemies.splice(i, 1);
+    }
+  }
+  spawnTimer -= dt;
+  if (spawnTimer > 0) return;
+  spawnTimer = 2.6;
+  const alive = enemies.filter((e) => !e.dead && !e.isBoss).length;
+  if (alive >= 4) return;
+  const ang = Math.random() * Math.PI * 2;
+  const r = 8 + Math.random() * 4;
+  const pos = new THREE.Vector3(hero.pos.x + Math.cos(ang) * r, 0, hero.pos.z + Math.sin(ang) * r);
+  pos.y = heightAt(pos.x, pos.z);
+  const k = GRUNT_KINDS[Math.floor(Math.random() * GRUNT_KINDS.length)];
+  spawnEnemyRef({ pos, ...k, speed: 1.4, aggroOnHit: true });
+}
+
 function onEnemyDeath(e) {
   dropShard(e.pos.clone());
   if (hero) hero.awardXp(e.isBoss ? 220 : 45);
@@ -1565,6 +1600,7 @@ function tick(dt, draw = true) {
     if (e.dead && !deadSeen.has(e)) { deadSeen.add(e); onEnemyDeath(e); }
     else if (!e.dead && deadSeen.has(e)) deadSeen.delete(e);
   }
+  maintainEnemies(dt);
 
   if (hero && hero.dead) {
     hero.deadT = (hero.deadT || 0) + dt;
