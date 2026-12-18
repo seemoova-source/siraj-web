@@ -1085,6 +1085,13 @@ function heroHit() {
   }
 }
 
+// a red ring under an enemy the instant it commits to a swing, so the player
+// can read the attack and parry or step out of it
+function enemyWindup(e) {
+  fx.ring(e.pos.clone(), e.ranged ? 0xffa04a : 0xff5a4a, 1.7);
+  if (e.ranged) fx.sparks(e.pos.clone().add(new THREE.Vector3(0, 1.3, 0)), '#ffa04a');
+}
+
 function enemyHit(e) {
   if (!hero || hero.dead) return;
   if (hero.parryT > 0) {
@@ -1938,7 +1945,7 @@ function tick(dt, draw = true) {
 
   cam.basisYaw = AUTO_DEMO ? 0.18 : cam.yaw;
   if (hero) hero.update(actorDt, input, cam.basisYaw, { onHit: heroHit });
-  for (const e of enemies) e.update(actorDt, hero, { onEnemyHit: enemyHit, onEnemyThrow: enemyThrow });
+  for (const e of enemies) e.update(actorDt, hero, { onEnemyHit: enemyHit, onEnemyThrow: enemyThrow, onEnemyWindup: enemyWindup });
   updateShards(dt);
   updateGifts(dt);
   updateProjectiles(dt);

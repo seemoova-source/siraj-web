@@ -505,12 +505,14 @@ export class Enemy {
         this.attackHit = false;
         this.attackCd = 2.6;
         this.actor.play('attack', { fade: 0.08, once: true, clamp: true, timeScale: 1.15 });
+        hooks.onEnemyWindup?.(this);
       } else if (dist < 2.4 && this.attackCd <= 0) {
         this.state = 'attack';
         this.attackT = 0;
         this.attackHit = false;
         this.attackCd = 2.2;
         this.actor.play('attack', { fade: 0.08, once: true, clamp: true, timeScale: 1.15 });
+        hooks.onEnemyWindup?.(this);
       } else if (this.ranged && dist < 6 && this.speed > 0.01) {
         // an archer keeps its distance instead of walking into the sword
         this.pos.addScaledVector(toHero.normalize(), -this.speed * dt);
