@@ -3385,8 +3385,50 @@
     aboutEl.innerHTML =
       '<b>سَراب</b> — مكتبة هولوجرام لروايات حمدي خالد.<br>' +
       arNum(BOOKS.length) + ' رواية، ' + arNum(BOOKS.reduce(function (a, b) { return a + b.chapters.length; }, 0)) + ' فصلًا، تعمل كلها بدون إنترنت.<br>' +
-      'الإصدار: ' + esc(String(ver)) + (NATIVE ? ' · أندرويد' : (DESKTOP ? ' · ويندوز' : ''));
+      'نسخة الويب: ' + esc(String(ver)) + (NATIVE ? ' · أندرويد' : (DESKTOP ? ' · ويندوز' : '')) + '<br>' +
+      '<span id="appRelease">آخر إصدار للتطبيق: بيتم الجلب من GitHub…</span>';
   }
+
+  /* آخر إصدار للتطبيق (ويندوز/أندرويد) من GitHub Releases — نفس منطق صفحة البرامج */
+  var RELEASES_API = 'https://api.github.com/repos/seemoova-source/siraj-reading/releases?per_page=100';
+  var RELEASE_TAG = /^sarrab-(android-)?v(\d+)\.(\d+)\.(\d+)$/;
+  function cmpVer(a, b) {
+    for (var i = 0; i < 3; i++) { if (a[i] !== b[i]) return a[i] > b[i] ? 1 : -1; }
+    return 0;
+  }
+  function loadAppRelease() {
+    var el = document.getElementById('appRelease');
+    if (!el || !window.fetch) return;
+    fetch(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' } })
+      .then(function (r) { if (!r.ok) throw new Error('github ' + r.status); return r.json(); })
+      .then(function (list) {
+        var best = {};
+        (list || []).forEach(function (rel) {
+          if (!rel || rel.draft || rel.prerelease) return;
+          var m = RELEASE_TAG.exec(String(rel.tag_name || ''));
+          if (!m) return;
+          var plat = m[1] ? 'android' : 'windows';
+          var v = [+m[2], +m[3], +m[4]];
+          var asset = (rel.assets || []).filter(function (a) {
+            return plat === 'windows' ? /win.*\.zip$/i.test(String(a.name || '')) : /\.apk$/i.test(String(a.name || ''));
+          })[0];
+          if (!asset) return;
+          if (!best[plat] || cmpVer(v, best[plat].v) > 0) {
+            best[plat] = { v: v, s: v.join('.'), url: asset.browser_download_url };
+          }
+        });
+        var parts = [];
+        if (best.windows) parts.push('ويندوز <bdi dir="ltr">' + esc(best.windows.s) + '</bdi> <a href="' + esc(best.windows.url) + '" target="_blank" rel="noopener">تحميل</a>');
+        if (best.android) parts.push('أندرويد <bdi dir="ltr">' + esc(best.android.s) + '</bdi> <a href="' + esc(best.android.url) + '" target="_blank" rel="noopener">تحميل</a>');
+        el.innerHTML = parts.length
+          ? 'آخر إصدار للتطبيق: ' + parts.join(' · ')
+          : 'آخر إصدار للتطبيق: <a href="https://github.com/seemoova-source/siraj-reading/releases" target="_blank" rel="noopener">شوف صفحة الإصدارات</a>';
+      })
+      .catch(function () {
+        el.innerHTML = 'آخر إصدار للتطبيق: <a href="https://github.com/seemoova-source/siraj-reading/releases" target="_blank" rel="noopener">شوف صفحة الإصدارات</a>';
+      });
+  }
+  if (document.getElementById('appRelease')) loadAppRelease();
 
   /* ---------------- TTS ---------------- */
   var tts = {
