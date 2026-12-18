@@ -1029,6 +1029,11 @@ function heroHit() {
   if (!hero) return;
   const spinning = hero.spinMode;
   const ultimate = hero.ultimateMode;
+  const spec0 = WEAPONS[weaponIx];
+  if (!spinning && !ultimate && (spec0.id === 'bow' || spec0.id === 'staff')) {
+    spawnProjectile(spec0.id === 'bow' ? 'arrow' : 'orb');
+    return;
+  }
   fx.slash(hero.pos.clone(), hero.yaw, spinning ? 0xffd27a : ultimate ? 0xfff0c0 : WEAPONS[weaponIx].fx);
   if (spinning) fx.ring(hero.pos.clone(), 0xffd27a, 4.2);
   if (ultimate) {
@@ -1038,7 +1043,7 @@ function heroHit() {
     fx.flash(0.45);
     fx.shake(0.4);
   }
-  const spec = WEAPONS[weaponIx];
+  const spec = spec0;
   const reach = ultimate ? 8 : spinning ? 4.2 : spec.reach;
   let landed = false;
   for (const e of enemies) {
@@ -1080,6 +1085,121 @@ function enemyHit(e) {
     fx.sparks(hero.pos.clone().add(new THREE.Vector3(0, 1.3, 0)), '#ff8f6b');
     fx.shake(0.1);
     fx.flash(0.15);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Projectiles: the bow fires an arrow, the staff hurls an orb
+// ---------------------------------------------------------------------------
+const projectiles = [];
+
+function makeArrowMesh() {
+  const g = new THREE.Group();
+  const wood = new THREE.MeshToonMaterial({ color: 0x8a5a2a, gradientMap: gradientMap() });
+  const gold = new THREE.MeshToonMaterial({ color: 0xe8bd4c, gradientMap: gradientMap() });
+  const feather = new THREE.MeshToonMaterial({ color: 0xfff4d8, gradientMap: gradientMap() });
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.9, 5), wood);
+  shaft.rotation.x = Math.PI / 2;
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.16, 6), gold);
+  tip.rotation.x = Math.PI / 2;
+  tip.position.z = 0.5;
+  const fin = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.2, 4), feather);
+  fin.rotation.x = -Math.PI / 2;
+  fin.position.z = -0.42;
+  g.add(shaft, tip, fin);
+  g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+
+function makeOrbMesh() {
+  const g = new THREE.Group();
+  const core = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.17, 1),
+    new THREE.MeshToonMaterial({ color: 0xe0c0ff, gradientMap: gradientMap(), emissive: 0x8a4fd0, emissiveIntensity: 1.4 })
+  );
+  const halo = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.27, 0),
+    new THREE.MeshBasicMaterial({ color: 0xb98cff, transparent: true, opacity: 0.32 })
+  );
+  g.add(core, halo);
+  return g;
+}
+
+function spawnProjectile(kind) {
+  if (!hero || hero.dead) return;
+  const spec = WEAPONS[weaponIx];
+  const isArrow = kind === 'arrow';
+  const mesh = isArrow ? makeArrowMesh() : makeOrbMesh();
+  const dir = hero.forward.clone().setY(0).normalize();
+  const from = hero.pos.clone().add(new THREE.Vector3(0, 1.15, 0)).addScaledVector(dir, 0.6);
+  mesh.position.copy(from);
+  mesh.rotation.y = Math.atan2(dir.x, dir.z);
+  scene.add(mesh);
+  projectiles.push({
+    kind,
+    mesh,
+    dir,
+    pos: from,
+    speed: isArrow ? 34 : 15,
+    life: isArrow ? 1.1 : 1.6,
+    dmg: isArrow
+      ? spec.dmg[0] + Math.floor(Math.random() * (spec.dmg[1] - spec.dmg[0] + 1))
+      : 58 + Math.floor(Math.random() * 16),
+  });
+  fx.sparks(from, isArrow ? '#c8ffd8' : '#d7b3ff');
+}
+
+function updateProjectiles(dt) {
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles[i];
+    p.life -= dt;
+    // a fast arrow covers more than a metre per frame, so step the move in
+    // small slices or it tunnels straight through the enemy it should hit
+    const dist = p.speed * dt;
+    const sub = Math.max(1, Math.ceil(dist / 0.3));
+    let hit = null;
+    for (let s = 0; s < sub && !hit; s++) {
+      p.pos.addScaledVector(p.dir, dist / sub);
+      for (const e of enemies) {
+        if (e.dead) continue;
+        const chest = e.pos.clone().add(new THREE.Vector3(0, 1.0, 0));
+        if (chest.distanceTo(p.pos) < (p.kind === 'arrow' ? 0.95 : 1.25)) {
+          hit = e;
+          break;
+        }
+      }
+    }
+    p.mesh.position.copy(p.pos);
+    if (p.kind === 'orb') {
+      p.mesh.rotation.x += dt * 5;
+      p.mesh.rotation.y += dt * 7;
+    }
+    if (!hit && p.life > 0) continue;
+    const at = p.pos.clone();
+    if (hit && p.kind === 'arrow') {
+      hit.takeDamage(p.dmg, p.dir.clone());
+      fx.number(hit.pos.clone().add(new THREE.Vector3(0, 1.7, 0)), '-' + p.dmg, '#d8ffd8');
+      fx.sparks(at, '#d8ffd8');
+      fx.shake(0.06);
+    } else if (hit) {
+      fx.ring(at, 0xd7b3ff, 3.4);
+      fx.flash(0.22);
+      fx.shake(0.16);
+      for (const e of enemies) {
+        if (e.dead) continue;
+        if (e.pos.distanceTo(at) < 2.6) {
+          const d = 52 + Math.floor(Math.random() * 18);
+          e.takeDamage(d, e.pos.clone().sub(at).setY(0).normalize());
+          fx.number(e.pos.clone().add(new THREE.Vector3(0, 1.7, 0)), '-' + d, '#d7b3ff');
+          fx.sparks(e.pos.clone().add(new THREE.Vector3(0, 1.2, 0)), '#d7b3ff');
+        }
+      }
+    } else {
+      fx.sparks(at, p.kind === 'arrow' ? '#c8ffd8' : '#d7b3ff');
+    }
+    scene.remove(p.mesh);
+    p.mesh.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });
+    projectiles.splice(i, 1);
   }
 }
 
@@ -1653,6 +1773,7 @@ function tick(dt, draw = true) {
   for (const e of enemies) e.update(actorDt, hero, { onEnemyHit: enemyHit });
   updateShards(dt);
   updateGifts(dt);
+  updateProjectiles(dt);
   for (const e of enemies) {
     if (e.dead && !deadSeen.has(e)) { deadSeen.add(e); onEnemyDeath(e); }
     else if (!e.dead && deadSeen.has(e)) deadSeen.delete(e);
@@ -1946,6 +2067,15 @@ window.GAME = {
   },
   setWeapon(ix) {
     setHeroWeapon(ix);
+  },
+  __attack() {
+    if (hero && !hero.dead) hero.attack();
+  },
+  __fire(kind) {
+    spawnProjectile(kind || 'arrow');
+  },
+  __projectiles() {
+    return projectiles.map((p) => [p.kind, +p.pos.x.toFixed(2), +p.pos.y.toFixed(2), +p.pos.z.toFixed(2)]);
   },
   mergeShards() {
     return mergeShards();
