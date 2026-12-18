@@ -1099,6 +1099,50 @@ function enemyHit(e) {
 }
 
 // ---------------------------------------------------------------------------
+// Enemy health bars: constant screen size, hidden when far or behind cover
+// ---------------------------------------------------------------------------
+const barRay = new THREE.Raycaster();
+let barT = 0;
+
+function updateEnemyBars(dt) {
+  barT -= dt;
+  const checkOcclusion = barT <= 0;
+  if (checkOcclusion) barT = 0.15;
+  const sorted = enemies.filter((e) => e.hpBar && !e.dead).sort((a, b) => a.pos.distanceTo(camera.position) - b.pos.distanceTo(camera.position));
+  for (let i = 0; i < enemies.length; i++) {
+    const e = enemies[i];
+    if (!e.hpBar) continue;
+    if (e.dead) { e.hpBar.visible = false; continue; }
+    const d = e.pos.distanceTo(camera.position);
+    if (d > 24) { e.hpBar.visible = false; e.barBlocked = false; continue; }
+    // world size proportional to distance => constant size on screen
+    e.hpBar.scale.setScalar(d * 0.062);
+    if (checkOcclusion && sorted.indexOf(e) < 5) {
+      const from = camera.position.clone();
+      const to = e.pos.clone().add(new THREE.Vector3(0, 2.2, 0));
+      const dir = to.clone().sub(from);
+      const len = dir.length();
+      dir.normalize();
+      barRay.set(from, dir);
+      barRay.far = len - 0.5;
+      barRay.camera = camera; // sprites need it, and the bars are sprites
+      const hits = barRay.intersectObjects(scene.children, true);
+      let blocked = false;
+      for (const h of hits) {
+        if (h.distance > len - 0.5) break;
+        if (h.object.isSprite) continue;
+        let o = h.object;
+        let own = false;
+        while (o) { if (o === e.root) { own = true; break; } o = o.parent; }
+        if (!own) { blocked = true; break; }
+      }
+      e.barBlocked = blocked;
+    }
+    e.hpBar.visible = !e.barBlocked;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Projectiles: the bow fires an arrow, the staff hurls an orb
 // ---------------------------------------------------------------------------
 const projectiles = [];
@@ -1797,6 +1841,7 @@ function tick(dt, draw = true) {
   updateShards(dt);
   updateGifts(dt);
   updateProjectiles(dt);
+  updateEnemyBars(dt);
   for (const e of enemies) {
     if (e.dead && !deadSeen.has(e)) { deadSeen.add(e); onEnemyDeath(e); }
     else if (!e.dead && deadSeen.has(e)) deadSeen.delete(e);

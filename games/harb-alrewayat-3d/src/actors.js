@@ -409,6 +409,23 @@ export class Enemy {
     this.model.rotation.x = 0;
     this.actor.play('idle', { fade: 0 });
     this.root.position.copy(this.pos);
+    // floating health bar above the head: two camera-facing sprites, the fill
+    // grows from the left edge so the drop is readable at a glance
+    const bar = new THREE.Group();
+    const bgMat = new THREE.SpriteMaterial({ color: 0x1a1420, transparent: true, opacity: 0.8, depthTest: false });
+    const bg = new THREE.Sprite(bgMat);
+    bg.scale.set(0.94, 0.15, 1);
+    const fillMat = new THREE.SpriteMaterial({ color: 0x6ee06a, transparent: true, depthTest: false });
+    const fill = new THREE.Sprite(fillMat);
+    fill.center.set(0, 0.5);
+    fill.position.set(-0.44, 0, 0.002);
+    fill.scale.set(0.88, 0.095, 1);
+    bar.add(bg, fill);
+    bar.position.y = 2.2;
+    bar.renderOrder = 999;
+    this.root.add(bar);
+    this.hpBar = bar;
+    this.hpFill = fill;
   }
 
   takeDamage(dmg, dir) {
@@ -436,6 +453,13 @@ export class Enemy {
     const toHero = new THREE.Vector3().subVectors(hero.pos, this.pos);
     toHero.y = 0;
     const dist = toHero.length();
+
+    if (this.hpFill) {
+      const k = Math.max(0, this.hp / this.maxHp);
+      this.hpFill.scale.x = 0.88 * k;
+      this.hpFill.material.color.setHex(k > 0.5 ? 0x6ee06a : k > 0.25 ? 0xffd24a : 0xff5a4a);
+      this.hpBar.visible = !this.dead;
+    }
 
     if (this.dead) {
       this.deadT += dt;
