@@ -151,11 +151,14 @@ const WEAPONS = [
   { id: 'spear', name: 'رمح', reach: 5.6, dmg: [52, 66], fx: 0xbfe8ff, build: () => makeSpear() },
   { id: 'axe', name: 'فأس', reach: 4.2, dmg: [76, 96], fx: 0xffd9a0, build: () => makeAxe() },
   { id: 'daggers', name: 'خنجرين', reach: 3.4, dmg: [44, 58], fx: 0xfff0c0, build: () => makeDagger(1) },
+  { id: 'bow', name: 'قوس', reach: 7.4, dmg: [40, 54], fx: 0xc8ffd8, upright: true, build: () => makeBow() },
+  // staff: model is built (makeStaff) but held back until its grip orientation
+  // is verified in a clean render - it rendered head-down in the last check.
 ];
 let weaponIx = 0;
 
 // ---- weapon upgrades & shard merging --------------------------------------
-const weaponUp = [1, 1, 1, 1];
+const weaponUp = [1, 1, 1, 1, 1];
 const UP_MAX = 3;
 const MERGE_COST = 3;
 let shardCount = 0;
@@ -534,6 +537,45 @@ function dressHero(root, opts = {}) {
   });
 }
 
+function makeBow() {
+  const g = new THREE.Group();
+  const wood = new THREE.MeshToonMaterial({ color: 0xa85f24, gradientMap: gradientMap() });
+  const gold = new THREE.MeshToonMaterial({ color: 0xe8bd4c, gradientMap: gradientMap() });
+  const string = new THREE.MeshBasicMaterial({ color: 0xfff4d8 });
+  // the hand grips the middle of the bow (the apex of the arc), the string sits
+  // on the far side of the chord: centre the arc one radius out from the hand
+  const limb = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.042, 6, 22, Math.PI * 0.85), wood);
+  limb.rotation.z = Math.PI * 0.575;
+  limb.position.set(0.55, 0.34, 0);
+  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.24, 8), gold);
+  grip.position.set(0.02, 0.34, 0);
+  const stringMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 1.07, 4), string);
+  stringMesh.position.set(0.42, 0.34, 0);
+  const nockTop = new THREE.Mesh(new THREE.OctahedronGeometry(0.05, 0), gold);
+  nockTop.position.set(0.55, 0.875, 0);
+  const nockBot = nockTop.clone(); nockBot.position.y = -0.195;
+  g.add(limb, grip, stringMesh, nockTop, nockBot);
+  g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+
+function makeStaff() {
+  const g = new THREE.Group();
+  const wood = new THREE.MeshToonMaterial({ color: 0x5a3a1e, gradientMap: gradientMap() });
+  const gold = new THREE.MeshToonMaterial({ color: 0xd8a83c, gradientMap: gradientMap() });
+  const gem = new THREE.MeshToonMaterial({ color: 0xd7b3ff, gradientMap: gradientMap(), emissive: 0x7b3fbf, emissiveIntensity: 0.85 });
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 1.5, 7), wood);
+  shaft.position.y = 0.62;
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.08, 8), gold);
+  collar.position.y = 1.36;
+  const head = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), gem);
+  head.position.y = 1.5;
+  head.scale.set(1, 1.35, 1);
+  g.add(shaft, collar, head);
+  g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+
 function attachWeapon(root, weapon) {
   const hand = findBone(root, 'mixamorigRightHand');
   if (!hand) return;
@@ -561,6 +603,21 @@ function setHeroWeapon(ix) {
     w.rotation.set(Math.PI * 0.08, 0, 0);
     w.position.set(0, 0.02, 0);
     hand.add(w);
+    if (spec.upright) {
+      // a long flat weapon (bow) reads as a hook when it inherits the rest
+      // pose's wrist tilt, so counter-rotate it to stand upright in the body frame
+      hero.root.updateMatrixWorld(true);
+      const hq = new THREE.Quaternion();
+      hand.getWorldQuaternion(hq);
+      // explicit world basis: bow up = world up, bow out = hero's right, so the
+      // arc always reads as a vertical bow from the follow camera
+      const yw = hero.yaw || 0;
+      const ax = new THREE.Vector3(Math.cos(yw), 0, -Math.sin(yw)).normalize();
+      const ay = new THREE.Vector3(0, 1, 0);
+      const az = new THREE.Vector3().crossVectors(ax, ay).normalize();
+      const want = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(ax, ay, az));
+      w.quaternion.copy(hq.invert().multiply(want));
+    }
     const ws = new THREE.Vector3();
     hand.getWorldScale(ws);
     if (ws.x > 0.0001) w.scale.multiplyScalar(0.92 / ws.x);
@@ -808,6 +865,7 @@ for (const [id, fn] of [
   ['btn-fire', () => castFire()], ['btn-bolt', () => castBolt()], ['btn-spin', () => doSpin()], ['btn-ultimate', () => doUltimate()],
   ['btn-ice', () => castSpell('ice')], ['btn-wind', () => castSpell('wind')],
   ['btn-light', () => castSpell('light')], ['btn-shadow', () => castSpell('shadow')],
+  ['btn-weapon', () => setHeroWeapon(weaponIx + 1)],
 ]) {
   const el = document.getElementById(id);
   el?.addEventListener('pointerdown', (e) => {
