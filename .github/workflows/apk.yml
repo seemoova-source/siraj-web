@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'apk/**'
+      - 'games/harb-alrewayat-3d/**'
 permissions:
   contents: write
 
