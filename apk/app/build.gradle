@@ -1,0 +1,33 @@
+plugins { id 'com.android.application' }
+
+android {
+  namespace 'com.seemoova.harb'
+  compileSdk 34
+
+  defaultConfig {
+    applicationId "com.seemoova.harb"
+    minSdk 23
+    targetSdk 34
+    versionCode 1
+    versionName "1.0"
+  }
+
+  buildTypes {
+    release {
+      minifyEnabled false
+      signingConfig signingConfigs.debug
+    }
+  }
+
+  // the game is a static web build; bundle it as raw assets so it runs offline
+  sourceSets {
+    main {
+      assets.srcDirs = ['src/main/assets']
+    }
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+}
