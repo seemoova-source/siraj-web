@@ -4,6 +4,9 @@ on:
   push:
     paths:
       - 'apk/**'
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
