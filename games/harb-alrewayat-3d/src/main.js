@@ -152,13 +152,12 @@ const WEAPONS = [
   { id: 'axe', name: 'فأس', reach: 4.2, dmg: [76, 96], fx: 0xffd9a0, build: () => makeAxe() },
   { id: 'daggers', name: 'خنجرين', reach: 3.4, dmg: [44, 58], fx: 0xfff0c0, build: () => makeDagger(1) },
   { id: 'bow', name: 'قوس', reach: 7.4, dmg: [40, 54], fx: 0xc8ffd8, upright: true, build: () => makeBow() },
-  // staff: model is built (makeStaff) but held back until its grip orientation
-  // is verified in a clean render - it rendered head-down in the last check.
+  { id: 'staff', name: 'عصا', reach: 5.0, dmg: [58, 74], fx: 0xd7b3ff, upright: true, build: () => makeStaff() },
 ];
 let weaponIx = 0;
 
 // ---- weapon upgrades & shard merging --------------------------------------
-const weaponUp = [1, 1, 1, 1, 1];
+const weaponUp = [1, 1, 1, 1, 1, 1];
 const UP_MAX = 3;
 const MERGE_COST = 3;
 let shardCount = 0;
