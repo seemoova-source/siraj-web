@@ -1055,16 +1055,26 @@ function heroHit() {
     const dir = to.clone().normalize();
     if (!spinning && !ultimate && dir.dot(hero.forward) < -0.2) continue;
     const wr = weaponDamageRange(spec);
-    const dmg = ultimate ? 85 : spinning ? 52 : wr[0] + Math.floor(Math.random() * (wr[1] - wr[0] + 1));
+    let dmg = ultimate ? 85 : spinning ? 52 : wr[0] + Math.floor(Math.random() * (wr[1] - wr[0] + 1));
+    // close-quarters blow: a hand weapon landing inside 3.2 m hits 45% harder,
+    // shoves the enemy back and staggers it
+    const closeBlow = !ultimate && !spinning && d < 3.2;
+    if (closeBlow) dmg = Math.round(dmg * 1.45);
     e.takeDamage(dmg, dir);
+    if (closeBlow) {
+      e.pos.addScaledVector(dir, 0.55);
+      e.hitT = Math.max(e.hitT || 0, 0.35);
+      fx.ring(e.pos.clone(), 0xffd9a0, 1.8);
+      fx.sparks(e.pos.clone().add(new THREE.Vector3(0, 1.1, 0)), '#fff0c0');
+    }
     fx.sparks(e.pos.clone().add(new THREE.Vector3(0, 1.3, 0)), '#ffd9a0');
-    fx.number(e.pos.clone().add(new THREE.Vector3(0, 1.7, 0)), '-' + dmg, '#ffd0a0');
+    fx.number(e.pos.clone().add(new THREE.Vector3(0, 1.7, 0)), '-' + dmg, closeBlow ? '#ffe0a0' : '#ffd0a0');
     landed = true;
   }
   if (landed) {
-    fx.shake(0.13);
-    fx.stop(0.055);
-    fx.flash(0.1);
+    fx.shake(0.19);
+    fx.stop(0.07);
+    fx.flash(0.12);
   }
 }
 
