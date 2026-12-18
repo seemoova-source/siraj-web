@@ -49,6 +49,8 @@
     border-radius:10px;padding:5px 7px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer
   }
   .dice:active{transform:scale(.96)}
+  .share{color:var(--accent)}
+  .dice[hidden]{display:none}
   .pg{height:4px;border-radius:99px;background:rgba(212,175,55,.18);margin-top:7px;overflow:hidden}
   .pg i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d4af37,#f3e2a4)}
   .pgx{font-size:11px;color:var(--accent);margin-top:4px}
@@ -99,6 +101,7 @@
 <div id="app">
   <header>
     <button class="back" id="backBtn" hidden>→</button>
+    <button class="dice share" id="shareBtn" title="شارك الفصل" aria-label="شارك الفصل" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
     <button class="dice" id="diceBtn" title="رواية عشوائية" aria-label="رواية عشوائية"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg></button>
     <div style="flex:1;min-width:0">
       <h1 id="title">مكتبة السراج</h1>
@@ -178,7 +181,7 @@
       $main = document.getElementById('main'), $back = document.getElementById('backBtn'),
       $bar = document.getElementById('bar'), $prev = document.getElementById('prevBtn'),
       $next = document.getElementById('nextBtn'), $pos = document.getElementById('pos'),
-      $dice = document.getElementById('diceBtn');
+      $dice = document.getElementById('diceBtn'), $share = document.getElementById('shareBtn');
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -192,6 +195,7 @@
     var show = view !== 'home';
     $back.hidden = !show;
     if ($dice) $dice.hidden = show;
+    if ($share) $share.hidden = view !== 'reader';
     if (tg && tg.BackButton) { try { show ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) {} }
     if (tg) {
       try {
@@ -219,6 +223,43 @@
       '<div><div class="t">' + esc(x.title) + '</div>' +
       '<div class="s">' + esc(x.sub) + '</div>' +
       '<div class="n">' + ar(n) + ' فصلًا' + extra + '</div>' + pg + '</div></div>';
+  }
+
+  function chapterHash() {
+    if (!novel) return '';
+    var kind = (novel.kind === 'short') ? 's' : 'n';
+    return '#/' + kind + '/' + encodeURIComponent(String(novel.id)) + '/' + ci;
+  }
+  function syncHash() {
+    try {
+      if (view === 'reader') history.replaceState(null, '', chapterHash());
+      else if (view === 'novel' && novel) history.replaceState(null, '', '#/' + (novel.kind === 'short' ? 's' : 'n') + '/' + encodeURIComponent(String(novel.id)));
+      else history.replaceState(null, '', location.pathname + location.search);
+    } catch (e) {}
+  }
+  function chapterUrl() {
+    return location.origin + location.pathname + chapterHash();
+  }
+  function shareChapter() {
+    if (!novel) return;
+    var url = chapterUrl();
+    var text = novel.title + ' · ' + (novel.list[ci] ? novel.list[ci].t : '');
+    if (tg && tg.openTelegramLink) {
+      try { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); return; } catch (e) {}
+    }
+    if (navigator.share) { navigator.share({ title: novel.title, text: text, url: url }).catch(function () {}); return; }
+    if (navigator.clipboard) { navigator.clipboard.writeText(url).catch(function () {}); }
+  }
+  if ($share) $share.addEventListener('click', function () { shareChapter(); });
+
+  function openFromHash() {
+    var m = /^#\/([ns])\/([^\/]+)(?:\/(\d+))?/.exec(location.hash || '');
+    if (!m) return false;
+    var kind = m[1] === 's' ? 'short' : 'long';
+    var id = decodeURIComponent(m[2]);
+    var ch = m[3] ? parseInt(m[3], 10) : 0;
+    openItem(kind, id, ch);
+    return true;
   }
 
   function randomOpen() {
@@ -269,6 +310,7 @@
     }
     $main.innerHTML = html;
     $main.scrollTop = 0;
+    syncHash();
     var r = document.getElementById('resume');
     if (r) r.addEventListener('click', function () { openItem(last.kind || 'long', last.id, last.ch); });
     [].forEach.call($main.querySelectorAll('.tab'), function (b) {
@@ -318,6 +360,7 @@
     html += '</ol>';
     $main.innerHTML = html;
     $main.scrollTop = 0;
+    syncHash();
     [].forEach.call($main.querySelectorAll('ol.chapters button'), function (b) {
       b.addEventListener('click', function () { openChapter(+b.getAttribute('data-i')); });
     });
@@ -343,6 +386,7 @@
     var y = state[k] || 0;
     $main.scrollTop = y;
     state.last = { kind: novel.kind || 'long', id: novel.id, ch: ci, title: novel.title, chapter: ch.t };
+    syncHash();
     var pk = (novel.kind || 'long') + ':' + novel.id;
     var pr = state.prog || (state.prog = {});
     var cur = pr[pk] || { top: 0 };
@@ -410,7 +454,7 @@
       .catch(function () { return null; });
   }).then(function (m) {
     smeta = m;
-    renderHome();
+    if (!openFromHash()) renderHome();
   }).catch(function () {
     $main.innerHTML = '<div class="loading">مش قادر أجيب المكتبة. افتحها مرة والنت شغال.</div>';
   });
