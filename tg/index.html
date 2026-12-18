@@ -49,6 +49,9 @@
     border-radius:10px;padding:5px 7px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer
   }
   .dice:active{transform:scale(.96)}
+  .pg{height:4px;border-radius:99px;background:rgba(212,175,55,.18);margin-top:7px;overflow:hidden}
+  .pg i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d4af37,#f3e2a4)}
+  .pgx{font-size:11px;color:var(--accent);margin-top:4px}
   main{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(var(--safe-b) + 22px)}
   .card{display:flex;gap:12px;align-items:flex-start;padding:11px;border:1px solid var(--line);
     border-radius:14px;background:var(--bg2);margin-bottom:10px;cursor:pointer;text-align:right}
@@ -202,11 +205,20 @@
   function cardHTML(x, kind) {
     var n = (x.chapters && x.chapters.length) || x.n || 0;
     var extra = x.extra ? ' · ' + ar(x.extra) + ' إضافي' : '';
+    var pg = '';
+    var pr = (state.prog || {})[kind + ':' + x.id];
+    if (pr && pr.top > 0) {
+      var total = pr.total || n || 1;
+      var done = pr.top >= total;
+      var pct = Math.min(100, Math.max(5, Math.round(pr.top / total * 100)));
+      pg = '<div class="pg"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="pgx">' + (done ? 'خلصتها' : 'قريت ' + ar(pr.top) + ' من ' + ar(total)) + '</div>';
+    }
     return '<div class="card" data-kind="' + kind + '" data-id="' + esc(x.id) + '">' +
       '<img loading="lazy" src="' + esc(x.cover) + '" alt="">' +
       '<div><div class="t">' + esc(x.title) + '</div>' +
       '<div class="s">' + esc(x.sub) + '</div>' +
-      '<div class="n">' + ar(n) + ' فصلًا' + extra + '</div></div></div>';
+      '<div class="n">' + ar(n) + ' فصلًا' + extra + '</div>' + pg + '</div></div>';
   }
 
   function randomOpen() {
@@ -331,6 +343,13 @@
     var y = state[k] || 0;
     $main.scrollTop = y;
     state.last = { kind: novel.kind || 'long', id: novel.id, ch: ci, title: novel.title, chapter: ch.t };
+    var pk = (novel.kind || 'long') + ':' + novel.id;
+    var pr = state.prog || (state.prog = {});
+    var cur = pr[pk] || { top: 0 };
+    if (ci + 1 > cur.top) cur.top = ci + 1;
+    cur.total = novel.list.length;
+    cur.title = novel.title;
+    pr[pk] = cur;
     save(state);
   }
 
