@@ -169,6 +169,11 @@
   @media (min-width: 761px){
     #keys{display:block;}
   }
+
+  #btn-parry .cd{position:absolute; inset:-1px; border-radius:50%; pointer-events:none; display:none;
+    background:conic-gradient(rgba(4,6,12,.7) calc(var(--cd,0) * 360deg), rgba(0,0,0,0) 0);}
+  #btn-parry.cooling .cd{display:block;}
+  #btn-parry.cooling{filter:saturate(.4) brightness(.8);}
 </style>
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
@@ -194,6 +199,11 @@
       <div class="btn" id="btn-jump">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 20V6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M6 12l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <small>نطة</small>
+      </div>
+      <div class="btn" id="btn-parry">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.6 12.2l2.4 2.4 4.4-4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <small>صدّ</small>
+        <span class="cd" aria-hidden="true"></span>
       </div>
       <div class="btn" id="btn-weapon">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 20l7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M11 13l6-6 3-3v3l-6 6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M13 4h7v7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".55"/></svg>

@@ -870,6 +870,7 @@ for (const [id, fn] of [
   ['btn-fire', () => castFire()], ['btn-bolt', () => castBolt()], ['btn-spin', () => doSpin()], ['btn-ultimate', () => doUltimate()],
   ['btn-ice', () => castSpell('ice')], ['btn-wind', () => castSpell('wind')],
   ['btn-light', () => castSpell('light')], ['btn-shadow', () => castSpell('shadow')],
+  ['btn-parry', () => doParry()],
   ['btn-weapon', () => setHeroWeapon(weaponIx + 1)],
 ]) {
   const el = document.getElementById(id);
@@ -1346,11 +1347,21 @@ const enemyFill = document.getElementById('enemy-fill');
 const enemyName = enemyBar?.querySelector('.nm');
 const tmpV = new THREE.Vector3();
 
+const parryBtn = document.getElementById('btn-parry');
 const fireBtn = document.getElementById('btn-fire');
 const fireCdText = fireBtn ? fireBtn.querySelector('.cdtext') : null;
 
 function updateHUD() {
   if (!hero) return;
+  if (parryBtn) {
+    const cd = hero.parryCd || 0;
+    if (cd > 0) {
+      parryBtn.classList.add('cooling');
+      parryBtn.style.setProperty('--cd', Math.min(1, cd / 0.95).toFixed(3));
+    } else {
+      parryBtn.classList.remove('cooling');
+    }
+  }
   if (fireBtn) {
     if (cooldown.fire > 0) {
       fireBtn.classList.add('cooling');
