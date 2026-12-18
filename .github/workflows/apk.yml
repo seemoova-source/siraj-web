@@ -18,6 +18,9 @@ jobs:
           rm -rf apk/app/src/main/assets/www
           mkdir -p apk/app/src/main/assets/www
           rsync -a games/harb-alrewayat-3d/ apk/app/src/main/assets/www/
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
       - name: build debug apk
         run: |
           cd apk
