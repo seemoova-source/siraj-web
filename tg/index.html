@@ -51,6 +51,8 @@
   .dice:active{transform:scale(.96)}
   .share{color:var(--accent)}
   .dice[hidden]{display:none}
+  .streak{display:inline-flex;align-items:center;gap:7px;margin:2px 0 10px;padding:6px 12px;border-radius:99px;
+    border:1px solid rgba(212,175,55,.35);color:var(--accent);font-size:12px;background:rgba(212,175,55,.07)}
   .qday{margin:10px 0 4px;padding:14px 15px;border:1px solid var(--line);border-radius:14px;
     background:linear-gradient(180deg,rgba(212,175,55,.08),rgba(20,18,14,.6))}
   .qd-t{color:var(--accent);font-size:11px;letter-spacing:.5px;margin-bottom:8px}
@@ -290,6 +292,31 @@
   }
   if ($dice) $dice.addEventListener('click', function () { randomOpen(); });
 
+  function dayKey(d) {
+    var t = d || new Date();
+    return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
+  }
+  function markReadDay() {
+    var days = state.days || (state.days = []);
+    var k = dayKey();
+    if (days.indexOf(k) < 0) { days.push(k); if (days.length > 90) days = days.slice(-90); state.days = days; }
+  }
+  function readingStreak() {
+    var days = state.days || [];
+    if (!days.length) return 0;
+    var set = {};
+    for (var i = 0; i < days.length; i++) set[days[i]] = 1;
+    var n = 0, d = new Date();
+    if (!set[dayKey(d)]) d.setDate(d.getDate() - 1);
+    while (set[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function streakHTML() {
+    var n = readingStreak();
+    if (n < 2) return '';
+    return '<div class="streak">' + ar(n) + ' أيام قراءة متواصلة</div>';
+  }
+
   function todayQuote() {
     if (!quotes || !quotes.length) return null;
     var day = Math.floor(Date.now() / 86400000);
@@ -354,6 +381,7 @@
       '<button class="tab' + (tab === 'long' ? ' on' : '') + '" data-tab="long">الروايات الطويلة <b>' + ar(longN) + '</b></button>' +
       '<button class="tab' + (tab === 'short' ? ' on' : '') + '" data-tab="short">القصص القصيرة <b>' + ar(shortN) + '</b></button>' +
       '</div>';
+    html += streakHTML();
     html += quoteCardHTML();
     var last = state.last;
     if (last && last.id && last.ch != null) {
@@ -449,6 +477,7 @@
     var y = state[k] || 0;
     $main.scrollTop = y;
     state.last = { kind: novel.kind || 'long', id: novel.id, ch: ci, title: novel.title, chapter: ch.t };
+    markReadDay();
     syncHash();
     var pk = (novel.kind || 'long') + ':' + novel.id;
     var pr = state.prog || (state.prog = {});
