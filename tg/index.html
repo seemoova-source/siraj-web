@@ -51,6 +51,15 @@
   .dice:active{transform:scale(.96)}
   .share{color:var(--accent)}
   .dice[hidden]{display:none}
+  .qday{margin:10px 0 4px;padding:14px 15px;border:1px solid var(--line);border-radius:14px;
+    background:linear-gradient(180deg,rgba(212,175,55,.08),rgba(20,18,14,.6))}
+  .qd-t{color:var(--accent);font-size:11px;letter-spacing:.5px;margin-bottom:8px}
+  .qd-x{font-family:var(--serif,serif);font-size:15px;line-height:1.85;color:var(--fg)}
+  .qd-w{color:var(--muted,#a28d6b);font-size:12px;margin-top:8px}
+  .qd-b{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+  .qd-b button{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:9px;
+    padding:6px 11px;font:inherit;font-size:12px;cursor:pointer}
+  .qd-b button:active{transform:scale(.97)}
   .pg{height:4px;border-radius:99px;background:rgba(212,175,55,.18);margin-top:7px;overflow:hidden}
   .pg i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d4af37,#f3e2a4)}
   .pgx{font-size:11px;color:var(--accent);margin-top:4px}
@@ -175,6 +184,7 @@
   function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   var state = load();
   var index = null, sindex = null, smeta = null, novel = null, view = 'home', ci = 0;
+  var quotes = null;
   var cache = {};
 
   var $title = document.getElementById('title'), $sub = document.getElementById('subtitle'),
@@ -280,6 +290,57 @@
   }
   if ($dice) $dice.addEventListener('click', function () { randomOpen(); });
 
+  function todayQuote() {
+    if (!quotes || !quotes.length) return null;
+    var day = Math.floor(Date.now() / 86400000);
+    return quotes[day % quotes.length];
+  }
+  function novelIdByTitle(t) {
+    if (!index) return null;
+    for (var i = 0; i < index.length; i++) { if (index[i].title === t) return index[i].id; }
+    return null;
+  }
+  function quoteCardHTML() {
+    var q = todayQuote();
+    if (!q) return '';
+    var id = novelIdByTitle(q.w);
+    var link = id != null ? (location.origin + location.pathname + '#/n/' + id + '/0') : '';
+    return '<div class="qday" data-qid="' + (id == null ? '' : id) + '">' +
+      '<div class="qd-t">اقتباس اليوم</div>' +
+      '<div class="qd-x">' + esc(q.t) + '</div>' +
+      '<div class="qd-w">من رواية: ' + esc(q.w) + '</div>' +
+      '<div class="qd-b"><button data-q="copy">نسخ</button><button data-q="share">شارك</button>' +
+      (id != null ? '<button data-q="open">افتح الرواية</button>' : '') + '</div>' +
+      '<span class="qd-link" hidden>' + esc(link) + '</span></div>';
+  }
+  function wireQuoteCard() {
+    var box = $main.querySelector('.qday');
+    if (!box) return;
+    var id = box.getAttribute('data-qid');
+    var q = todayQuote();
+    box.querySelectorAll('button[data-q]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var act = b.getAttribute('data-q');
+        if (act === 'open' && id) { openItem('long', +id, 0); return; }
+        var url = location.origin + location.pathname + (id ? '#/n/' + id + '/0' : '');
+        var text = (q ? q.t : '') + ' · ' + (q ? q.w : '');
+        if (act === 'copy') {
+          if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + url).catch(function () {});
+          b.textContent = 'اتنسخ';
+          setTimeout(function () { b.textContent = 'نسخ'; }, 1600);
+          return;
+        }
+        if (act === 'share') {
+          if (tg && tg.openTelegramLink) {
+            try { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); return; } catch (e) {}
+          }
+          if (navigator.share) { navigator.share({ text: text, url: url }).catch(function () {}); return; }
+          if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + url).catch(function () {});
+        }
+      });
+    });
+  }
+
   function renderHome() {
     view = 'home';
     var tab = state.tab === 'short' ? 'short' : 'long';
@@ -293,6 +354,7 @@
       '<button class="tab' + (tab === 'long' ? ' on' : '') + '" data-tab="long">الروايات الطويلة <b>' + ar(longN) + '</b></button>' +
       '<button class="tab' + (tab === 'short' ? ' on' : '') + '" data-tab="short">القصص القصيرة <b>' + ar(shortN) + '</b></button>' +
       '</div>';
+    html += quoteCardHTML();
     var last = state.last;
     if (last && last.id && last.ch != null) {
       html += '<div class="resume" id="resume"><div style="flex:1">' +
@@ -311,6 +373,7 @@
     $main.innerHTML = html;
     $main.scrollTop = 0;
     syncHash();
+    wireQuoteCard();
     var r = document.getElementById('resume');
     if (r) r.addEventListener('click', function () { openItem(last.kind || 'long', last.id, last.ch); });
     [].forEach.call($main.querySelectorAll('.tab'), function (b) {
@@ -454,6 +517,9 @@
       .catch(function () { return null; });
   }).then(function (m) {
     smeta = m;
+    return fetch('data/quotes.json').then(function (r) { return r.json(); }).catch(function () { return null; });
+  }).then(function (q) {
+    quotes = q;
     if (!openFromHash()) renderHome();
   }).catch(function () {
     $main.innerHTML = '<div class="loading">مش قادر أجيب المكتبة. افتحها مرة والنت شغال.</div>';
