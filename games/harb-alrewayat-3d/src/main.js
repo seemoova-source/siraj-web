@@ -392,20 +392,57 @@ function findBone(root, name) {
   return found;
 }
 
-/** Copy a Mixamo clip onto the soldier rig (same rig, rotation tracks only). */
+/**
+ * Copy a Mixamo clip onto the soldier rig.
+ * The Mixamo source rig and the KayKit rig share bone names but not bind
+ * orientations, so raw quaternion tracks tip the body over (the hips carry a
+ * large roll). Each track is re-based onto the target rest pose:
+ *   q_target(t) = restTarget * inverse(restSource) * q_source(t)
+ */
 function mixamoClip(gltf, name, target) {
   const names = new Set();
-  target.traverse((o) => names.add(o.name));
+  const targetBones = new Map();
+  target.traverse((o) => {
+    names.add(o.name);
+    if (o.isBone) targetBones.set(o.name, o);
+  });
+  const srcBones = new Map();
+  gltf.scene.traverse((o) => {
+    if (o.isBone) srcBones.set(o.name, o);
+  });
   const src = gltf.animations[0];
   if (!src) return null;
   const tracks = [];
+  const qTmp = new THREE.Quaternion();
   for (const tr of src.tracks) {
     const dot = tr.name.lastIndexOf('.');
     const nodeName = tr.name.slice(0, dot);
     const prop = tr.name.slice(dot + 1);
     if (prop !== 'quaternion') continue;
     if (!names.has(nodeName)) continue;
-    tracks.push(tr);
+    // The hips/root tracks carry the Mixamo rig's own lean and root roll; on the
+    // KayKit rig they tip the whole body over. Drop them so the torso and legs
+    // keep the character upright, and let the spine/arms carry the swing.
+    if (/Hips$|Root$|^mixamorigHips|^mixamorigRoot/i.test(nodeName)) continue;
+    const srcBone = srcBones.get(nodeName);
+    const tgtBone = targetBones.get(nodeName);
+    let vals = tr.values;
+    if (srcBone && tgtBone) {
+      const corr = tgtBone.quaternion.clone().multiply(srcBone.quaternion.clone().invert());
+      if (Math.abs(corr.w) < 0.99999) {
+        const out = new Float32Array(vals.length);
+        for (let i = 0; i < vals.length; i += 4) {
+          qTmp.set(vals[i], vals[i + 1], vals[i + 2], vals[i + 3]);
+          qTmp.premultiply(corr);
+          out[i] = qTmp.x;
+          out[i + 1] = qTmp.y;
+          out[i + 2] = qTmp.z;
+          out[i + 3] = qTmp.w;
+        }
+        vals = out;
+      }
+    }
+    tracks.push(new THREE.QuaternionKeyframeTrack(nodeName + '.quaternion', Array.from(tr.times), Array.from(vals)));
   }
   return new THREE.AnimationClip(name, src.duration, tracks);
 }
