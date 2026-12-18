@@ -55,6 +55,11 @@
     color:var(--fg);padding:6px 10px;font:inherit;font-size:12px}
   .srch::placeholder{color:var(--muted,#a28d6b)}
   .srch:focus{outline:none;border-color:rgba(212,175,55,.5)}
+  .chips{display:flex;gap:7px;overflow-x:auto;padding:0 0 10px;margin:0 0 4px;-webkit-overflow-scrolling:touch}
+  .chips button{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--fg);
+    border-radius:99px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+  .chips button.on{border-color:rgba(212,175,55,.6);color:var(--accent);background:rgba(212,175,55,.1)}
+  .chips button b{color:var(--muted,#a28d6b);font-weight:400;font-size:11px;margin-inline-start:4px}
   .hits{margin:0 0 12px}
   .hits .h-t{color:var(--muted,#a28d6b);font-size:11px;margin:0 2px 6px}
   .hits button{display:block;width:100%;text-align:right;background:transparent;border:1px solid var(--line);
@@ -334,6 +339,13 @@
       .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
       .replace(/[؟?!.,،:؛«»"()\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
   }
+  function topGenres(list, max) {
+    var count = {};
+    (list || []).forEach(function (x) { var g = x.genre || ''; if (g) count[g] = (count[g] || 0) + 1; });
+    return Object.keys(count).map(function (g) { return { g: g, n: count[g] }; })
+      .sort(function (a, b) { return (b.n - a.n) || (a.g < b.g ? -1 : 1); })
+      .slice(0, max || 8);
+  }
   function searchQ() { return $q ? nrm($q.value) : ''; }
   function chapterHits(q, max) {
     var out = [];
@@ -439,9 +451,17 @@
       if (!shortLoading) setTimeout(loadShort, 0);
     } else {
       var shortList = sindex;
+      if (!q) {
+        var gs = topGenres(sindex, 8);
+        html += '<div class="chips"><button data-g="" class="' + (!state.genre ? 'on' : '') + '">الكل <b>' + ar(sindex.length) + '</b></button>' +
+          gs.map(function (x) {
+            return '<button data-g="' + esc(x.g) + '" class="' + (state.genre === x.g ? 'on' : '') + '">' + esc(x.g) + ' <b>' + ar(x.n) + '</b></button>';
+          }).join('') + '</div>';
+      }
+      if (state.genre) shortList = shortList.filter(function (x) { return x.genre === state.genre; });
       if (q) shortList = shortList.filter(function (x) { return nrm(x.title).indexOf(q) >= 0 || nrm(x.genre).indexOf(q) >= 0; });
       html += shortList.length ? shortList.map(function (x) { return cardHTML(x, 'short'); }).join('')
-        : (q ? '<div class="loading">مفيش قصة بالاسم ده.</div>' : '');
+        : (q ? '<div class="loading">مفيش قصة بالاسم ده.</div>' : '<div class="loading">مفيش قصص في النوع ده.</div>');
     }
     $main.innerHTML = html;
     $main.scrollTop = 0;
@@ -455,6 +475,13 @@
         if (t === tab) return;
         state.tab = t; save(state);
         if (t === 'short' && !sindex) loadShort(); else renderHome();
+      });
+    });
+    [].forEach.call($main.querySelectorAll('.chips button'), function (b) {
+      b.addEventListener('click', function () {
+        state.genre = b.getAttribute('data-g') || '';
+        save(state);
+        renderHome();
       });
     });
     [].forEach.call($main.querySelectorAll('.hits button'), function (b) {
