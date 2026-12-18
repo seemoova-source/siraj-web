@@ -44,6 +44,11 @@
     border:1px solid var(--line);background:transparent;color:var(--fg);
     border-radius:10px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer
   }
+  .dice{
+    border:1px solid var(--line);background:transparent;color:var(--accent);
+    border-radius:10px;padding:5px 7px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer
+  }
+  .dice:active{transform:scale(.96)}
   main{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(var(--safe-b) + 22px)}
   .card{display:flex;gap:12px;align-items:flex-start;padding:11px;border:1px solid var(--line);
     border-radius:14px;background:var(--bg2);margin-bottom:10px;cursor:pointer;text-align:right}
@@ -91,6 +96,7 @@
 <div id="app">
   <header>
     <button class="back" id="backBtn" hidden>→</button>
+    <button class="dice" id="diceBtn" title="رواية عشوائية" aria-label="رواية عشوائية"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg></button>
     <div style="flex:1;min-width:0">
       <h1 id="title">مكتبة السراج</h1>
       <div class="sub" id="subtitle">روايات حمدي خالد</div>
@@ -168,7 +174,8 @@
   var $title = document.getElementById('title'), $sub = document.getElementById('subtitle'),
       $main = document.getElementById('main'), $back = document.getElementById('backBtn'),
       $bar = document.getElementById('bar'), $prev = document.getElementById('prevBtn'),
-      $next = document.getElementById('nextBtn'), $pos = document.getElementById('pos');
+      $next = document.getElementById('nextBtn'), $pos = document.getElementById('pos'),
+      $dice = document.getElementById('diceBtn');
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -181,6 +188,7 @@
   function setBack() {
     var show = view !== 'home';
     $back.hidden = !show;
+    if ($dice) $dice.hidden = show;
     if (tg && tg.BackButton) { try { show ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) {} }
     if (tg) {
       try {
@@ -200,6 +208,24 @@
       '<div class="s">' + esc(x.sub) + '</div>' +
       '<div class="n">' + ar(n) + ' فصلًا' + extra + '</div></div></div>';
   }
+
+  function randomOpen() {
+    var tab = state.tab === 'short' ? 'short' : 'long';
+    if (tab === 'short') {
+      if (!sindex) { loadShort(); setTimeout(randomOpen, 700); return; }
+      if (!sindex.length) return;
+      var pickS = sindex[Math.floor(Math.random() * sindex.length)];
+      openItem('short', pickS.id, 0);
+      return;
+    }
+    if (!index || !index.length) return;
+    var lastId = (state.last && state.last.kind === 'long') ? String(state.last.id) : '';
+    var pool = index.filter(function (n) { return String(n.id) !== lastId; });
+    if (!pool.length) pool = index;
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    openItem('long', pick.id, 0);
+  }
+  if ($dice) $dice.addEventListener('click', function () { randomOpen(); });
 
   function renderHome() {
     view = 'home';

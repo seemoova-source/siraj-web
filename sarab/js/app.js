@@ -3384,7 +3384,7 @@
     var ver = window.SARRAB_VERSION || (window.sarrabDesktop && window.sarrabDesktop.version) || (NATIVE ? 'android' : 'web');
     aboutEl.innerHTML =
       '<b>سَراب</b> — مكتبة هولوجرام لروايات حمدي خالد.<br>' +
-      'إحدى عشرة رواية، ' + arNum(BOOKS.reduce(function (a, b) { return a + b.chapters.length; }, 0)) + ' فصلًا، تعمل كلها بدون إنترنت.<br>' +
+      arNum(BOOKS.length) + ' رواية، ' + arNum(BOOKS.reduce(function (a, b) { return a + b.chapters.length; }, 0)) + ' فصلًا، تعمل كلها بدون إنترنت.<br>' +
       'الإصدار: ' + esc(String(ver)) + (NATIVE ? ' · أندرويد' : (DESKTOP ? ' · ويندوز' : ''));
   }
 
