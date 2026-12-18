@@ -64,6 +64,14 @@
 
   #btn-attack{width:74px; height:74px; border-color:rgba(255,150,90,.6);}
   #btn-fire{border-color:rgba(255,130,70,.55);}
+  /* cooldown: a dark wedge that unwinds plus the seconds left */
+  #btn-fire .cd{position:absolute; inset:-1px; border-radius:50%; pointer-events:none; display:none;
+    background:conic-gradient(rgba(4,6,12,.74) calc(var(--cd,0) * 360deg), rgba(0,0,0,0) 0);}
+  #btn-fire.cooling .cd{display:block;}
+  #btn-fire.cooling{filter:saturate(.35) brightness(.78);}
+  #btn-fire .cdtext{position:absolute; display:none; font-size:16px; font-weight:700;
+    color:#ffd9a0; text-shadow:0 1px 4px rgba(0,0,0,.9);}
+  #btn-fire.cooling .cdtext{display:block;}
   #btn-bolt{border-color:rgba(130,190,255,.55);}
   #btn-spin{border-color:rgba(240,197,106,.55);}
   #btn-ultimate{border-color:rgba(255,240,180,.65);}
@@ -195,6 +203,8 @@
       <div class="btn" id="btn-fire">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2c2.2 3.6 6 5.4 6 9.4A6 6 0 1 1 6 11.4C6 7.4 9.8 5.6 12 2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 11c1 1.6 2.4 2.3 2.4 4a2.4 2.4 0 1 1-4.8 0c0-1.7 1.4-2.4 2.4-4z" fill="currentColor" opacity=".85"/></svg>
         <small>نار</small>
+        <span class="cd" aria-hidden="true"></span>
+        <span class="cdtext" aria-hidden="true"></span>
       </div>
       <div class="btn" id="btn-bolt">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="currentColor"/></svg>

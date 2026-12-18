@@ -1339,8 +1339,20 @@ const enemyFill = document.getElementById('enemy-fill');
 const enemyName = enemyBar?.querySelector('.nm');
 const tmpV = new THREE.Vector3();
 
+const fireBtn = document.getElementById('btn-fire');
+const fireCdText = fireBtn ? fireBtn.querySelector('.cdtext') : null;
+
 function updateHUD() {
   if (!hero) return;
+  if (fireBtn) {
+    if (cooldown.fire > 0) {
+      fireBtn.classList.add('cooling');
+      fireBtn.style.setProperty('--cd', (cooldown.fire / 2.4).toFixed(3));
+      if (fireCdText) fireCdText.textContent = toAr(Math.ceil(cooldown.fire));
+    } else {
+      fireBtn.classList.remove('cooling');
+    }
+  }
   hpFill.style.transform = `scaleX(${Math.max(0, hero.hp / hero.maxHp)})`;
   hpLabel.textContent = `${toAr(hero.hp)} / ${toAr(hero.maxHp)}`;
   xpFill.style.transform = `scaleX(${Math.min(1, hero.xp / hero.xpMax)})`;
@@ -2204,6 +2216,12 @@ window.GAME = {
   },
   __fire(kind) {
     spawnProjectile(kind || 'arrow');
+  },
+  __castFire() {
+    castFire();
+  },
+  __fxItems() {
+    return fx.items.length;
   },
   __projectiles() {
     return projectiles.map((p) => [p.kind, +p.pos.x.toFixed(2), +p.pos.y.toFixed(2), +p.pos.z.toFixed(2)]);

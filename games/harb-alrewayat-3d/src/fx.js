@@ -153,8 +153,13 @@ export class Effects {
     const mat = new THREE.MeshBasicMaterial({ color: 0xffb04a, transparent: true, opacity: 1, blending: THREE.AdditiveBlending });
     const orb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), mat);
     orb.position.copy(start);
+    const halo = new THREE.Mesh(
+      new THREE.SphereGeometry(0.52, 12, 10),
+      new THREE.MeshBasicMaterial({ color: 0xff7a2a, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    orb.add(halo);
     this.scene.add(orb);
-    const light = new THREE.PointLight(0xff8a3a, 6, 9, 2);
+    const light = new THREE.PointLight(0xff8a3a, 17, 16, 2);
     light.position.copy(start);
     this.scene.add(light);
     this.items.push({
@@ -212,6 +217,9 @@ export class Effects {
       it.life += dt;
       const k = it.life / it.ttl;
       if (k >= 1) {
+        // the item is retired here, before the per-kind switch below, so a
+        // travelling orb has to fire its arrival callback at this point
+        if (it.kind === 'orb' && it.onArrive) it.onArrive(it.obj.position.clone());
         this.scene.remove(it.obj);
         if (it.light) this.scene.remove(it.light);
         it.obj.geometry?.dispose?.();
@@ -239,7 +247,6 @@ export class Effects {
         it.obj.position.addScaledVector(it.dir, it.speed * dt);
         it.light.position.copy(it.obj.position);
         it.mat.opacity = 0.9 + 0.1 * Math.sin(it.life * 40);
-        if (k >= 1) it.onArrive?.(it.obj.position.clone());
       } else if (it.kind === 'ring') {
         const r = 1 + k * it.maxR;
         it.obj.scale.setScalar(r);
