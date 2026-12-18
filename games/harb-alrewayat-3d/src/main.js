@@ -1224,6 +1224,29 @@ function spawnProjectile(kind) {
   sfx(isArrow ? 'arrow' : 'explode', isArrow ? 0.9 : 0.5);
 }
 
+function enemyThrow(e) {
+  if (!hero || hero.dead) return;
+  const from = e.pos.clone().add(new THREE.Vector3(0, 1.35, 0));
+  const to = hero.pos.clone().add(new THREE.Vector3(0, 1.05, 0));
+  const dir = to.clone().sub(from).normalize();
+  const mesh = makeOrbMesh();
+  mesh.scale.setScalar(0.7);
+  mesh.position.copy(from);
+  scene.add(mesh);
+  projectiles.push({
+    kind: 'bolt',
+    owner: 'enemy',
+    mesh,
+    dir,
+    pos: from,
+    speed: 13,
+    life: 2.0,
+    dmg: e.damage || 6,
+  });
+  fx.sparks(from, '#b98cff');
+  sfx('arrow', 0.45);
+}
+
 function updateProjectiles(dt) {
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const p = projectiles[i];
@@ -1233,6 +1256,28 @@ function updateProjectiles(dt) {
     const dist = p.speed * dt;
     const sub = Math.max(1, Math.ceil(dist / 0.3));
     let hit = null;
+    if (p.owner === 'enemy') {
+      for (let s = 0; s < sub && !hit; s++) {
+        p.pos.addScaledVector(p.dir, dist / sub);
+        if (hero && !hero.dead) {
+          const chest = hero.pos.clone().add(new THREE.Vector3(0, 1.05, 0));
+          if (chest.distanceTo(p.pos) < 0.9) hit = 'hero';
+        }
+      }
+      p.mesh.position.copy(p.pos);
+      if (!hit && p.life > 0) continue;
+      if (hit) {
+        hero.takeDamage(p.dmg, p.pos.clone());
+        fx.sparks(p.pos.clone(), '#b98cff');
+        fx.number(hero.pos.clone().add(new THREE.Vector3(0, 1.9, 0)), '-' + p.dmg, '#d7b3ff');
+        fx.shake(0.08);
+        sfx('hit', 0.5);
+      }
+      scene.remove(p.mesh);
+      p.mesh.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });
+      projectiles.splice(i, 1);
+      continue;
+    }
     for (let s = 0; s < sub && !hit; s++) {
       p.pos.addScaledVector(p.dir, dist / sub);
       for (const e of enemies) {
@@ -1602,10 +1647,15 @@ function updateGifts(dt) {
 }
 
 let spawnTimer = 0;
+// three kinds: a swordsman, a thrower that keeps its distance, and a slow
+// heavy brute with a big health pool
 const GRUNT_KINDS = [
-  { tint: 0x6a4a3a, cloak: 0x2a1a14, trim: 0x8a6a2f, weapon: 'sword', name: 'حارس الظل' },
-  { tint: 0x44505a, cloak: 0x1a2028, trim: 0x7a8a9a, weapon: 'spear', name: 'رمّاح الظل' },
-  { tint: 0x5a3f52, cloak: 0x241a2a, trim: 0x9a4a6a, weapon: 'axe', name: 'فارس الفأس' },
+  { tint: 0x6a4a3a, cloak: 0x2a1a14, trim: 0x8a6a2f, weapon: 'sword', name: 'حارس الظل',
+    hp: 105, damage: 7, speed: 1.4 },
+  { tint: 0x2a4a6a, cloak: 0x14202e, trim: 0x4a8ab0, weapon: 'sword', name: 'رامي الظل',
+    hp: 80, damage: 6, speed: 1.7, ranged: true },
+  { tint: 0x3a2a1a, cloak: 0x1a120a, trim: 0x8a2f22, weapon: 'axe', name: 'العملاق',
+    hp: 260, damage: 14, speed: 0.85, brute: true, scale: 1.3 },
 ];
 
 /**
@@ -1633,7 +1683,7 @@ function maintainEnemies(dt) {
   const pos = new THREE.Vector3(hero.pos.x + Math.cos(ang) * r, 0, hero.pos.z + Math.sin(ang) * r);
   pos.y = heightAt(pos.x, pos.z);
   const k = GRUNT_KINDS[Math.floor(Math.random() * GRUNT_KINDS.length)];
-  spawnEnemyRef({ pos, ...k, speed: 1.4, aggroOnHit: true });
+  spawnEnemyRef({ pos, ...k, speed: k.speed || 1.4, aggroOnHit: true });
 }
 
 function onEnemyDeath(e) {
@@ -1848,7 +1898,7 @@ function tick(dt, draw = true) {
 
   cam.basisYaw = AUTO_DEMO ? 0.18 : cam.yaw;
   if (hero) hero.update(actorDt, input, cam.basisYaw, { onHit: heroHit });
-  for (const e of enemies) e.update(actorDt, hero, { onEnemyHit: enemyHit });
+  for (const e of enemies) e.update(actorDt, hero, { onEnemyHit: enemyHit, onEnemyThrow: enemyThrow });
   updateShards(dt);
   updateGifts(dt);
   updateProjectiles(dt);
@@ -2012,12 +2062,14 @@ const readyPromise = (async () => {
       { scene: root, animations: heroClips },
       spec.pos,
       {
-        hp: spec.boss ? 380 : 105,
+        hp: spec.hp || (spec.boss ? 380 : 105),
         name: spec.name,
-        damage: spec.boss ? 11 : 7,
+        damage: spec.damage || (spec.boss ? 11 : 7),
         speed: spec.speed || 0,
         height: 1.75,
         aggroOnHit: !!spec.aggroOnHit,
+        ranged: !!spec.ranged,
+        scale: spec.scale,
       }
     );
     if (spec.boss) e.isBoss = true;

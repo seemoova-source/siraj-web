@@ -404,6 +404,8 @@ export class Enemy {
     this.name = opts.name || 'حارس الظل';
     this.damage = opts.damage || 8;
     this.speed = opts.speed === undefined ? 2.1 : opts.speed;
+    this.ranged = opts.ranged === true;
+    if (opts.scale) this.root.scale.setScalar(opts.scale);
     this.aggroOnHit = opts.aggroOnHit === true;
     this.aggroed = !this.aggroOnHit;
     this.model.rotation.x = 0;
@@ -491,17 +493,28 @@ export class Enemy {
       this.attackT += dt;
       if (!this.attackHit && this.attackT > 0.42) {
         this.attackHit = true;
-        if (dist < 2.7) hooks.onEnemyHit?.(this);
+        if (this.ranged) hooks.onEnemyThrow?.(this);
+        else if (dist < 2.7) hooks.onEnemyHit?.(this);
       }
       if (this.attackT > 1.0) this.state = 'chase';
     } else if (dist < 15 && !hero.dead && this.aggroed) {
       this.state = 'chase';
-      if (dist < 2.4 && this.attackCd <= 0) {
+      if (this.ranged && this.attackCd <= 0 && dist < 13 && dist > 5) {
+        this.state = 'attack';
+        this.attackT = 0;
+        this.attackHit = false;
+        this.attackCd = 2.6;
+        this.actor.play('attack', { fade: 0.08, once: true, clamp: true, timeScale: 1.15 });
+      } else if (dist < 2.4 && this.attackCd <= 0) {
         this.state = 'attack';
         this.attackT = 0;
         this.attackHit = false;
         this.attackCd = 2.2;
         this.actor.play('attack', { fade: 0.08, once: true, clamp: true, timeScale: 1.15 });
+      } else if (this.ranged && dist < 6 && this.speed > 0.01) {
+        // an archer keeps its distance instead of walking into the sword
+        this.pos.addScaledVector(toHero.normalize(), -this.speed * dt);
+        this.actor.play('walk', { fade: 0.2, timeScale: 1.2 });
       } else if (dist > 2.2 && this.speed > 0.01) {
         const dir = toHero.normalize();
         this.pos.addScaledVector(dir, this.speed * dt);
