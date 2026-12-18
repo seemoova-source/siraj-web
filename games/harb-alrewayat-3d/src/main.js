@@ -1098,15 +1098,22 @@ function makeArrowMesh() {
   const wood = new THREE.MeshToonMaterial({ color: 0x8a5a2a, gradientMap: gradientMap() });
   const gold = new THREE.MeshToonMaterial({ color: 0xe8bd4c, gradientMap: gradientMap() });
   const feather = new THREE.MeshToonMaterial({ color: 0xfff4d8, gradientMap: gradientMap() });
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.9, 5), wood);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.95, 6), wood);
   shaft.rotation.x = Math.PI / 2;
-  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.16, 6), gold);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.24, 6), gold);
   tip.rotation.x = Math.PI / 2;
-  tip.position.z = 0.5;
-  const fin = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.2, 4), feather);
+  tip.position.z = 0.56;
+  const fin = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.3, 4), feather);
   fin.rotation.x = -Math.PI / 2;
-  fin.position.z = -0.42;
-  g.add(shaft, tip, fin);
+  fin.position.z = -0.46;
+  // a faint streak behind the shaft so the eye can follow it on a phone screen
+  const trail = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.055, 0.005, 2.6, 6, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xdcffe4, transparent: true, opacity: 0.34, depthWrite: false })
+  );
+  trail.rotation.x = -Math.PI / 2;
+  trail.position.z = -1.5;
+  g.add(shaft, tip, fin, trail);
   g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   return g;
 }
@@ -1121,7 +1128,13 @@ function makeOrbMesh() {
     new THREE.IcosahedronGeometry(0.27, 0),
     new THREE.MeshBasicMaterial({ color: 0xb98cff, transparent: true, opacity: 0.32 })
   );
-  g.add(core, halo);
+  const trail = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22, 0.02, 2.0, 7, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xc9a2ff, transparent: true, opacity: 0.28, depthWrite: false })
+  );
+  trail.rotation.x = -Math.PI / 2;
+  trail.position.z = -1.15;
+  g.add(core, halo, trail);
   return g;
 }
 
