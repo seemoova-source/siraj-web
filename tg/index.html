@@ -51,6 +51,15 @@
   .dice:active{transform:scale(.96)}
   .share{color:var(--accent)}
   .dice[hidden]{display:none}
+  .srch{flex:0 0 auto;width:150px;background:transparent;border:1px solid var(--line);border-radius:10px;
+    color:var(--fg);padding:6px 10px;font:inherit;font-size:12px}
+  .srch::placeholder{color:var(--muted,#a28d6b)}
+  .srch:focus{outline:none;border-color:rgba(212,175,55,.5)}
+  .hits{margin:0 0 12px}
+  .hits .h-t{color:var(--muted,#a28d6b);font-size:11px;margin:0 2px 6px}
+  .hits button{display:block;width:100%;text-align:right;background:transparent;border:1px solid var(--line);
+    border-radius:10px;color:var(--fg);padding:9px 11px;margin-bottom:6px;font:inherit;font-size:13px;cursor:pointer}
+  .hits button em{color:var(--accent);font-style:normal;font-size:11px;display:block;margin-top:3px}
   .streak{display:inline-flex;align-items:center;gap:7px;margin:2px 0 10px;padding:6px 12px;border-radius:99px;
     border:1px solid rgba(212,175,55,.35);color:var(--accent);font-size:12px;background:rgba(212,175,55,.07)}
   .qday{margin:10px 0 4px;padding:14px 15px;border:1px solid var(--line);border-radius:14px;
@@ -112,6 +121,7 @@
 <div id="app">
   <header>
     <button class="back" id="backBtn" hidden>→</button>
+    <input id="q" class="srch" type="search" placeholder="دوّر على رواية أو فصل…" aria-label="بحث" hidden>
     <button class="dice share" id="shareBtn" title="شارك الفصل" aria-label="شارك الفصل" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
     <button class="dice" id="diceBtn" title="رواية عشوائية" aria-label="رواية عشوائية"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg></button>
     <div style="flex:1;min-width:0">
@@ -193,7 +203,8 @@
       $main = document.getElementById('main'), $back = document.getElementById('backBtn'),
       $bar = document.getElementById('bar'), $prev = document.getElementById('prevBtn'),
       $next = document.getElementById('nextBtn'), $pos = document.getElementById('pos'),
-      $dice = document.getElementById('diceBtn'), $share = document.getElementById('shareBtn');
+      $dice = document.getElementById('diceBtn'), $share = document.getElementById('shareBtn'),
+      $q = document.getElementById('q');
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -208,6 +219,7 @@
     $back.hidden = !show;
     if ($dice) $dice.hidden = show;
     if ($share) $share.hidden = view !== 'reader';
+    if ($q) $q.hidden = view !== 'home';
     if (tg && tg.BackButton) { try { show ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) {} }
     if (tg) {
       try {
@@ -317,6 +329,22 @@
     return '<div class="streak">' + ar(n) + ' أيام قراءة متواصلة</div>';
   }
 
+  function nrm(t) {
+    return String(t || '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[؟?!.,،:؛«»"()\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function searchQ() { return $q ? nrm($q.value) : ''; }
+  function chapterHits(q, max) {
+    var out = [];
+    (index || []).forEach(function (n) {
+      (n.chapters || []).forEach(function (t, i) {
+        if (nrm(t).indexOf(q) >= 0) out.push({ n: n, t: t, i: i });
+      });
+    });
+    return out.slice(0, max || 6);
+  }
+
   function todayQuote() {
     if (!quotes || !quotes.length) return null;
     var day = Math.floor(Date.now() / 86400000);
@@ -390,13 +418,30 @@
         '<span>' + esc(last.chapter || '') + '</span></div><span style="color:var(--accent)">←</span></div>';
     }
     html += '<div class="orn">✦ ❖ ✦</div>';
+    var q = searchQ();
+    if (q && tab === 'long') {
+      var hits = chapterHits(q, 6);
+      if (hits.length) {
+        html += '<div class="hits"><div class="h-t">فصول فيها «' + esc($q.value.trim()) + '»</div>' +
+          hits.map(function (h) {
+            return '<button data-nid="' + h.n.id + '" data-ci="' + h.i + '">' + esc(h.n.title) +
+              '<em>' + esc(h.t) + '</em></button>';
+          }).join('') + '</div>';
+      }
+    }
     if (tab === 'long') {
-      html += (index || []).map(function (n) { return cardHTML(n, 'long'); }).join('');
+      var longList = index || [];
+      if (q) longList = longList.filter(function (n) { return nrm(n.title).indexOf(q) >= 0; });
+      html += longList.length ? longList.map(function (n) { return cardHTML(n, 'long'); }).join('')
+        : (q ? '<div class="loading">مفيش رواية بالاسم ده.</div>' : '');
     } else if (!sindex) {
       html += '<div class="loading">بجيب القصص…</div>';
       if (!shortLoading) setTimeout(loadShort, 0);
     } else {
-      html += sindex.map(function (x) { return cardHTML(x, 'short'); }).join('');
+      var shortList = sindex;
+      if (q) shortList = shortList.filter(function (x) { return nrm(x.title).indexOf(q) >= 0 || nrm(x.genre).indexOf(q) >= 0; });
+      html += shortList.length ? shortList.map(function (x) { return cardHTML(x, 'short'); }).join('')
+        : (q ? '<div class="loading">مفيش قصة بالاسم ده.</div>' : '');
     }
     $main.innerHTML = html;
     $main.scrollTop = 0;
@@ -411,6 +456,9 @@
         state.tab = t; save(state);
         if (t === 'short' && !sindex) loadShort(); else renderHome();
       });
+    });
+    [].forEach.call($main.querySelectorAll('.hits button'), function (b) {
+      b.addEventListener('click', function () { openItem('long', +b.getAttribute('data-nid'), +b.getAttribute('data-ci')); });
     });
     [].forEach.call($main.querySelectorAll('.card'), function (c) {
       c.addEventListener('click', function () {
@@ -538,6 +586,7 @@
   $next.addEventListener('click', function () { if (novel && ci < novel.list.length - 1) openChapter(ci + 1); });
 
   if (tg && tg.BackButton) { try { tg.BackButton.onClick(back); } catch (e) {} }
+  if ($q) $q.addEventListener('input', function () { if (view === 'home') renderHome(); });
 
   /* ---------- تشغيل ---------- */
   fetch('data/index.json').then(function (r) { return r.json(); }).then(function (list) {
