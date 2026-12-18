@@ -6,6 +6,8 @@ import { toonifyObject, toonify, addOutline, gradientMap, makeTextSprite } from 
 import { buildWorld, makeLights, heightAt } from './world.js';
 import { Hero, Enemy, Actor } from './actors.js';
 import { Effects } from './fx.js';
+import { initAudio, resumeAudio, sfx } from './audio.js';
+import * as AudioKit from './audio.js';
 
 const params = new URLSearchParams(location.search);
 const CAPTURE = params.has('capture');
@@ -36,6 +38,10 @@ camera.position.set(0, 4, 18);
 const sunDir = new THREE.Vector3(-0.62, 0.30, 0.42);
 const lights = makeLights(scene, sunDir);
 const fx = new Effects(scene, camera);
+window.__audioKit = AudioKit;
+const wakeAudio = () => { initAudio(); resumeAudio(); };
+window.addEventListener('pointerdown', wakeAudio, { once: false });
+window.addEventListener('keydown', wakeAudio, { once: false });
 
 const manager = new THREE.LoadingManager();
 const loader = new GLTFLoader(manager);
@@ -1072,6 +1078,7 @@ function heroHit() {
     landed = true;
   }
   if (landed) {
+    sfx('hit', 0.9);
     fx.shake(0.19);
     fx.stop(0.07);
     fx.flash(0.12);
@@ -1214,6 +1221,7 @@ function spawnProjectile(kind) {
       : 58 + Math.floor(Math.random() * 16),
   });
   fx.sparks(from, isArrow ? '#c8ffd8' : '#d7b3ff');
+  sfx(isArrow ? 'arrow' : 'explode', isArrow ? 0.9 : 0.5);
 }
 
 function updateProjectiles(dt) {
@@ -1247,10 +1255,13 @@ function updateProjectiles(dt) {
       hit.takeDamage(p.dmg, p.dir.clone());
       fx.number(hit.pos.clone().add(new THREE.Vector3(0, 1.7, 0)), '-' + p.dmg, '#d8ffd8');
       fx.sparks(at, '#d8ffd8');
+      sfx('hit', 0.8);
       fx.shake(0.06);
     } else if (hit) {
       fx.ring(at, 0xd7b3ff, 3.4);
       fx.flash(0.22);
+      sfx('explode', 1);
+      sfx('hit', 0.6);
       fx.shake(0.16);
       for (const e of enemies) {
         if (e.dead) continue;
