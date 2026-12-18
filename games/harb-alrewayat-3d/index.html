@@ -22,6 +22,8 @@
     padding:6px 18px; border-radius:999px; background:linear-gradient(180deg,rgba(12,16,26,.8),rgba(12,16,26,.55));
     border:1px solid var(--edge); box-shadow:0 6px 22px rgba(0,0,0,.45);
     font-size:13px; white-space:nowrap;}
+  #wave{margin-inline-start:10px; padding:1px 9px; border-radius:999px; font-size:11px;
+    color:#ffd9a0; background:rgba(255,150,90,.16); border:1px solid rgba(255,150,90,.45);}
   #chapter b{color:var(--gold); font-weight:600;}
 
   #hint{position:absolute; top:52px; left:50%; transform:translateX(-50%);
@@ -177,8 +179,10 @@
 
 <div class="hud">
   <div id="chapter">الفصل الأول · <b>بذرة الحكاية</b></div>
+  <div id="wave">الموجة ١</div>
   <div id="hint">WASD حركة · مسافة نطة · J سيف · Q نار · E برق · R قاضية</div>
 
+  <div id="merge-toast"></div>
   <div id="enemy-bar"><div class="nm">حارس الظل</div><div class="bar"><i id="enemy-fill"></i></div></div>
 
   <div id="bottom">

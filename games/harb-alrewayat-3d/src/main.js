@@ -1659,6 +1659,25 @@ function updateGifts(dt) {
 }
 
 let spawnTimer = 0;
+let wave = 1;
+let waveKills = 0;
+
+function refreshWaveHud() {
+  const el = document.getElementById('wave');
+  if (el) el.textContent = 'الموجة ' + toAr(wave);
+}
+
+function spawnWaveBatch(n) {
+  if (!spawnEnemyRef || !hero) return;
+  for (let i = 0; i < n; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const r = 9 + Math.random() * 4;
+    const pos = new THREE.Vector3(hero.pos.x + Math.cos(ang) * r, 0, hero.pos.z + Math.sin(ang) * r);
+    pos.y = heightAt(pos.x, pos.z);
+    const k = GRUNT_KINDS[Math.floor(Math.random() * GRUNT_KINDS.length)];
+    spawnEnemyRef({ pos, ...k, speed: k.speed || 1.4, aggroOnHit: true });
+  }
+}
 // three kinds: a swordsman, a thrower that keeps its distance, and a slow
 // heavy brute with a big health pool
 const GRUNT_KINDS = [
@@ -1709,6 +1728,15 @@ function onEnemyDeath(e) {
   } else {
     cycle.kills += 1;
     refreshChapterHud();
+    waveKills += 1;
+    if (waveKills >= 3 + wave) {
+      waveKills = 0;
+      wave += 1;
+      refreshWaveHud();
+      mergeToast('الموجة ' + toAr(wave));
+      fx.ring(hero.pos.clone(), 0xffd27a, 4.2);
+      spawnWaveBatch(2 + wave);
+    }
     if (!cycle.bossAlive && cycle.kills >= cycle.need) spawnBoss();
   }
 }
@@ -2219,6 +2247,16 @@ window.GAME = {
   },
   __castFire() {
     castFire();
+  },
+  __wave() {
+    return { wave, waveKills };
+  },
+  __killOne() {
+    const e = enemies.find((x) => !x.dead);
+    if (!e) return false;
+    e.hp = 1;
+    e.takeDamage(5, new THREE.Vector3(0, 0, 1));
+    return true;
   },
   __fxItems() {
     return fx.items.length;
