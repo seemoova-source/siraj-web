@@ -55,6 +55,13 @@
     color:var(--fg);padding:6px 10px;font:inherit;font-size:12px}
   .srch::placeholder{color:var(--muted,#a28d6b)}
   .srch:focus{outline:none;border-color:rgba(212,175,55,.5)}
+  .foot2{margin:22px 0 4px;border-top:1px solid var(--line);padding-top:12px}
+  .foot2 a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 2px;
+    color:var(--fg);text-decoration:none;font-size:13px;border-bottom:1px solid rgba(212,175,55,.10)}
+  .foot2 a:last-of-type{border-bottom:none}
+  .foot2 a i{color:var(--muted,#a28d6b);font-style:normal;font-size:11px}
+  .foot2 .sh{width:100%;margin-top:10px;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.08);
+    color:var(--accent);border-radius:11px;padding:10px;font:inherit;font-size:13px;cursor:pointer}
   .chips{display:flex;gap:7px;overflow-x:auto;padding:0 0 10px;margin:0 0 4px;-webkit-overflow-scrolling:touch}
   .chips button{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--fg);
     border-radius:99px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
@@ -339,6 +346,15 @@
       .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
       .replace(/[؟?!.,،:؛«»"()\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
   }
+  function homeFooterHTML() {
+    return '<div class="foot2">' +
+      '<a href="https://seemoova-source.github.io/seven-chapters/" target="_blank" rel="noopener">رواية الـ٧ فصول <i>موقع الروايات القصيرة</i></a>' +
+      '<a href="https://seemoova-source.github.io/hamdy-apps/" target="_blank" rel="noopener">كل برامج حمدي خالد <i>تحميل ويندوز وأندرويد</i></a>' +
+      '<a href="https://t.me/seemoova_novels" target="_blank" rel="noopener">قناة تيليجرام <i>الجديد أول بأول</i></a>' +
+      '<button class="sh" id="shareLib">شارك المكتبة</button>' +
+      '</div>';
+  }
+
   function topGenres(list, max) {
     var count = {};
     (list || []).forEach(function (x) { var g = x.genre || ''; if (g) count[g] = (count[g] || 0) + 1; });
@@ -463,10 +479,21 @@
       html += shortList.length ? shortList.map(function (x) { return cardHTML(x, 'short'); }).join('')
         : (q ? '<div class="loading">مفيش قصة بالاسم ده.</div>' : '<div class="loading">مفيش قصص في النوع ده.</div>');
     }
+    if (!q) html += homeFooterHTML();
     $main.innerHTML = html;
     $main.scrollTop = 0;
     syncHash();
     wireQuoteCard();
+    var shLib = document.getElementById('shareLib');
+    if (shLib) shLib.addEventListener('click', function () {
+      var url = location.origin + location.pathname;
+      var text = 'مكتبة السراج · روايات حمدي خالد';
+      if (tg && tg.openTelegramLink) {
+        try { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); return; } catch (e) {}
+      }
+      if (navigator.share) { navigator.share({ text: text, url: url }).catch(function () {}); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(url).catch(function () {});
+    });
     var r = document.getElementById('resume');
     if (r) r.addEventListener('click', function () { openItem(last.kind || 'long', last.id, last.ch); });
     [].forEach.call($main.querySelectorAll('.tab'), function (b) {
