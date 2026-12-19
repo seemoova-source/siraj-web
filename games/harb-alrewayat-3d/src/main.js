@@ -272,6 +272,7 @@ function mergeShards() {
   fx.sparks(hero.pos.clone().add(new THREE.Vector3(0, 1.2, 0)), '#ffe6a8');
   mergeToast(WEAPONS[weaponIx].name + ' +' + toAr(weaponUp[weaponIx]) + ' · ترقية');
   refreshWeaponLabel();
+  saveGame();
   return true;
 }
 
@@ -627,6 +628,7 @@ function setHeroWeapon(ix) {
     hand.getWorldScale(ws);
     if (ws.x > 0.0001) w.scale.multiplyScalar(0.92 / ws.x);
     w.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+    saveGame();
     hero.weaponObjs.push(w);
   }
   if (spec.id === 'daggers' && off) {
@@ -1110,6 +1112,37 @@ function enemyHit(e) {
     fx.sparks(hero.pos.clone().add(new THREE.Vector3(0, 1.3, 0)), '#ff8f6b');
     fx.shake(0.1);
     fx.flash(0.15);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Progress save: level, weapon upgrades, shards and the wave survive a reload
+// ---------------------------------------------------------------------------
+const SAVE_KEY = 'harb.save.v1';
+
+function saveGame() {
+  if (!hero) return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      level: hero.level,
+      xp: hero.xp,
+      xpMax: hero.xpMax,
+      maxHp: hero.maxHp,
+      weaponIx,
+      weaponUp: weaponUp.slice(),
+      shards: shardCount,
+      wave,
+      kills: cycle.kills,
+    }));
+  } catch (e) { /* private mode or a full quota: the game still runs */ }
+}
+
+function readSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
   }
 }
 
@@ -1754,6 +1787,7 @@ function onEnemyDeath(e) {
       mergeToast('الموجة ' + toAr(wave));
       fx.ring(hero.pos.clone(), 0xffd27a, 4.2);
       spawnWaveBatch(2 + wave);
+      saveGame();
     }
     if (!cycle.bossAlive && cycle.kills >= cycle.need) spawnBoss();
   }
@@ -2060,7 +2094,26 @@ const readyPromise = (async () => {
       fx.flash(0.18);
     }
     refreshWeaponLabel();
+    saveGame();
   };
+  const saved = readSave();
+  if (saved) {
+    hero.level = saved.level || 1;
+    hero.xp = saved.xp || 0;
+    hero.xpMax = saved.xpMax || hero.xpMax;
+    hero.maxHp = saved.maxHp || hero.maxHp;
+    hero.hp = hero.maxHp;
+    if (Array.isArray(saved.weaponUp)) {
+      for (let i = 0; i < weaponUp.length; i++) {
+        if (saved.weaponUp[i]) weaponUp[i] = saved.weaponUp[i];
+      }
+    }
+    shardCount = saved.shards || 0;
+    wave = saved.wave || 1;
+    if (saved.kills) cycle.kills = saved.kills;
+    refreshWaveHud();
+    refreshWeaponLabel();
+  }
   hero.awardXp(0);
 
   // ---- enemies: same human rig, different gear --------------------------
@@ -2235,6 +2288,7 @@ window.GAME = {
   cam,
   input,
   __scene: scene,
+  __renderer: renderer,
   __bossRigs: bossRigs,
   __spawnEnemy: (spec) => spawnEnemyRef(spec),
   __THREE: THREE,
@@ -2268,6 +2322,13 @@ window.GAME = {
   },
   __wave() {
     return { wave, waveKills };
+  },
+  __save() {
+    saveGame();
+  },
+  __state() {
+    return { level: hero && hero.level, xp: hero && hero.xp, shards: shardCount,
+             weaponIx, weaponUp: weaponUp.slice(), wave };
   },
   __killOne() {
     const e = enemies.find((x) => !x.dead);
