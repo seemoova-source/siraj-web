@@ -1,0 +1,36 @@
+{
+  "note": "تماثيل الروايات التلاتة الجديدة. add-statues.mjs بيقرا الملف ده ويحقنهم في الباندل بعد أي rebuild.",
+  "order": "first",
+  "novels": [
+    {
+      "novel": "الغرفة ١٩",
+      "hall": "الغرفة ١٩",
+      "statues": [
+        { "key": "g19a", "name": "آدم",   "img": "img/g19-adam.webp",   "ar": 0.662 },
+        { "key": "g19b", "name": "يونس",  "img": "img/g19-younes.webp", "ar": 0.647 },
+        { "key": "g19c", "name": "ليان",  "img": "img/g19-layan.webp",  "ar": 0.667 },
+        { "key": "g19d", "name": "دانيال", "img": "img/g19-daniel.webp", "ar": 0.661 }
+      ]
+    },
+    {
+      "novel": "البيت الذي لا يُغلق بابه",
+      "hall": "البيت الذي لا يُغلق بابه",
+      "statues": [
+        { "key": "bayt_a", "name": "حسن",  "img": "img/bayt-hassan.webp", "ar": 0.662 },
+        { "key": "bayt_b", "name": "سلمى", "img": "img/bayt-salma.webp",  "ar": 0.667 },
+        { "key": "bayt_c", "name": "زياد", "img": "img/bayt-ziyad.webp",  "ar": 0.650 },
+        { "key": "bayt_d", "name": "نور",  "img": "img/bayt-nour.webp",   "ar": 0.666 }
+      ]
+    },
+    {
+      "novel": "رحلة بلا خريطة",
+      "hall": "رحلة بلا خريطة",
+      "statues": [
+        { "key": "rehla_a", "name": "مالك",  "img": "img/rehla-malek.webp", "ar": 0.658 },
+        { "key": "rehla_b", "name": "هند",   "img": "img/rehla-hind.webp",  "ar": 0.645 },
+        { "key": "rehla_c", "name": "إدريس", "img": "img/rehla-idris.webp", "ar": 0.662 },
+        { "key": "rehla_d", "name": "سيف",   "img": "img/rehla-seif.webp",  "ar": 0.664 }
+      ]
+    }
+  ]
+}
