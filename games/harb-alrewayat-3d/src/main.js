@@ -21,7 +21,12 @@ const renderer = new THREE.WebGLRenderer({
   powerPreference: 'high-performance',
   preserveDrawingBuffer: CAPTURE,
 });
-renderer.setPixelRatio(CAPTURE ? 1 : Math.min(window.devicePixelRatio, 2));
+// phones run this on a much weaker GPU than a laptop: rendering at a 2x pixel
+// ratio there costs 4x the fill rate for very little visible gain, so touch
+// devices are capped lower than desktops
+const TOUCH = (navigator.maxTouchPoints || 0) > 0;
+const PIXEL_CAP = TOUCH ? 1.5 : 2;
+renderer.setPixelRatio(CAPTURE ? 1 : Math.min(window.devicePixelRatio, PIXEL_CAP));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
