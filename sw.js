@@ -1,7 +1,7 @@
 /* مكتبة السراج — service worker
    يخلي الموقع يفتح من غير نت بعد أول زيارة، ويخزّن صفحة القراءة (كل الفصول) والصور.
    لو غيّرت أي ملف في الموقع، غيّر رقم VERSION عشان الكاش يتجدد. */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = 'siraj-lib-' + VERSION;
 const OLD_PREFIX = 'siraj-lib-';
 
@@ -16,11 +16,74 @@ const SHELL = [
 ];
 const READ_PAGE = './reading/index.html';
 
+const READING_IMGS = [
+  './reading/img/01.webp',
+  './reading/img/02.webp',
+  './reading/img/03.webp',
+  './reading/img/04.webp',
+  './reading/img/05.webp',
+  './reading/img/06.webp',
+  './reading/img/07.webp',
+  './reading/img/08.webp',
+  './reading/img/09.webp',
+  './reading/img/10.webp',
+  './reading/img/11.webp',
+  './reading/img/12.webp',
+  './reading/img/13.webp',
+  './reading/img/14.png',
+  './reading/img/15.png',
+  './reading/img/16.png',
+  './reading/img/17.png',
+  './reading/img/18.png',
+  './reading/img/19.png',
+  './reading/img/20.png',
+  './reading/img/21.png',
+  './reading/img/22.png',
+  './reading/img/23.png',
+  './reading/img/24.webp',
+  './reading/img/25.webp',
+  './reading/img/26.webp',
+  './reading/img/27.webp',
+  './reading/img/28.webp',
+  './reading/img/29.webp',
+  './reading/img/30.webp',
+  './reading/img/31.webp',
+  './reading/img/32.webp',
+  './reading/img/33.webp',
+  './reading/img/34.webp',
+  './reading/img/35.webp',
+  './reading/img/36.webp',
+  './reading/img/37.webp',
+  './reading/img/38.webp',
+  './reading/img/39.webp',
+  './reading/img/40.webp',
+  './reading/img/41.webp',
+  './reading/img/42.webp',
+  './reading/img/43.webp',
+  './reading/img/44.webp',
+  './reading/img/45.webp',
+  './reading/img/46.webp',
+  './reading/img/47.webp',
+  './reading/img/48.webp',
+  './reading/img/49.webp',
+  './reading/img/50.webp',
+  './reading/img/51.webp',
+  './reading/img/52.webp',
+  './reading/img/53.webp',
+  './reading/img/54.webp',
+  './reading/img/55.webp',
+  './reading/img/56.webp'
+];
+
+
 /* ---------- install ---------- */
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     await Promise.all(SHELL.map((url) =>
+      cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
+    ));
+    await Promise.all(READING_IMGS.map((url) =>
       cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
     ));
     await self.skipWaiting();
