@@ -87,6 +87,10 @@
     border:1px solid var(--line);background:rgba(255,255,255,.03);color:inherit;font:inherit;font-size:14px}
   .lsearch input::placeholder{color:var(--hint);opacity:.8}
   .lsearch input:focus{outline:none;border-color:var(--accent)}
+  .lsort{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+  .lsort button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;
+    color:var(--hint);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .lsort button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
   .lnone{padding:26px 6px;text-align:center;color:var(--hint);font-size:13.5px}
   .card .dn{margin-top:6px;font-size:11.5px;color:#7fd6a2;font-weight:700}
   .donewrap{padding:18px 4px 6px;text-align:center}
@@ -257,7 +261,12 @@
       '<button class="tab' + (tab === 'long' ? ' on' : '') + '" data-tab="long">الروايات الطويلة <b>' + ar(longN) + '</b></button>' +
       '<button class="tab' + (tab === 'short' ? ' on' : '') + '" data-tab="short">القصص القصيرة <b>' + ar(shortN) + '</b></button>' +
       '</div>' +
-      '<div class="lsearch"><input id="lq" type="search" placeholder="دوّر على رواية أو قصة بالاسم…" aria-label="ابحث في المكتبة" autocomplete="off"></div>';
+      '<div class="lsearch"><input id="lq" type="search" placeholder="دوّر على رواية أو قصة بالاسم…" aria-label="ابحث في المكتبة" autocomplete="off"></div>' +
+      '<div class="lsort" role="group" aria-label="ترتيب القائمة">' +
+      '<button type="button" data-sort="def"' + ((state.sort || 'def') === 'def' ? ' class="on"' : '') + '>زي ما هي</button>' +
+      '<button type="button" data-sort="short"' + (state.sort === 'short' ? ' class="on"' : '') + '>الأقصر الأول</button>' +
+      '<button type="button" data-sort="long"' + (state.sort === 'long' ? ' class="on"' : '') + '>الأطول الأول</button>' +
+      '</div>';
     var last = state.last;
     if (last && last.id && last.ch != null) {
       html += '<div class="resume" id="resume"><div style="flex:1">' +
@@ -268,19 +277,32 @@
       '<span><strong>رواية الـ٧ فصول</strong><small>تصفّح الروايات الجديدة وابحث حسب الموضوع</small></span>' +
       '<span aria-hidden="true">←</span></a>';
     html += '<div class="orn">✦ ❖ ✦</div>';
+    var ord = function (arr) {
+      var a = (arr || []).slice();
+      if (state.sort === 'short') a.sort(function (x, y) { return (x.m || 0) - (y.m || 0); });
+      else if (state.sort === 'long') a.sort(function (x, y) { return (y.m || 0) - (x.m || 0); });
+      return a;
+    };
     if (tab === 'long') {
-      html += (index || []).map(function (n) { return cardHTML(n, 'long'); }).join('');
+      html += ord(index).map(function (n) { return cardHTML(n, 'long'); }).join('');
     } else if (!sindex) {
       html += '<div class="loading">بجيب القصص…</div>';
       if (!shortLoading) setTimeout(loadShort, 0);
     } else {
-      html += sindex.map(function (x) { return cardHTML(x, 'short'); }).join('');
+      html += ord(sindex).map(function (x) { return cardHTML(x, 'short'); }).join('');
     }
     html += '<div class="apps"><a href="https://seemoova-source.github.io/hamdy-apps/">باقي تطبيقاتي ←</a></div>';
     $main.innerHTML = html;
     $main.scrollTop = 0;
     var r = document.getElementById('resume');
     if (r) r.addEventListener('click', function () { openItem(last.kind || 'long', last.id, last.ch); });
+    [].forEach.call($main.querySelectorAll('.lsort button'), function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-sort');
+        if (v === (state.sort || 'def')) return;
+        state.sort = v; save(state); renderHome();
+      });
+    });
     [].forEach.call($main.querySelectorAll('.tab'), function (b) {
       b.addEventListener('click', function () {
         var t = b.getAttribute('data-tab');
