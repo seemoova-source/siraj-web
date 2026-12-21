@@ -82,6 +82,12 @@
     color:var(--hint);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
   .tab b{font-size:12px;font-weight:700;margin-inline-start:5px;opacity:.85}
   .tab.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+  .lsearch{margin:0 0 10px}
+  .lsearch input{width:100%;box-sizing:border-box;padding:11px 14px;border-radius:12px;
+    border:1px solid var(--line);background:rgba(255,255,255,.03);color:inherit;font:inherit;font-size:14px}
+  .lsearch input::placeholder{color:var(--hint);opacity:.8}
+  .lsearch input:focus{outline:none;border-color:var(--accent)}
+  .lnone{padding:26px 6px;text-align:center;color:var(--hint);font-size:13.5px}
   ol.chapters li.af button em{font-size:11px}
   ol.chapters li.af button span{color:var(--accent);font-weight:700}
   .quote{font-size:12.5px;line-height:1.95;color:var(--hint);border-inline-start:2px solid var(--line);
@@ -235,7 +241,8 @@
     var html = '<div class="tabs">' +
       '<button class="tab' + (tab === 'long' ? ' on' : '') + '" data-tab="long">الروايات الطويلة <b>' + ar(longN) + '</b></button>' +
       '<button class="tab' + (tab === 'short' ? ' on' : '') + '" data-tab="short">القصص القصيرة <b>' + ar(shortN) + '</b></button>' +
-      '</div>';
+      '</div>' +
+      '<div class="lsearch"><input id="lq" type="search" placeholder="دوّر على رواية أو قصة بالاسم…" aria-label="ابحث في المكتبة" autocomplete="off"></div>';
     var last = state.last;
     if (last && last.id && last.ch != null) {
       html += '<div class="resume" id="resume"><div style="flex:1">' +
@@ -272,6 +279,40 @@
         openItem(c.getAttribute('data-kind'), c.getAttribute('data-id'));
       });
     });
+    wireLibSearch();
+  }
+
+  /* بحث في المكتبة: يفلتر الكروت اللي على الشاشة بالاسم، من غير أي تحميل زيادة */
+  function libNorm(s) {
+    return String(s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/[ىئ]/g, 'ي').replace(/ؤ/g, 'و').replace(/ة/g, 'ه')
+      .replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+  function wireLibSearch() {
+    var q = document.getElementById('lq');
+    if (!q) return;
+    var cards = [].slice.call($main.querySelectorAll('.card'));
+    var none = document.createElement('div');
+    none.className = 'lnone';
+    none.textContent = 'مفيش حاجة بالاسم ده. جرّب كلمة أقصر.';
+    none.hidden = true;
+    var apps = $main.querySelector('.apps');
+    if (apps) apps.parentNode.insertBefore(none, apps);
+    else if (cards.length) cards[cards.length - 1].parentNode.appendChild(none);
+    var run = function () {
+      var needle = libNorm(q.value);
+      var shown = 0;
+      cards.forEach(function (c) {
+        var hit = !needle || libNorm(c.textContent).indexOf(needle) > -1;
+        c.style.display = hit ? '' : 'none';
+        if (hit) shown++;
+      });
+      none.hidden = shown > 0 || !cards.length;
+      var tabs = $main.querySelector('.tabs');
+      if (tabs) tabs.style.opacity = needle ? '.55' : '';
+    };
+    q.addEventListener('input', run);
+    run();
   }
 
   var shortLoading = false;
