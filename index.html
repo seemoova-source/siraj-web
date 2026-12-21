@@ -88,6 +88,11 @@
   .lsearch input::placeholder{color:var(--hint);opacity:.8}
   .lsearch input:focus{outline:none;border-color:var(--accent)}
   .lnone{padding:26px 6px;text-align:center;color:var(--hint);font-size:13.5px}
+  .card .dn{margin-top:6px;font-size:11.5px;color:#7fd6a2;font-weight:700}
+  .donewrap{padding:18px 4px 6px;text-align:center}
+  .donewrap button{padding:10px 18px;border-radius:12px;border:1px solid var(--line);
+    background:transparent;color:var(--hint);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .donewrap button.on{border-color:#7fd6a2;color:#7fd6a2}
   ol.chapters li.af button em{font-size:11px}
   ol.chapters li.af button span{color:var(--accent);font-weight:700}
   .quote{font-size:12.5px;line-height:1.95;color:var(--hint);border-inline-start:2px solid var(--line);
@@ -219,6 +224,15 @@
   }
 
   /* ---------- الرئيسية ---------- */
+  /* «خلصتها»: علامة بسيطة في المتصفح نفسه، بتظهر على الكارت وفي آخر فصل */
+  function dkey(kind, id) { return String(kind || 'long') + ':' + id; }
+  function isDone(kind, id) { return !!(state.done && state.done[dkey(kind, id)]); }
+  function setDone(kind, id, v) {
+    state.done = state.done || {};
+    if (v) state.done[dkey(kind, id)] = 1; else delete state.done[dkey(kind, id)];
+    save(state);
+  }
+
   function cardHTML(x, kind) {
     var n = (x.chapters && x.chapters.length) || x.n || 0;
     var extra = x.extra ? ' · ' + ar(x.extra) + ' إضافي' : '';
@@ -226,7 +240,8 @@
       '<img loading="lazy" src="' + esc(x.cover) + '" alt="">' +
       '<div><div class="t">' + esc(x.title) + '</div>' +
       '<div class="s">' + esc(x.sub) + '</div>' +
-      '<div class="n">' + ar(n) + ' فصلًا' + extra + '</div></div></div>';
+      '<div class="n">' + ar(n) + ' فصلًا' + extra + '</div>' +
+      (isDone(kind, x.id) ? '<div class="dn">✓ خلصتها</div>' : '') + '</div></div>';
   }
 
   function renderHome() {
@@ -373,6 +388,20 @@
     $main.scrollTop = y;
     state.last = { kind: novel.kind || 'long', id: novel.id, ch: ci, title: novel.title, chapter: ch.t };
     save(state);
+    if (ci >= novel.list.length - 1) {
+      var kd = novel.kind || 'long';
+      var on = isDone(kd, novel.id);
+      var wrap = document.createElement('div');
+      wrap.className = 'donewrap';
+      wrap.innerHTML = '<button type="button" id="doneb" class="' + (on ? 'on' : '') + '">' +
+        (on ? 'شيل علامة «خلصتها»' : 'خلصتها ✓') + '</button>';
+      $main.querySelector('.reader').appendChild(wrap);
+      var db = document.getElementById('doneb');
+      if (db) db.addEventListener('click', function () {
+        setDone(kd, novel.id, !isDone(kd, novel.id));
+        renderChapter();
+      });
+    }
   }
 
   function rememberScroll() {
