@@ -240,7 +240,7 @@
       '<img loading="lazy" src="' + esc(x.cover) + '" alt="">' +
       '<div><div class="t">' + esc(x.title) + '</div>' +
       '<div class="s">' + esc(x.sub) + '</div>' +
-      '<div class="n">' + ar(n) + ' فصلًا' + extra + '</div>' +
+      '<div class="n">' + ar(n) + ' فصلًا' + extra + (x.m ? ' · ' + ar(x.m) + ' د' : '') + '</div>' +
       (isDone(kind, x.id) ? '<div class="dn">✓ خلصتها</div>' : '') + '</div></div>';
   }
 
