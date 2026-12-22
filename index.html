@@ -65,9 +65,13 @@
     color:var(--fg);font:inherit;font-size:14.5px;text-align:right;cursor:pointer
   }
   ol.chapters em{font-style:normal;color:var(--accent);font-size:12px;min-width:22px}
-  .reader{font-size:17px;line-height:2.05}
+  .reader{font-size:calc(17px * var(--rfs,1));line-height:2.05}
+  .fsrow{display:flex;gap:6px;justify-content:flex-start;margin:0 0 12px}
+  .fsrow button{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;
+    color:var(--hint);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .fsrow button:active{border-color:var(--accent);color:var(--accent)}
   .reader p{margin:0 0 1.1em}
-  .reader h2{font-size:18px;color:var(--accent);margin:2px 0 14px;text-align:center}
+  .reader h2{font-size:calc(18px * var(--rfs,1));color:var(--accent);margin:2px 0 14px;text-align:center}
   .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;
     padding:9px 14px calc(var(--safe-b) + 9px);border-top:1px solid var(--line);background:var(--bg2);flex:0 0 auto}
   .bar button{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:10px;
@@ -247,6 +251,29 @@
     var p = state.prog && state.prog[dkey(kind, id)];
     if (p == null || p <= 0) return '';
     return '<div class="pg">واقف في <b>' + ar(p + 1) + '</b> من ' + ar(total) + '</div>';
+  }
+
+  /* حجم خط القارئ: ٤ درجات، بيتحفظ في المتصفح */
+  var FS_STEPS = [0.9, 1, 1.15, 1.3];
+  function fsIndex() {
+    var i = FS_STEPS.indexOf(state.fs);
+    return i < 0 ? 1 : i;
+  }
+  function applyFS() {
+    document.documentElement.style.setProperty('--rfs', String(FS_STEPS[fsIndex()]));
+  }
+  function wireFS() {
+    var row = $main.querySelector('.fsrow');
+    if (!row) return;
+    [].forEach.call(row.querySelectorAll('button'), function (b) {
+      b.addEventListener('click', function () {
+        var d = b.getAttribute('data-fs') === '+' ? 1 : -1;
+        var i = Math.max(0, Math.min(FS_STEPS.length - 1, fsIndex() + d));
+        if (i === fsIndex()) return;
+        state.fs = FS_STEPS[i]; save(state); applyFS();
+        if (view === 'reader') renderChapter();
+      });
+    });
   }
 
   function cardHTML(x, kind) {
@@ -437,7 +464,12 @@
     var body = parts.map(function (p) {
       return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>';
     }).join('');
-    $main.innerHTML = '<div class="reader">' + body + '</div>';
+    $main.innerHTML = '<div class="reader">' +
+      '<div class="fsrow" role="group" aria-label="حجم الخط">' +
+      '<button type="button" data-fs="-">أ−</button>' +
+      '<button type="button" data-fs="+">أ+</button></div>' + body + '</div>';
+    applyFS();
+    wireFS();
     $prev.disabled = ci <= 0;
     $next.disabled = ci >= novel.list.length - 1;
     $pos.textContent = ar(ci + 1) + ' / ' + ar(novel.list.length);
