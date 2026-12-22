@@ -513,6 +513,24 @@
     if (view === 'novel') { renderHome(); return; }
   }
   $back.addEventListener('click', back);
+  /* سحب بالإصبع في القارئ: يسار = الفصل التالي، يمين = السابق (اتجاه القراءة العربي) */
+  (function () {
+    var sx = 0, sy = 0, st = 0;
+    $main.addEventListener('touchstart', function (e) {
+      if (view !== 'reader' || !e.touches || e.touches.length !== 1) { st = 0; return; }
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+    }, { passive: true });
+    $main.addEventListener('touchend', function (e) {
+      if (view !== 'reader' || !st || !e.changedTouches || !e.changedTouches.length) return;
+      var t = e.changedTouches[0];
+      var dx = t.clientX - sx, dy = t.clientY - sy, ms = Date.now() - st;
+      st = 0;
+      if (ms > 900 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
+      if (dx < 0 && !$next.disabled) openChapter(ci + 1);
+      else if (dx > 0 && !$prev.disabled) openChapter(ci - 1);
+    }, { passive: true });
+  })();
+
   $prev.addEventListener('click', function () { if (ci > 0) openChapter(ci - 1); });
   $next.addEventListener('click', function () { if (novel && ci < novel.list.length - 1) openChapter(ci + 1); });
 
