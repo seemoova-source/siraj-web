@@ -256,7 +256,8 @@
       '<img loading="lazy" src="' + esc(x.cover) + '" alt="">' +
       '<div><div class="t">' + esc(x.title) + '</div>' +
       '<div class="s">' + esc(x.sub) + '</div>' +
-      '<div class="n">' + ar(n) + ' فصلًا' + extra + (x.m ? ' · ' + ar(x.m) + ' د' : '') + '</div>' +
+      '<div class="n">' + ar(n) + ' فصلًا' + extra + (x.m ? ' · ' + ar(x.m) + ' د' : '') +
+        (x.genre ? ' · ' + esc(x.genre) : '') + '</div>' +
       (isDone(kind, x.id) ? '<div class="dn">✓ خلصتها</div>' : pgHTML(kind, x.id, n)) + '</div></div>';
   }
 
