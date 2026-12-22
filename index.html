@@ -91,6 +91,9 @@
   .lsort button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;
     color:var(--hint);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
   .lsort button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+  .lgenre{margin:0 0 12px}
+  .lgenre select{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;
+    border:1px solid var(--line);background:rgba(255,255,255,.03);color:inherit;font:inherit;font-size:13px}
   .lnone{padding:26px 6px;text-align:center;color:var(--hint);font-size:13.5px}
   .card .dn{margin-top:6px;font-size:11.5px;color:#7fd6a2;font-weight:700}
   .card .pg{margin-top:6px;font-size:11.5px;color:var(--hint)}
@@ -276,6 +279,22 @@
       '<button type="button" data-sort="short"' + (state.sort === 'short' ? ' class="on"' : '') + '>الأقصر الأول</button>' +
       '<button type="button" data-sort="long"' + (state.sort === 'long' ? ' class="on"' : '') + '>الأطول الأول</button>' +
       '</div>';
+    var base = tab === 'long' ? index : sindex;
+    var genres = [];
+    (base || []).forEach(function (e) {
+      var g = (e.genre || '').trim();
+      if (g && genres.indexOf(g) < 0) genres.push(g);
+    });
+    if (state.genre && genres.indexOf(state.genre) < 0) { state.genre = ''; save(state); }
+    if (genres.length > 1) {
+      html += '<div class="lgenre"><select id="lgenre" aria-label="فلترة بالنوع">' +
+        '<option value="">كل الأنواع (' + ar((base || []).length) + ')</option>' +
+        genres.map(function (g) {
+          var c = (base || []).filter(function (e) { return (e.genre || '').trim() === g; }).length;
+          return '<option value="' + esc(g) + '"' + (state.genre === g ? ' selected' : '') + '>' +
+            esc(g) + ' (' + ar(c) + ')</option>';
+        }).join('') + '</select></div>';
+    }
     var last = state.last;
     if (last && last.id && last.ch != null) {
       html += '<div class="resume" id="resume"><div style="flex:1">' +
@@ -286,6 +305,9 @@
       '<span><strong>رواية الـ٧ فصول</strong><small>تصفّح الروايات الجديدة وابحث حسب الموضوع</small></span>' +
       '<span aria-hidden="true">←</span></a>';
     html += '<div class="orn">✦ ❖ ✦</div>';
+    var pick = function (arr) {
+      return (arr || []).filter(function (e) { return !state.genre || (e.genre || '').trim() === state.genre; });
+    };
     var ord = function (arr) {
       var a = (arr || []).slice();
       if (state.sort === 'short') a.sort(function (x, y) { return (x.m || 0) - (y.m || 0); });
@@ -293,18 +315,22 @@
       return a;
     };
     if (tab === 'long') {
-      html += ord(index).map(function (n) { return cardHTML(n, 'long'); }).join('');
+      html += ord(pick(index)).map(function (n) { return cardHTML(n, 'long'); }).join('');
     } else if (!sindex) {
       html += '<div class="loading">بجيب القصص…</div>';
       if (!shortLoading) setTimeout(loadShort, 0);
     } else {
-      html += ord(sindex).map(function (x) { return cardHTML(x, 'short'); }).join('');
+      html += ord(pick(sindex)).map(function (x) { return cardHTML(x, 'short'); }).join('');
     }
     html += '<div class="apps"><a href="https://seemoova-source.github.io/hamdy-apps/">باقي تطبيقاتي ←</a></div>';
     $main.innerHTML = html;
     $main.scrollTop = 0;
     var r = document.getElementById('resume');
     if (r) r.addEventListener('click', function () { openItem(last.kind || 'long', last.id, last.ch); });
+    var gsel = document.getElementById('lgenre');
+    if (gsel) gsel.addEventListener('change', function () {
+      state.genre = gsel.value || ''; save(state); renderHome();
+    });
     [].forEach.call($main.querySelectorAll('.lsort button'), function (b) {
       b.addEventListener('click', function () {
         var v = b.getAttribute('data-sort');
