@@ -304,6 +304,18 @@
     save(state);
   }
 
+  /* الترقيم: المقدمة ومقدمة المؤلف مش فصول، بياخدوا ✦ بدل رقم،
+     والفصل الأول يبقى ١ عشان الرقم يطابق عنوان الفصل نفسه. */
+  function isFront(c) {
+    var t = String((c && c.t) || '');
+    return /مقدمة|تقديم|تصدير|إهداء/.test(t) && !/^\s*الفصل/.test(t);
+  }
+  function chapNums(list) {
+    var n = 0;
+    return (list || []).map(function (c) { return isFront(c) ? null : ++n; });
+  }
+  function numCell(v) { return v == null ? '✦' : ar(v); }
+
   /* «واقف في الفصل ٥» على الكارت: آخر موضع لكل رواية/قصة، مش آخر واحدة بس */
   function pgHTML(kind, id, total) {
     var p = state.prog && state.prog[dkey(kind, id)];
@@ -522,8 +534,9 @@
     if (n.dedication && n.dedication.length) html += '<div class="quote">' + esc(n.dedication.join(' ')) + '</div>';
     html += '<div class="nshare"><button type="button" id="shareNovel">↗ شارك الرواية</button></div>';
     html += '<ol class="chapters">';
+    var nums = chapNums(n.chapters);
     n.chapters.forEach(function (c, i) {
-      html += '<li><button data-i="' + i + '"><em>' + ar(i + 1) + '</em><span>' + esc(c.t) + '</span></button></li>';
+      html += '<li><button data-i="' + i + '"><em>' + numCell(nums[i]) + '</em><span>' + esc(c.t) + '</span></button></li>';
     });
     (n.after || []).forEach(function (c, j) {
       html += '<li class="af"><button data-i="' + (n.chapters.length + j) + '"><em>✦</em><span>' + esc(c.t) + '</span></button></li>';
@@ -676,13 +689,14 @@
     if (!novel || view !== 'reader') return;
     closeTOC();
     var n = novel.list.length;
+    var nums = chapNums(novel.list);
     var h = '<div class="tocwrap"><div class="tocsheet" role="dialog" aria-label="قائمة الفصول">' +
       '<div class="th"><b>الفصول · ' + ar(n) + '</b><button type="button" id="tocClose">إغلاق</button></div>' +
       '<div class="toclist">';
     novel.list.forEach(function (c, i) {
       var isAfter = i >= (novel.chapters || []).length;
       h += '<button type="button" data-i="' + i + '"' + (i === ci ? ' class="cur"' : (isAfter ? ' class="af"' : '')) +
-        '><em>' + (isAfter ? '✦' : ar(i + 1)) + '</em><span>' + esc(c.t) + '</span></button>';
+        '><em>' + (isAfter ? '✦' : numCell(nums[i])) + '</em><span>' + esc(c.t) + '</span></button>';
     });
     h += '</div></div></div>';
     var wrap = document.createElement('div');
