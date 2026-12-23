@@ -124,6 +124,14 @@
   .dlbar .ico{color:var(--accent);font-size:16px;line-height:1}
   .dlbar small{font-weight:400;color:var(--hint);font-size:11.5px}
   @media (min-width:900px){ .dlbar{width:100%;max-width:520px;margin:0 auto 14px;justify-self:center} }
+  .nshare{display:flex;justify-content:flex-start;margin:0 0 12px}
+  .nshare button{border:1px solid var(--accent);background:rgba(216,178,92,.10);color:var(--fg);
+    border-radius:11px;padding:9px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .nshare button:active{transform:scale(.99)}
+  .toast{position:fixed;right:50%;transform:translateX(50%);bottom:calc(var(--safe-b) + 22px);
+    background:rgba(20,17,12,.96);border:1px solid var(--accent);color:var(--fg);border-radius:12px;
+    padding:10px 16px;font-size:13px;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+  .toast.on{opacity:1}
   .apps{text-align:center;padding:16px 0 4px}
   .apps a{font-size:12px;color:var(--hint);text-decoration:none;border-bottom:1px dotted var(--line);padding-bottom:1px}
   /* شاشات اللابتوب: حاوية متوسّطة بعرض ٩٦٠px، والكروت عمودين عشان الغلاف يفضل جنب عنوانه ومايبقاش فيه فراغ */
@@ -217,6 +225,19 @@
   function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   var state = load();
   var index = null, sindex = null, smeta = null, novel = null, view = 'home', ci = 0;
+  var toastEl = null, toastT = 0;
+  function toast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { toastEl.classList.remove('on'); }, 2200);
+  }
+  /* لينك الصفحة: كل رواية ليها عنوان في الـhash عشان تتبعت لحد أو تنحفظ */
+  function setHash(h) {
+    try { history.replaceState(null, '', h || location.pathname + location.search); } catch (e) {}
+  }
+  function novelLink(id) { return location.origin + location.pathname + '#/n/' + id; }
   var cache = {};
 
   var $title = document.getElementById('title'), $sub = document.getElementById('subtitle'),
@@ -302,6 +323,7 @@
 
   function renderHome() {
     view = 'home';
+    setHash('');
     var tab = state.tab === 'short' ? 'short' : 'long';
     $title.textContent = 'مكتبة السراج';
     $sub.textContent = tab === 'short' ? 'قصص قصيرة' : 'روايات حمدي خالد';
@@ -453,6 +475,7 @@
     var html = '<div class="orn">✦</div>';
     if (n.quote) html += '<div class="quote">' + esc(n.quote) + '</div>';
     if (n.dedication && n.dedication.length) html += '<div class="quote">' + esc(n.dedication.join(' ')) + '</div>';
+    html += '<div class="nshare"><button type="button" id="shareNovel">↗ شارك الرواية</button></div>';
     html += '<ol class="chapters">';
     n.chapters.forEach(function (c, i) {
       html += '<li><button data-i="' + i + '"><em>' + ar(i + 1) + '</em><span>' + esc(c.t) + '</span></button></li>';
@@ -465,6 +488,19 @@
     $main.scrollTop = 0;
     [].forEach.call($main.querySelectorAll('ol.chapters button'), function (b) {
       b.addEventListener('click', function () { openChapter(+b.getAttribute('data-i')); });
+    });
+    var sh = document.getElementById('shareNovel');
+    if (sh) sh.addEventListener('click', function () {
+      var url = novelLink(n.id);
+      var data = { title: n.title, text: n.title + ' — ' + (n.sub || '') + ' · مكتبة السراج', url: url };
+      if (navigator.share) {
+        navigator.share(data).catch(function () {});
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { toast('اتنسخ لينك الرواية'); },
+          function () { toast('مش قادر أنسخ، جرّب تاني'); });
+      } else { toast('مش قادر أنسخ، جرّب تاني'); }
     });
   }
 
@@ -535,6 +571,7 @@
       n.kind = kind;
       n.list = n.chapters.concat(n.after || []);
       novel = n;
+      setHash('#/n/' + n.id + (Number.isInteger(startCh) ? '/' + startCh : ''));
       if (Number.isInteger(startCh) && startCh >= 0 && startCh < n.list.length) {
         ci = startCh;
         renderChapter();
@@ -552,12 +589,13 @@
     if (!novel) return;
     rememberScroll();
     ci = i;
+    setHash('#/n/' + novel.id + '/' + i);
     state['y-' + novel.id + '-' + ci] = 0;
     renderChapter();
   }
 
   function back() {
-    if (view === 'reader') { rememberScroll(); save(state); renderNovel(novel); return; }
+    if (view === 'reader') { rememberScroll(); save(state); renderNovel(novel); setHash('#/n/' + novel.id); return; }
     if (view === 'novel') { renderHome(); return; }
   }
   $back.addEventListener('click', back);
@@ -591,9 +629,32 @@
       .catch(function () { return null; });
   }).then(function (m) {
     smeta = m;
-    renderHome();
+    if (/^#\/n\//.test(location.hash || '')) openFromHash();
+    else renderHome();
   }).catch(function () {
     $main.innerHTML = '<div class="loading">مش قادر أجيب المكتبة. افتحها مرة والنت شغال.</div>';
+  });
+
+  /* فتح لينك مباشر: #/n/<id> أو #/n/<id>/<رقم الفصل> */
+  function openFromHash(h) {
+    var m = /^#\/n\/([^\/]+)(?:\/(\d+))?$/.exec((h != null ? h : location.hash) || '');
+    if (!m) return;
+    var id = decodeURIComponent(m[1]);
+    var start = m[2] != null ? parseInt(m[2], 10) : null;
+    var isLong = (index || []).some(function (x) { return String(x.id) === String(id); });
+    var kind = isLong ? 'long' : 'short';
+    if (!isLong && !(sindex || []).some(function (x) { return String(x.id) === String(id); }) && !sindex) {
+      fetch('data/short/index.json').then(function (r) { return r.json(); }).then(function (list) {
+        sindex = list;
+        if (list.some(function (x) { return String(x.id) === String(id); })) openItem('short', id, start);
+      }).catch(function () {});
+      return;
+    }
+    openItem(kind, id, start);
+  }
+
+  window.addEventListener('hashchange', function () {
+    if (/^#\/n\//.test(location.hash || '')) openFromHash();
   });
 
   /* ---------- service worker ---------- */
