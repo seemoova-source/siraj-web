@@ -123,7 +123,11 @@
   .dlbar:hover,.dlbar:focus-visible{background:rgba(216,178,92,.28);outline:none}
   .dlbar .ico{color:var(--accent);font-size:16px;line-height:1}
   .dlbar small{font-weight:400;color:var(--hint);font-size:11.5px}
-  @media (min-width:900px){ .dlbar{width:100%;max-width:520px;margin:0 auto 14px;justify-self:center} }
+  @media (min-width:900px){ .dlbar{width:100%;max-width:520px;margin:0 auto 6px;justify-self:center} }
+  .dlaltrow{text-align:center;margin:0 0 12px}
+  .dlalt{color:var(--hint);font-size:12px;text-decoration:none;border-bottom:1px dotted var(--line);padding-bottom:1px}
+  .dlalt:hover{color:var(--accent)}
+  @media (min-width:900px){ .dlaltrow{grid-column:1 / -1} }
   .nshare{display:flex;justify-content:flex-start;margin:0 0 12px}
   .nshare button{border:1px solid var(--accent);background:rgba(216,178,92,.10);color:var(--fg);
     border-radius:11px;padding:9px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
@@ -141,7 +145,7 @@
       display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;
       padding-left:max(18px,calc((100% - 960px) / 2));padding-right:max(18px,calc((100% - 960px) / 2));
     }
-    main > .tabs, main > .orn, main > .resume, main > .seven-series, main > .apps, main > .loading, main > .reader, main > .dlbar{grid-column:1 / -1}
+    main > .tabs, main > .orn, main > .resume, main > .seven-series, main > .apps, main > .loading, main > .reader, main > .dlbar, main > .dlaltrow{grid-column:1 / -1}
     .card{margin-bottom:0}
     .reader{max-width:760px;margin:0 auto;width:100%}
     .bar{padding-left:max(14px,calc((100% - 960px) / 2));padding-right:max(14px,calc((100% - 960px) / 2))}
@@ -326,6 +330,22 @@
       (isDone(kind, x.id) ? '<div class="dn">✓ خلصتها</div>' : pgHTML(kind, x.id, n)) + '</div></div>';
   }
 
+  /* زرار التحميل: على الموبايل يجيب APK، وعلى الكمبيوتر يجيب نسخة ويندوز
+     (لأن ملف APK مش هيفتح على اللابتوب)، والبديل دايمًا مكتوب تحته. */
+  var DL_APK = 'https://github.com/seemoova-source/siraj-reading/releases/download/v3.8.0/siraj-reading-3.8.0.apk';
+  var DL_WIN = 'https://github.com/seemoova-source/siraj-reading/releases/download/v3.8.0/Siraj-Reading-win-x64.zip';
+  function dlBarHTML() {
+    var ua = navigator.userAgent || '';
+    var phone = /android|iphone|ipad|ipod|mobile/i.test(ua);
+    var href = phone ? DL_APK : DL_WIN;
+    var main = phone ? 'أندرويد · ٣٫٦ ميجا' : 'ويندوز · ١١٤ ميجا';
+    var alt = phone ? DL_WIN : DL_APK;
+    var altTxt = phone ? 'نسخة ويندوز' : 'نسخة أندرويد';
+    return '<a class="dlbar" id="dlApp" href="' + href + '" rel="noopener">' +
+      '<span class="ico" aria-hidden="true">⬇</span><span>حمّل التطبيق <small>' + main + '</small></span></a>' +
+      '<div class="dlaltrow"><a class="dlalt" href="' + alt + '" rel="noopener">' + altTxt + ' ←</a></div>';
+  }
+
   function renderHome() {
     view = 'home';
     setHash('');
@@ -340,8 +360,7 @@
       '<button class="tab' + (tab === 'long' ? ' on' : '') + '" data-tab="long">الروايات الطويلة <b>' + ar(longN) + '</b></button>' +
       '<button class="tab' + (tab === 'short' ? ' on' : '') + '" data-tab="short">القصص القصيرة <b>' + ar(shortN) + '</b></button>' +
       '</div>' +
-      '<a class="dlbar" id="dlApp" href="https://github.com/seemoova-source/siraj-reading/releases/download/v3.8.0/siraj-reading-3.8.0.apk" rel="noopener" download>' +
-        '<span class="ico" aria-hidden="true">⬇</span><span>حمّل التطبيق <small>أندرويد · ٣٫٦ ميجا</small></span></a>' +
+      dlBarHTML() +
       '<div class="lsearch"><input id="lq" type="search" placeholder="دوّر بالاسم: رواية، قصة، أو فصل جواها…" aria-label="ابحث في المكتبة" autocomplete="off"></div>' +
       '<div class="lsort" role="group" aria-label="ترتيب القائمة">' +
       '<button type="button" data-sort="def"' + ((state.sort || 'def') === 'def' ? ' class="on"' : '') + '>زي ما هي</button>' +
