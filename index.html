@@ -173,6 +173,23 @@
   .nshare button{border:1px solid var(--accent);background:var(--gold-2);color:var(--fg);
     border-radius:11px;padding:9px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .nshare button:active{transform:scale(.99)}
+  /* اقتباساتي: شريط حفظ يظهر لما الزائر يعلّم على جملة في الفصل */
+  .selbar{position:fixed;right:50%;transform:translateX(50%);bottom:calc(var(--safe-b) + 74px);z-index:70;
+    display:flex;gap:8px;background:var(--toastbg);border:1px solid var(--accent);border-radius:12px;padding:8px}
+  .selbar button{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:9px;
+    padding:8px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .selbar button#saveQuote{border-color:var(--accent);color:var(--accent)}
+  .quoteslink{display:block;width:100%;text-align:right;margin:0 0 12px;padding:11px 14px;border-radius:14px;
+    border:1px solid var(--accent);background:var(--gold-2);color:var(--fg);font:inherit;font-size:13.5px;cursor:pointer}
+  .quoteslink b{color:var(--accent);margin-inline-start:4px}
+  .qitem{border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:12px 14px;margin:0 0 10px}
+  .qitem .qtext{font-size:14px;line-height:1.95;border-inline-start:2px solid var(--accent);
+    padding-inline-start:10px;margin:0 0 8px}
+  .qitem .qsrc{font-size:11.5px;color:var(--hint);margin:0 0 10px}
+  .qitem .qacts{display:flex;gap:6px;flex-wrap:wrap}
+  .qitem .qacts button{border:1px solid var(--line);background:transparent;color:var(--hint);border-radius:9px;
+    padding:7px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .qitem .qacts button[data-q="open"]{border-color:var(--accent);color:var(--accent)}
   .toast{position:fixed;right:50%;transform:translateX(50%);bottom:calc(var(--safe-b) + 22px);
     background:var(--toastbg);border:1px solid var(--accent);color:#f2e8d5;border-radius:12px;
     padding:10px 16px;font-size:13px;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -421,6 +438,7 @@
 
   function renderHome() {
     view = 'home';
+    hideSelBar();
     setHash('');
     var tab = state.tab === 'short' ? 'short' : 'long';
     $title.textContent = 'مكتبة السراج';
@@ -462,6 +480,8 @@
         '<b>كمّل القراءة: ' + esc(last.title || '') + '</b>' +
         '<span>' + esc(last.chapter || '') + '</span></div><span style="color:var(--accent)">←</span></div>';
     }
+    var qn = (state.quotes || []).length;
+    if (qn) html += '<button type="button" class="quoteslink" id="quotesLink">✎ اقتباساتي <b>' + ar(qn) + '</b></button>';
     html += '<a class="seven-series" href="https://seemoova-source.github.io/seven-chapters/">' +
       '<span><strong>رواية الـ٧ فصول</strong><small>تصفّح الروايات الجديدة وابحث حسب الموضوع</small></span>' +
       '<span aria-hidden="true">←</span></a>';
@@ -488,6 +508,8 @@
     $main.scrollTop = 0;
     var r = document.getElementById('resume');
     if (r) r.addEventListener('click', function () { openItem(last.kind || 'long', last.id, last.ch); });
+    var ql = document.getElementById('quotesLink');
+    if (ql) ql.addEventListener('click', function () { pushNext = true; renderQuotes(); });
     var gsel = document.getElementById('lgenre');
     if (gsel) gsel.addEventListener('change', function () {
       state.genre = gsel.value || ''; save(state); renderHome();
@@ -600,6 +622,125 @@
         navigator.clipboard.writeText(url).then(function () { toast('اتنسخ لينك الرواية'); },
           function () { toast('مش قادر أنسخ، جرّب تاني'); });
       } else { toast('مش قادر أنسخ، جرّب تاني'); }
+    });
+  }
+
+  /* ---------- اقتباساتي: الزائر يعلّم على جملة في الفصل ويحفظها على جهازه ---------- */
+  var selBar = null, selText = '';
+  function hideSelBar() { if (selBar) { selBar.parentNode.removeChild(selBar); selBar = null; } selText = ''; }
+  function showSelBar(txt) {
+    selText = txt;
+    if (selBar) return;
+    var d = document.createElement('div');
+    d.className = 'selbar';
+    d.innerHTML = '<button type="button" id="saveQuote">✎ احفظ الاقتباس</button>' +
+                  '<button type="button" id="cancelQuote">إلغاء</button>';
+    document.body.appendChild(d);
+    selBar = d;
+    d.querySelector('#saveQuote').addEventListener('click', function () { saveQuote(selText); });
+    d.querySelector('#cancelQuote').addEventListener('click', function () {
+      hideSelBar();
+      try { window.getSelection().removeAllRanges(); } catch (e) {}
+    });
+  }
+  function saveQuote(text) {
+    var t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!novel || t.length < 8 || !/[\u0621-\u064A]/.test(t)) { hideSelBar(); return; }
+    var kind = novel.kind || 'long';
+    var id = kind + ':' + novel.id + ':' + ci + ':' + t.slice(0, 48);
+    state.quotes = state.quotes || [];
+    var dup = state.quotes.some(function (q) { return q.id === id; });
+    if (!dup) {
+      state.quotes.unshift({
+        id: id, k: kind, n: novel.id, t: novel.title || '',
+        c: ci, ct: (novel.list[ci] || {}).t || '', q: t, ts: Date.now()
+      });
+      if (state.quotes.length > 200) state.quotes.length = 200;
+      save(state);
+      toast('اتحفظ في اقتباساتي');
+    } else {
+      toast('الاقتباس ده محفوظ عندك');
+    }
+    hideSelBar();
+    try { window.getSelection().removeAllRanges(); } catch (e) {}
+  }
+  document.addEventListener('selectionchange', function () {
+    if (view !== 'reader') { hideSelBar(); return; }
+    var s = null;
+    try { s = window.getSelection(); } catch (e) {}
+    if (!s || s.isCollapsed) { hideSelBar(); return; }
+    var txt = String(s.toString() || '').replace(/\s+/g, ' ').trim();
+    if (txt.length < 8 || !/[\u0621-\u064A]/.test(txt)) { hideSelBar(); return; }
+    var node = s.anchorNode;
+    var el = node && (node.nodeType === 1 ? node : node.parentNode);
+    if (!el || !el.closest || !el.closest('.reader')) { hideSelBar(); return; }
+    showSelBar(txt);
+  });
+
+  /* نسخ بلينك: بنجرّب الـclipboard الحديث، ولو المتصفح رفض نستعمل الطريقة القديمة */
+  function legacyCopy(txt) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyText(txt, okMsg) {
+    var done = function () { toast(okMsg); };
+    var fail = function () { toast('مش قادر أنسخ، جرّب تاني'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, function () { legacyCopy(txt) ? done() : fail(); });
+      return;
+    }
+    legacyCopy(txt) ? done() : fail();
+  }
+  function quoteLink(q) {
+    return location.origin + location.pathname + '#/n/' + q.n + '/' + q.c;
+  }
+  function renderQuotes() {
+    view = 'quotes';
+    hideSelBar();
+    $title.textContent = 'اقتباساتي';
+    $sub.textContent = 'الاقتباسات اللي حفظتها من قراءتك';
+    $bar.hidden = true;
+    setHash('');
+    setBack();
+    var qs = state.quotes || [];
+    if (!qs.length) {
+      $main.innerHTML = '<div class="lnone">مفيش اقتباسات لسه. وانت بتقرأ علّم على أي جملة عجبتك، واضغط «احفظ الاقتباس».</div>';
+      $main.scrollTop = 0;
+      return;
+    }
+    $main.innerHTML = qs.map(function (q, i) {
+      return '<div class="qitem"><div class="qtext">«' + esc(q.q) + '»</div>' +
+        '<div class="qsrc">' + esc(q.t || '') + (q.ct ? ' · ' + esc(q.ct) : '') + '</div>' +
+        '<div class="qacts">' +
+        '<button type="button" data-q="open" data-i="' + i + '">افتح مكانه</button>' +
+        '<button type="button" data-q="copy" data-i="' + i + '">انسخ الاقتباس</button>' +
+        '<button type="button" data-q="del" data-i="' + i + '">امسح</button>' +
+        '</div></div>';
+    }).join('');
+    $main.scrollTop = 0;
+    [].forEach.call($main.querySelectorAll('.qacts button'), function (b) {
+      b.addEventListener('click', function () {
+        var q = (state.quotes || [])[+b.getAttribute('data-i')];
+        if (!q) return;
+        var act = b.getAttribute('data-q');
+        if (act === 'open') { pushNext = true; openItem(q.k || 'long', q.n, q.c); return; }
+        if (act === 'del') {
+          state.quotes = (state.quotes || []).filter(function (x) { return x.id !== q.id; });
+          save(state); renderQuotes(); toast('اتمسح');
+          return;
+        }
+        copyText('«' + q.q + '»\n' + (q.t || '') + (q.ct ? ' · ' + q.ct : '') + '\n' + quoteLink(q),
+          'الاقتباس اتنسخ مع اللينك');
+      });
     });
   }
 
@@ -743,6 +884,7 @@
   function openChapter(i) {
     if (!novel) return;
     stopSpeak();
+    hideSelBar();
     rememberScroll();
     ci = i;
     setHash('#/n/' + novel.id + '/' + i);
@@ -753,8 +895,9 @@
   function back() {
     closeTOC();
     stopSpeak();
+    hideSelBar();
     if (view === 'reader') { rememberScroll(); save(state); renderNovel(novel); setHash('#/n/' + novel.id); return; }
-    if (view === 'novel') { renderHome(); return; }
+    if (view === 'novel' || view === 'quotes') { renderHome(); return; }
   }
   $back.addEventListener('click', back);
   /* سحب بالإصبع في القارئ: يسار = الفصل التالي، يمين = السابق (اتجاه القراءة العربي) */
