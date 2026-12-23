@@ -89,6 +89,8 @@
   .fsrow button{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;
     color:var(--hint);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
   .fsrow button:active{border-color:var(--accent);color:var(--accent)}
+  .fsrow button.on{border-color:var(--accent);color:var(--accent);background:var(--gold-2)}
+  .fsrow button[disabled]{opacity:.45}
   .reader p{margin:0 0 1.1em}
   .reader h2{font-size:calc(18px * var(--rfs,1));color:var(--accent);margin:2px 0 14px;text-align:center}
   .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;
@@ -601,6 +603,58 @@
     });
   }
 
+  /* ---------- اسمع الفصل: صوت من متصفح الزائر نفسه (مفيش ملفات صوت ولا سيرفر) ---------- */
+  var sp = window.speechSynthesis || null;
+  var spChunks = [], spIdx = 0, spOn = false;
+  function arabicVoice() {
+    if (!sp || !sp.getVoices) return null;
+    try {
+      var v = sp.getVoices() || [];
+      for (var i = 0; i < v.length; i++) if (/^ar/i.test(v[i].lang || '')) return v[i];
+    } catch (e) {}
+    return null;
+  }
+  function hasArabicVoice() { return !!arabicVoice(); }
+  function stopSpeak() {
+    spOn = false; spChunks = []; spIdx = 0;
+    if (sp) { try { sp.cancel(); } catch (e) {} }
+    var b = document.getElementById('speakBtn');
+    if (b) { b.classList.remove('on'); b.textContent = '🔊 اسمع الفصل'; }
+  }
+  function speakChapter() {
+    if (!sp || !novel || !novel.list[ci]) return;
+    var b = document.getElementById('speakBtn');
+    if (spOn) { stopSpeak(); return; }
+    /* بنشيل الزخارف والشرط والرموز قبل القراءة عشان الصوت ميقولهاش */
+    var txt = String(novel.list[ci].x || '')
+      .replace(/[─━═✦✧❖•·*_—–«»]+/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    if (!txt) { toast('الفصل ده مفيهوش كلام يتقري'); return; }
+    /* بنقسّم لكلام قصير: الجملة الطويلة بتتقطع في كروم وبعض المتصفحات */
+    spChunks = txt.match(/[^.!؟…]{1,200}([.!؟…]+|$)/g) || [txt];
+    spIdx = 0; spOn = true;
+    if (b) { b.classList.add('on'); b.textContent = '⏸ وقف'; }
+    speakNext();
+  }
+  function speakNext() {
+    if (!spOn) return;
+    if (spIdx >= spChunks.length) { stopSpeak(); return; }
+    var part = spChunks[spIdx++];
+    if (!part || !part.trim()) return speakNext();
+    var u = new SpeechSynthesisUtterance(part);
+    u.lang = 'ar-SA'; u.rate = 0.95; u.pitch = 1;
+    var v = arabicVoice();
+    if (v) { try { u.voice = v; } catch (e) { /* صوت مش متوافق: نكمل بالصوت الافتراضي */ } }
+    u.onend = function () { if (spOn) speakNext(); };
+    u.onerror = function () { stopSpeak(); };
+    try { sp.speak(u); } catch (e) { stopSpeak(); }
+  }
+  if (sp && sp.addEventListener) sp.addEventListener('voiceschanged', function () {
+    /* الأصوات بتوصل بعد ما الصفحة تفتح، فبنعيد رسم الفصل عشان الزرار يظهر */
+    if (view === 'reader' && !document.getElementById('speakBtn') && hasArabicVoice()) renderChapter();
+  });
+  window.addEventListener('pagehide', stopSpeak);
+
   /* ---------- القراءة ---------- */
   function renderChapter() {
     view = 'reader';
@@ -616,9 +670,13 @@
     $main.innerHTML = '<div class="reader">' +
       '<div class="fsrow" role="group" aria-label="حجم الخط">' +
       '<button type="button" data-fs="-">أ−</button>' +
-      '<button type="button" data-fs="+">أ+</button></div>' + body + '</div>';
+      '<button type="button" data-fs="+">أ+</button>' +
+      (hasArabicVoice() ? '<button type="button" id="speakBtn">🔊 اسمع الفصل</button>' : '') +
+      '</div>' + body + '</div>';
     applyFS();
     wireFS();
+    var sb = document.getElementById('speakBtn');
+    if (sb) sb.addEventListener('click', speakChapter);
     $prev.disabled = ci <= 0;
     $next.disabled = ci >= novel.list.length - 1;
     $pos.textContent = ar(ci + 1) + ' / ' + ar(novel.list.length);
@@ -684,6 +742,7 @@
 
   function openChapter(i) {
     if (!novel) return;
+    stopSpeak();
     rememberScroll();
     ci = i;
     setHash('#/n/' + novel.id + '/' + i);
@@ -693,6 +752,7 @@
 
   function back() {
     closeTOC();
+    stopSpeak();
     if (view === 'reader') { rememberScroll(); save(state); renderNovel(novel); setHash('#/n/' + novel.id); return; }
     if (view === 'novel') { renderHome(); return; }
   }
