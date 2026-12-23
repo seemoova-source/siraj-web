@@ -182,9 +182,10 @@
   .nreshead{font-size:12px;color:var(--hint);margin:0 2px 8px}
   ol.qres button{display:block;text-align:right;line-height:1.75}
   ol.qres button em{display:inline;margin-inline-end:6px}
-  ol.qres .qsnip{display:block;font-size:13px;color:var(--hint);margin-top:4px}
+  ol.qres .qsnip{display:block;font-size:13px;color:var(--fg);margin-top:4px}
   ol.qres .qttl{display:block;font-size:12.5px;color:var(--accent);margin-top:5px}
-  ol.qres mark{background:var(--gold-3);color:var(--fg);border-radius:4px;padding:0 2px}
+  [data-theme=light] ol.qres mark{background:rgba(138,106,36,.20)}
+  ol.qres mark{background:rgba(216,178,92,.32);color:inherit;border-radius:4px;padding:0 2px}
   /* اقتباساتي: شريط حفظ يظهر لما الزائر يعلّم على جملة في الفصل */
   .selbar{position:fixed;right:50%;transform:translateX(50%);bottom:calc(var(--safe-b) + 74px);z-index:70;
     display:flex;gap:8px;background:var(--toastbg);border:1px solid var(--accent);border-radius:12px;padding:8px}
