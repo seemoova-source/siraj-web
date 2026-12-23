@@ -276,8 +276,12 @@
     });
   }
 
+  /* فهرس البحث: اسم الرواية + عنوانها الفرعي + عناوين الفصول، عشان البحث يلاقي
+     الرواية باسم فصل جواها كمان، مش بالاسم بس. */
+  var hayMap = {};
   function cardHTML(x, kind) {
     var n = (x.chapters && x.chapters.length) || x.n || 0;
+    hayMap[kind + ':' + x.id] = [x.title, x.sub, x.genre].concat(x.chapters || []).join(' ');
     var extra = x.extra ? ' · ' + ar(x.extra) + ' إضافي' : '';
     return '<div class="card" data-kind="' + kind + '" data-id="' + esc(x.id) + '">' +
       '<img loading="lazy" src="' + esc(x.cover) + '" alt="">' +
@@ -301,7 +305,7 @@
       '<button class="tab' + (tab === 'long' ? ' on' : '') + '" data-tab="long">الروايات الطويلة <b>' + ar(longN) + '</b></button>' +
       '<button class="tab' + (tab === 'short' ? ' on' : '') + '" data-tab="short">القصص القصيرة <b>' + ar(shortN) + '</b></button>' +
       '</div>' +
-      '<div class="lsearch"><input id="lq" type="search" placeholder="دوّر على رواية أو قصة بالاسم…" aria-label="ابحث في المكتبة" autocomplete="off"></div>' +
+      '<div class="lsearch"><input id="lq" type="search" placeholder="دوّر بالاسم: رواية، قصة، أو فصل جواها…" aria-label="ابحث في المكتبة" autocomplete="off"></div>' +
       '<div class="lsort" role="group" aria-label="ترتيب القائمة">' +
       '<button type="button" data-sort="def"' + ((state.sort || 'def') === 'def' ? ' class="on"' : '') + '>زي ما هي</button>' +
       '<button type="button" data-sort="short"' + (state.sort === 'short' ? ' class="on"' : '') + '>الأقصر الأول</button>' +
@@ -403,7 +407,9 @@
       var needle = libNorm(q.value);
       var shown = 0;
       cards.forEach(function (c) {
-        var hit = !needle || libNorm(c.textContent).indexOf(needle) > -1;
+        var key = c.getAttribute('data-kind') + ':' + c.getAttribute('data-id');
+        var hay = hayMap[key] || c.textContent;
+        var hit = !needle || libNorm(hay).indexOf(needle) > -1;
         c.style.display = hit ? '' : 'none';
         if (hit) shown++;
       });
