@@ -234,8 +234,13 @@
     toastT = setTimeout(function () { toastEl.classList.remove('on'); }, 2200);
   }
   /* لينك الصفحة: كل رواية ليها عنوان في الـhash عشان تتبعت لحد أو تنحفظ */
+  var pushNext = false;   // الضغطة الجاية تفتح خطوة في تاريخ المتصفح، عشان زر الرجوع يرجّع للقايمة
   function setHash(h) {
-    try { history.replaceState(null, '', h || location.pathname + location.search); } catch (e) {}
+    var u = h || location.pathname + location.search;
+    try {
+      if (pushNext) { pushNext = false; history.pushState(null, '', u); }
+      else history.replaceState(null, '', u);
+    } catch (e) { pushNext = false; }
   }
   function novelLink(id) { return location.origin + location.pathname + '#/n/' + id; }
   var cache = {};
@@ -412,6 +417,7 @@
     });
     [].forEach.call($main.querySelectorAll('.card'), function (c) {
       c.addEventListener('click', function () {
+        pushNext = true;
         openItem(c.getAttribute('data-kind'), c.getAttribute('data-id'));
       });
     });
@@ -487,7 +493,7 @@
     $main.innerHTML = html;
     $main.scrollTop = 0;
     [].forEach.call($main.querySelectorAll('ol.chapters button'), function (b) {
-      b.addEventListener('click', function () { openChapter(+b.getAttribute('data-i')); });
+      b.addEventListener('click', function () { pushNext = true; openChapter(+b.getAttribute('data-i')); });
     });
     var sh = document.getElementById('shareNovel');
     if (sh) sh.addEventListener('click', function () {
@@ -655,6 +661,7 @@
 
   window.addEventListener('hashchange', function () {
     if (/^#\/n\//.test(location.hash || '')) openFromHash();
+    else if (view !== 'home') renderHome();
   });
 
   /* ---------- service worker ---------- */
