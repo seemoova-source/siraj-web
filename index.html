@@ -79,6 +79,26 @@
   .bar[hidden]{display:none}
   .bar button[disabled]{opacity:.35}
   .bar .mid{font-size:12px;color:var(--hint)}
+  .bar button.mid{color:var(--hint);font-size:12px;font-weight:700;padding:8px 10px;min-width:0;white-space:nowrap}
+  .bar button.mid:active{border-color:var(--accent);color:var(--accent)}
+  /* قائمة الفصول: تفتح من نص الشريط جوه القارئ عشان تنقّل من غير ما تخرج للرواية */
+  .tocwrap{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+  .tocwrap[hidden]{display:none}
+  .tocsheet{width:100%;max-width:640px;max-height:72vh;display:flex;flex-direction:column;
+    background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;
+    padding-bottom:calc(var(--safe-b) + 8px)}
+  .tocsheet .th{display:flex;align-items:center;gap:10px;padding:13px 14px 10px;border-bottom:1px solid var(--line)}
+  .tocsheet .th b{flex:1;font-size:14px;color:var(--accent)}
+  .tocsheet .th button{border:1px solid var(--line);background:transparent;color:var(--hint);
+    border-radius:9px;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .toclist{overflow:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 6px}
+  .toclist button{width:100%;display:flex;gap:10px;align-items:center;padding:12px 4px;background:none;
+    border:0;border-bottom:1px solid var(--line);color:var(--fg);font:inherit;font-size:14px;
+    text-align:right;cursor:pointer}
+  .toclist button em{font-style:normal;color:var(--accent);font-size:12px;min-width:24px}
+  .toclist button.cur{color:var(--accent);font-weight:700}
+  .toclist button.cur span:after{content:' · انت هنا';font-size:11.5px;font-weight:400;color:var(--hint)}
+  .toclist button.af span{color:var(--accent);font-weight:700}
   .loading{padding:40px 0;text-align:center;color:var(--hint);font-size:13px}
   .orn{color:var(--accent);text-align:center;font-size:12px;letter-spacing:6px;margin:6px 0 14px;opacity:.7}
   .tabs{display:flex;gap:8px;margin:2px 0 12px}
@@ -165,7 +185,7 @@
   <main id="main"><div class="loading">لحظة…</div></main>
   <div class="bar" id="bar" hidden>
     <button id="prevBtn">→ السابق</button>
-    <span class="mid" id="pos">—</span>
+    <button type="button" class="mid" id="tocBtn" aria-label="قائمة الفصول">الفصول · <span id="pos">—</span></button>
     <button id="nextBtn">التالي ←</button>
   </div>
 </div>
@@ -620,6 +640,7 @@
   }
 
   function back() {
+    closeTOC();
     if (view === 'reader') { rememberScroll(); save(state); renderNovel(novel); setHash('#/n/' + novel.id); return; }
     if (view === 'novel') { renderHome(); return; }
   }
@@ -641,6 +662,44 @@
       else if (dx > 0 && !$prev.disabled) openChapter(ci - 1);
     }, { passive: true });
   })();
+
+  /* ---------- قائمة الفصول جوه القارئ ---------- */
+  var $tocBtn = document.getElementById('tocBtn'), tocEl = null;
+  function closeTOC() {
+    if (!tocEl) return;
+    tocEl.parentNode.removeChild(tocEl);
+    tocEl = null;
+    document.removeEventListener('keydown', tocKey);
+  }
+  function tocKey(e) { if (e.key === 'Escape') closeTOC(); }
+  function openTOC() {
+    if (!novel || view !== 'reader') return;
+    closeTOC();
+    var n = novel.list.length;
+    var h = '<div class="tocwrap"><div class="tocsheet" role="dialog" aria-label="قائمة الفصول">' +
+      '<div class="th"><b>الفصول · ' + ar(n) + '</b><button type="button" id="tocClose">إغلاق</button></div>' +
+      '<div class="toclist">';
+    novel.list.forEach(function (c, i) {
+      var isAfter = i >= (novel.chapters || []).length;
+      h += '<button type="button" data-i="' + i + '"' + (i === ci ? ' class="cur"' : (isAfter ? ' class="af"' : '')) +
+        '><em>' + (isAfter ? '✦' : ar(i + 1)) + '</em><span>' + esc(c.t) + '</span></button>';
+    });
+    h += '</div></div></div>';
+    var wrap = document.createElement('div');
+    wrap.innerHTML = h;
+    tocEl = wrap.firstChild;
+    document.body.appendChild(tocEl);
+    tocEl.addEventListener('click', function (e) {
+      if (e.target === tocEl) { closeTOC(); return; }
+      var b = e.target.closest ? e.target.closest('button[data-i]') : null;
+      if (b) { closeTOC(); pushNext = true; openChapter(+b.getAttribute('data-i')); return; }
+      if (e.target.id === 'tocClose') closeTOC();
+    });
+    document.addEventListener('keydown', tocKey);
+    var cur = tocEl.querySelector('.toclist button.cur');
+    if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'center' });
+  }
+  if ($tocBtn) $tocBtn.addEventListener('click', openTOC);
 
   $prev.addEventListener('click', function () { if (ci > 0) openChapter(ci - 1); });
   $next.addEventListener('click', function () { if (novel && ci < novel.list.length - 1) openChapter(ci + 1); });
