@@ -173,6 +173,18 @@
   .nshare button{border:1px solid var(--accent);background:var(--gold-2);color:var(--fg);
     border-radius:11px;padding:9px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .nshare button:active{transform:scale(.99)}
+  /* دوّر جوه الرواية */
+  .nsearch{margin:0 0 12px}
+  .nsearch input{width:100%;box-sizing:border-box;padding:11px 14px;border-radius:12px;
+    border:1px solid var(--line);background:var(--field);color:inherit;font:inherit;font-size:14px}
+  .nsearch input::placeholder{color:var(--hint);opacity:.85}
+  .nsearch input:focus{outline:none;border-color:var(--accent)}
+  .nreshead{font-size:12px;color:var(--hint);margin:0 2px 8px}
+  ol.qres button{display:block;text-align:right;line-height:1.75}
+  ol.qres button em{display:inline;margin-inline-end:6px}
+  ol.qres .qsnip{display:block;font-size:13px;color:var(--hint);margin-top:4px}
+  ol.qres .qttl{display:block;font-size:12.5px;color:var(--accent);margin-top:5px}
+  ol.qres mark{background:var(--gold-3);color:var(--fg);border-radius:4px;padding:0 2px}
   /* اقتباساتي: شريط حفظ يظهر لما الزائر يعلّم على جملة في الفصل */
   .selbar{position:fixed;right:50%;transform:translateX(50%);bottom:calc(var(--safe-b) + 74px);z-index:70;
     display:flex;gap:8px;background:var(--toastbg);border:1px solid var(--accent);border-radius:12px;padding:8px}
@@ -586,6 +598,59 @@
   }
 
   /* ---------- قائمة الفصول ---------- */
+  /* ---------- دوّر جوه الرواية: بحث في نص كل الفصول (الفصول كلها محمّلة عند فتح الرواية) ---------- */
+  function normAr(t) {
+    return String(t || '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[ؤئ]/g, 'ء').replace(/ـ/g, ' ').toLowerCase();
+  }
+  var nIdx = null, nIdxKey = '', lastSearch = { id: '', q: '' };
+  function novelIndex(n) {
+    var key = (n.kind || 'long') + ':' + n.id;
+    if (nIdxKey === key && nIdx) return nIdx;
+    nIdx = n.list.map(function (c) { return normAr(c.x || ''); });
+    nIdxKey = key;
+    return nIdx;
+  }
+  function runNovelSearch(q) {
+    var box = document.getElementById('nres');
+    var list = $main.querySelector('ol.chapters');
+    if (!box || !novel) return;
+    var query = String(q || '').trim();
+    if (normAr(query).length < 2) {
+      box.hidden = true; box.innerHTML = '';
+      if (list) list.hidden = false;
+      return;
+    }
+    var nq = normAr(query), idx = novelIndex(novel), nums = chapNums(novel.list);
+    var out = [], hits = 0;
+    for (var i = 0; i < idx.length && out.length < 40; i++) {
+      var pos = idx[i].indexOf(nq);
+      if (pos < 0) continue;
+      hits++;
+      var raw = String(novel.list[i].x || '');
+      var a = Math.max(0, pos - 55), b = Math.min(raw.length, pos + nq.length + 55);
+      var snip = (a > 0 ? '…' : '') + esc(raw.slice(a, pos).replace(/\s+/g, ' ')) +
+        '<mark>' + esc(raw.slice(pos, pos + nq.length).replace(/\s+/g, ' ')) + '</mark>' +
+        esc(raw.slice(pos + nq.length, b).replace(/\s+/g, ' ')) + (b < raw.length ? '…' : '');
+      out.push('<li><button data-i="' + i + '"><em>' + numCell(nums[i]) + '</em>' +
+        '<span class="qsnip">' + snip + '</span>' +
+        '<span class="qttl">' + esc(novel.list[i].t) + '</span></button></li>');
+    }
+    if (!out.length) {
+      box.innerHTML = '<div class="lnone">مفيش ولا فصل فيه «' + esc(query) + '». جرّب كلمة تانية أو أقصر.</div>';
+    } else {
+      box.innerHTML = '<div class="nreshead">' + ar(hits) + ' فصل فيه «' + esc(query) + '»' +
+        (hits > out.length ? ' (بنعرض أول ' + ar(out.length) + ')' : '') + '</div>' +
+        '<ol class="chapters qres">' + out.join('') + '</ol>';
+    }
+    box.hidden = false;
+    if (list) list.hidden = true;
+    [].forEach.call(box.querySelectorAll('button[data-i]'), function (b) {
+      b.addEventListener('click', function () { pushNext = true; openChapter(+b.getAttribute('data-i')); });
+    });
+  }
+
   function renderNovel(n) {
     view = 'novel';
     $title.textContent = n.title;
@@ -595,7 +660,10 @@
     var html = '<div class="orn">✦</div>';
     if (n.quote) html += '<div class="quote">' + esc(n.quote) + '</div>';
     if (n.dedication && n.dedication.length) html += '<div class="quote">' + esc(n.dedication.join(' ')) + '</div>';
-    html += '<div class="nshare"><button type="button" id="shareNovel">↗ شارك الرواية</button></div>';
+    html += '<div class="nshare"><button type="button" id="shareNovel">↗ شارك الرواية</button></div>' +
+      '<div class="nsearch"><input id="nq" type="search" autocomplete="off" ' +
+      'placeholder="دوّر جوه الرواية: اسم، مكان، أو جملة…" aria-label="ابحث جوه الرواية"></div>' +
+      '<div id="nres" hidden></div>';
     html += '<ol class="chapters">';
     var nums = chapNums(n.chapters);
     n.chapters.forEach(function (c, i) {
@@ -610,6 +678,21 @@
     [].forEach.call($main.querySelectorAll('ol.chapters button'), function (b) {
       b.addEventListener('click', function () { pushNext = true; openChapter(+b.getAttribute('data-i')); });
     });
+    var nqi = document.getElementById('nq');
+    if (nqi) {
+      var tmr = 0;
+      nqi.addEventListener('input', function () {
+        clearTimeout(tmr);
+        var v = nqi.value;
+        lastSearch = { id: n.id, q: v };
+        tmr = setTimeout(function () { runNovelSearch(v); }, 200);
+      });
+      /* لو رجع للرواية بعد ما فتح فصل من نتيجة بحث، نرجّعله نتيجة بحثه زي ما كانت */
+      if (lastSearch.id === n.id && lastSearch.q) {
+        nqi.value = lastSearch.q;
+        runNovelSearch(lastSearch.q);
+      }
+    }
     var sh = document.getElementById('shareNovel');
     if (sh) sh.addEventListener('click', function () {
       var url = novelLink(n.id);
