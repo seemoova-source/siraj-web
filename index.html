@@ -120,6 +120,9 @@
   .toclist button.cur{color:var(--accent);font-weight:700}
   .toclist button.cur span:after{content:' · انت هنا';font-size:11.5px;font-weight:400;color:var(--hint)}
   .toclist button.af span{color:var(--accent);font-weight:700}
+  /* وضع التركيز: وانت بتقرأ، الهيدر والشريط بيختفوا لما تنزل في الفصل، ودوسة واحدة بترجّعهم */
+  #app.focus header{display:none}
+  #app.focus .bar{display:none}
   .loading{padding:40px 0;text-align:center;color:var(--hint);font-size:13px}
   .orn{color:var(--accent);text-align:center;font-size:12px;letter-spacing:6px;margin:6px 0 14px;opacity:.7}
   .tabs{display:flex;gap:8px;margin:2px 0 12px}
@@ -451,6 +454,7 @@
 
   function renderHome() {
     view = 'home';
+    setFocus(false);
     hideSelBar();
     setHash('');
     var tab = state.tab === 'short' ? 'short' : 'long';
@@ -654,6 +658,7 @@
 
   function renderNovel(n) {
     view = 'novel';
+    setFocus(false);
     $title.textContent = n.title;
     $sub.textContent = n.sub || '';
     $bar.hidden = true;
@@ -883,6 +888,7 @@
   /* ---------- القراءة ---------- */
   function renderChapter() {
     view = 'reader';
+    setFocus(false);
     var ch = novel.list[ci];
     $title.textContent = novel.title;
     $sub.textContent = ch.t;
@@ -908,6 +914,7 @@
     var k = 'y-' + novel.id + '-' + ci;
     var y = state[k] || 0;
     $main.scrollTop = y;
+    lastY = $main.scrollTop;   /* عشان إرجاع الموضع ميتحسبش «نزول» ويخفي الشريط على طول */
     state.prog = state.prog || {};
     state.prog[dkey(novel.kind || 'long', novel.id)] = ci;
     state.last = { kind: novel.kind || 'long', id: novel.id, ch: ci, title: novel.title, chapter: ch.t };
@@ -934,7 +941,26 @@
     return true;
   }
 
+  var lastY = 0;
+  function setFocus(on) {
+    var app = document.getElementById('app');
+    if (!app) return;
+    if (on && (tocEl || selBar)) return;      // مش بنخفي والشريط مفتوح أو فيه اقتباس بيتحفظ
+    var has = app.classList.contains('focus');
+    if (on === has) return;
+    if (on) app.classList.add('focus'); else app.classList.remove('focus');
+    if (on && !state.focusHint) {
+      state.focusHint = 1; save(state);
+      toast('الشريط اختفى عشان تقرا براحتك. دوس في أي مكان يرجعل تاني');
+    }
+  }
   $main.addEventListener('scroll', function () {
+    var y = $main.scrollTop;
+    if (view === 'reader') {
+      if (y > 90 && y > lastY + 6) setFocus(true);
+      else if (y < lastY - 10 || y < 40) setFocus(false);
+    }
+    lastY = y;
     if (!rememberScroll()) return;
     clearTimeout($main._t);
     $main._t = setTimeout(function () { save(state); }, 400);
@@ -1041,6 +1067,13 @@
   }
   if ($tocBtn) $tocBtn.addEventListener('click', openTOC);
 
+  /* دوسة في نص الفصل بترجّع الهيدر والشريط لو كانوا مخفيين */
+  $main.addEventListener('click', function (e) {
+    var app = document.getElementById('app');
+    if (!app || !app.classList.contains('focus')) return;
+    if (e.target && e.target.closest && e.target.closest('button,a,input')) return;
+    setFocus(false);
+  });
   $prev.addEventListener('click', function () { if (ci > 0) openChapter(ci - 1); });
   $next.addEventListener('click', function () { if (novel && ci < novel.list.length - 1) openChapter(ci + 1); });
 
