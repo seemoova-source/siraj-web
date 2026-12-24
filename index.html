@@ -148,6 +148,7 @@
   .reader h2{font-size:calc(18px * var(--rfs,1));color:var(--accent);margin:2px 0 14px;text-align:center}
   .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;
     padding:9px 14px calc(var(--safe-b) + 9px);border-top:1px solid var(--line);background:var(--bg2);flex:0 0 auto}
+  .bar .mk{flex:0 0 auto;padding:9px 11px;line-height:1;color:var(--accent);border-color:var(--accent)}
   .bar button{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:10px;
     padding:9px 13px;font:inherit;font-size:13px;cursor:pointer;min-width:44px}
   .bar[hidden]{display:none}
@@ -320,6 +321,7 @@
   <main id="main"><div class="loading">لحظة…</div></main>
   <div class="fhint" id="fhint" hidden></div>
   <div class="bar" id="bar" hidden>
+    <button type="button" class="mk" id="markBtn" aria-label="علّم على مكانك في الفصل" title="علّم على مكانك">✦</button>
     <button id="prevBtn">→ السابق</button>
     <button type="button" class="mid" id="tocBtn" aria-label="قائمة الفصول">الفصول · <span id="pos">—</span></button>
     <button id="nextBtn">التالي ←</button>
@@ -1442,13 +1444,10 @@
       '<button type="button" data-fs="-">أ−</button>' +
       '<button type="button" data-fs="+">أ+</button>' +
       (hasArabicVoice() ? '<button type="button" id="speakBtn">🔊 اسمع الفصل</button>' : '') +
-      '<button type="button" id="markBtn">✦ علّم هنا</button>' +
       '<button type="button" id="shareChap">↗ شارك الفصل</button>' +
       '</div>' + body + tail + nxt + '</div>';
     applyFS();
     wireFS();
-    var mb = document.getElementById('markBtn');
-    if (mb) mb.addEventListener('click', saveMark);
     var nxb = document.getElementById('nextCh');
     if (nxb) nxb.addEventListener('click', function () { if (ci < novel.list.length - 1) openChapter(ci + 1); });
     var sb = document.getElementById('speakBtn');
@@ -1686,6 +1685,8 @@
     if (e.target && e.target.closest && e.target.closest('button,a,input')) return;
     setFocus(false);
   });
+  var $markBtn = document.getElementById('markBtn');
+  if ($markBtn) $markBtn.addEventListener('click', function () { if (view === 'reader') saveMark(); });
   $prev.addEventListener('click', function () { if (ci > 0) openChapter(ci - 1); });
   $next.addEventListener('click', function () { if (novel && ci < novel.list.length - 1) openChapter(ci + 1); });
 
