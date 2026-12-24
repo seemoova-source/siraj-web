@@ -1027,11 +1027,22 @@
       '<button type="button" data-fs="-">أ−</button>' +
       '<button type="button" data-fs="+">أ+</button>' +
       (hasArabicVoice() ? '<button type="button" id="speakBtn">🔊 اسمع الفصل</button>' : '') +
+      '<button type="button" id="shareChap">↗ شارك الفصل</button>' +
       '</div>' + body + tail + '</div>';
     applyFS();
     wireFS();
     var sb = document.getElementById('speakBtn');
     if (sb) sb.addEventListener('click', speakChapter);
+    var sc = document.getElementById('shareChap');
+    if (sc) sc.addEventListener('click', function () {
+      var url = location.origin + location.pathname + '#/n/' + novel.id + '/' + ci;
+      var label = novel.title + ' — ' + ch.t;
+      if (navigator.share) {
+        navigator.share({ title: label, text: label + ' · مكتبة السراج', url: url }).catch(function () {});
+        return;
+      }
+      copyText(url, 'اتنسخ لينك الفصل');
+    });
     $prev.disabled = ci <= 0;
     $next.disabled = ci >= novel.list.length - 1;
     $pos.textContent = ar(ci + 1) + ' / ' + ar(novel.list.length);
