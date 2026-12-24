@@ -164,6 +164,7 @@
   .donewrap button{padding:10px 18px;border-radius:12px;border:1px solid var(--line);
     background:transparent;color:var(--hint);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .donewrap button.on{border-color:var(--ok);color:var(--ok)}
+  .donewrap #nextpick{margin-inline-start:8px;border-color:var(--accent);color:var(--accent)}
   ol.chapters li.af button em{font-size:11px}
   ol.chapters li.af button span{color:var(--accent);font-weight:700}
   .quote{font-size:12.5px;line-height:1.95;color:var(--hint);border-inline-start:2px solid var(--line);
@@ -1154,14 +1155,31 @@
       var wrap = document.createElement('div');
       wrap.className = 'donewrap';
       wrap.innerHTML = '<button type="button" id="doneb" class="' + (on ? 'on' : '') + '">' +
-        (on ? 'شيل علامة «خلصتها»' : 'خلصتها ✓') + '</button>';
+        (on ? 'شيل علامة «خلصتها»' : 'خلصتها ✓') + '</button>' +
+        '<button type="button" id="nextpick">' + (kd === 'short' ? 'قصة تانية ←' : 'رواية تانية ←') + '</button>';
       $main.querySelector('.reader').appendChild(wrap);
       var db = document.getElementById('doneb');
       if (db) db.addEventListener('click', function () {
         setDone(kd, novel.id, !isDone(kd, novel.id));
         renderChapter();
       });
+      var np = document.getElementById('nextpick');
+      if (np) np.addEventListener('click', function () { pickAnother(kd); });
     }
+  }
+
+  /* «حاجة تانية» بعد ما يخلص: بيقترح عمل تاني من نفس النوع، بيفضّل اللي لسه مخلصهوش */
+  function pickAnother(kind) {
+    var base = kind === 'short' ? sindex : index;
+    if (!base || !base.length) return;
+    var pool = base.filter(function (x) { return String(x.id) !== String(novel.id); });
+    var fresh = pool.filter(function (x) { return !isDone(kind, x.id); });
+    var list = fresh.length ? fresh : pool;
+    if (!list.length) { toast('مفيش حاجة تانية'); return; }
+    var pick = list[Math.floor(Math.random() * list.length)];
+    pushNext = true;
+    openItem(kind, pick.id);
+    toast((kind === 'short' ? 'قصة: ' : 'رواية: ') + (pick.title || ''));
   }
 
   function rememberScroll() {
