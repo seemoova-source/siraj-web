@@ -789,6 +789,78 @@
     }
     legacyCopy(txt) ? done() : fail();
   }
+  /* ---------- صورة الاقتباس: بنرسمها على canvas عشان تتبعت أو تتحمّل ---------- */
+  function wrapLines(ctx, text, maxW) {
+    var words = String(text || '').split(/\s+/), lines = [], line = '';
+    for (var i = 0; i < words.length; i++) {
+      var t = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(t).width <= maxW || !line) { line = t; }
+      else { lines.push(line); line = words[i]; }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+  function quoteCanvas(q) {
+    var W = 1080, H = 1350, pad = 96;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var c = cv.getContext('2d');
+    var BG = '#0a0908', GOLD = '#d8b25c', INK = '#f2e8d5', DIM = '#a2988a';
+    var FAM = '"Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif';
+    c.fillStyle = BG; c.fillRect(0, 0, W, H);
+    c.strokeStyle = GOLD; c.lineWidth = 3;
+    c.strokeRect(pad / 2, pad / 2, W - pad, H - pad);
+    c.globalAlpha = 0.35; c.lineWidth = 1;
+    c.strokeRect(pad / 2 + 12, pad / 2 + 12, W - pad - 24, H - pad - 24);
+    c.globalAlpha = 1;
+    c.fillStyle = GOLD; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '40px ' + FAM;
+    c.fillText('✦', W / 2, 190);
+    var maxW = W - pad * 3, size = 50, lines = [], lh = 0;
+    for (; size >= 30; size -= 2) {
+      c.font = 'bold ' + size + 'px ' + FAM;
+      lines = wrapLines(c, q.q, maxW);
+      lh = Math.round(size * 1.85);
+      if (lines.length * lh <= 640) break;
+    }
+    c.fillStyle = INK;
+    c.direction = 'rtl';
+    var startY = H / 2 - ((lines.length - 1) * lh) / 2;
+    for (var i = 0; i < lines.length; i++) c.fillText(lines[i], W / 2, startY + i * lh);
+    c.fillStyle = GOLD;
+    c.font = 'bold 34px ' + FAM;
+    var src = (q.t || '') + (q.ct ? ' · ' + q.ct : '');
+    var sl = wrapLines(c, src, maxW);
+    var sy = H - 250;
+    for (var j = 0; j < Math.min(sl.length, 2); j++) c.fillText(sl[j], W / 2, sy + j * 46);
+    c.fillStyle = DIM;
+    c.font = '26px ' + FAM;
+    c.fillText('مكتبة السراج · حمدي خالد', W / 2, H - 130);
+    return cv;
+  }
+  function shareQuoteImage(q) {
+    var cv = quoteCanvas(q);
+    var name = 'siraj-quote.png';
+    var send = function (blob) {
+      var file = null;
+      try { file = new File([blob], name, { type: 'image/png' }); } catch (e) {}
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], text: '«' + q.q + '» — ' + (q.t || '') }).catch(function () {});
+        return;
+      }
+      try {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+        toast('الصورة اتحمّلت على جهازك');
+      } catch (e) { toast('مش قادر أعمل الصورة، جرّب تاني'); }
+    };
+    if (cv.toBlob) cv.toBlob(function (b) { b ? send(b) : toast('مش قادر أعمل الصورة، جرّب تاني'); }, 'image/png');
+    else toast('مش قادر أعمل الصورة، جرّب تاني');
+  }
   function quoteLink(q) {
     return location.origin + location.pathname + '#/n/' + q.n + '/' + q.c;
   }
@@ -812,6 +884,7 @@
         '<div class="qacts">' +
         '<button type="button" data-q="open" data-i="' + i + '">افتح مكانه</button>' +
         '<button type="button" data-q="copy" data-i="' + i + '">انسخ الاقتباس</button>' +
+        '<button type="button" data-q="img" data-i="' + i + '">صوّر الاقتباس</button>' +
         '<button type="button" data-q="del" data-i="' + i + '">امسح</button>' +
         '</div></div>';
     }).join('');
@@ -822,6 +895,7 @@
         if (!q) return;
         var act = b.getAttribute('data-q');
         if (act === 'open') { pushNext = true; openItem(q.k || 'long', q.n, q.c); return; }
+        if (act === 'img') { shareQuoteImage(q); return; }
         if (act === 'del') {
           state.quotes = (state.quotes || []).filter(function (x) { return x.id !== q.id; });
           save(state); renderQuotes(); toast('اتمسح');
