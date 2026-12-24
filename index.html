@@ -906,7 +906,6 @@
     else if (cards.length) cards[cards.length - 1].parentNode.appendChild(none);
     /* نتايج التاب التاني: الزائر بيدوّر بكلمة، مش لازم يعرف هي في رواية ولا قصة */
     var otherKind = tab === 'long' ? 'short' : 'long';
-    var otherName = otherKind === 'short' ? 'القصص القصيرة' : 'الروايات الطويلة';
     var hayOf = function (e) {
       return [e.title, e.sub, e.genre].concat(e.chapters || []).join(' ');
     };
@@ -922,8 +921,8 @@
       var hits = arr.filter(function (e) { return libNorm(hayOf(e)).indexOf(needle) > -1; }).length;
       if (!hits) { xres.hidden = true; return; }
       xres.innerHTML = '<span>فيه <b>' + ar(hits) + '</b> ' +
-        (otherKind === 'short' ? (hits === 1 ? 'قصة قصيرة' : 'قصص قصيرة') : (hits === 1 ? 'رواية' : 'روايات')) +
-        ' في ' + otherName + ' فيها «' + esc(q.value.trim()) + '»</span><span aria-hidden="true">اعرضها ←</span>';
+        (otherKind === 'short' ? (hits === 1 ? 'قصة قصيرة' : 'قصص قصيرة') : (hits === 1 ? 'رواية طويلة' : 'روايات طويلة')) +
+        ' فيها «' + esc(q.value.trim()) + '»</span><span aria-hidden="true">اعرضها ←</span>';
       xres.hidden = false;
     };
     var run = function () {
