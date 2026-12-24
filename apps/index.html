@@ -254,7 +254,7 @@
   /* ---------- البيانات ---------- */
   var P = 'https://seemoova-source.github.io/';
   var APPS = [
-    { n:'مكتبة السراج', d:'الروايات الطويلة ١١ والقصص القصيرة ١٠٥ — قراءة، وضع ليلي، وحفظ مكانك', u:'../tg/', l:'م' },
+    { n:'مكتبة السراج', d:'روايات طويلة وقصص قصيرة — قراءة، وضع ليلي، وحفظ مكانك', u:'../tg/', l:'م' },
     { n:'مكتبة الأوامر', d:'برومبتات الأغلفة والشخصيات والمشاهد من رواياتك — بنفس الكلمات كل مرة', u:'./commands/', l:'أ' },
     { n:'سَراب', d:'النسخة الجديدة — المصحف على الموبايل وقراءة بالصفحات · ٧١ فصلًا صوتيًا، ١٣٫٣ ساعة استماع', u:'../sarab/', l:'س' },
     { n:'سَراب AI', d:'المساعد الذكي — يسأل ويجاوب من محتوى المكتبة', u:'../sarab-ai/', l:'ذ' },
@@ -297,7 +297,7 @@
 
   var CHANNELS = [
     { n:'قناة التطبيقات', h:'@hamdiapps', d:'كل نسخة جديدة من برامجك تنزل هنا', u:'https://t.me/hamdiapps' },
-    { n:'قناة القصص القصيرة', h:'@seemoova_short', d:'١٠٥ قصة قصيرة — كل قصة سبعة فصول ونهاية مكتملة', u:'https://t.me/seemoova_short' },
+    { n:'قناة القصص القصيرة', h:'@seemoova_short', d:'قصص قصيرة — كل قصة سبعة فصول ونهاية مكتملة', u:'https://t.me/seemoova_short' },
     { n:'قناة حكاية نوح والهدهد', h:'@seemoova_novels', d:'روايات وحكايات بالعربي — الفصول والحلقات الجديدة', u:'https://t.me/seemoova_novels' }
   ];
 
@@ -375,6 +375,32 @@
   }
 
   render();
+
+  /* ---------- أرقام المكتبة من بياناتها نفسها ----------
+     مفيش عدد مكتوب بإيده هنا: بنقرا فهرس الروايات وفهرس القصص من مجلد المكتبة
+     ونكتب اللي نلاقيه. لو النت قطع، الوصف بيفضل من غير أرقام بدل رقم غلط. */
+  var LIB = { novels: 0, stories: 0 };
+  function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function refreshCounts() {
+    var a = [];
+    if (LIB.novels) a.push('الروايات الطويلة ' + arNum(LIB.novels));
+    if (LIB.stories) a.push('القصص القصيرة ' + arNum(LIB.stories));
+    APPS[0].d = (a.length ? a.join(' و') + ' — ' : 'روايات طويلة وقصص قصيرة — ') + 'قراءة، وضع ليلي، وحفظ مكانك';
+    if (LIB.stories) {
+      for (var i = 0; i < CHANNELS.length; i++) {
+        if (CHANNELS[i].h === '@seemoova_short') {
+          CHANNELS[i].d = arNum(LIB.stories) + ' قصة قصيرة — كل قصة سبعة فصول ونهاية مكتملة';
+        }
+      }
+    }
+    render();
+  }
+  fetch('../data/index.json').then(function (r) { return r.json(); })
+    .then(function (l) { LIB.novels = (l || []).length; refreshCounts(); })
+    .catch(function () {});
+  fetch('../data/short/index.json').then(function (r) { return r.json(); })
+    .then(function (l) { LIB.stories = (l || []).length; refreshCounts(); })
+    .catch(function () {});
 
   /* ---------- بحث وفلتر ---------- */
   $q.addEventListener('input', function () { query = $q.value.trim().toLowerCase(); render(); });
