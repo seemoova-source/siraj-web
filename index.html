@@ -146,16 +146,6 @@
   .fsrow button:active{border-color:var(--accent);color:var(--accent)}
   .fsrow button.on{border-color:var(--accent);color:var(--accent);background:var(--gold-2)}
   .fsrow button[disabled]{opacity:.45}
-  /* «اقتبس من الجملة»: الزائر بيحدد جملة في الفصل فيطلعله زرار يعمل منها صورة اقتباس */
-  .selq{position:fixed;inset-inline:0;bottom:calc(var(--safe-b) + 76px);z-index:70;
-    display:flex;justify-content:center;padding:0 14px;pointer-events:none}
-  .selq[hidden]{display:none}
-  .selq button{pointer-events:auto;display:flex;align-items:center;gap:8px;
-    padding:11px 18px;border-radius:999px;border:1px solid var(--accent);
-    background:var(--accent);color:var(--accent-fg);font:inherit;font-size:13.5px;font-weight:700;
-    box-shadow:0 10px 26px rgba(0,0,0,.38);cursor:pointer}
-  .selq button:active{transform:scale(.98)}
-  .selq button span{opacity:.85;font-weight:400}
   .reader p{margin:0 0 1.1em}
   .reader h2{font-size:calc(18px * var(--rfs,1));color:var(--accent);margin:2px 0 14px;text-align:center}
   .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;
@@ -275,10 +265,12 @@
   ol.qres mark{background:rgba(216,178,92,.32);color:inherit;border-radius:4px;padding:0 2px}
   /* اقتباساتي: شريط حفظ يظهر لما الزائر يعلّم على جملة في الفصل */
   .selbar{position:fixed;right:50%;transform:translateX(50%);bottom:calc(var(--safe-b) + 74px);z-index:70;
-    display:flex;gap:8px;background:var(--toastbg);border:1px solid var(--accent);border-radius:12px;padding:8px}
+    display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);
+    box-sizing:border-box;background:var(--toastbg);border:1px solid var(--accent);border-radius:12px;padding:8px}
   .selbar button{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:9px;
     padding:8px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
   .selbar button#saveQuote{border-color:var(--accent);color:var(--accent)}
+  .selbar button#quoteImg{border-color:var(--line);color:var(--accent)}
   .quoteslink{display:block;width:100%;text-align:right;margin:0 0 12px;padding:11px 14px;border-radius:14px;
     border:1px solid var(--accent);background:var(--gold-2);color:var(--fg);font:inherit;font-size:13.5px;cursor:pointer}
   .quoteslink b{color:var(--accent);margin-inline-start:4px}
@@ -343,7 +335,6 @@
   <div class="rprog" id="rprog" hidden><i></i></div>
   <main id="main"><div class="loading">لحظة…</div></main>
   <div class="fhint" id="fhint" hidden></div>
-  <div class="selq" id="selq" hidden><button type="button" id="selqBtn">❝ اعمل اقتباس من الجملة</button></div>
   <div class="bar" id="bar" hidden>
     <button type="button" class="mk" id="markBtn" aria-label="علّم على مكانك في الفصل" title="علّم على مكانك">✦</button>
     <button id="prevBtn">→ السابق</button>
@@ -571,40 +562,6 @@
       });
     });
   }
-
-  /* «اقتبس من الجملة»: بنقرا تحديد الزائر جوه نص الفصل، ولو فيه جملة معقولة
-     بنطلّع زرار يعمل منها صورة اقتباس بنفس ستايل المكتبة. */
-  var selqBox = document.getElementById('selq');
-  var selqBtn = document.getElementById('selqBtn');
-  var selqTxt = '', selqTimer = 0;
-  function hideSelq() {
-    selqTxt = '';
-    if (selqBox) selqBox.hidden = true;
-  }
-  function checkSel() {
-    if (!selqBox || view !== 'reader') { hideSelq(); return; }
-    var s = window.getSelection ? window.getSelection() : null;
-    var raw = s ? String(s.toString() || '') : '';
-    var txt = raw.replace(/\s+/g, ' ').trim();
-    if (!s || !s.rangeCount || txt.length < 12) { hideSelq(); return; }
-    var node = s.getRangeAt(0).commonAncestorContainer;
-    var el = node && (node.nodeType === 1 ? node : node.parentNode);
-    if (!el || !el.closest || !el.closest('.reader')) { hideSelq(); return; }
-    selqTxt = txt.length > 300 ? txt.slice(0, 300).trim() : txt;
-    selqBox.hidden = false;
-  }
-  document.addEventListener('selectionchange', function () {
-    clearTimeout(selqTimer);
-    selqTimer = setTimeout(checkSel, 180);
-  });
-  if (selqBtn) selqBtn.addEventListener('click', function () {
-    var q = selqTxt;
-    if (!q) { hideSelq(); return; }
-    var ch = (novel && novel.list && novel.list[ci]) || {};
-    hideSelq();
-    try { var s = window.getSelection(); if (s) s.removeAllRanges(); } catch (e) {}
-    shareQuoteImage({ q: q, t: (novel && novel.title) || '', ct: ch.t || '' });
-  });
 
   /* فهرس البحث: اسم الرواية + عنوانها الفرعي + عناوين الفصول، عشان البحث يلاقي
      الرواية باسم فصل جواها كمان، مش بالاسم بس. */
@@ -1173,10 +1130,21 @@
     var d = document.createElement('div');
     d.className = 'selbar';
     d.innerHTML = '<button type="button" id="saveQuote">✎ احفظ الاقتباس</button>' +
+                  '<button type="button" id="quoteImg">❝ صورة الاقتباس</button>' +
                   '<button type="button" id="cancelQuote">إلغاء</button>';
     document.body.appendChild(d);
     selBar = d;
     d.querySelector('#saveQuote').addEventListener('click', function () { saveQuote(selText); });
+    /* «صورة الاقتباس»: بدل ما يحفظها، يطلّع الجملة المحددة صورة جاهزة للنشر */
+    d.querySelector('#quoteImg').addEventListener('click', function () {
+      var q = String(selText || '').replace(/\s+/g, ' ').trim();
+      if (!q) { hideSelBar(); return; }
+      if (q.length > 320) q = q.slice(0, 320).replace(/\s+\S*$/, '') + '…';
+      var ch = (novel && novel.list && novel.list[ci]) || {};
+      hideSelBar();
+      try { window.getSelection().removeAllRanges(); } catch (e) {}
+      shareQuoteImage({ q: q, t: (novel && novel.title) || '', ct: ch.t || '' });
+    });
     d.querySelector('#cancelQuote').addEventListener('click', function () {
       hideSelBar();
       try { window.getSelection().removeAllRanges(); } catch (e) {}
@@ -1634,7 +1602,6 @@
 
   function renderChapter() {
     view = 'reader';
-    hideSelq();
     setFocus(false);
     var ch = novel.list[ci];
     $title.textContent = novel.title;
