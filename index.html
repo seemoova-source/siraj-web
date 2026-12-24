@@ -197,6 +197,10 @@
   .lnone{padding:26px 6px;text-align:center;color:var(--hint);font-size:13.5px}
   .card .dn{margin-top:6px;font-size:11.5px;color:var(--ok);font-weight:700}
   .card .pg{margin-top:6px;font-size:11.5px;color:var(--hint)}
+  /* شريط تقدم صغير على كل كارت: تعرف انت فين في كل رواية من نظرة */
+  .card .pbar{height:3px;border-radius:2px;background:var(--line);margin-top:7px;overflow:hidden;direction:rtl}
+  .card .pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#f0d79a);border-radius:2px}
+  .card .pbar.done i{background:var(--ok)}
   .card .pg b{color:var(--accent);font-weight:700}
   .donewrap{padding:18px 4px 6px;text-align:center}
   .donewrap button{padding:10px 18px;border-radius:12px;border:1px solid var(--line);
@@ -483,6 +487,15 @@
     return hs + (r ? ' و' + (long ? (r === 1 ? 'دقيقة' : (r === 2 ? 'دقيقتين' : (r <= 10 ? ar(r) + ' دقايق' : ar(r) + ' دقيقة'))) : ar(r) + ' د') : '');
   }
 
+  /* شريط التقدم على الكارت: بيبان بس لو الزائر بدأ العمل، وبيكتمل لو خلصه */
+  function pbarHTML(kind, id, total) {
+    var done = isDone(kind, id);
+    var p = state.prog && state.prog[dkey(kind, id)];
+    if (!done && (p == null || p <= 0 || !total)) return '';
+    var pct = done ? 100 : Math.min(100, Math.round(((p + 1) / total) * 100));
+    return '<div class="pbar' + (done ? ' done' : '') + '" aria-hidden="true"><i style="width:' + pct + '%"></i></div>';
+  }
+
   /* «واقف في الفصل ٥» على الكارت: آخر موضع لكل رواية/قصة، مش آخر واحدة بس */
   function pgHTML(kind, id, total) {
     var p = state.prog && state.prog[dkey(kind, id)];
@@ -528,6 +541,7 @@
       '<div class="s">' + esc(x.sub) + '</div>' +
       '<div class="n">' + ar(n) + ' فصلًا' + extra + (x.m ? ' · ' + ar(x.m) + ' د' : '') +
         (x.genre ? ' · ' + esc(x.genre) : '') + '</div>' +
+      pbarHTML(kind, x.id, n) +
       (isDone(kind, x.id) ? '<div class="dn">✓ خلصتها</div>' : pgHTML(kind, x.id, n)) + '</div></div>';
   }
 
