@@ -127,6 +127,13 @@
   ol.chapters i.rd{font-style:normal;color:var(--hint);font-size:11px;white-space:nowrap;flex:0 0 auto}
   .rtotal{color:var(--hint);font-size:12px;margin:0 2px 10px}
   .rtotal b{color:var(--accent);font-weight:700}
+  /* زرار «الفصل اللي بعده» في آخر نص الفصل: الشريط بيختفي وانت بتقرا، فده بديله */
+  .nextch{display:flex;align-items:center;gap:10px;width:100%;margin:14px 0 0;padding:13px 16px;
+    border:1px solid var(--accent);border-radius:14px;background:var(--gold-2);color:var(--fg);
+    font:inherit;font-size:13.5px;font-weight:700;text-align:right;cursor:pointer}
+  .nextch span{flex:0 0 auto;color:var(--accent)}
+  .nextch b{flex:1;min-width:0;font-weight:700;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nextch:active{transform:scale(.995)}
   .chend{margin:24px 0 8px;padding-top:14px;border-top:1px solid var(--line);
     color:var(--hint);font-size:12.5px;line-height:1.9;text-align:center}
   .chend b{color:var(--accent);font-weight:700}
@@ -620,9 +627,16 @@
       else toast('لسه بجيب المكتبة… جرّب تاني بعد لحظة');
       return;
     }
-    /* لو الزائر مفلتر على نوع، العشوائي يفضل جوه اللي هو شايفه */
-    var shown = state.genre ? base.filter(function (x) { return (x.genre || '').trim() === state.genre; }) : base;
-    if (!shown.length) shown = base;
+    /* العشوائي يفضل جوه اللي الزائر شايفه: النوع اللي مفلتر عليه، والمفضلة لو مفلتر عليها */
+    var shown = base;
+    if (state.genre) {
+      var byGenre = base.filter(function (x) { return (x.genre || '').trim() === state.genre; });
+      if (byGenre.length) shown = byGenre;
+    }
+    if (state.favOnly) {
+      var byFav = shown.filter(function (x) { return isFav(kind, x.id); });
+      if (byFav.length) shown = byFav;
+    }
     var fresh = shown.filter(function (x) { return !isDone(kind, x.id); });
     var pool = fresh.length ? fresh : shown;
     var noRepeat = pool.filter(function (x) { return String(x.id) !== lastRandom; });
@@ -1355,15 +1369,22 @@
       tail = '<div class="chend">فاضل ' + (restCh === 1 ? 'فصل واحد' : ar(restCh) + ' فصول') +
         (restMin ? ' · حوالي <b>' + fmtMin(restMin, 1) + '</b> للآخر' : '') + '</div>';
     }
+    var nxt = '';
+    if (ci < novel.list.length - 1) {
+      nxt = '<button type="button" class="nextch" id="nextCh"><span>الفصل اللي بعده ←</span><b>' +
+        esc((novel.list[ci + 1] || {}).t || '') + '</b></button>';
+    }
     $main.innerHTML = '<div class="reader">' +
       '<div class="fsrow" role="group" aria-label="حجم الخط">' +
       '<button type="button" data-fs="-">أ−</button>' +
       '<button type="button" data-fs="+">أ+</button>' +
       (hasArabicVoice() ? '<button type="button" id="speakBtn">🔊 اسمع الفصل</button>' : '') +
       '<button type="button" id="shareChap">↗ شارك الفصل</button>' +
-      '</div>' + body + tail + '</div>';
+      '</div>' + body + tail + nxt + '</div>';
     applyFS();
     wireFS();
+    var nxb = document.getElementById('nextCh');
+    if (nxb) nxb.addEventListener('click', function () { if (ci < novel.list.length - 1) openChapter(ci + 1); });
     var sb = document.getElementById('speakBtn');
     if (sb) sb.addEventListener('click', speakChapter);
     var sc = document.getElementById('shareChap');
