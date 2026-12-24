@@ -212,6 +212,10 @@
   .quoteslink{display:block;width:100%;text-align:right;margin:0 0 12px;padding:11px 14px;border-radius:14px;
     border:1px solid var(--accent);background:var(--gold-2);color:var(--fg);font:inherit;font-size:13.5px;cursor:pointer}
   .quoteslink b{color:var(--accent);margin-inline-start:4px}
+  .qtop{display:flex;gap:8px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+  .qtop button{border:1px solid var(--accent);background:var(--gold-2);color:var(--fg);border-radius:10px;
+    padding:8px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .qtop span{color:var(--hint);font-size:12px;margin-inline-start:auto}
   .qitem{border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:12px 14px;margin:0 0 10px}
   .qitem .qtext{font-size:14px;line-height:1.95;border-inline-start:2px solid var(--accent);
     padding-inline-start:10px;margin:0 0 8px}
@@ -950,6 +954,27 @@
   function quoteLink(q) {
     return location.origin + location.pathname + '#/n/' + q.n + '/' + q.c;
   }
+  /* اقتباساتي كملف: الزائر يقدر ينزّلهم نص أو ينسخهم كلهم */
+  function quotesText(qs) {
+    var head = 'اقتباساتي من مكتبة السراج — حمدي خالد\n' +
+      location.origin + location.pathname + '\n' + '─'.repeat(24) + '\n\n';
+    return head + (qs || []).map(function (q) {
+      return '«' + q.q + '»\n— ' + (q.t || '') + (q.ct ? ' · ' + q.ct : '') + '\n';
+    }).join('\n');
+  }
+  function downloadQuotesFile(qs) {
+    try {
+      var blob = new Blob([quotesText(qs)], { type: 'text/plain;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'siraj-quotes.txt';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+      toast('الملف اتحمّل على جهازك');
+    } catch (e) { toast('مش قادر أعمل الملف، جرّب تاني'); }
+  }
+
   function renderQuotes() {
     view = 'quotes';
     updateProg();
@@ -965,7 +990,11 @@
       $main.scrollTop = 0;
       return;
     }
-    $main.innerHTML = qs.map(function (q, i) {
+    $main.innerHTML = '<div class="qtop">' +
+      '<button type="button" id="qAll">⤓ نزّلهم ملف</button>' +
+      '<button type="button" id="qAllCopy">انسخهم كلهم</button>' +
+      '<span>عددهم ' + ar(qs.length) + '</span>' +
+      '</div>' + qs.map(function (q, i) {
       return '<div class="qitem"><div class="qtext">«' + esc(q.q) + '»</div>' +
         '<div class="qsrc">' + esc(q.t || '') + (q.ct ? ' · ' + esc(q.ct) : '') + '</div>' +
         '<div class="qacts">' +
@@ -976,6 +1005,12 @@
         '</div></div>';
     }).join('');
     $main.scrollTop = 0;
+    var qa = document.getElementById('qAll');
+    if (qa) qa.addEventListener('click', function () { downloadQuotesFile(qs); });
+    var qc = document.getElementById('qAllCopy');
+    if (qc) qc.addEventListener('click', function () {
+      copyText(quotesText(qs), 'كل الاقتباسات اتنسخت');
+    });
     [].forEach.call($main.querySelectorAll('.qacts button'), function (b) {
       b.addEventListener('click', function () {
         var q = (state.quotes || [])[+b.getAttribute('data-i')];
