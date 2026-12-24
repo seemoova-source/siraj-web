@@ -708,6 +708,8 @@
     }
     var qn = (state.quotes || []).length;
     if (qn) html += '<button type="button" class="quoteslink" id="quotesLink">✎ اقتباساتي <b>' + ar(qn) + '</b></button>';
+    var mn = marksList().length;
+    if (mn) html += '<button type="button" class="quoteslink" id="marksLink">✦ علاماتي <b>' + ar(mn) + '</b></button>';
     html += '<a class="seven-series" href="https://seemoova-source.github.io/seven-chapters/">' +
       '<span><strong>رواية الـ٧ فصول</strong><small>تصفّح الروايات الجديدة وابحث حسب الموضوع</small></span>' +
       '<span aria-hidden="true">←</span></a>';
@@ -757,6 +759,8 @@
     }
     var ql = document.getElementById('quotesLink');
     if (ql) ql.addEventListener('click', function () { pushNext = true; renderQuotes(); });
+    var ml = document.getElementById('marksLink');
+    if (ml) ml.addEventListener('click', function () { pushNext = true; renderMarks(); });
     var gsel = document.getElementById('lgenre');
     if (gsel) gsel.addEventListener('change', function () {
       state.genre = gsel.value || ''; save(state); renderHome();
@@ -1229,6 +1233,65 @@
     } catch (e) { toast('مش قادر أعمل الملف، جرّب تاني'); }
   }
 
+  /* ---------- علاماتي: الزائر يعلّم على مكانه في الفصل ويرجع له بعدين ---------- */
+  function marksList() { return state.marks || []; }
+  function saveMark() {
+    if (!novel || !novel.list[ci]) return;
+    var kind = novel.kind || 'long';
+    var y = $main.scrollTop || 0;
+    var m = {
+      k: kind, n: novel.id, t: novel.title || '', c: ci,
+      ct: (novel.list[ci] || {}).t || '', y: y, ts: Date.now()
+    };
+    state.marks = (state.marks || []).filter(function (x) {
+      return !(String(x.n) === String(m.n) && x.k === m.k && x.c === m.c);
+    });
+    state.marks.unshift(m);
+    if (state.marks.length > 60) state.marks.length = 60;
+    save(state);
+    toast('اتعلمت العلامة هنا — هتلاقيها في «علاماتي»');
+  }
+  function openMark(m) {
+    state['y-' + m.n + '-' + m.c] = m.y || 0;
+    save(state);
+    pushNext = true;
+    openItem(m.k || 'long', m.n, m.c);
+  }
+  function renderMarks() {
+    view = 'marks';
+    updateProg();
+    hideSelBar();
+    $title.textContent = 'علاماتي';
+    $sub.textContent = 'المكان اللي علّمت عليه في كل فصل';
+    $bar.hidden = true;
+    setHash('');
+    setBack();
+    var ms = marksList();
+    if (!ms.length) {
+      $main.innerHTML = '<div class="lnone">مفيش علامات لسه. وانت بتقرا دوس «✦ علّم هنا» فوق، وهتلاقي مكانك هنا.</div>';
+      $main.scrollTop = 0;
+      return;
+    }
+    $main.innerHTML = ms.map(function (m, i) {
+      return '<div class="qitem"><div class="qtext">' + esc(m.t || '') + '</div>' +
+        '<div class="qsrc">' + esc(m.ct || ('الفصل ' + ar(m.c + 1))) + '</div>' +
+        '<div class="qacts">' +
+        '<button type="button" data-m="open" data-i="' + i + '">افتح مكانه</button>' +
+        '<button type="button" data-m="del" data-i="' + i + '">امسح</button>' +
+        '</div></div>';
+    }).join('');
+    $main.scrollTop = 0;
+    [].forEach.call($main.querySelectorAll('.qacts button'), function (b) {
+      b.addEventListener('click', function () {
+        var m = (state.marks || [])[+b.getAttribute('data-i')];
+        if (!m) return;
+        if (b.getAttribute('data-m') === 'open') { openMark(m); return; }
+        state.marks = (state.marks || []).filter(function (x) { return x !== m; });
+        save(state); renderMarks(); toast('اتمسحت');
+      });
+    });
+  }
+
   function renderQuotes() {
     view = 'quotes';
     updateProg();
@@ -1379,10 +1442,13 @@
       '<button type="button" data-fs="-">أ−</button>' +
       '<button type="button" data-fs="+">أ+</button>' +
       (hasArabicVoice() ? '<button type="button" id="speakBtn">🔊 اسمع الفصل</button>' : '') +
+      '<button type="button" id="markBtn">✦ علّم هنا</button>' +
       '<button type="button" id="shareChap">↗ شارك الفصل</button>' +
       '</div>' + body + tail + nxt + '</div>';
     applyFS();
     wireFS();
+    var mb = document.getElementById('markBtn');
+    if (mb) mb.addEventListener('click', saveMark);
     var nxb = document.getElementById('nextCh');
     if (nxb) nxb.addEventListener('click', function () { if (ci < novel.list.length - 1) openChapter(ci + 1); });
     var sb = document.getElementById('speakBtn');
@@ -1538,7 +1604,7 @@
     stopSpeak();
     hideSelBar();
     if (view === 'reader') { rememberScroll(); save(state); renderNovel(novel); setHash('#/n/' + novel.id); return; }
-    if (view === 'novel' || view === 'quotes') { renderHome(); return; }
+    if (view === 'novel' || view === 'quotes' || view === 'marks') { renderHome(); return; }
   }
   $back.addEventListener('click', back);
   /* سحب بالإصبع في القارئ: يسار = الفصل التالي، يمين = السابق (اتجاه القراءة العربي) */
