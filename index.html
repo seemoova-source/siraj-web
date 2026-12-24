@@ -216,7 +216,11 @@
   .toast{position:fixed;right:50%;transform:translateX(50%);bottom:calc(var(--safe-b) + 22px);
     background:var(--toastbg);border:1px solid var(--accent);color:#f2e8d5;border-radius:12px;
     padding:10px 16px;font-size:13px;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+  .toast.overbar{bottom:calc(var(--safe-b) + 92px)}
   .toast.on{opacity:1}
+  .fhint{padding:9px 14px;border-top:1px solid var(--line);background:var(--bg2);
+    color:var(--hint);font-size:12px;line-height:1.7;text-align:center}
+  .fhint[hidden]{display:none}
   .apps{text-align:center;padding:16px 0 4px}
   .apps a{font-size:12px;color:var(--hint);text-decoration:none;border-bottom:1px dotted var(--line);padding-bottom:1px}
   /* شاشات اللابتوب: حاوية متوسّطة بعرض ٩٦٠px، والكروت عمودين عشان الغلاف يفضل جنب عنوانه ومايبقاش فيه فراغ */
@@ -245,6 +249,7 @@
     <button type="button" class="themebtn" id="themeBtn" aria-label="بدّل بين الوضع الليلي والنهاري">نهاري</button>
   </header>
   <main id="main"><div class="loading">لحظة…</div></main>
+  <div class="fhint" id="fhint" hidden></div>
   <div class="bar" id="bar" hidden>
     <button id="prevBtn">→ السابق</button>
     <button type="button" class="mid" id="tocBtn" aria-label="قائمة الفصول">الفصول · <span id="pos">—</span></button>
@@ -315,6 +320,7 @@
   function toast(msg) {
     if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'toast'; document.body.appendChild(toastEl); }
     toastEl.textContent = msg;
+    if ($bar && !$bar.hidden) toastEl.classList.add('overbar'); else toastEl.classList.remove('overbar');
     toastEl.classList.add('on');
     clearTimeout(toastT);
     toastT = setTimeout(function () { toastEl.classList.remove('on'); }, 2200);
@@ -1069,7 +1075,13 @@
     if (on) app.classList.add('focus'); else app.classList.remove('focus');
     if (on && !state.focusHint) {
       state.focusHint = 1; save(state);
-      toast('الشريط اختفى عشان تقرا براحتك. دوس في أي مكان يرجعل تاني');
+      var fh = document.getElementById('fhint');
+      if (fh) {
+        fh.textContent = 'الشريط اختفى عشان تقرا براحتك. دوس في أي مكان يرجعل تاني.';
+        fh.hidden = false;
+        clearTimeout(fh._t);
+        fh._t = setTimeout(function () { fh.hidden = true; }, 6000);
+      }
     }
   }
   $main.addEventListener('scroll', function () {
