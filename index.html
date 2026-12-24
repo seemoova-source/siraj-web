@@ -96,8 +96,16 @@
   .shelf{margin:0 0 14px}
   .shelf-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--accent);margin:0 0 8px}
   .shelf-h:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold-4),transparent)}
-  .sitem{display:flex;gap:10px;align-items:center;width:100%;text-align:right;padding:9px 10px;margin:0 0 8px;
-    border:1px solid var(--line);border-radius:14px;background:var(--gold-2);color:inherit;font:inherit;cursor:pointer}
+  .shelf-rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;
+    -webkit-overflow-scrolling:touch;padding:0 0 6px;margin:0}
+  .shelf-rail::-webkit-scrollbar{height:3px}
+  .shelf-rail::-webkit-scrollbar-track{background:transparent}
+  .shelf-rail::-webkit-scrollbar-thumb{background:var(--gold-4);border-radius:3px}
+  .shelf-rail{scrollbar-width:thin;scrollbar-color:var(--gold-4) transparent}
+  .sitem{flex:0 0 220px;scroll-snap-align:start;display:flex;gap:9px;align-items:center;text-align:right;
+    padding:9px 10px;border:1px solid var(--line);border-radius:14px;background:var(--gold-2);
+    color:inherit;font:inherit;cursor:pointer}
+  @media (max-width:420px){ .sitem{flex-basis:min(200px,74vw)} }
   .sitem img{width:44px;height:66px;border-radius:7px;object-fit:cover;flex:0 0 auto;background:var(--coverbg)}
   .sitem .si{flex:1;min-width:0;display:block}
   .sitem b{display:block;font-size:14px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -105,6 +113,7 @@
   .sitem .sbar{display:block;height:4px;border-radius:3px;background:var(--line);margin-top:7px;overflow:hidden;direction:rtl}
   .sitem .sbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#f0d79a);border-radius:3px}
   .sitem .snum{display:flex;justify-content:space-between;gap:10px;margin-top:5px;font-size:11px;color:var(--accent)}
+  .sitem .snum em:only-child{margin-inline-start:auto}
   .sitem .snum em{font-style:normal;white-space:nowrap}
   .sitem .snum em:last-child{color:var(--hint)}
   ol.chapters{list-style:none;margin:0;padding:0}
@@ -217,7 +226,7 @@
   .dlalt{color:var(--hint);font-size:12px;text-decoration:none;border-bottom:1px dotted var(--line);padding-bottom:1px}
   .dlalt:hover{color:var(--accent)}
   @media (min-width:900px){ .dlaltrow{grid-column:1 / -1} }
-  .nshare{display:flex;justify-content:flex-start;margin:0 0 12px}
+  .nshare{display:flex;justify-content:flex-start;gap:8px;flex-wrap:wrap;margin:0 0 12px}
   .nshare button{border:1px solid var(--accent);background:var(--gold-2);color:var(--fg);
     border-radius:11px;padding:9px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .nshare button:active{transform:scale(.99)}
@@ -558,24 +567,26 @@
         ct: (m.chapters && m.chapters[ch]) || '', at: at });
     });
     out.sort(function (a, b) { return b.at - a.at; });
-    return out.slice(0, 4);
+    return out.slice(0, 6);
   }
   function shelfHTML() {
     var list = readingList();
     if (!list.length) return '';
-    var h = '<div class="shelf"><div class="shelf-h">بتقرأ دلوقتي</div>';
+    var h = '<div class="shelf"><div class="shelf-h">بتقرأ دلوقتي</div><div class="shelf-rail">';
     list.forEach(function (x) {
       var pct = Math.max(4, Math.min(100, Math.round(((x.ch + 1) / x.total) * 100)));
+      var where = x.ct ? esc(x.ct)
+        : (x.kind === 'short' ? 'القصة رقم ' + ar(x.ch + 1) + ' من ' + ar(x.total)
+                              : ar(x.ch + 1) + ' من ' + ar(x.total));
       h += '<button type="button" class="sitem" data-kind="' + esc(x.kind) + '" data-id="' + esc(x.id) +
         '" data-ch="' + x.ch + '">' +
         (x.cover ? '<img src="' + esc(x.cover) + '" alt="" loading="lazy">' : '') +
         '<span class="si"><b>' + esc(x.title) + '</b>' +
-        (x.ct ? '<span class="sct">' + esc(x.ct) + '</span>' : '') +
+        '<span class="sct">' + where + '</span>' +
         '<span class="sbar"><i style="width:' + pct + '%"></i></span>' +
-        '<span class="snum"><em>' + ar(x.ch + 1) + ' من ' + ar(x.total) + '</em>' +
-        '<em>' + ar(pct) + '٪</em></span></span></button>';
+        '<span class="snum"><em>' + ar(pct) + '٪</em></span></span></button>';
     });
-    return h + '</div>';
+    return h + '</div></div>';
   }
 
   function renderHome() {
@@ -834,6 +845,71 @@
     });
   }
 
+  /* نزّل الرواية كملف واحد: صفحة HTML مستقلة بتفتح على أي جهاز من غير نت،
+     فيها فهرس بيتنقّل للفصول، وتتطبع أو تتحوّل PDF من المتصفح. */
+  var SITE_URL = 'https://seemoova-source.github.io/siraj-web/';
+  function novelFileHTML(n) {
+    var nums = chapNums(n.list);
+    var toc = [], parts = [];
+    n.list.forEach(function (c, i) {
+      var id = 'c' + i;
+      toc.push('<li><a href="#' + id + '"><em>' + numCell(nums[i]) + '</em><span>' + esc(c.t) + '</span></a></li>');
+      var body = String(c.x || '').split(/\n{2,}/).map(function (p) {
+        return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>';
+      }).join('');
+      parts.push('<section id="' + id + '"><h2><em>' + numCell(nums[i]) + '</em>' + esc(c.t) + '</h2>' + body + '</section>');
+    });
+    var css = [
+      '*{box-sizing:border-box}',
+      'body{margin:0;background:#faf6ee;color:#241f17;font-family:"Noto Naskh Arabic","Amiri","Segoe UI",Tahoma,serif;line-height:2.05;font-size:19px}',
+      'main{max-width:38em;margin:0 auto;padding:30px 20px 70px}',
+      'header{text-align:center;border-bottom:1px solid rgba(138,106,36,.35);padding-bottom:20px;margin-bottom:26px}',
+      'h1{margin:0 0 6px;font-size:32px;color:#8a6a24;line-height:1.5}',
+      '.sub{margin:0;color:#6c6353;font-size:15px}',
+      '.by{margin-top:10px;color:#8a6a24;font-size:14px;letter-spacing:.5px}',
+      '.orn{color:#b08c3a;text-align:center;margin:14px 0}',
+      'nav.toc{margin:0 0 34px;padding:16px 20px;border:1px solid rgba(138,106,36,.3);border-radius:12px;background:rgba(138,106,36,.05)}',
+      'nav.toc h2{margin:0 0 10px;font-size:17px;color:#8a6a24}',
+      'nav.toc ol{margin:0;padding:0;list-style:none;columns:2;column-gap:26px}',
+      'nav.toc li{margin:0 0 6px;font-size:14.5px}',
+      'nav.toc a{color:#241f17;text-decoration:none;display:flex;gap:8px}',
+      'nav.toc em{color:#8a6a24;font-style:normal;min-width:22px}',
+      'section{margin:0 0 34px}',
+      'section h2{font-size:21px;color:#8a6a24;border-bottom:1px solid rgba(138,106,36,.22);padding-bottom:8px;margin:0 0 14px;line-height:1.6}',
+      'section h2 em{font-style:normal;color:#b08c3a;margin-inline-end:8px}',
+      'p{margin:0 0 1.05em;text-align:justify}',
+      'footer{margin-top:40px;padding-top:18px;border-top:1px solid rgba(138,106,36,.3);text-align:center;color:#6c6353;font-size:13px}',
+      'footer a{color:#8a6a24}',
+      '@media (max-width:520px){nav.toc ol{columns:1}}',
+      '@media print{body{background:#fff;font-size:12pt}main{max-width:none;padding:0}nav.toc{page-break-after:always}section h2{page-break-after:avoid}a{color:inherit;text-decoration:none}}'
+    ].join('');
+    return '<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
+      '<title>' + esc(n.title || '') + ' — حمدي خالد</title>\n' +
+      '<style>' + css + '</style>\n</head>\n<body>\n<main>\n' +
+      '<header><h1>' + esc(n.title || '') + '</h1>' +
+      (n.sub ? '<p class="sub">' + esc(n.sub) + '</p>' : '') +
+      '<div class="by">حمدي خالد</div><div class="orn">✦ ❖ ✦</div></header>' +
+      '<nav class="toc"><h2>الفهرس</h2><ol>' + toc.join('') + '</ol></nav>' +
+      parts.join('\n') +
+      '<footer>من مكتبة السراج — روايات حمدي خالد<br>' +
+      '<a href="' + SITE_URL + '">seemoova-source.github.io/siraj-web</a></footer>\n' +
+      '</main>\n</body>\n</html>\n';
+  }
+  function downloadNovelFile(n) {
+    try {
+      var blob = new Blob([novelFileHTML(n)], { type: 'text/html;charset=utf-8' });
+      var safe = String(n.title || 'siraj').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, '-').slice(0, 60);
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'siraj-' + safe + '.html';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+      toast('الملف نزل على جهازك — بيفتح من غير نت');
+    } catch (e) { toast('مش قادر أعمل الملف، جرّب تاني'); }
+  }
+
   function renderNovel(n) {
     view = 'novel';
     updateProg();
@@ -852,7 +928,8 @@
     }
     if (n.quote) html += '<div class="quote">' + esc(n.quote) + '</div>';
     if (n.dedication && n.dedication.length) html += '<div class="quote">' + esc(n.dedication.join(' ')) + '</div>';
-    html += '<div class="nshare"><button type="button" id="shareNovel">↗ شارك الرواية</button></div>' +
+    html += '<div class="nshare"><button type="button" id="shareNovel">↗ شارك الرواية</button>' +
+      '<button type="button" id="dlNovel">⤓ نزّل الرواية ملف</button></div>' +
       '<div class="nsearch"><input id="nq" type="search" autocomplete="off" ' +
       'placeholder="دوّر جوه الرواية: اسم، مكان، أو جملة…" aria-label="ابحث جوه الرواية"></div>' +
       '<div id="nres" hidden></div>';
@@ -895,6 +972,8 @@
     }
     var nr = document.getElementById('nresume');
     if (nr) nr.addEventListener('click', function () { pushNext = true; openChapter(pcur); });
+    var dln = document.getElementById('dlNovel');
+    if (dln) dln.addEventListener('click', function () { downloadNovelFile(n); });
     var sh = document.getElementById('shareNovel');
     if (sh) sh.addEventListener('click', function () {
       var url = novelLink(n.id);
