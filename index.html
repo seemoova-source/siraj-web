@@ -185,6 +185,12 @@
   .lsort button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;
     color:var(--hint);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
   .lsort button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+  /* «رواية عشوائية»: زرار واحد للزائر اللي مش عارف يبدأ بإيه */
+  .dice{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:0 0 12px;
+    padding:11px 14px;border-radius:12px;border:1px solid var(--line);
+    background:linear-gradient(180deg,var(--gold-3),transparent);color:var(--accent);
+    font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+  .dice span{font-size:16px;line-height:1}
   .lgenre{margin:0 0 12px}
   .lgenre select{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;
     border:1px solid var(--line);background:var(--field);color:inherit;font:inherit;font-size:13px}
@@ -589,6 +595,23 @@
     return h + '</div></div>';
   }
 
+  /* «رواية عشوائية»: يفتح عمل من التاب الحالي، ويفضّل اللي لسه مخلصهوش */
+  function randomPick() {
+    var kind = state.tab === 'short' ? 'short' : 'long';
+    var base = kind === 'short' ? sindex : index;
+    if (!base || !base.length) {
+      if (kind === 'short') { loadShort(); toast('بجيب القصص… جرّب تاني بعد لحظة'); }
+      else toast('لسه بجيب المكتبة… جرّب تاني بعد لحظة');
+      return;
+    }
+    var fresh = base.filter(function (x) { return !isDone(kind, x.id); });
+    var pool = fresh.length ? fresh : base;
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    pushNext = true;
+    openItem(kind, pick.id);
+    toast((kind === 'short' ? 'قصة: ' : 'رواية: ') + (pick.title || ''));
+  }
+
   function renderHome() {
     view = 'home';
     updateProg();
@@ -614,7 +637,9 @@
       '<button type="button" data-sort="def"' + ((state.sort || 'def') === 'def' && !state.favOnly ? ' class="on"' : '') + '>زي ما هي</button>' +
       '<button type="button" data-sort="short"' + (state.sort === 'short' ? ' class="on"' : '') + '>الأقصر الأول</button>' +
       '<button type="button" data-sort="long"' + (state.sort === 'long' ? ' class="on"' : '') + '>الأطول الأول</button>' +
-      '</div>';
+      '</div>' +
+      '<button type="button" class="dice" id="dice"><span aria-hidden="true">❖</span>' +
+        (tab === 'short' ? 'قصة عشوائية' : 'رواية عشوائية') + '</button>';
     var base = tab === 'long' ? index : sindex;
     var genres = [];
     (base || []).forEach(function (e) {
@@ -741,6 +766,8 @@
       state.favOnly = !state.favOnly; save(state); renderHome();
       if (state.favOnly && !favCount()) toast('لسه مفيش روايات في المفضلة. دوس ★ على أي كارت');
     });
+    var dice = document.getElementById('dice');
+    if (dice) dice.addEventListener('click', randomPick);
     wireLibSearch();
   }
 
