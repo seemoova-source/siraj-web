@@ -84,6 +84,13 @@
     color:var(--fg);font:inherit;font-size:14.5px;text-align:right;cursor:pointer
   }
   ol.chapters em{font-style:normal;color:var(--accent);font-size:12px;min-width:22px}
+  ol.chapters button span{flex:1;min-width:0}
+  ol.chapters i.rd{font-style:normal;color:var(--hint);font-size:11px;white-space:nowrap;flex:0 0 auto}
+  .rtotal{color:var(--hint);font-size:12px;margin:0 2px 10px}
+  .rtotal b{color:var(--accent);font-weight:700}
+  .chend{margin:24px 0 8px;padding-top:14px;border-top:1px solid var(--line);
+    color:var(--hint);font-size:12.5px;line-height:1.9;text-align:center}
+  .chend b{color:var(--accent);font-weight:700}
   .reader{font-size:calc(17px * var(--rfs,1));line-height:2.05}
   .fsrow{display:flex;gap:6px;justify-content:flex-start;margin:0 0 12px}
   .fsrow button{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;
@@ -389,6 +396,20 @@
     return (list || []).map(function (c) { return isFront(c) ? null : ++n; });
   }
   function numCell(v) { return v == null ? '✦' : ar(v); }
+  /* وقت القراءة التقريبي: ١٨٠ كلمة في الدقيقة (سرعة قراءة عربية متوسطة) */
+  var WPM = 180;
+  function readMin(t) {
+    var w = String(t || '').split(/\s+/).filter(function (x) { return x.length > 1; }).length;
+    return w ? Math.max(1, Math.round(w / WPM)) : 0;
+  }
+  function fmtMin(m, long) {
+    if (!m) return '';
+    var dm = long ? (m === 1 ? 'دقيقة' : (m === 2 ? 'دقيقتين' : (m <= 10 ? ar(m) + ' دقايق' : ar(m) + ' دقيقة'))) : ar(m) + ' د';
+    if (m < 60) return dm;
+    var h = Math.floor(m / 60), r = m % 60;
+    var hs = h === 1 ? 'ساعة' : (h === 2 ? 'ساعتين' : (h <= 10 ? ar(h) + ' ساعات' : ar(h) + ' ساعة'));
+    return hs + (r ? ' و' + (long ? (r === 1 ? 'دقيقة' : (r === 2 ? 'دقيقتين' : (r <= 10 ? ar(r) + ' دقايق' : ar(r) + ' دقيقة'))) : ar(r) + ' د') : '');
+  }
 
   /* «واقف في الفصل ٥» على الكارت: آخر موضع لكل رواية/قصة، مش آخر واحدة بس */
   function pgHTML(kind, id, total) {
@@ -670,13 +691,20 @@
       '<div class="nsearch"><input id="nq" type="search" autocomplete="off" ' +
       'placeholder="دوّر جوه الرواية: اسم، مكان، أو جملة…" aria-label="ابحث جوه الرواية"></div>' +
       '<div id="nres" hidden></div>';
+    var totalMin = 0;
+    n.list.forEach(function (c) { totalMin += readMin(c.x); });
+    if (totalMin) html += '<div class="rtotal">الرواية كلها حوالي <b>' + fmtMin(totalMin, 1) + '</b></div>';
     html += '<ol class="chapters">';
     var nums = chapNums(n.chapters);
     n.chapters.forEach(function (c, i) {
-      html += '<li><button data-i="' + i + '"><em>' + numCell(nums[i]) + '</em><span>' + esc(c.t) + '</span></button></li>';
+      var m = readMin(c.x);
+      html += '<li><button data-i="' + i + '"><em>' + numCell(nums[i]) + '</em><span>' + esc(c.t) + '</span>' +
+        (m ? '<i class="rd">' + ar(m) + ' د</i>' : '') + '</button></li>';
     });
     (n.after || []).forEach(function (c, j) {
-      html += '<li class="af"><button data-i="' + (n.chapters.length + j) + '"><em>✦</em><span>' + esc(c.t) + '</span></button></li>';
+      var ma = readMin(c.x);
+      html += '<li class="af"><button data-i="' + (n.chapters.length + j) + '"><em>✦</em><span>' + esc(c.t) + '</span>' +
+        (ma ? '<i class="rd">' + ar(ma) + ' د</i>' : '') + '</button></li>';
     });
     html += '</ol>';
     $main.innerHTML = html;
@@ -978,12 +1006,22 @@
     var body = parts.map(function (p) {
       return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>';
     }).join('');
+    var restMin = 0, restCh = 0;
+    for (var ri = ci + 1; ri < novel.list.length; ri++) {
+      var rm = readMin(novel.list[ri].x);
+      if (rm) { restMin += rm; restCh++; }
+    }
+    var tail = '';
+    if (restCh) {
+      tail = '<div class="chend">فاضل ' + (restCh === 1 ? 'فصل واحد' : ar(restCh) + ' فصول') +
+        (restMin ? ' · حوالي <b>' + fmtMin(restMin, 1) + '</b> للآخر' : '') + '</div>';
+    }
     $main.innerHTML = '<div class="reader">' +
       '<div class="fsrow" role="group" aria-label="حجم الخط">' +
       '<button type="button" data-fs="-">أ−</button>' +
       '<button type="button" data-fs="+">أ+</button>' +
       (hasArabicVoice() ? '<button type="button" id="speakBtn">🔊 اسمع الفصل</button>' : '') +
-      '</div>' + body + '</div>';
+      '</div>' + body + tail + '</div>';
     applyFS();
     wireFS();
     var sb = document.getElementById('speakBtn');
