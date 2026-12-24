@@ -292,6 +292,17 @@
   .fhint{padding:9px 14px;border-top:1px solid var(--line);background:var(--bg2);
     color:var(--hint);font-size:12px;line-height:1.7;text-align:center}
   .fhint[hidden]{display:none}
+  /* حول التطبيق: لينكات النسخ والمنصات */
+  .asec{margin:20px 4px 10px;color:var(--accent);font-size:15px;font-weight:700;
+    display:flex;align-items:center;gap:10px}
+  .asec:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold-4),transparent)}
+  .arow{display:flex;align-items:center;gap:10px;padding:12px 14px;margin:0 0 8px;border:1px solid var(--line);
+    border-radius:12px;background:var(--gold-2);color:var(--fg);text-decoration:none;font-size:13.5px}
+  .arow:active{transform:scale(.995)}
+  .arow .atxt{flex:1;min-width:0;line-height:1.6}
+  .arow .ago{color:var(--accent);flex:0 0 auto}
+  .afoot{margin:22px 0 8px;text-align:center;color:var(--hint);font-size:12px;line-height:1.9}
+  .apps .aboutlink{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline}
   .apps{text-align:center;padding:16px 0 4px}
   .apps a{font-size:12px;color:var(--hint);text-decoration:none;border-bottom:1px dotted var(--line);padding-bottom:1px}
   /* شاشات اللابتوب: حاوية متوسّطة بعرض ٩٦٠px، والكروت عمودين عشان الغلاف يفضل جنب عنوانه ومايبقاش فيه فراغ */
@@ -769,7 +780,8 @@
     } else {
       html += ord(pick(sindex)).map(function (x) { return cardHTML(x, 'short'); }).join('');
     }
-    html += '<div class="apps"><a href="https://seemoova-source.github.io/hamdy-apps/">باقي تطبيقاتي ←</a></div>';
+    html += '<div class="apps"><a href="https://seemoova-source.github.io/hamdy-apps/">باقي تطبيقاتي ←</a>' +
+      ' · <button type="button" class="aboutlink" id="aboutLink">حول التطبيق</button></div>';
     $main.innerHTML = html;
     $main.scrollTop = 0;
     [].forEach.call($main.querySelectorAll('.sitem'), function (b) {
@@ -855,6 +867,8 @@
         if (state.only === 'reading' && !readingCount(tab)) toast('مفيش حاجة مفتوحة دلوقتي. افتح أي رواية وابدأ.');
       });
     });
+    var al = document.getElementById('aboutLink');
+    if (al) al.addEventListener('click', function () { pushNext = true; renderAbout(); });
     var dice = document.getElementById('dice');
     if (dice) dice.addEventListener('click', randomPick);
     wireLibSearch();
@@ -1395,6 +1409,52 @@
     });
   }
 
+  /* ---------- حول التطبيق: النسخ والمنصات اللي شغله عليها ---------- */
+  var ABOUT = {
+    builds: [
+      ['https://seemoova-source.github.io/siraj-web/reading/', 'مكتبة القراءة كاملة (ويب)'],
+      ['https://seemoova-source.github.io/siraj-web/circuit/', 'العالم الذهبي ثلاثي الأبعاد (ويب)'],
+      ['https://seemoova-source.github.io/siraj-web/village/', 'القرية التراثية ثلاثية الأبعاد (ويب)'],
+      ['https://seemoova-source.github.io/siraj-web/museum/', 'متحف الشخصيات (ويب)'],
+      ['https://seemoova-source.github.io/siraj-web/studio/', 'ستوديو الكتاب ثلاثي الأبعاد'],
+      ['https://seemoova-source.github.io/seven-chapters/', 'رواية الـ٧ فصول: ١٠٥ رواية قصيرة'],
+      ['https://seemoova-source.github.io/seven-chapters/downloads.html', 'نزّل الروايات EPUB وتقرأها بدون نت'],
+      ['https://www.mediafire.com/folder/16blvi5iysxqm', 'نسخ الأندرويد والويندوز (ميديا فاير)'],
+      ['https://drive.google.com/drive/folders/1piMij31s-KMHzMeIaKwFlwbnuaRsZDPt', 'ملفات الروايات (جوجل درايف)'],
+      ['https://seemoova-source.github.io/hamdy-apps/', 'باقي التطبيقات والبرامج']
+    ],
+    platforms: [
+      ['https://www.instagram.com/seemoova/', 'إنستجرام seemoova'],
+      ['https://www.instagram.com/haqiqa2026/', 'إنستجرام haqiqa2026'],
+      ['https://www.facebook.com/seemoova', 'فيسبوك SeeMoova'],
+      ['https://www.tiktok.com/@seemoova2', 'تيك توك seemoova2'],
+      ['https://www.youtube.com/@seemoova-m2n', 'يوتيوب seemoova'],
+      ['https://www.dailymotion.com/user/seemoova', 'ديلي موشن seemoova'],
+      ['https://t.me/seemoova_novels', 'تيليجرام seemoova_novels'],
+      ['https://www.pinterest.com/seemoova/', 'بنترست seemoova']
+    ]
+  };
+  function renderAbout() {
+    view = 'about';
+    updateProg();
+    hideSelBar();
+    $title.textContent = 'حول التطبيق';
+    $sub.textContent = 'مكتبة السراج — روايات حمدي خالد';
+    $bar.hidden = true;
+    setHash('#/about');
+    setBack();
+    var row = function (it) {
+      return '<a class="arow" href="' + esc(it[0]) + '" target="_blank" rel="noopener">' +
+        '<span class="atxt">' + esc(it[1]) + '</span><span class="ago" aria-hidden="true">‹</span></a>';
+    };
+    $main.innerHTML =
+      '<div class="asec">النسخ والتطبيقات</div>' + ABOUT.builds.map(row).join('') +
+      '<div class="asec">المنصات</div>' + ABOUT.platforms.map(row).join('') +
+      '<div class="afoot">مكتبة السراج — من إنشاء الروائي حمدي خالد<br>' +
+      'الموقع بيفتح من غير نت بعد أول زيارة، ومكانك محفوظ على جهازك.</div>';
+    $main.scrollTop = 0;
+  }
+
   /* ---------- كل الاقتباسات: صفحة بكل اقتباسات المكتبة، كل واحد بصورة ونسخ ولينك ---------- */
   function renderAllQuotes() {
     view = 'allquotes';
@@ -1737,7 +1797,7 @@
     stopSpeak();
     hideSelBar();
     if (view === 'reader') { rememberScroll(); save(state); renderNovel(novel); setHash('#/n/' + novel.id); return; }
-    if (view === 'novel' || view === 'quotes' || view === 'marks' || view === 'allquotes') { renderHome(); return; }
+    if (view === 'novel' || view === 'quotes' || view === 'marks' || view === 'allquotes' || view === 'about') { renderHome(); return; }
   }
   $back.addEventListener('click', back);
   /* سحب بالإصبع في القارئ: يسار = الفصل التالي، يمين = السابق (اتجاه القراءة العربي) */
@@ -1833,7 +1893,8 @@
       /* لو الزائر جاي على لينك رواية أو فصل، منرسمش الرئيسية قبل ما اللينك يتفتح
          (الرئيسية بتمسح الـhash، فكان ممكن اللينك يضيع على النت البطيء) */
       if (view === 'allquotes') renderAllQuotes();
-      else if (view === 'home' && !/^#\/(n\/|q$)/.test(location.hash || '')) renderHome();
+      else if (view === 'about') return;
+      else if (view === 'home' && !/^#\/(n\/|q$|about$)/.test(location.hash || '')) renderHome();
     })
     .catch(function () {});
 
@@ -1843,7 +1904,7 @@
       .catch(function () { return null; });
   }).then(function (m) {
     smeta = m;
-    if (/^#\/(n\/|q$)/.test(location.hash || '')) openFromHash();
+    if (/^#\/(n\/|q$|about$)/.test(location.hash || '')) openFromHash();
     else renderHome();
   }).catch(function () {
     $main.innerHTML = '<div class="loading">مش قادر أجيب المكتبة. افتحها مرة والنت شغال.</div>';
@@ -1853,6 +1914,7 @@
   function openFromHash(h) {
     var hh = (h != null ? h : location.hash) || '';
     if (hh === '#/q') { renderAllQuotes(); return; }
+    if (hh === '#/about') { renderAbout(); return; }
     var m = /^#\/n\/([^\/]+)(?:\/(\d+))?$/.exec(hh);
     if (!m) return;
     var id = decodeURIComponent(m[1]);
@@ -1870,7 +1932,7 @@
   }
 
   window.addEventListener('hashchange', function () {
-    if (/^#\/(n\/|q$)/.test(location.hash || '')) openFromHash();
+    if (/^#\/(n\/|q$|about$)/.test(location.hash || '')) openFromHash();
     else if (view !== 'home') renderHome();
   });
 
