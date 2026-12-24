@@ -606,8 +606,11 @@
       else toast('لسه بجيب المكتبة… جرّب تاني بعد لحظة');
       return;
     }
-    var fresh = base.filter(function (x) { return !isDone(kind, x.id); });
-    var pool = fresh.length ? fresh : base;
+    /* لو الزائر مفلتر على نوع، العشوائي يفضل جوه اللي هو شايفه */
+    var shown = state.genre ? base.filter(function (x) { return (x.genre || '').trim() === state.genre; }) : base;
+    if (!shown.length) shown = base;
+    var fresh = shown.filter(function (x) { return !isDone(kind, x.id); });
+    var pool = fresh.length ? fresh : shown;
     var noRepeat = pool.filter(function (x) { return String(x.id) !== lastRandom; });
     if (noRepeat.length) pool = noRepeat;
     var pick = pool[Math.floor(Math.random() * pool.length)];
