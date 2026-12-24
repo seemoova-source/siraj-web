@@ -1694,7 +1694,12 @@
 
   /* ---------- تشغيل ---------- */
   fetch('data/daily.json').then(function (r) { return r.json(); })
-    .then(function (list) { daily = list; if (view === 'home') renderHome(); })
+    .then(function (list) {
+      daily = list;
+      /* لو الزائر جاي على لينك رواية أو فصل، منرسمش الرئيسية قبل ما اللينك يتفتح
+         (الرئيسية بتمسح الـhash، فكان ممكن اللينك يضيع على النت البطيء) */
+      if (view === 'home' && !/^#\/n\//.test(location.hash || '')) renderHome();
+    })
     .catch(function () {});
 
   fetch('data/index.json').then(function (r) { return r.json(); }).then(function (list) {
