@@ -717,13 +717,14 @@
         Object.keys(state.prog).some(function (k) { return k.indexOf('short:') === 0; })) {
       setTimeout(function () { loadShort(true); }, 0);
     }
-    var dq = dailyQuote();
+    var dq = currentQuote();
     if (dq) {
-      html += '<div class="dq" id="dq"><div class="dql">اقتباس النهارده</div>' +
+      html += '<div class="dq" id="dq"><div class="dql">' + (dqShown ? 'اقتباس من المكتبة' : 'اقتباس النهارده') + '</div>' +
         '<div class="dqt">«' + esc(dq.q) + '»</div>' +
         '<div class="dqs">' + esc(dq.t) + (dq.g ? ' · ' + esc(dq.g) : '') + '</div>' +
         '<div class="dqa"><button type="button" id="dqOpen">افتح القصة ←</button>' +
-        '<button type="button" id="dqImg">صوّر الاقتباس</button></div></div>';
+        '<button type="button" id="dqImg">صوّر الاقتباس</button>' +
+        '<button type="button" id="dqNext">⟳ اقتباس تاني</button></div></div>';
     }
     var qn = (state.quotes || []).length;
     if (qn) html += '<button type="button" class="quoteslink" id="quotesLink">✎ اقتباساتي <b>' + ar(qn) + '</b></button>';
@@ -776,16 +777,20 @@
     });
     var dqEl = document.getElementById('dq');
     if (dqEl) {
-      var dq2 = dailyQuote();
       var dqo = document.getElementById('dqOpen');
       if (dqo) dqo.addEventListener('click', function () {
+        var q2 = currentQuote();
+        if (!q2) return;
         pushNext = true;
-        openItem('short', dq2.id);
+        openItem('short', q2.id);
       });
       var dqi = document.getElementById('dqImg');
       if (dqi) dqi.addEventListener('click', function () {
-        shareQuoteImage({ q: dq2.q, t: dq2.t, ct: dq2.g || '' });
+        var q3 = currentQuote();
+        if (q3) shareQuoteImage({ q: q3.q, t: q3.t, ct: q3.g || '' });
       });
+      var dqn = document.getElementById('dqNext');
+      if (dqn) dqn.addEventListener('click', shuffleQuote);
     }
     var ql = document.getElementById('quotesLink');
     if (ql) ql.addEventListener('click', function () { pushNext = true; renderQuotes(); });
@@ -1529,6 +1534,25 @@
       var np = document.getElementById('nextpick');
       if (np) np.addEventListener('click', function () { pickAnother(kd); });
     }
+  }
+
+  /* الاقتباس المعروض: اقتباس النهارده، أو واحد تاني لو الزائر دوس «اقتباس تاني» */
+  var dqShown = null;
+  function currentQuote() { return dqShown || dailyQuote(); }
+  function shuffleQuote() {
+    if (!daily || !daily.length) return;
+    var cur = currentQuote();
+    var pool = daily.filter(function (x) { return !cur || x.q !== cur.q; });
+    if (!pool.length) return;
+    dqShown = pool[Math.floor(Math.random() * pool.length)];
+    var el = document.getElementById('dq');
+    if (!el) return;
+    var lab = el.querySelector('.dql');
+    if (lab) lab.textContent = 'اقتباس من المكتبة';
+    var qt = el.querySelector('.dqt');
+    if (qt) qt.textContent = '«' + dqShown.q + '»';
+    var qs = el.querySelector('.dqs');
+    if (qs) qs.textContent = (dqShown.t || '') + (dqShown.g ? ' · ' + dqShown.g : '');
   }
 
   /* اقتباس النهارده: بيتغيّر كل يوم لوحده، ونفس الاقتباس طول اليوم */
