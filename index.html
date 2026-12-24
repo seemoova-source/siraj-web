@@ -191,6 +191,13 @@
     border:1px solid var(--line);background:var(--field);color:inherit;font:inherit;font-size:14px}
   .lsearch input::placeholder{color:var(--hint);opacity:.8}
   .lsearch input:focus{outline:none;border-color:var(--accent)}
+  /* بحث المكتبة بيقول كمان لو فيه نتايج في التاب التاني، بدل ما الزائر يفتكر إن مفيش */
+  .xres{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;text-align:right;
+    margin:-4px 0 10px;padding:10px 13px;border-radius:11px;border:1px dashed var(--accent);
+    background:var(--gold-2);color:var(--fg);font:inherit;font-size:12.5px;cursor:pointer}
+  .xres[hidden]{display:none}
+  .xres b{color:var(--accent)}
+  .xres span{flex:1;min-width:0}
   .lsort{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
   .lsort button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;
     color:var(--hint);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
@@ -565,7 +572,7 @@
 
   /* فهرس البحث: اسم الرواية + عنوانها الفرعي + عناوين الفصول، عشان البحث يلاقي
      الرواية باسم فصل جواها كمان، مش بالاسم بس. */
-  var hayMap = {};
+  var hayMap = {}, libQuery = '';
   function cardHTML(x, kind) {
     var n = (x.chapters && x.chapters.length) || x.n || 0;
     hayMap[kind + ':' + x.id] = [x.title, x.sub, x.genre].concat(x.chapters || []).join(' ');
@@ -697,6 +704,7 @@
       '</div>' +
       dlBarHTML() +
       '<div class="lsearch"><input id="lq" type="search" placeholder="دوّر بالاسم: رواية، قصة، أو فصل جواها…" aria-label="ابحث في المكتبة" autocomplete="off"></div>' +
+      '<button type="button" class="xres" id="xres" hidden></button>' +
       '<div class="lsort" role="group" aria-label="ترتيب القائمة">' +
       '<button type="button" data-favonly="1"' + (state.only === 'fav' ? ' class="on"' : '') + '>★ المفضلة' +
         (favCount() ? ' (' + ar(favCount()) + ')' : '') + '</button>' +
@@ -885,6 +893,8 @@
   function wireLibSearch() {
     var q = document.getElementById('lq');
     if (!q) return;
+    if (libQuery) q.value = libQuery;
+    var xres = document.getElementById('xres');
     var cards = [].slice.call($main.querySelectorAll('.card'));
     var none = document.createElement('div');
     none.className = 'lnone';
@@ -893,6 +903,28 @@
     var apps = $main.querySelector('.apps');
     if (apps) apps.parentNode.insertBefore(none, apps);
     else if (cards.length) cards[cards.length - 1].parentNode.appendChild(none);
+    /* نتايج التاب التاني: الزائر بيدوّر بكلمة، مش لازم يعرف هي في رواية ولا قصة */
+    var otherKind = tab === 'long' ? 'short' : 'long';
+    var otherName = otherKind === 'short' ? 'القصص القصيرة' : 'الروايات الطويلة';
+    var hayOf = function (e) {
+      return [e.title, e.sub, e.genre].concat(e.chapters || []).join(' ');
+    };
+    var showX = function (needle) {
+      if (!xres) return;
+      var arr = otherKind === 'long' ? index : sindex;
+      if (!needle || needle.length < 2) { xres.hidden = true; return; }
+      if (!arr) {
+        if (otherKind === 'short' && !shortLoading) { loadShort(true); }
+        xres.hidden = true;
+        return;
+      }
+      var hits = arr.filter(function (e) { return libNorm(hayOf(e)).indexOf(needle) > -1; }).length;
+      if (!hits) { xres.hidden = true; return; }
+      xres.innerHTML = '<span>فيه <b>' + ar(hits) + '</b> ' +
+        (otherKind === 'short' ? (hits === 1 ? 'قصة قصيرة' : 'قصص قصيرة') : (hits === 1 ? 'رواية' : 'روايات')) +
+        ' في ' + otherName + ' فيها «' + esc(q.value.trim()) + '»</span><span aria-hidden="true">اعرضها ←</span>';
+      xres.hidden = false;
+    };
     var run = function () {
       var needle = libNorm(q.value);
       var shown = 0;
@@ -906,8 +938,21 @@
       none.hidden = shown > 0 || !cards.length;
       var tabs = $main.querySelector('.tabs');
       if (tabs) tabs.style.opacity = needle ? '.55' : '';
+      showX(needle);
     };
-    q.addEventListener('input', run);
+    q.addEventListener('input', function () {
+      libQuery = q.value;
+      run();
+    });
+    if (xres) xres.addEventListener('click', function () {
+      libQuery = q.value;
+      state.tab = otherKind;
+      state.only = '';
+      save(state);
+      renderHome();
+      var nq = document.getElementById('lq');
+      if (nq) { nq.focus(); }
+    });
     run();
   }
 
