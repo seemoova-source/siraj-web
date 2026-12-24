@@ -175,6 +175,10 @@
   .donewrap #nextpick{margin-inline-start:8px;border-color:var(--accent);color:var(--accent)}
   ol.chapters li.af button em{font-size:11px}
   ol.chapters li.af button span{color:var(--accent);font-weight:700}
+  .nresume{display:block;width:100%;margin:0 0 14px;padding:12px 14px;border-radius:14px;
+    border:1px solid var(--accent);background:var(--gold-2);color:var(--fg);font:inherit;
+    font-size:13.5px;font-weight:700;text-align:right;cursor:pointer}
+  ol.chapters li.cur button span{color:var(--accent);font-weight:700}
   .ncover{display:flex;justify-content:center;margin:0 0 14px}
   .ncover img{width:124px;height:186px;border-radius:10px;object-fit:cover;border:1px solid var(--line);
     box-shadow:0 8px 22px rgba(0,0,0,.45);background:var(--coverbg)}
@@ -775,6 +779,12 @@
     setBack();
     var html = '<div class="orn">✦</div>';
     if (n.cover) html += '<div class="ncover"><img src="' + esc(n.cover) + '" alt="غلاف ' + esc(n.title) + '" loading="eager"></div>';
+    var pk = n.kind || 'long';
+    var pcur = state.prog && state.prog[dkey(pk, n.id)];
+    if (pcur != null && pcur > 0 && pcur < n.list.length) {
+      html += '<button type="button" class="nresume" id="nresume">كمّل من ' +
+        esc((n.list[pcur] || {}).t || ('الفصل ' + ar(pcur + 1))) + ' ←</button>';
+    }
     if (n.quote) html += '<div class="quote">' + esc(n.quote) + '</div>';
     if (n.dedication && n.dedication.length) html += '<div class="quote">' + esc(n.dedication.join(' ')) + '</div>';
     html += '<div class="nshare"><button type="button" id="shareNovel">↗ شارك الرواية</button></div>' +
@@ -786,9 +796,10 @@
     if (totalMin) html += '<div class="rtotal">الرواية كلها حوالي <b>' + fmtMin(totalMin, 1) + '</b></div>';
     html += '<ol class="chapters">';
     var nums = chapNums(n.chapters);
+    var curCh = (state.prog && state.prog[dkey(pk, n.id)]) || 0;
     n.chapters.forEach(function (c, i) {
       var m = readMin(c.x);
-      html += '<li><button data-i="' + i + '"><em>' + numCell(nums[i]) + '</em><span>' + esc(c.t) + '</span>' +
+      html += '<li' + (i === curCh && curCh > 0 ? ' class="cur"' : '') + '><button data-i="' + i + '"><em>' + numCell(nums[i]) + '</em><span>' + esc(c.t) + '</span>' +
         (m ? '<i class="rd">' + ar(m) + ' د</i>' : '') + '</button></li>';
     });
     (n.after || []).forEach(function (c, j) {
@@ -817,6 +828,8 @@
         runNovelSearch(lastSearch.q);
       }
     }
+    var nr = document.getElementById('nresume');
+    if (nr) nr.addEventListener('click', function () { pushNext = true; openChapter(pcur); });
     var sh = document.getElementById('shareNovel');
     if (sh) sh.addEventListener('click', function () {
       var url = novelLink(n.id);
