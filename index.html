@@ -175,6 +175,9 @@
   .donewrap #nextpick{margin-inline-start:8px;border-color:var(--accent);color:var(--accent)}
   ol.chapters li.af button em{font-size:11px}
   ol.chapters li.af button span{color:var(--accent);font-weight:700}
+  .ncover{display:flex;justify-content:center;margin:0 0 14px}
+  .ncover img{width:124px;height:186px;border-radius:10px;object-fit:cover;border:1px solid var(--line);
+    box-shadow:0 8px 22px rgba(0,0,0,.45);background:var(--coverbg)}
   .quote{font-size:12.5px;line-height:1.95;color:var(--hint);border-inline-start:2px solid var(--line);
     padding-inline-start:10px;margin:0 2px 14px}
   .seven-series{display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -771,6 +774,7 @@
     $bar.hidden = true;
     setBack();
     var html = '<div class="orn">✦</div>';
+    if (n.cover) html += '<div class="ncover"><img src="' + esc(n.cover) + '" alt="غلاف ' + esc(n.title) + '" loading="eager"></div>';
     if (n.quote) html += '<div class="quote">' + esc(n.quote) + '</div>';
     if (n.dedication && n.dedication.length) html += '<div class="quote">' + esc(n.dedication.join(' ')) + '</div>';
     html += '<div class="nshare"><button type="button" id="shareNovel">↗ شارك الرواية</button></div>' +
@@ -1266,6 +1270,14 @@
     var url = kind === 'short' ? 'data/short/' + id + '.json' : 'data/n/' + pad(id) + '.json';
     var go = function (n) {
       n.kind = kind;
+      var metaList = (kind === 'short' ? sindex : index) || [];
+      for (var mi = 0; mi < metaList.length; mi++) {
+        if (String(metaList[mi].id) === String(n.id)) {
+          if (!n.cover && metaList[mi].cover) n.cover = metaList[mi].cover;
+          if (!n.genre && metaList[mi].genre) n.genre = metaList[mi].genre;
+          break;
+        }
+      }
       n.list = n.chapters.concat(n.after || []);
       novel = n;
       setHash('#/n/' + n.id + (Number.isInteger(startCh) ? '/' + startCh : ''));
