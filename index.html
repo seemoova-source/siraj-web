@@ -595,7 +595,9 @@
     return h + '</div></div>';
   }
 
-  /* «رواية عشوائية»: يفتح عمل من التاب الحالي، ويفضّل اللي لسه مخلصهوش */
+  /* «رواية عشوائية»: يفتح عمل من التاب الحالي، ويفضّل اللي لسه مخلصهوش،
+     ومش بيرجّع نفس العمل مرتين ورا بعض */
+  var lastRandom = '';
   function randomPick() {
     var kind = state.tab === 'short' ? 'short' : 'long';
     var base = kind === 'short' ? sindex : index;
@@ -606,7 +608,10 @@
     }
     var fresh = base.filter(function (x) { return !isDone(kind, x.id); });
     var pool = fresh.length ? fresh : base;
+    var noRepeat = pool.filter(function (x) { return String(x.id) !== lastRandom; });
+    if (noRepeat.length) pool = noRepeat;
     var pick = pool[Math.floor(Math.random() * pool.length)];
+    lastRandom = String(pick.id);
     pushNext = true;
     openItem(kind, pick.id);
     toast((kind === 'short' ? 'قصة: ' : 'رواية: ') + (pick.title || ''));
