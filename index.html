@@ -79,6 +79,14 @@
   .card .t{font-size:15.5px;font-weight:700;margin:2px 0 3px}
   .card .s{font-size:12px;color:var(--hint);line-height:1.6}
   .card .n{font-size:11.5px;color:var(--accent);margin-top:6px}
+  .dq{border:1px solid var(--line);border-radius:16px;background:var(--bg2);padding:14px 16px 12px;margin:0 0 12px}
+  .dq .dql{color:var(--accent);font-size:11.5px;font-weight:700;letter-spacing:.5px;margin:0 0 8px}
+  .dq .dqt{font-size:14.5px;line-height:1.95;color:var(--fg);margin:0 0 8px}
+  .dq .dqs{color:var(--hint);font-size:11.5px;margin:0 0 10px}
+  .dq .dqa{display:flex;gap:8px;flex-wrap:wrap}
+  .dq .dqa button{border:1px solid var(--line);background:transparent;color:var(--hint);border-radius:9px;
+    padding:7px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .dq .dqa #dqOpen{border-color:var(--accent);color:var(--accent)}
   .resume{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;
     border:1px solid var(--accent);background:linear-gradient(180deg,var(--gold-3),transparent);
     margin-bottom:14px;cursor:pointer}
@@ -328,7 +336,7 @@
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
   function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   var state = load();
-  var index = null, sindex = null, smeta = null, novel = null, view = 'home', ci = 0;
+  var index = null, sindex = null, smeta = null, novel = null, view = 'home', ci = 0, daily = null;
   var toastEl = null, toastT = 0;
   function toast(msg) {
     if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'toast'; document.body.appendChild(toastEl); }
@@ -550,6 +558,14 @@
         '<b>كمّل القراءة: ' + esc(last.title || '') + '</b>' +
         '<span>' + esc(last.chapter || '') + '</span></div><span style="color:var(--accent)">←</span></div>';
     }
+    var dq = dailyQuote();
+    if (dq) {
+      html += '<div class="dq" id="dq"><div class="dql">اقتباس النهارده</div>' +
+        '<div class="dqt">«' + esc(dq.q) + '»</div>' +
+        '<div class="dqs">' + esc(dq.t) + (dq.g ? ' · ' + esc(dq.g) : '') + '</div>' +
+        '<div class="dqa"><button type="button" id="dqOpen">افتح القصة ←</button>' +
+        '<button type="button" id="dqImg">صوّر الاقتباس</button></div></div>';
+    }
     var qn = (state.quotes || []).length;
     if (qn) html += '<button type="button" class="quoteslink" id="quotesLink">✎ اقتباساتي <b>' + ar(qn) + '</b></button>';
     html += '<a class="seven-series" href="https://seemoova-source.github.io/seven-chapters/">' +
@@ -582,6 +598,19 @@
     $main.scrollTop = 0;
     var r = document.getElementById('resume');
     if (r) r.addEventListener('click', function () { openItem(last.kind || 'long', last.id, last.ch); });
+    var dqEl = document.getElementById('dq');
+    if (dqEl) {
+      var dq2 = dailyQuote();
+      var dqo = document.getElementById('dqOpen');
+      if (dqo) dqo.addEventListener('click', function () {
+        pushNext = true;
+        openItem('short', dq2.id);
+      });
+      var dqi = document.getElementById('dqImg');
+      if (dqi) dqi.addEventListener('click', function () {
+        shareQuoteImage({ q: dq2.q, t: dq2.t, ct: dq2.g || '' });
+      });
+    }
     var ql = document.getElementById('quotesLink');
     if (ql) ql.addEventListener('click', function () { pushNext = true; renderQuotes(); });
     var gsel = document.getElementById('lgenre');
@@ -1168,6 +1197,14 @@
     }
   }
 
+  /* اقتباس النهارده: بيتغيّر كل يوم لوحده، ونفس الاقتباس طول اليوم */
+  function dailyQuote() {
+    if (!daily || !daily.length) return null;
+    var d = new Date();
+    var day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+    return daily[day % daily.length];
+  }
+
   /* «حاجة تانية» بعد ما يخلص: بيقترح عمل تاني من نفس النوع، بيفضّل اللي لسه مخلصهوش */
   function pickAnother(kind) {
     var base = kind === 'short' ? sindex : index;
@@ -1349,6 +1386,10 @@
   if (tg && tg.BackButton) { try { tg.BackButton.onClick(back); } catch (e) {} }
 
   /* ---------- تشغيل ---------- */
+  fetch('data/daily.json').then(function (r) { return r.json(); })
+    .then(function (list) { daily = list; if (view === 'home') renderHome(); })
+    .catch(function () {});
+
   fetch('data/index.json').then(function (r) { return r.json(); }).then(function (list) {
     index = list;
     return fetch('data/short/meta.json').then(function (r) { return r.json(); })
