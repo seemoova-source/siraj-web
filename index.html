@@ -69,8 +69,12 @@
   }
   .themebtn:active{border-color:var(--accent);color:var(--accent)}
   main{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(var(--safe-b) + 22px)}
-  .card{display:flex;gap:12px;align-items:flex-start;padding:11px;border:1px solid var(--line);
+  .card{position:relative;display:flex;gap:12px;align-items:flex-start;padding:11px;border:1px solid var(--line);
     border-radius:14px;background:var(--bg2);margin-bottom:10px;cursor:pointer;text-align:right}
+  .card .fav{position:absolute;top:6px;left:6px;width:34px;height:34px;border:0;background:transparent;
+    color:var(--line);font-size:17px;line-height:1;cursor:pointer;padding:0;border-radius:8px}
+  .card .fav.on{color:var(--accent)}
+  .card .fav:active{background:var(--gold-2)}
   .card img{width:62px;height:93px;border-radius:8px;object-fit:cover;background:var(--coverbg);flex:0 0 auto}
   .card .t{font-size:15.5px;font-weight:700;margin:2px 0 3px}
   .card .s{font-size:12px;color:var(--hint);line-height:1.6}
@@ -394,6 +398,14 @@
     if (v) state.done[dkey(kind, id)] = 1; else delete state.done[dkey(kind, id)];
     save(state);
   }
+  /* المفضلة: نجمة على الكارت، محفوظة على جهاز الزائر */
+  function isFav(kind, id) { return !!(state.favs && state.favs[dkey(kind, id)]); }
+  function setFav(kind, id, v) {
+    state.favs = state.favs || {};
+    if (v) state.favs[dkey(kind, id)] = 1; else delete state.favs[dkey(kind, id)];
+    save(state);
+  }
+  function favCount() { return state.favs ? Object.keys(state.favs).length : 0; }
 
   /* الترقيم: المقدمة ومقدمة المؤلف مش فصول، بياخدوا ✦ بدل رقم،
      والفصل الأول يبقى ١ عشان الرقم يطابق عنوان الفصل نفسه. */
@@ -459,6 +471,8 @@
     hayMap[kind + ':' + x.id] = [x.title, x.sub, x.genre].concat(x.chapters || []).join(' ');
     var extra = x.extra ? ' · ' + ar(x.extra) + ' إضافي' : '';
     return '<div class="card" data-kind="' + kind + '" data-id="' + esc(x.id) + '">' +
+      '<button type="button" class="fav' + (isFav(kind, x.id) ? ' on' : '') + '" data-fav="' + esc(dkey(kind, x.id)) +
+      '" aria-pressed="' + (isFav(kind, x.id) ? 'true' : 'false') + '" aria-label="ضيف للمفضلة">★</button>' +
       '<img loading="lazy" src="' + esc(x.cover) + '" alt="">' +
       '<div><div class="t">' + esc(x.title) + '</div>' +
       '<div class="s">' + esc(x.sub) + '</div>' +
@@ -503,7 +517,9 @@
       dlBarHTML() +
       '<div class="lsearch"><input id="lq" type="search" placeholder="دوّر بالاسم: رواية، قصة، أو فصل جواها…" aria-label="ابحث في المكتبة" autocomplete="off"></div>' +
       '<div class="lsort" role="group" aria-label="ترتيب القائمة">' +
-      '<button type="button" data-sort="def"' + ((state.sort || 'def') === 'def' ? ' class="on"' : '') + '>زي ما هي</button>' +
+      '<button type="button" data-favonly="1"' + (state.favOnly ? ' class="on"' : '') + '>★ المفضلة' +
+        (favCount() ? ' (' + ar(favCount()) + ')' : '') + '</button>' +
+      '<button type="button" data-sort="def"' + ((state.sort || 'def') === 'def' && !state.favOnly ? ' class="on"' : '') + '>زي ما هي</button>' +
       '<button type="button" data-sort="short"' + (state.sort === 'short' ? ' class="on"' : '') + '>الأقصر الأول</button>' +
       '<button type="button" data-sort="long"' + (state.sort === 'long' ? ' class="on"' : '') + '>الأطول الأول</button>' +
       '</div>';
@@ -536,7 +552,11 @@
       '<span aria-hidden="true">←</span></a>';
     html += '<div class="orn">✦ ❖ ✦</div>';
     var pick = function (arr) {
-      return (arr || []).filter(function (e) { return !state.genre || (e.genre || '').trim() === state.genre; });
+      return (arr || []).filter(function (e) {
+        if (state.genre && (e.genre || '').trim() !== state.genre) return false;
+        if (state.favOnly && !isFav(tab, e.id)) return false;
+        return true;
+      });
     };
     var ord = function (arr) {
       var a = (arr || []).slice();
@@ -566,8 +586,8 @@
     [].forEach.call($main.querySelectorAll('.lsort button'), function (b) {
       b.addEventListener('click', function () {
         var v = b.getAttribute('data-sort');
-        if (v === (state.sort || 'def')) return;
-        state.sort = v; save(state); renderHome();
+        if (v === (state.sort || 'def') && !state.favOnly) return;
+        state.sort = v; state.favOnly = false; save(state); renderHome();
       });
     });
     [].forEach.call($main.querySelectorAll('.tab'), function (b) {
@@ -583,6 +603,26 @@
         pushNext = true;
         openItem(c.getAttribute('data-kind'), c.getAttribute('data-id'));
       });
+    });
+    [].forEach.call($main.querySelectorAll('.card .fav'), function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var k = b.getAttribute('data-fav');
+        var on = !(state.favs && state.favs[k]);
+        var parts = k.split(':');
+        setFav(parts[0], parts.slice(1).join(':'), on);
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        toast(on ? 'اتضافت للمفضلة ★' : 'اتشالت من المفضلة');
+        var chip = $main.querySelector('.lsort button[data-favonly]');
+        if (chip) chip.textContent = '★ المفضلة' + (favCount() ? ' (' + ar(favCount()) + ')' : '');
+        if (state.favOnly) renderHome();
+      });
+    });
+    var fb = $main.querySelector('.lsort button[data-favonly]');
+    if (fb) fb.addEventListener('click', function () {
+      state.favOnly = !state.favOnly; save(state); renderHome();
+      if (state.favOnly && !favCount()) toast('لسه مفيش روايات في المفضلة. دوس ★ على أي كارت');
     });
     wireLibSearch();
   }
