@@ -748,6 +748,12 @@
       else if (state.sort === 'long') a.sort(function (x, y) { return (y.m || 0) - (x.m || 0); });
       return a;
     };
+    var shownNow = ord(pick(tab === 'long' ? index : sindex));
+    if (state.only && (tab === 'long' ? index : sindex) && !shownNow.length) {
+      html += '<div class="lnone">' + (state.only === 'done' ? 'لسه مفيش حاجة معلّمة «خلصتها» هنا.'
+        : state.only === 'reading' ? 'مفيش حاجة مفتوحة دلوقتي — افتح أي عمل وابدأ القراية.'
+        : 'لسه مفيش حاجة في المفضلة — دوس ★ على أي كارت.') + '</div>';
+    }
     if (tab === 'long') {
       html += ord(pick(index)).map(function (n) { return cardHTML(n, 'long'); }).join('');
     } else if (!sindex) {
