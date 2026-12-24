@@ -836,6 +836,12 @@
     c.fillStyle = DIM;
     c.font = '26px ' + FAM;
     c.fillText('مكتبة السراج · حمدي خالد', W / 2, H - 130);
+    c.direction = 'ltr';
+    c.fillStyle = '#9c8858';
+    c.font = '22px ' + FAM;
+    try { c.letterSpacing = '2px'; } catch (e) {}
+    c.fillText('seemoova-source.github.io/siraj-web', W / 2, H - 84);
+    try { c.letterSpacing = '0px'; } catch (e) {}
     return cv;
   }
   function shareQuoteImage(q) {
