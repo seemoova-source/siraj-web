@@ -386,7 +386,10 @@
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
   function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   var state = load();
-  if (state.favOnly && !state.only) state.only = 'fav';   /* توافق مع النسخ القديمة */
+  /* الفلاتر (مفضلة/بتقرأها/خلصتها) بتفضل للجلسة بس — أول ما الزائر يرجع بكرة
+     لازم يشوف المكتبة كلها، مش قايمة فاضية من فلتر قديم */
+  state.only = '';
+  state.favOnly = false;
   var index = null, sindex = null, smeta = null, novel = null, view = 'home', ci = 0, daily = null;
   var toastEl = null, toastT = 0;
   function toast(msg) {
