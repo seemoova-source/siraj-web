@@ -1403,14 +1403,18 @@
     $title.textContent = 'اقتباسات من المكتبة';
     $sub.textContent = (daily || []).length ? ar((daily || []).length) + ' جملة من القصص' : 'جمل من القصص';
     $bar.hidden = true;
-    setHash('');
+    setHash('#/q');
     setBack();
     var qs = daily || [];
     if (!qs.length) {
       $main.innerHTML = '<div class="lnone">مفيش اقتباسات محمّلة. جرّب والنت شغال.</div>';
       return;
     }
-    $main.innerHTML = qs.map(function (q, i) {
+    $main.innerHTML = '<div class="qtop">' +
+      '<button type="button" id="qShare">↗ شارك الصفحة</button>' +
+      '<span>' + ar(qs.length) + ' جملة</span></div>' +
+      '<div class="lsearch"><input id="qs" type="search" placeholder="دوّر في الاقتباسات بكلمة…" aria-label="ابحث في الاقتباسات" autocomplete="off"></div>' +
+      qs.map(function (q, i) {
       return '<div class="qitem"><div class="qtext">«' + esc(q.q) + '»</div>' +
         '<div class="qsrc">' + esc(q.t || '') + (q.g ? ' · ' + esc(q.g) : '') + '</div>' +
         '<div class="qacts">' +
@@ -1420,6 +1424,32 @@
         '</div></div>';
     }).join('');
     $main.scrollTop = 0;
+    var qsh = document.getElementById('qShare');
+    if (qsh) qsh.addEventListener('click', function () {
+      var url = location.origin + location.pathname + '#/q';
+      if (navigator.share) { navigator.share({ title: 'اقتباسات من مكتبة السراج', url: url }).catch(function () {}); return; }
+      copyText(url, 'اتنسخ لينك الصفحة');
+    });
+    var qsi = document.getElementById('qs');
+    if (qsi) {
+      var items = [].slice.call($main.querySelectorAll('.qitem'));
+      var none = document.createElement('div');
+      none.className = 'lnone';
+      none.textContent = 'مفيش اقتباس فيه الكلمة دي. جرّب كلمة تانية.';
+      none.hidden = true;
+      if (items.length) items[items.length - 1].parentNode.appendChild(none);
+      var runQ = function () {
+        var needle = normAr(qsi.value.trim());
+        var shown = 0;
+        items.forEach(function (it) {
+          var hit = !needle || normAr(it.textContent).indexOf(needle) > -1;
+          it.style.display = hit ? '' : 'none';
+          if (hit) shown++;
+        });
+        none.hidden = shown > 0;
+      };
+      qsi.addEventListener('input', runQ);
+    }
     [].forEach.call($main.querySelectorAll('.qacts button'), function (b) {
       b.addEventListener('click', function () {
         var q = qs[+b.getAttribute('data-i')];
@@ -1802,7 +1832,8 @@
       daily = list;
       /* لو الزائر جاي على لينك رواية أو فصل، منرسمش الرئيسية قبل ما اللينك يتفتح
          (الرئيسية بتمسح الـhash، فكان ممكن اللينك يضيع على النت البطيء) */
-      if (view === 'home' && !/^#\/n\//.test(location.hash || '')) renderHome();
+      if (view === 'allquotes') renderAllQuotes();
+      else if (view === 'home' && !/^#\/(n\/|q$)/.test(location.hash || '')) renderHome();
     })
     .catch(function () {});
 
@@ -1812,7 +1843,7 @@
       .catch(function () { return null; });
   }).then(function (m) {
     smeta = m;
-    if (/^#\/n\//.test(location.hash || '')) openFromHash();
+    if (/^#\/(n\/|q$)/.test(location.hash || '')) openFromHash();
     else renderHome();
   }).catch(function () {
     $main.innerHTML = '<div class="loading">مش قادر أجيب المكتبة. افتحها مرة والنت شغال.</div>';
@@ -1820,7 +1851,9 @@
 
   /* فتح لينك مباشر: #/n/<id> أو #/n/<id>/<رقم الفصل> */
   function openFromHash(h) {
-    var m = /^#\/n\/([^\/]+)(?:\/(\d+))?$/.exec((h != null ? h : location.hash) || '');
+    var hh = (h != null ? h : location.hash) || '';
+    if (hh === '#/q') { renderAllQuotes(); return; }
+    var m = /^#\/n\/([^\/]+)(?:\/(\d+))?$/.exec(hh);
     if (!m) return;
     var id = decodeURIComponent(m[1]);
     var start = m[2] != null ? parseInt(m[2], 10) : null;
@@ -1837,7 +1870,7 @@
   }
 
   window.addEventListener('hashchange', function () {
-    if (/^#\/n\//.test(location.hash || '')) openFromHash();
+    if (/^#\/(n\/|q$)/.test(location.hash || '')) openFromHash();
     else if (view !== 'home') renderHome();
   });
 
