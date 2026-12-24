@@ -893,6 +893,7 @@
   function wireLibSearch() {
     var q = document.getElementById('lq');
     if (!q) return;
+    var tab = state.tab === 'short' ? 'short' : 'long';
     if (libQuery) q.value = libQuery;
     var xres = document.getElementById('xres');
     var cards = [].slice.call($main.querySelectorAll('.card'));
