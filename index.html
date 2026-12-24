@@ -92,6 +92,21 @@
     margin-bottom:14px;cursor:pointer}
   .resume b{display:block;font-size:14px}
   .resume span{font-size:12px;color:var(--hint)}
+  /* «بتقرأ دلوقتي»: رف صغير فوق المكتبة بكل الأعمال اللي الزائر بدأها */
+  .shelf{margin:0 0 14px}
+  .shelf-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--accent);margin:0 0 8px}
+  .shelf-h:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold-4),transparent)}
+  .sitem{display:flex;gap:10px;align-items:center;width:100%;text-align:right;padding:9px 10px;margin:0 0 8px;
+    border:1px solid var(--line);border-radius:14px;background:var(--gold-2);color:inherit;font:inherit;cursor:pointer}
+  .sitem img{width:44px;height:66px;border-radius:7px;object-fit:cover;flex:0 0 auto;background:var(--coverbg)}
+  .sitem .si{flex:1;min-width:0;display:block}
+  .sitem b{display:block;font-size:14px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sitem .sct{display:block;font-size:11.5px;color:var(--hint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sitem .sbar{display:block;height:4px;border-radius:3px;background:var(--line);margin-top:7px;overflow:hidden;direction:rtl}
+  .sitem .sbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#f0d79a);border-radius:3px}
+  .sitem .snum{display:flex;justify-content:space-between;gap:10px;margin-top:5px;font-size:11px;color:var(--accent)}
+  .sitem .snum em{font-style:normal;white-space:nowrap}
+  .sitem .snum em:last-child{color:var(--hint)}
   ol.chapters{list-style:none;margin:0;padding:0}
   ol.chapters li{border-bottom:1px solid var(--line)}
   ol.chapters button{
@@ -257,7 +272,7 @@
       display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;
       padding-left:max(18px,calc((100% - 960px) / 2));padding-right:max(18px,calc((100% - 960px) / 2));
     }
-    main > .tabs, main > .orn, main > .resume, main > .seven-series, main > .apps, main > .loading, main > .reader, main > .dlbar, main > .dlaltrow{grid-column:1 / -1}
+    main > .tabs, main > .orn, main > .resume, main > .shelf, main > .seven-series, main > .apps, main > .loading, main > .reader, main > .dlbar, main > .dlaltrow{grid-column:1 / -1}
     .card{margin-bottom:0}
     .reader{max-width:760px;margin:0 auto;width:100%}
     .bar{padding-left:max(14px,calc((100% - 960px) / 2));padding-right:max(14px,calc((100% - 960px) / 2))}
@@ -517,6 +532,52 @@
       '<div class="dlaltrow"><a class="dlalt" href="' + alt + '" rel="noopener">' + altTxt + ' ←</a></div>';
   }
 
+  /* «بتقرأ دلوقتي»: بنفتكر آخر مرة فتح كل عمل، والرف بيرتّب بالأحدث.
+     العمل اللي اتعلّم «خلصتها» بيخرج من الرف لوحده. */
+  function touchSeen(kind, id) {
+    state.seen = state.seen || {};
+    state.seen[String(kind || 'long') + ':' + String(id)] = Date.now();
+  }
+  function readingList() {
+    var out = [], prog = state.prog || {}, seen = state.seen || {};
+    Object.keys(prog).forEach(function (k) {
+      var ch = prog[k];
+      if (ch == null || ch < 0) return;
+      var i = k.indexOf(':');
+      if (i < 1) return;
+      var kind = k.slice(0, i), id = k.slice(i + 1);
+      if (isDone(kind, id)) return;
+      var meta = (kind === 'short' ? sindex : index) || [], m = null;
+      for (var j = 0; j < meta.length; j++) if (String(meta[j].id) === String(id)) { m = meta[j]; break; }
+      if (!m) return;
+      var total = (m.chapters && m.chapters.length) || m.n || 0;
+      if (!total || ch >= total) return;
+      var at = seen[k] || 0;
+      if (!at && state.last && (state.last.kind || 'long') === kind && String(state.last.id) === String(id)) at = 1;
+      out.push({ kind: kind, id: id, title: m.title, cover: m.cover, ch: ch, total: total,
+        ct: (m.chapters && m.chapters[ch]) || '', at: at });
+    });
+    out.sort(function (a, b) { return b.at - a.at; });
+    return out.slice(0, 4);
+  }
+  function shelfHTML() {
+    var list = readingList();
+    if (!list.length) return '';
+    var h = '<div class="shelf"><div class="shelf-h">بتقرأ دلوقتي</div>';
+    list.forEach(function (x) {
+      var pct = Math.max(4, Math.min(100, Math.round(((x.ch + 1) / x.total) * 100)));
+      h += '<button type="button" class="sitem" data-kind="' + esc(x.kind) + '" data-id="' + esc(x.id) +
+        '" data-ch="' + x.ch + '">' +
+        (x.cover ? '<img src="' + esc(x.cover) + '" alt="" loading="lazy">' : '') +
+        '<span class="si"><b>' + esc(x.title) + '</b>' +
+        (x.ct ? '<span class="sct">' + esc(x.ct) + '</span>' : '') +
+        '<span class="sbar"><i style="width:' + pct + '%"></i></span>' +
+        '<span class="snum"><em>الفصل ' + ar(x.ch + 1) + ' من ' + ar(x.total) + '</em>' +
+        '<em>' + ar(pct) + '٪</em></span></span></button>';
+    });
+    return h + '</div>';
+  }
+
   function renderHome() {
     view = 'home';
     updateProg();
@@ -559,11 +620,11 @@
             esc(g) + ' (' + ar(c) + ')</option>';
         }).join('') + '</select></div>';
     }
-    var last = state.last;
-    if (last && last.id && last.ch != null) {
-      html += '<div class="resume" id="resume"><div style="flex:1">' +
-        '<b>كمّل القراءة: ' + esc(last.title || '') + '</b>' +
-        '<span>' + esc(last.chapter || '') + '</span></div><span style="color:var(--accent)">←</span></div>';
+    html += shelfHTML();
+    /* لو الزائر بدأ قصة قصيرة قبل كده، بنجيب فهرس القصص في الخلفية عشان تبان في الرف */
+    if (!sindex && !shortTried && state.prog &&
+        Object.keys(state.prog).some(function (k) { return k.indexOf('short:') === 0; })) {
+      setTimeout(function () { loadShort(true); }, 0);
     }
     var dq = dailyQuote();
     if (dq) {
@@ -603,8 +664,12 @@
     html += '<div class="apps"><a href="https://seemoova-source.github.io/hamdy-apps/">باقي تطبيقاتي ←</a></div>';
     $main.innerHTML = html;
     $main.scrollTop = 0;
-    var r = document.getElementById('resume');
-    if (r) r.addEventListener('click', function () { openItem(last.kind || 'long', last.id, last.ch); });
+    [].forEach.call($main.querySelectorAll('.sitem'), function (b) {
+      b.addEventListener('click', function () {
+        pushNext = true;
+        openItem(b.getAttribute('data-kind'), b.getAttribute('data-id'), +b.getAttribute('data-ch'));
+      });
+    });
     var dqEl = document.getElementById('dq');
     if (dqEl) {
       var dq2 = dailyQuote();
@@ -703,15 +768,15 @@
     run();
   }
 
-  var shortLoading = false;
-  function loadShort() {
+  var shortLoading = false, shortTried = false;
+  function loadShort(silent) {
     if (shortLoading) return;
-    shortLoading = true;
+    shortLoading = true; shortTried = true;
     fetch('data/short/index.json').then(function (r) { return r.json(); })
       .then(function (list) { sindex = list; shortLoading = false; renderHome(); })
       .catch(function () {
         shortLoading = false;
-        $main.innerHTML = '<div class="loading">مش قادر أجيب القصص. جرّب تاني والنت شغال.</div>';
+        if (!silent) $main.innerHTML = '<div class="loading">مش قادر أجيب القصص. جرّب تاني والنت شغال.</div>';
       });
   }
 
@@ -1193,6 +1258,7 @@
     lastY = $main.scrollTop;   /* عشان إرجاع الموضع ميتحسبش «نزول» ويخفي الشريط على طول */
     state.prog = state.prog || {};
     state.prog[dkey(novel.kind || 'long', novel.id)] = ci;
+    touchSeen(novel.kind || 'long', novel.id);
     state.last = { kind: novel.kind || 'long', id: novel.id, ch: ci, title: novel.title, chapter: ch.t };
     save(state);
     if (ci >= novel.list.length - 1) {
