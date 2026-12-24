@@ -84,6 +84,8 @@
   .dq .dqt{font-size:14.5px;line-height:1.95;color:var(--fg);margin:0 0 8px}
   .dq .dqs{color:var(--hint);font-size:11.5px;margin:0 0 10px}
   .dq .dqa{display:flex;gap:8px;flex-wrap:wrap}
+  .dq .dqall{display:block;width:100%;margin-top:10px;padding:8px 0 0;border:0;border-top:1px solid var(--line);
+    background:none;color:var(--hint);font:inherit;font-size:12px;text-align:left;cursor:pointer}
   .dq .dqa button{border:1px solid var(--line);background:transparent;color:var(--hint);border-radius:9px;
     padding:7px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
   .dq .dqa #dqOpen{border-color:var(--accent);color:var(--accent)}
@@ -724,7 +726,8 @@
         '<div class="dqs">' + esc(dq.t) + (dq.g ? ' · ' + esc(dq.g) : '') + '</div>' +
         '<div class="dqa"><button type="button" id="dqOpen">افتح القصة ←</button>' +
         '<button type="button" id="dqImg">صوّر الاقتباس</button>' +
-        '<button type="button" id="dqNext">⟳ اقتباس تاني</button></div></div>';
+        '<button type="button" id="dqNext">⟳ اقتباس تاني</button></div>' +
+        '<button type="button" class="dqall" id="dqAll">كل الاقتباسات (' + ar((daily || []).length) + ') ←</button></div>';
     }
     var qn = (state.quotes || []).length;
     if (qn) html += '<button type="button" class="quoteslink" id="quotesLink">✎ اقتباساتي <b>' + ar(qn) + '</b></button>';
@@ -791,6 +794,8 @@
       });
       var dqn = document.getElementById('dqNext');
       if (dqn) dqn.addEventListener('click', shuffleQuote);
+      var dqa = document.getElementById('dqAll');
+      if (dqa) dqa.addEventListener('click', function () { pushNext = true; renderAllQuotes(); });
     }
     var ql = document.getElementById('quotesLink');
     if (ql) ql.addEventListener('click', function () { pushNext = true; renderQuotes(); });
@@ -1390,6 +1395,44 @@
     });
   }
 
+  /* ---------- كل الاقتباسات: صفحة بكل اقتباسات المكتبة، كل واحد بصورة ونسخ ولينك ---------- */
+  function renderAllQuotes() {
+    view = 'allquotes';
+    updateProg();
+    hideSelBar();
+    $title.textContent = 'اقتباسات من المكتبة';
+    $sub.textContent = (daily || []).length ? ar((daily || []).length) + ' جملة من القصص' : 'جمل من القصص';
+    $bar.hidden = true;
+    setHash('');
+    setBack();
+    var qs = daily || [];
+    if (!qs.length) {
+      $main.innerHTML = '<div class="lnone">مفيش اقتباسات محمّلة. جرّب والنت شغال.</div>';
+      return;
+    }
+    $main.innerHTML = qs.map(function (q, i) {
+      return '<div class="qitem"><div class="qtext">«' + esc(q.q) + '»</div>' +
+        '<div class="qsrc">' + esc(q.t || '') + (q.g ? ' · ' + esc(q.g) : '') + '</div>' +
+        '<div class="qacts">' +
+        '<button type="button" data-a="open" data-i="' + i + '">افتح القصة</button>' +
+        '<button type="button" data-a="copy" data-i="' + i + '">انسخ</button>' +
+        '<button type="button" data-a="img" data-i="' + i + '">صوّر</button>' +
+        '</div></div>';
+    }).join('');
+    $main.scrollTop = 0;
+    [].forEach.call($main.querySelectorAll('.qacts button'), function (b) {
+      b.addEventListener('click', function () {
+        var q = qs[+b.getAttribute('data-i')];
+        if (!q) return;
+        var act = b.getAttribute('data-a');
+        if (act === 'open') { pushNext = true; openItem('short', q.id); return; }
+        if (act === 'img') { shareQuoteImage({ q: q.q, t: q.t, ct: q.g || '' }); return; }
+        copyText('«' + q.q + '»\n' + (q.t || '') + (q.g ? ' · ' + q.g : '') + '\n' +
+          location.origin + location.pathname + '#/n/' + q.id, 'الاقتباس اتنسخ مع اللينك');
+      });
+    });
+  }
+
   /* ---------- اسمع الفصل: صوت من متصفح الزائر نفسه (مفيش ملفات صوت ولا سيرفر) ---------- */
   var sp = window.speechSynthesis || null;
   var spChunks = [], spIdx = 0, spOn = false;
@@ -1664,7 +1707,7 @@
     stopSpeak();
     hideSelBar();
     if (view === 'reader') { rememberScroll(); save(state); renderNovel(novel); setHash('#/n/' + novel.id); return; }
-    if (view === 'novel' || view === 'quotes' || view === 'marks') { renderHome(); return; }
+    if (view === 'novel' || view === 'quotes' || view === 'marks' || view === 'allquotes') { renderHome(); return; }
   }
   $back.addEventListener('click', back);
   /* سحب بالإصبع في القارئ: يسار = الفصل التالي، يمين = السابق (اتجاه القراءة العربي) */
