@@ -300,6 +300,8 @@
     padding:8px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
   .selbar button#saveQuote{border-color:var(--accent);color:var(--accent)}
   .selbar button#quoteImg{border-color:rgba(242,232,213,.32);color:var(--accent)}
+  .selbar button:disabled{opacity:.4;cursor:default;border-color:rgba(242,232,213,.16)}
+  .selbar .shint{color:var(--hint);font-size:12px;font-weight:700;align-self:center;padding:0 4px}
   .quoteslink{display:block;width:100%;text-align:right;margin:0 0 12px;padding:11px 14px;border-radius:14px;
     border:1px solid var(--accent);background:var(--gold-2);color:var(--fg);font:inherit;font-size:13.5px;cursor:pointer}
   .quoteslink b{color:var(--accent);margin-inline-start:4px}
@@ -1218,10 +1220,21 @@
     selText = txt;
     selOpen = true;
     if ($toTop) $toTop.classList.remove('on');
-    if (selBar) return;
+    /* الشريط بيظهر مع أي تحديد، واللي مش جاهز بيبان معطّل بلون باهت بدل ما الشريط يختفي */
+    var words = String(txt || '').replace(/\s+/g, ' ').trim().split(' ').filter(function (w) { return w.length; });
+    var okImg = words.length >= 2;
+    var okSave = String(txt || '').trim().length >= 8 && /[\u0621-\u064A]/.test(String(txt || ''));
+    if (selBar) {
+      var h = selBar.querySelector('.shint');
+      if (h) h.hidden = okImg;
+      selBar.querySelector('#saveQuote').disabled = !okSave;
+      selBar.querySelector('#quoteImg').disabled = !okImg;
+      return;
+    }
     var d = document.createElement('div');
     d.className = 'selbar';
-    d.innerHTML = '<button type="button" id="saveQuote">✎ احفظ الاقتباس</button>' +
+    d.innerHTML = '<span class="shint"' + (okImg ? ' hidden' : '') + '>حدد جملة الأول</span>' +
+                  '<button type="button" id="saveQuote">✎ احفظ الاقتباس</button>' +
                   '<button type="button" id="quoteImg">❝ صورة الاقتباس</button>' +
                   '<button type="button" id="cancelQuote">إلغاء</button>';
     /* من غير ده، الضغط على زرار في الشريط بيلغي التحديد الأول فيختفي الشريط قبل ما الزرار يشتغل */
@@ -1243,6 +1256,8 @@
       hideSelBar();
       try { window.getSelection().removeAllRanges(); } catch (e) {}
     });
+    d.querySelector('#saveQuote').disabled = !okSave;
+    d.querySelector('#quoteImg').disabled = !okImg;
   }
   function saveQuote(text) {
     var t = String(text || '').replace(/\s+/g, ' ').trim();
@@ -1292,7 +1307,7 @@
     try { rng = s.rangeCount ? s.getRangeAt(0) : null; } catch (e) {}
     if (rng) expandToWords(rng);
     var txt = String((rng ? rng.toString() : s.toString()) || '').replace(/\s+/g, ' ').trim();
-    if (txt.length < 8 || !/[\u0621-\u064A]/.test(txt)) { hideSelBar(); return; }
+    if (!txt) { hideSelBar(); return; }
     var node = s.anchorNode;
     var el = node && (node.nodeType === 1 ? node : node.parentNode);
     if (!el || !el.closest || !el.closest('.reader')) { hideSelBar(); return; }
