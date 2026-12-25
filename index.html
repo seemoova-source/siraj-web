@@ -1240,8 +1240,14 @@
     var ns0 = document.getElementById('nstart');
     if (ns0) ns0.addEventListener('click', function () {
       /* أول فصل فعلي: بنعدّي الإهداء والمقدمة اللي مش فصول */
-      var start = 0;
-      for (var q = 0; q < n.list.length; q++) { if (!isFront(n.list[q])) { start = q; break; } }
+      var start = -1;
+      for (var q = 0; q < n.list.length; q++) {
+        if (/الفصل/.test(String((n.list[q] || {}).t || ''))) { start = q; break; }
+      }
+      if (start < 0) {
+        for (var q2 = 0; q2 < n.list.length; q2++) { if (!isFront(n.list[q2])) { start = q2; break; } }
+      }
+      if (start < 0) start = 0;
       pushNext = true;
       openChapter(start);
     });
