@@ -1230,7 +1230,7 @@
     /* «صورة الاقتباس»: بدل ما يحفظها، يطلّع الجملة المحددة صورة جاهزة للنشر */
     d.querySelector('#quoteImg').addEventListener('click', function () {
       var q = String(selText || '').replace(/\s+/g, ' ').trim();
-      if (!q) { hideSelBar(); return; }
+      if (!q || q.split(' ').length < 2) { toast('حدد جملة الأول'); hideSelBar(); return; }
       if (q.length > 320) q = q.slice(0, 320).replace(/\s+\S*$/, '') + '…';
       var ch = (novel && novel.list && novel.list[ci]) || {};
       hideSelBar();
@@ -1263,12 +1263,33 @@
     hideSelBar();
     try { window.getSelection().removeAllRanges(); } catch (e) {}
   }
+  /* التحديد بيتقصّ على حدود الكلمة: لو بدأ أو خلص في نص كلمة، بنمده لحد آخر الكلمة */
+  function expandToWords(range) {
+    try {
+      var sc = range.startContainer, so = range.startOffset;
+      var ec = range.endContainer, eo = range.endOffset;
+      if (sc && sc.nodeType === 3) {
+        var a = sc.data;
+        while (so > 0 && !/\s/.test(a.charAt(so - 1))) so--;
+      }
+      if (ec && ec.nodeType === 3) {
+        var b = ec.data;
+        while (eo < b.length && !/\s/.test(b.charAt(eo))) eo++;
+      }
+      range.setStart(sc, so);
+      range.setEnd(ec, eo);
+      return true;
+    } catch (e) { return false; }
+  }
   document.addEventListener('selectionchange', function () {
     if (view !== 'reader') { hideSelBar(); return; }
     var s = null;
     try { s = window.getSelection(); } catch (e) {}
     if (!s || s.isCollapsed) { hideSelBar(); return; }
-    var txt = String(s.toString() || '').replace(/\s+/g, ' ').trim();
+    var rng = null;
+    try { rng = s.rangeCount ? s.getRangeAt(0) : null; } catch (e) {}
+    if (rng) expandToWords(rng);
+    var txt = String((rng ? rng.toString() : s.toString()) || '').replace(/\s+/g, ' ').trim();
     if (txt.length < 8 || !/[\u0621-\u064A]/.test(txt)) { hideSelBar(); return; }
     var node = s.anchorNode;
     var el = node && (node.nodeType === 1 ? node : node.parentNode);
