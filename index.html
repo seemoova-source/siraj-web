@@ -162,12 +162,26 @@
   .totop.on:hover,.totop.on:focus-visible{opacity:1}
   /* وانت نازل، بنسيب مساحة تحت المحتوى عشان الزرار ما يزنقش على آخر كارت */
   main.mtop{padding-bottom:calc(var(--safe-b) + 108px)}
-  .fsrow{display:flex;gap:6px;justify-content:flex-start;margin:0 0 12px}
+  .fsrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;margin:0 0 12px}
   .fsrow button{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;
     color:var(--hint);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
   .fsrow button:active{border-color:var(--accent);color:var(--accent)}
   .fsrow button.on{border-color:var(--accent);color:var(--accent);background:var(--gold-2)}
   .fsrow button[disabled]{opacity:.45}
+  /* «دوّر جوه الفصل»: صف بيلزق فوق وانت بتنزل بين النتايج */
+  .srow{position:sticky;top:0;z-index:6;display:flex;gap:6px;align-items:center;margin:0 0 12px;
+    padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+  .srow[hidden]{display:none}
+  .srow input{flex:1 1 auto;min-width:0;padding:7px 10px;border-radius:9px;border:1px solid var(--line);
+    background:transparent;color:var(--fg);font:inherit;font-size:13px}
+  .srow input:focus{outline:none;border-color:var(--accent)}
+  .srow .scnt{flex:0 0 auto;font-size:11.5px;color:var(--hint);font-weight:700;min-width:4.6em;text-align:center}
+  .srow button{flex:0 0 auto;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);
+    background:transparent;color:var(--hint);font:inherit;font-size:13px;cursor:pointer}
+  .srow button:active{border-color:var(--accent);color:var(--accent)}
+  .srow button[disabled]{opacity:.4}
+  mark.sq{background:rgba(216,178,92,.32);color:inherit;border-radius:3px;padding:0 1px}
+  mark.sq.cur{background:var(--accent);color:var(--accent-fg)}
   .reader p{margin:0 0 1.1em}
   .reader h2{font-size:calc(18px * var(--rfs,1));color:var(--accent);margin:2px 0 14px;text-align:center}
   .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;
@@ -1864,6 +1878,109 @@
     if (fill) fill.style.width = pct.toFixed(1) + '%';
   }
 
+  /* «دوّر جوه الفصل»: بيدوّر في نص الفصل نفسه وبيعلّم النتايج،
+     من غير ما يلمس نص الرواية المحفوظ — بيتشال أول ما تقفل البحث. */
+  var findHits = [], findI = 0;
+  function clearHits() {
+    var r = $main.querySelector('.reader');
+    if (!r) return;
+    [].forEach.call(r.querySelectorAll('mark.sq'), function (m) {
+      var p = m.parentNode;
+      if (!p) return;
+      p.replaceChild(document.createTextNode(m.textContent), m);
+      p.normalize();
+    });
+    findHits = []; findI = 0;
+  }
+  function findUI() {
+    var c = document.getElementById('scnt');
+    var pv = document.getElementById('sqPrev'), nx = document.getElementById('sqNext');
+    if (!c) return;
+    var q = (document.getElementById('sq') || {}).value || '';
+    if (!q.trim()) { c.textContent = '—'; if (pv) pv.disabled = true; if (nx) nx.disabled = true; return; }
+    if (!findHits.length) { c.textContent = 'مفيش نتيجة'; if (pv) pv.disabled = true; if (nx) nx.disabled = true; return; }
+    c.textContent = ar(findI + 1) + ' من ' + ar(findHits.length);
+    if (pv) pv.disabled = findHits.length < 2;
+    if (nx) nx.disabled = findHits.length < 2;
+  }
+  function jumpHit() {
+    findHits.forEach(function (h, k) { h.classList.toggle('cur', k === findI); });
+    var h = findHits[findI];
+    if (h && h.scrollIntoView) h.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  function runFind() {
+    var q = String((document.getElementById('sq') || {}).value || '');
+    clearHits();
+    var r = $main.querySelector('.reader');
+    if (!r || !q.trim()) { findUI(); return; }
+    var needle = q.trim().toLowerCase();
+    var ps = [].slice.call(r.querySelectorAll('p'));
+    ps.forEach(function (p) {
+      var walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, null, false);
+      var nodes = [], n;
+      while ((n = walker.nextNode())) nodes.push(n);
+      nodes.forEach(function (node) {
+        var txt = node.nodeValue || '';
+        var low = txt.toLowerCase(), idx = low.indexOf(needle);
+        if (idx < 0) return;
+        var frag = document.createDocumentFragment(), last = 0;
+        while (idx >= 0) {
+          if (idx > last) frag.appendChild(document.createTextNode(txt.slice(last, idx)));
+          var mk = document.createElement('mark');
+          mk.className = 'sq';
+          mk.textContent = txt.substr(idx, needle.length);
+          frag.appendChild(mk);
+          last = idx + needle.length;
+          idx = low.indexOf(needle, last);
+        }
+        if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+        node.parentNode.replaceChild(frag, node);
+      });
+    });
+    findHits = [].slice.call(r.querySelectorAll('mark.sq'));
+    findI = 0;
+    findUI();
+    if (findHits.length) jumpHit();
+  }
+  function wireFind() {
+    var btn = document.getElementById('findBtn');
+    var row = document.getElementById('srow');
+    var inp = document.getElementById('sq');
+    if (!btn || !row || !inp) return;
+    function open() {
+      row.hidden = false;
+      btn.classList.add('on');
+      inp.focus();
+      if (inp.value) runFind();
+    }
+    function close() {
+      row.hidden = true;
+      btn.classList.remove('on');
+      clearHits();
+    }
+    btn.addEventListener('click', function () {
+      if (row.hidden) open(); else close();
+    });
+    inp.addEventListener('input', runFind);
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (findHits.length) { findI = (findI + 1) % findHits.length; findUI(); jumpHit(); }
+      } else if (e.key === 'Escape') { close(); }
+    });
+    var pv = document.getElementById('sqPrev'), nx = document.getElementById('sqNext');
+    if (pv) pv.addEventListener('click', function () {
+      if (!findHits.length) return;
+      findI = (findI - 1 + findHits.length) % findHits.length; findUI(); jumpHit();
+    });
+    if (nx) nx.addEventListener('click', function () {
+      if (!findHits.length) return;
+      findI = (findI + 1) % findHits.length; findUI(); jumpHit();
+    });
+    var cl = document.getElementById('sqClose');
+    if (cl) cl.addEventListener('click', close);
+  }
+
   function renderChapter() {
     view = 'reader';
     setFocus(false);
@@ -1905,9 +2022,18 @@
       '<button type="button" data-fs="+">أ+</button>' +
       (hasArabicVoice() ? '<button type="button" id="speakBtn">🔊 اسمع الفصل</button>' : '') +
       '<button type="button" id="shareChap">↗ شارك الفصل</button>' +
+      '<button type="button" id="findBtn" aria-label="دوّر جوه الفصل">⌕ دوّر</button>' +
+      '</div>' +
+      '<div class="srow" id="srow" hidden>' +
+      '<input id="sq" type="search" placeholder="دوّر جوه الفصل…" aria-label="ابحث جوه الفصل" autocomplete="off">' +
+      '<span class="scnt" id="scnt">—</span>' +
+      '<button type="button" id="sqPrev" aria-label="النتيجة اللي فاتت">↑</button>' +
+      '<button type="button" id="sqNext" aria-label="النتيجة اللي بعدها">↓</button>' +
+      '<button type="button" id="sqClose" aria-label="اقفل البحث">✕</button>' +
       '</div>' + chMeta + body + tail + nxt + endNav + '</div>';
     applyFS();
     wireFS();
+    wireFind();
     var pv2 = document.getElementById('prevCh2');
     if (pv2) pv2.addEventListener('click', function () { if (ci > 0) openChapter(ci - 1); });
     var tc2 = document.getElementById('tocCh2');
