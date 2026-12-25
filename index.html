@@ -140,6 +140,11 @@
     color:var(--hint);font-size:12.5px;line-height:1.9;text-align:center}
   .chend b{color:var(--accent);font-weight:700}
   .reader{font-size:calc(17px * var(--rfs,1));line-height:2.05}
+  /* سطر صغير فوق الفصل: وقت القراية التقريبي وعدد الكلمات — الزائر يعرف هو داخل على إيه */
+  .chmeta{display:flex;justify-content:center;align-items:center;gap:9px;margin:-2px 0 16px;
+    color:var(--hint);font-size:12px;font-weight:700}
+  .chmeta b{color:var(--accent);font-weight:700}
+  .chmeta i{font-style:normal;opacity:.5}
   .fsrow{display:flex;gap:6px;justify-content:flex-start;margin:0 0 12px}
   .fsrow button{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;
     color:var(--hint);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
@@ -445,6 +450,7 @@
     });
   }
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function arGroup(n) { return ar(String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
   function setBack() {
@@ -1653,6 +1659,10 @@
     $sub.textContent = ch.t;
     $bar.hidden = false;
     setBack();
+    var chWords = String(ch.x || '').split(/\s+/).filter(function (x) { return x.length > 1; }).length;
+    var chMin = readMin(ch.x);
+    var chMeta = chMin ? '<div class="chmeta"><span>⏱ حوالي <b>' + fmtMin(chMin, 1) + '</b> قراية</span>' +
+      (chWords ? '<i>·</i><span><b>' + arGroup(chWords) + '</b> كلمة</span>' : '') + '</div>' : '';
     var parts = String(ch.x || '').split(/\n{2,}/);
     var body = parts.map(function (p) {
       return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>';
@@ -1678,7 +1688,7 @@
       '<button type="button" data-fs="+">أ+</button>' +
       (hasArabicVoice() ? '<button type="button" id="speakBtn">🔊 اسمع الفصل</button>' : '') +
       '<button type="button" id="shareChap">↗ شارك الفصل</button>' +
-      '</div>' + body + tail + nxt + '</div>';
+      '</div>' + chMeta + body + tail + nxt + '</div>';
     applyFS();
     wireFS();
     var nxb = document.getElementById('nextCh');
