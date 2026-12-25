@@ -2038,10 +2038,10 @@
     var y = $main.scrollTop;
     if (view === 'reader') {
       updateProg();
-      syncToTop();
       if (y > 90 && y > lastY + 6) setFocus(true);
       else if (y < lastY - 10 || y < 40) setFocus(false);
     }
+    syncToTop();
     lastY = y;
     if (!rememberScroll()) return;
     clearTimeout($main._t);
