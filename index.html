@@ -1882,7 +1882,6 @@
 
   /* «دوّر جوه الفصل»: بيدوّر في نص الفصل نفسه وبيعلّم النتايج،
      من غير ما يلمس نص الرواية المحفوظ — بيتشال أول ما تقفل البحث. */
-  var findHits = [], findI = 0;
   /* تطبيع عربي للبحث: نشيل التشكيل والتطويل، ونوحّد الألف والتاء المربوطة والياء،
      ونحتفظ بخريطة ترجّع كل حرف مطبّع لمكانه في النص الأصلي عشان نعلّم الكلمة الصح. */
   function normCh(ch) {
@@ -1903,6 +1902,9 @@
     }
     return { s: out, map: map };
   }
+
+  var findMatches = [], findI = 0;
+
   function clearHits() {
     var r = $main.querySelector('.reader');
     if (!r) return;
@@ -1912,7 +1914,7 @@
       p.replaceChild(document.createTextNode(m.textContent), m);
       p.normalize();
     });
-    findHits = []; findI = 0;
+    findMatches = []; findI = 0;
   }
   function findUI() {
     var c = document.getElementById('scnt');
@@ -1920,16 +1922,21 @@
     if (!c) return;
     var q = (document.getElementById('sq') || {}).value || '';
     if (!q.trim()) { c.textContent = '—'; if (pv) pv.disabled = true; if (nx) nx.disabled = true; return; }
-    if (!findHits.length) { c.textContent = 'مفيش نتيجة'; if (pv) pv.disabled = true; if (nx) nx.disabled = true; return; }
-    c.textContent = ar(findI + 1) + ' من ' + ar(findHits.length);
-    if (pv) pv.disabled = findHits.length < 2;
-    if (nx) nx.disabled = findHits.length < 2;
+    if (!findMatches.length) { c.textContent = 'مفيش نتيجة'; if (pv) pv.disabled = true; if (nx) nx.disabled = true; return; }
+    c.textContent = ar(findI + 1) + ' من ' + ar(findMatches.length);
+    if (pv) pv.disabled = findMatches.length < 2;
+    if (nx) nx.disabled = findMatches.length < 2;
   }
   function jumpHit() {
-    findHits.forEach(function (h, k) { h.classList.toggle('cur', k === findI); });
-    var h = findHits[findI];
-    if (h && h.scrollIntoView) h.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    var r = $main.querySelector('.reader');
+    if (r) [].forEach.call(r.querySelectorAll('mark.sq'), function (m) { m.classList.remove('cur'); });
+    var set = findMatches[findI];
+    if (!set || !set.length) return;
+    set.forEach(function (m) { m.classList.add('cur'); });
+    if (set[0].scrollIntoView) set[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
+  /* البحث بيمشي على نص الفصل كله متصل — كل سطر جديد بيتحسب مسافة —
+     عشان العبارة اللي بيقطعها <br> تتلاقى برضه، والتعلّم بيتوزّع على السطرين. */
   function runFind() {
     var q = String((document.getElementById('sq') || {}).value || '');
     clearHits();
@@ -1938,33 +1945,55 @@
     var needle = normMap(q.trim().replace(/\s+/g, ' ')).s;
     if (!needle) { findUI(); return; }
     var ps = [].slice.call(r.querySelectorAll('p'));
+    var entries = [], full = '', map = [];
     ps.forEach(function (p) {
       var walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, null, false);
-      var nodes = [], n;
-      while ((n = walker.nextNode())) nodes.push(n);
-      nodes.forEach(function (node) {
-        var txt = node.nodeValue || '';
-        var nm = normMap(txt), idx = nm.s.indexOf(needle);
-        if (idx < 0) return;
-        var frag = document.createDocumentFragment(), last = 0;
-        while (idx >= 0) {
-          var a = nm.map[idx], b = nm.map[idx + needle.length - 1] + 1;
-          if (a > last) frag.appendChild(document.createTextNode(txt.slice(last, a)));
-          var mk = document.createElement('mark');
-          mk.className = 'sq';
-          mk.textContent = txt.slice(a, b);
-          frag.appendChild(mk);
-          last = b;
-          idx = nm.s.indexOf(needle, idx + needle.length);
-        }
-        if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
-        node.parentNode.replaceChild(frag, node);
-      });
+      var n;
+      while ((n = walker.nextNode())) {
+        var txt = n.nodeValue || '';
+        if (!txt) continue;
+        if (entries.length) { full += ' '; map.push(null); }
+        var ei = entries.length;
+        entries.push({ node: n, text: txt, ranges: [] });
+        var nm = normMap(txt);
+        for (var i = 0; i < nm.s.length; i++) map.push({ e: ei, o: nm.map[i] });
+        full += nm.s;
+      }
     });
-    findHits = [].slice.call(r.querySelectorAll('mark.sq'));
+    var idx = full.indexOf(needle);
+    if (idx < 0) { findUI(); return; }
+    var mi = 0;
+    while (idx >= 0) {
+      var end = idx + needle.length - 1;
+      for (var k = idx; k <= end; k++) {
+        var mp = map[k];
+        if (!mp) continue;
+        var rs = entries[mp.e].ranges, lastR = rs[rs.length - 1];
+        if (lastR && lastR[1] === mp.o && lastR[2] === mi) lastR[1] = mp.o + 1;
+        else rs.push([mp.o, mp.o + 1, mi]);
+      }
+      mi++;
+      idx = full.indexOf(needle, end + 1);
+    }
+    entries.forEach(function (ent) {
+      if (!ent.ranges.length) return;
+      var tx = ent.text, frag = document.createDocumentFragment(), last = 0;
+      ent.ranges.forEach(function (rg) {
+        if (rg[0] > last) frag.appendChild(document.createTextNode(tx.slice(last, rg[0])));
+        var mk = document.createElement('mark');
+        mk.className = 'sq';
+        mk.textContent = tx.slice(rg[0], rg[1]);
+        frag.appendChild(mk);
+        (findMatches[rg[2]] = findMatches[rg[2]] || []).push(mk);
+        last = rg[1];
+      });
+      if (last < tx.length) frag.appendChild(document.createTextNode(tx.slice(last)));
+      ent.node.parentNode.replaceChild(frag, ent.node);
+    });
+    findMatches = findMatches.filter(function (x) { return x && x.length; });
     findI = 0;
     findUI();
-    if (findHits.length) jumpHit();
+    if (findMatches.length) jumpHit();
   }
   function wireFind() {
     var btn = document.getElementById('findBtn');
@@ -1989,17 +2018,17 @@
     inp.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') {
         e.preventDefault();
-        if (findHits.length) { findI = (findI + 1) % findHits.length; findUI(); jumpHit(); }
+        if (findMatches.length) { findI = (findI + 1) % findMatches.length; findUI(); jumpHit(); }
       } else if (e.key === 'Escape') { close(); }
     });
     var pv = document.getElementById('sqPrev'), nx = document.getElementById('sqNext');
     if (pv) pv.addEventListener('click', function () {
-      if (!findHits.length) return;
-      findI = (findI - 1 + findHits.length) % findHits.length; findUI(); jumpHit();
+      if (!findMatches.length) return;
+      findI = (findI - 1 + findMatches.length) % findMatches.length; findUI(); jumpHit();
     });
     if (nx) nx.addEventListener('click', function () {
-      if (!findHits.length) return;
-      findI = (findI + 1) % findHits.length; findUI(); jumpHit();
+      if (!findMatches.length) return;
+      findI = (findI + 1) % findMatches.length; findUI(); jumpHit();
     });
     var cl = document.getElementById('sqClose');
     if (cl) cl.addEventListener('click', close);
