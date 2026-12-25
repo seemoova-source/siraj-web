@@ -1905,13 +1905,15 @@
   var $tocBtn = document.getElementById('tocBtn'), tocEl = null;
   function closeTOC() {
     if (!tocEl) return;
-    tocEl.parentNode.removeChild(tocEl);
+    if (tocEl.parentNode) tocEl.parentNode.removeChild(tocEl);
     tocEl = null;
     document.removeEventListener('keydown', tocKey);
   }
   function tocKey(e) { if (e.key === 'Escape') closeTOC(); }
   function openTOC() {
     if (!novel || view !== 'reader') return;
+    /* لو الفهرس القديم اتفصل من الصفحة بأي طريقة، منمسكش فيه ونتعامل كأنه مقفول */
+    if (tocEl && !document.body.contains(tocEl)) { tocEl = null; document.removeEventListener('keydown', tocKey); }
     closeTOC();
     var n = novel.list.length;
     var nums = chapNums(novel.list);
