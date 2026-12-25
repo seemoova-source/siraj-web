@@ -2024,7 +2024,8 @@
   var $toTop = document.getElementById('toTop');
   function syncToTop() {
     if (!$toTop) return;
-    var on = view === 'reader' && !selOpen && $main.scrollTop > 600;
+    /* «لفوق» بيظهر كمان في صفحة العمل والرئيسية، لأن ليستة الفصول والمكتبة بيبقوا طويلين */
+    var on = (view === 'reader' || view === 'novel' || view === 'home') && !selOpen && $main.scrollTop > 600;
     if (on === $toTop.classList.contains('on')) return;
     $toTop.classList.toggle('on', on);
   }
