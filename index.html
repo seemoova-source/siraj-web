@@ -187,6 +187,13 @@
   .tocsheet .th b{flex:1;font-size:14px;color:var(--accent)}
   .tocsheet .th button{border:1px solid var(--line);background:transparent;color:var(--hint);
     border-radius:9px;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .tocsheet .tocq{padding:10px 14px 2px}
+  .tocsheet .tocq input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:11px;
+    border:1px solid var(--line);background:var(--bg2);color:var(--fg);font:inherit;font-size:13.5px}
+  .tocsheet .tocq input::placeholder{color:var(--hint);opacity:.8}
+  .tocsheet .tocq input:focus{outline:none;border-color:var(--accent)}
+  .tocnone{padding:18px 4px;color:var(--hint);font-size:13px;text-align:center}
+  .tocnone[hidden]{display:none}
   .toclist{overflow:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 6px}
   .toclist button{width:100%;display:flex;gap:10px;align-items:center;padding:12px 4px;background:none;
     border:0;border-bottom:1px solid var(--line);color:var(--fg);font:inherit;font-size:14px;
@@ -2082,13 +2089,15 @@
     var nums = chapNums(novel.list);
     var h = '<div class="tocwrap"><div class="tocsheet" role="dialog" aria-label="قائمة الفصول">' +
       '<div class="th"><b>الفصول · ' + ar(n) + '</b><button type="button" id="tocClose">إغلاق</button></div>' +
+      '<div class="tocq"><input id="tocq" type="search" autocomplete="off" ' +
+        'placeholder="دوّر برقم الفصل أو باسمه…" aria-label="ابحث في الفصول"></div>' +
       '<div class="toclist">';
     novel.list.forEach(function (c, i) {
       var isAfter = i >= (novel.chapters || []).length;
       h += '<button type="button" data-i="' + i + '"' + (i === ci ? ' class="cur"' : (isAfter ? ' class="af"' : '')) +
         '><em>' + (isAfter ? '✦' : numCell(nums[i])) + '</em><span>' + esc(c.t) + '</span></button>';
     });
-    h += '</div></div></div>';
+    h += '</div><div class="tocnone" hidden>مفيش فصل بالرقم أو الاسم ده</div></div></div>';
     var wrap = document.createElement('div');
     wrap.innerHTML = h;
     tocEl = wrap.firstChild;
@@ -2100,6 +2109,27 @@
       if (e.target.id === 'tocClose') closeTOC();
     });
     document.addEventListener('keydown', tocKey);
+    /* فلتر الفصول: بالرقم أو بالاسم، والأرقام العربي واللاتيني بيتعاملوا زي بعض */
+    var qEl = tocEl.querySelector('#tocq');
+    var noneEl = tocEl.querySelector('.tocnone');
+    function latin(s) { return String(s || '').replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }); }
+    var tocBtns = tocEl.querySelectorAll('.toclist button[data-i]');
+    var tocText = [];
+    for (var b0 = 0; b0 < tocBtns.length; b0++) {
+      tocText.push(latin(tocBtns[b0].textContent).replace(/\s+/g, ' '));
+    }
+    function filterTOC() {
+      var q = latin(String(qEl.value || '').trim()).replace(/\s+/g, ' ');
+      var shown = 0, first = null;
+      for (var k = 0; k < tocBtns.length; k++) {
+        var ok = !q || tocText[k].indexOf(q) >= 0;
+        tocBtns[k].style.display = ok ? '' : 'none';
+        if (ok) { shown++; if (!first) first = tocBtns[k]; }
+      }
+      if (noneEl) noneEl.hidden = shown > 0;
+      if (q && first && first.scrollIntoView) first.scrollIntoView({ block: 'nearest' });
+    }
+    if (qEl) qEl.addEventListener('input', filterTOC);
     var cur = tocEl.querySelector('.toclist button.cur');
     if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'center' });
   }
