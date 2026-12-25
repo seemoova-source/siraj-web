@@ -169,20 +169,20 @@
   .fsrow button.on{border-color:var(--accent);color:var(--accent);background:var(--gold-2)}
   .fsrow button[disabled]{opacity:.45}
   /* «دوّر جوه الفصل»: صف بيلزق فوق وانت بتنزل بين النتايج */
-  .srow{position:sticky;top:0;z-index:9;display:flex;gap:6px;align-items:center;margin:0 0 12px;
+  .findrow{position:sticky;top:0;z-index:9;display:flex;gap:6px;align-items:center;margin:0 0 12px;
     padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--bg);
     box-shadow:0 -18px 0 0 var(--bg),0 8px 14px -8px rgba(0,0,0,.55)}
-  .srow[hidden]{display:none}
-  .srow input{flex:1 1 auto;min-width:0;padding:7px 10px;border-radius:9px;border:1px solid var(--line);
+  .findrow[hidden]{display:none}
+  .findrow input{flex:1 1 auto;min-width:0;padding:7px 10px;border-radius:9px;border:1px solid var(--line);
     background:transparent;color:var(--fg);font:inherit;font-size:13px}
-  .srow input:focus{outline:none;border-color:var(--accent)}
-  .srow input::-webkit-search-cancel-button,.srow input::-webkit-search-decoration,
+  .findrow input:focus{outline:none;border-color:var(--accent)}
+  .findrow input::-webkit-search-cancel-button,.findrow input::-webkit-search-decoration,
   .tocq input::-webkit-search-cancel-button,.tocq input::-webkit-search-decoration{-webkit-appearance:none;display:none}
-  .srow .scnt{flex:0 0 auto;font-size:11.5px;color:var(--hint);font-weight:700;min-width:4.6em;text-align:center}
-  .srow button{flex:0 0 auto;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);
+  .findrow .scnt{flex:0 0 auto;font-size:11.5px;color:var(--hint);font-weight:700;min-width:4.6em;text-align:center}
+  .findrow button{flex:0 0 auto;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);
     background:transparent;color:var(--hint);font:inherit;font-size:13px;cursor:pointer}
-  .srow button:active{border-color:var(--accent);color:var(--accent)}
-  .srow button[disabled]{opacity:.4}
+  .findrow button:active{border-color:var(--accent);color:var(--accent)}
+  .findrow button[disabled]{opacity:.4}
   mark.sq{background:rgba(216,178,92,.32);color:inherit;border-radius:3px;padding:0 1px}
   /* نتايج البحث في الرواية كلها */
   .falist{overflow-y:auto;padding:4px 10px 14px}
@@ -2211,7 +2211,7 @@
       '<button type="button" id="tocCh2">☰ كل الفصول · <b>' + ar(ci + 1) + ' / ' + ar(novel.list.length) + '</b></button>' +
       '</div>';
     $main.innerHTML = '<div class="reader">' +
-      '<div class="srow" id="srow" hidden>' +
+      '<div class="findrow" id="srow" hidden>' +
       '<input id="sq" type="search" placeholder="دوّر جوه الفصل…" aria-label="ابحث جوه الفصل" autocomplete="off">' +
       '<span class="scnt" id="scnt">—</span>' +
       '<button type="button" id="sqPrev" aria-label="النتيجة اللي فاتت">↑</button>' +
