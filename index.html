@@ -338,6 +338,7 @@
   .arow:active{transform:scale(.995)}
   .arow .atxt{flex:1;min-width:0;line-height:1.6}
   .arow .ago{color:var(--accent);flex:0 0 auto}
+  .arow.soon{opacity:.6;cursor:default}
   .afoot{margin:22px 0 8px;text-align:center;color:var(--hint);font-size:12px;line-height:1.9}
   .apps .aboutlink{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;
     text-decoration:underline;text-underline-offset:2px}
@@ -1536,6 +1537,21 @@
       ['https://www.dailymotion.com/user/seemoova', 'ديلي موشن seemoova'],
       ['https://t.me/seemoova_novels', 'تيليجرام seemoova_novels'],
       ['https://www.pinterest.com/seemoova/', 'بنترست seemoova']
+    ],
+    /* نفس ليستة نوفل فليكس اللي كانت في نافذة «عن التطبيق» بتاعة تطبيق القراءة،
+       عشان الصفحة دي تبقى المصدر الوحيد ومفيش نسختين من نفس المحتوى */
+    novelflex: [
+      ['https://novelflex.online/platform/stories/7c4bc0b7-ea49-41eb-9d5e-f9955bbe1e4b', 'وادي السرَاج — اقرأها فصولًا'],
+      ['https://novelflex.online/platform/stories/25bd638c-b085-4609-af56-d748ca76634d', 'الورقة السوداء — اقرأها فصولًا'],
+      ['https://novelflex.online/platform/stories/3e7e39ea-e6b7-4493-8760-f54111b2185b', 'قلم وألم — اقرأها فصولًا'],
+      ['https://novelflex.online/platform/stories/dbba6e63-aa7f-495d-8c39-1106c48603bd', 'إثَار — اقرأها فصولًا'],
+      ['https://novelflex.online/platform/stories/227db36a-bbce-4163-b67f-e31fbc28adf9', 'مملكة ما وراء الزمن — اقرأها فصولًا'],
+      ['https://novelflex.online/platform/stories/8fe4276f-cca3-4870-be51-b6f7be0d91c0', 'وصف الصمت — اقرأها فصولًا'],
+      ['https://novelflex.online/platform/stories/802f7e03-fe86-4f01-9d92-4559b41a0b81', 'وصف الصمت: كتاب ياسين — اقرأها فصولًا'],
+      ['https://novelflex.online/platform/stories/3a808473-5041-4cff-bdb3-a99d10aaf751', 'قاتل الخلود — اقرأها فصولًا'],
+      ['https://novelflex.online/platform/stories/27700e8c-dee7-4649-a4ef-84437d372417', 'عهد الأبدية — اقرأها فصولًا'],
+      ['https://novelflex.online/platform/stories/7f30d012-0ce7-4168-8cff-345032a5bcd1', 'حكاية نوح والهدهد — اقرأها فصولًا'],
+      ['', 'أغنية الأثير — لم تُنشر على نوفل فليكس بعد']
     ]
   };
   function renderAbout() {
@@ -1555,6 +1571,11 @@
       '<div class="astats" id="astats">' + statsHTML() + '</div>' +
       '<div class="asec">النسخ والتطبيقات</div>' + ABOUT.builds.map(row).join('') +
       '<div class="asec">المنصات</div>' + ABOUT.platforms.map(row).join('') +
+      '<div class="asec">نوفل فليكس — اقرأ الروايات فصولًا (فهرس الأعمال)</div>' +
+      ABOUT.novelflex.map(function (it) {
+        return it[0] ? row(it)
+          : '<div class="arow soon"><span class="atxt">' + esc(it[1]) + '</span></div>';
+      }).join('') +
       '<div class="afoot">مكتبة السراج — من إنشاء الروائي حمدي خالد<br>' +
       'الموقع بيفتح من غير نت بعد أول زيارة، ومكانك محفوظ على جهازك.</div>';
     $main.scrollTop = 0;
