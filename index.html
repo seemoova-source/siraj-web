@@ -1643,11 +1643,16 @@ window.__bootT = setTimeout(function () {
     d.querySelector('#quoteImg').addEventListener('click', function () {
       var q = String(selText || '').replace(/\s+/g, ' ').trim();
       if (!q || q.split(' ').length < 2) { toast('حدد جملة الأول'); hideSelBar(); return; }
+      var full = q;   /* الاقتباس بيتحفظ كامل، والصورة هي اللي بتتقص */
       if (q.length > 320) q = q.slice(0, 320).replace(/\s+\S*$/, '') + '…';
       var ch = (novel && novel.list && novel.list[ci]) || {};
+      /* الصورة بتحفظ الاقتباس في «اقتباساتي» كمان — الزائر مش لازم يدوس مرتين */
+      var res = addQuote(full);
+      var note = res === 'saved' ? 'الصورة جاهزة — والاقتباس اتحفظ في اقتباساتي'
+        : res === 'dup' ? 'الصورة جاهزة — والاقتباس محفوظ عندك' : '';
       hideSelBar();
       try { window.getSelection().removeAllRanges(); } catch (e) {}
-      shareQuoteImage({ q: q, t: (novel && novel.title) || '', ct: ch.t || '' });
+      shareQuoteImage({ q: q, t: (novel && novel.title) || '', ct: ch.t || '' }, note);
     });
     d.querySelector('#cancelQuote').addEventListener('click', function () {
       hideSelBar();
@@ -1676,24 +1681,26 @@ window.__bootT = setTimeout(function () {
       d.style.bottom = 'calc(var(--safe-b) + 74px)';
     }
   }
-  function saveQuote(text) {
+  /* بيحفظ الاقتباس ويرجّع: saved / dup / bad — من غير رسايل، عشان اللي بيستخدمه يقول بنفسه */
+  function addQuote(text) {
     var t = String(text || '').replace(/\s+/g, ' ').trim();
-    if (!novel || t.length < 8 || !/[\u0621-\u064A]/.test(t)) { hideSelBar(); return; }
+    if (!novel || t.length < 8 || !/[\u0621-\u064A]/.test(t)) return 'bad';
     var kind = novel.kind || 'long';
     var id = kind + ':' + novel.id + ':' + ci + ':' + t.slice(0, 48);
     state.quotes = state.quotes || [];
-    var dup = state.quotes.some(function (q) { return q.id === id; });
-    if (!dup) {
-      state.quotes.unshift({
-        id: id, k: kind, n: novel.id, t: novel.title || '',
-        c: ci, ct: (novel.list[ci] || {}).t || '', q: t, ts: Date.now()
-      });
-      if (state.quotes.length > 200) state.quotes.length = 200;
-      save(state);
-      toast('اتحفظ في اقتباساتي');
-    } else {
-      toast('الاقتباس ده محفوظ عندك');
-    }
+    if (state.quotes.some(function (q) { return q.id === id; })) return 'dup';
+    state.quotes.unshift({
+      id: id, k: kind, n: novel.id, t: novel.title || '',
+      c: ci, ct: (novel.list[ci] || {}).t || '', q: t, ts: Date.now()
+    });
+    if (state.quotes.length > 200) state.quotes.length = 200;
+    save(state);
+    return 'saved';
+  }
+  function saveQuote(text) {
+    var r = addQuote(text);
+    if (r === 'saved') toast('اتحفظ في اقتباساتي');
+    else if (r === 'dup') toast('الاقتباس ده محفوظ عندك');
     hideSelBar();
     try { window.getSelection().removeAllRanges(); } catch (e) {}
   }
@@ -1809,7 +1816,7 @@ window.__bootT = setTimeout(function () {
     try { c.letterSpacing = '0px'; } catch (e) {}
     return cv;
   }
-  function shareQuoteImage(q) {
+  function shareQuoteImage(q, note) {
     var cv = quoteCanvas(q);
     var name = 'siraj-quote.png';
     var send = function (blob) {
@@ -1817,6 +1824,7 @@ window.__bootT = setTimeout(function () {
       try { file = new File([blob], name, { type: 'image/png' }); } catch (e) {}
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
         navigator.share({ files: [file], text: '«' + q.q + '» — ' + (q.t || '') }).catch(function () {});
+        if (note) toast(note);
         return;
       }
       try {
@@ -1826,7 +1834,7 @@ window.__bootT = setTimeout(function () {
         document.body.appendChild(a);
         a.click();
         setTimeout(function () { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
-        toast('الصورة اتحمّلت على جهازك');
+        toast(note || 'الصورة اتحمّلت على جهازك');
       } catch (e) { toast('مش قادر أعمل الصورة، جرّب تاني'); }
     };
     if (cv.toBlob) cv.toBlob(function (b) { b ? send(b) : toast('مش قادر أعمل الصورة، جرّب تاني'); }, 'image/png');
