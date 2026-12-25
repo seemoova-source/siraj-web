@@ -1091,7 +1091,7 @@
       if (nq) { nq.focus(); }
     });
     var db = document.getElementById('deepBtn');
-    if (db) db.addEventListener('click', function () {
+    var runDeep = function () {
       var v = String(q.value || '').trim();
       if (normMap(v).s.length < 3) {
         toast('اكتب ٣ حروف على الأقل من الجملة اللي بتدوّر عليها');
@@ -1099,6 +1099,18 @@
         return;
       }
       deepSearch(v, tab);
+    };
+    if (db) db.addEventListener('click', runDeep);
+    /* Enter في خانة البحث = نفس زرار البحث في الكلام (وعلى الموبايل بيقفل الكيبورد) */
+    q.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      if (normMap(q.value).s.length < 3) {
+        toast('اكتب ٣ حروف على الأقل من الجملة اللي بتدوّر عليها');
+        return;
+      }
+      runDeep();
+      q.blur();
     });
     q.addEventListener('input', function () {
       if (deepLast.q && String(q.value || '').trim() !== deepLast.q) {
@@ -1185,21 +1197,27 @@
     box.innerHTML = deepHead('بيدوّر في نصوص <b>' + ar(metas.length) + '</b> ' + src.word + '…') + '<ol></ol>';
     deepWire(box);
     var msgEl = box.querySelector('.deepmsg'), listEl = box.querySelector('ol');
-    var drawn = -1;
+    var drawn = 0;
     var msg = function (h) { if (msgEl) msgEl.innerHTML = h; };
-    /* النتايج بتظهر أول ما توصل، مش بعد ما الـ١٠٥ قصة تخلص كلها */
-    var draw = function () {
-      if (drawn === items.length) return;
+    /* النتايج بتظهر أول ما توصل، مش بعد ما الـ١٠٥ قصة تخلص كلها.
+       وانت مستني: بتتضاف تحت بعضها زي ما وصلت (مفيش رعشة)، وفي الآخر بتترتب مرة واحدة
+       بترتيب المكتبة — عشان اللي بيدوس على نتيجة ما يتلخبطش وهي بتتحرك. */
+    var drawMore = function () {
+      if (!listEl || drawn >= items.length) return;
+      listEl.insertAdjacentHTML('beforeend', items.slice(drawn).map(function (x) { return x.h; }).join(''));
       drawn = items.length;
-      /* النتايج بتوصل مع بعضها من ملفات مختلفة؛ بنعرضها بترتيب المكتبة مش بترتيب وصولها */
+    };
+    var drawSorted = function () {
+      if (!listEl) return;
       var sorted = items.slice().sort(function (a, b) { return a.o - b.o || a.i - b.i; });
-      if (listEl) listEl.innerHTML = sorted.map(function (x) { return x.h; }).join('');
+      listEl.innerHTML = sorted.map(function (x) { return x.h; }).join('');
+      drawn = items.length;
     };
     var progress = function () {
       if (seq !== deepSeq) return;
       msg('بيدوّر… <b>' + ar(done) + '</b> من ' + ar(metas.length) + ' ' + src.word +
         ' · لقيت <b>' + ar(hits) + '</b> فصل');
-      draw();
+      drawMore();
     };
     var finish = function () {
       if (seq !== deepSeq) return;
@@ -1208,7 +1226,7 @@
       } else {
         msg('فيه <b>' + ar(hits) + '</b> فصل فيه «' + esc(query) + '»' +
           (hits > shown ? ' (بنعرض أول ' + ar(shown) + ')' : ''));
-        draw();
+        drawSorted();
       }
       deepLast = { q: query, kind: kind, html: box.innerHTML };
     };
