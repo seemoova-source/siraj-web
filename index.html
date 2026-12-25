@@ -811,7 +811,8 @@
       html += ord(pick(sindex)).map(function (x) { return cardHTML(x, 'short'); }).join('');
     }
     html += '<div class="apps"><a href="https://seemoova-source.github.io/hamdy-apps/">باقي تطبيقاتي ←</a>' +
-      ' · <button type="button" class="aboutlink" id="aboutLink">حول التطبيق</button></div>';
+      ' · <button type="button" class="aboutlink" id="aboutLink">حول التطبيق</button>' +
+      ' · <button type="button" class="aboutlink" id="shareSite">↗ شارك المكتبة</button></div>';
     $main.innerHTML = html;
     $main.scrollTop = 0;
     [].forEach.call($main.querySelectorAll('.sitem'), function (b) {
@@ -896,6 +897,14 @@
         if (state.only === 'done' && !doneCount(tab)) toast('لسه مفيش حاجة معلّمة «خلصتها». العلّمها من آخر فصل.');
         if (state.only === 'reading' && !readingCount(tab)) toast('مفيش حاجة مفتوحة دلوقتي. افتح أي رواية وابدأ.');
       });
+    });
+    var ss = document.getElementById('shareSite');
+    if (ss) ss.addEventListener('click', function () {
+      var url = location.origin + location.pathname;
+      var msg = 'مكتبة السراج — روايات حمدي خالد: ' + ar((index || []).length) + ' رواية و' +
+        ar((smeta && smeta.stories) || 0) + ' قصة قصيرة، تقراها من غير نت.';
+      if (navigator.share) { navigator.share({ title: 'مكتبة السراج', text: msg, url: url }).catch(function () {}); return; }
+      copyText(url, 'اتنسخ لينك المكتبة — ابعته لأي حد');
     });
     var al = document.getElementById('aboutLink');
     if (al) al.addEventListener('click', function () { pushNext = true; renderAbout(); });
