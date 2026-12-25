@@ -367,7 +367,7 @@
       display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;
       padding-left:max(18px,calc((100% - 960px) / 2));padding-right:max(18px,calc((100% - 960px) / 2));
     }
-    main > .tabs, main > .orn, main > .resume, main > .shelf, main > .seven-series, main > .apps, main > .loading, main > .reader, main > .dlbar, main > .dlaltrow, main > .dq, main > .quoteslink{grid-column:1 / -1}
+    main > .tabs, main > .orn, main > .resume, main > .shelf, main > .seven-series, main > .apps, main > .loading, main > .reader, main > .dlbar, main > .dlaltrow, main > .dq, main > .quoteslink, main > .nresume{grid-column:1 / -1}
     .card{margin-bottom:0}
     .reader{max-width:760px;margin:0 auto;width:100%}
     .bar{padding-left:max(14px,calc((100% - 960px) / 2));padding-right:max(14px,calc((100% - 960px) / 2))}
@@ -1188,8 +1188,7 @@
         esc((n.list[pcur] || {}).t || ('الفصل ' + ar(pcur + 1))) + ' ←</button>';
     } else {
       /* أول زيارة للعمل: الزرار الأساسي يبقى واضح بدل ما الزائر يدوّر على «الفصل الأول» في الليستة */
-      html += '<button type="button" class="nresume" id="nstart">ابدأ من ' +
-        esc((n.list[0] || {}).t || 'الفصل الأول') + ' ←</button>';
+      html += '<button type="button" class="nresume" id="nstart">ابدأ القراءة ←</button>';
     }
     if (n.quote) html += '<div class="quote">' + esc(n.quote) + '</div>';
     if (n.dedication && n.dedication.length) html += '<div class="quote">' + esc(n.dedication.join(' ')) + '</div>';
