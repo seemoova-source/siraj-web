@@ -2110,13 +2110,23 @@
     var isLong = (index || []).some(function (x) { return String(x.id) === String(id); });
     var kind = isLong ? 'long' : 'short';
     if (!isLong && !(sindex || []).some(function (x) { return String(x.id) === String(id); }) && !sindex) {
-      fetch('data/short/index.json').then(function (r) { return r.json(); }).then(function (list) {
+      getJSON('data/short/index.json', 2).then(function (list) {
         sindex = list;
         if (list.some(function (x) { return String(x.id) === String(id); })) openItem('short', id, start);
-      }).catch(function () {});
+        else notFound();
+      }).catch(function () { notFound(); });
       return;
     }
+    if (!isLong && !(sindex || []).some(function (x) { return String(x.id) === String(id); })) { notFound(); return; }
     openItem(kind, id, start);
+  }
+
+  /* لينك غلط أو رواية مش موجودة: رسالة وزرار رجوع بدل ما الصفحة تفضل على «لحظة…» */
+  function notFound() {
+    $main.innerHTML = '<div class="loading">مش لاقي الحاجة دي. ' +
+      '<button type="button" id="goHome" class="retrybtn">ارجع للمكتبة</button></div>';
+    var b = document.getElementById('goHome');
+    if (b) b.addEventListener('click', function () { renderHome(); });
   }
 
   window.addEventListener('hashchange', function () {
