@@ -169,8 +169,9 @@
   .fsrow button.on{border-color:var(--accent);color:var(--accent);background:var(--gold-2)}
   .fsrow button[disabled]{opacity:.45}
   /* «دوّر جوه الفصل»: صف بيلزق فوق وانت بتنزل بين النتايج */
-  .srow{position:sticky;top:0;z-index:6;display:flex;gap:6px;align-items:center;margin:0 0 12px;
-    padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+  .srow{position:sticky;top:0;z-index:9;display:flex;gap:6px;align-items:center;margin:0 0 12px;
+    padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--bg);
+    box-shadow:0 8px 14px -8px rgba(0,0,0,.55)}
   .srow[hidden]{display:none}
   .srow input{flex:1 1 auto;min-width:0;padding:7px 10px;border-radius:9px;border:1px solid var(--line);
     background:transparent;color:var(--fg);font:inherit;font-size:13px}
@@ -1882,6 +1883,26 @@
   /* «دوّر جوه الفصل»: بيدوّر في نص الفصل نفسه وبيعلّم النتايج،
      من غير ما يلمس نص الرواية المحفوظ — بيتشال أول ما تقفل البحث. */
   var findHits = [], findI = 0;
+  /* تطبيع عربي للبحث: نشيل التشكيل والتطويل، ونوحّد الألف والتاء المربوطة والياء،
+     ونحتفظ بخريطة ترجّع كل حرف مطبّع لمكانه في النص الأصلي عشان نعلّم الكلمة الصح. */
+  function normCh(ch) {
+    var c = ch.charCodeAt(0);
+    if ((c >= 0x064B && c <= 0x065F) || c === 0x0670 || c === 0x0640) return '';
+    if (ch === 'أ' || ch === 'إ' || ch === 'آ' || ch === 'ٱ') return 'ا';
+    if (ch === 'ة') return 'ه';
+    if (ch === 'ى') return 'ي';
+    if (ch === 'ؤ') return 'و';
+    if (ch === 'ئ') return 'ي';
+    return ch.toLowerCase();
+  }
+  function normMap(s) {
+    var out = '', map = [];
+    for (var i = 0; i < s.length; i++) {
+      var n = normCh(s.charAt(i));
+      for (var k = 0; k < n.length; k++) { out += n.charAt(k); map.push(i); }
+    }
+    return { s: out, map: map };
+  }
   function clearHits() {
     var r = $main.querySelector('.reader');
     if (!r) return;
@@ -1914,7 +1935,8 @@
     clearHits();
     var r = $main.querySelector('.reader');
     if (!r || !q.trim()) { findUI(); return; }
-    var needle = q.trim().toLowerCase();
+    var needle = normMap(q.trim().replace(/\s+/g, ' ')).s;
+    if (!needle) { findUI(); return; }
     var ps = [].slice.call(r.querySelectorAll('p'));
     ps.forEach(function (p) {
       var walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, null, false);
@@ -1922,17 +1944,18 @@
       while ((n = walker.nextNode())) nodes.push(n);
       nodes.forEach(function (node) {
         var txt = node.nodeValue || '';
-        var low = txt.toLowerCase(), idx = low.indexOf(needle);
+        var nm = normMap(txt), idx = nm.s.indexOf(needle);
         if (idx < 0) return;
         var frag = document.createDocumentFragment(), last = 0;
         while (idx >= 0) {
-          if (idx > last) frag.appendChild(document.createTextNode(txt.slice(last, idx)));
+          var a = nm.map[idx], b = nm.map[idx + needle.length - 1] + 1;
+          if (a > last) frag.appendChild(document.createTextNode(txt.slice(last, a)));
           var mk = document.createElement('mark');
           mk.className = 'sq';
-          mk.textContent = txt.substr(idx, needle.length);
+          mk.textContent = txt.slice(a, b);
           frag.appendChild(mk);
-          last = idx + needle.length;
-          idx = low.indexOf(needle, last);
+          last = b;
+          idx = nm.s.indexOf(needle, idx + needle.length);
         }
         if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
         node.parentNode.replaceChild(frag, node);
@@ -2018,19 +2041,19 @@
       '<button type="button" id="tocCh2">☰ كل الفصول · <b>' + ar(ci + 1) + ' / ' + ar(novel.list.length) + '</b></button>' +
       '</div>';
     $main.innerHTML = '<div class="reader">' +
-      '<div class="fsrow" role="group" aria-label="حجم الخط">' +
-      '<button type="button" data-fs="-">أ−</button>' +
-      '<button type="button" data-fs="+">أ+</button>' +
-      (hasArabicVoice() ? '<button type="button" id="speakBtn">🔊 اسمع الفصل</button>' : '') +
-      '<button type="button" id="shareChap">↗ شارك الفصل</button>' +
-      '<button type="button" id="findBtn" aria-label="دوّر جوه الفصل">⌕ دوّر</button>' +
-      '</div>' +
       '<div class="srow" id="srow" hidden>' +
       '<input id="sq" type="search" placeholder="دوّر جوه الفصل…" aria-label="ابحث جوه الفصل" autocomplete="off">' +
       '<span class="scnt" id="scnt">—</span>' +
       '<button type="button" id="sqPrev" aria-label="النتيجة اللي فاتت">↑</button>' +
       '<button type="button" id="sqNext" aria-label="النتيجة اللي بعدها">↓</button>' +
       '<button type="button" id="sqClose" aria-label="اقفل البحث">✕</button>' +
+      '</div>' +
+      '<div class="fsrow" role="group" aria-label="حجم الخط">' +
+      '<button type="button" data-fs="-">أ−</button>' +
+      '<button type="button" data-fs="+">أ+</button>' +
+      (hasArabicVoice() ? '<button type="button" id="speakBtn">🔊 اسمع الفصل</button>' : '') +
+      '<button type="button" id="shareChap">↗ شارك الفصل</button>' +
+      '<button type="button" id="findBtn" aria-label="دوّر جوه الفصل">⌕ دوّر</button>' +
       '</div>' + chMeta + body + tail + nxt + endNav + '</div>';
     applyFS();
     wireFS();
