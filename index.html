@@ -1097,22 +1097,25 @@
     var list = $main.querySelector('ol.chapters');
     if (!box || !novel) return;
     var query = String(q || '').trim();
-    if (normAr(query).length < 2) {
+    if (normMap(query).s.length < 2) {
       box.hidden = true; box.innerHTML = '';
       if (list) list.hidden = false;
       return;
     }
-    var nq = normAr(query), idx = novelIndex(novel), nums = chapNums(novel.list);
+    var nq = normMap(query).s, nums = chapNums(novel.list);
     var out = [], hits = 0;
-    for (var i = 0; i < idx.length && out.length < 40; i++) {
-      var pos = idx[i].indexOf(nq);
+    for (var i = 0; i < novel.list.length && out.length < 40; i++) {
+      var ch = chapterNorm(i);
+      var pos = ch.s.indexOf(nq);
       if (pos < 0) continue;
       hits++;
-      var raw = String(novel.list[i].x || '');
-      var a = Math.max(0, pos - 55), b = Math.min(raw.length, pos + nq.length + 55);
-      var snip = (a > 0 ? '…' : '') + esc(raw.slice(a, pos).replace(/\s+/g, ' ')) +
-        '<mark>' + esc(raw.slice(pos, pos + nq.length).replace(/\s+/g, ' ')) + '</mark>' +
-        esc(raw.slice(pos + nq.length, b).replace(/\s+/g, ' ')) + (b < raw.length ? '…' : '');
+      /* مكان الكلمة في النص الأصلي من خريطة التطبيع، عشان الجملة ما تزحفش */
+      var a0 = ch.map[pos] || 0;
+      var b0 = (ch.map[pos + nq.length - 1] || a0) + 1;
+      var a = Math.max(0, a0 - 55), b = Math.min(ch.raw.length, b0 + 55);
+      var snip = (a > 0 ? '…' : '') + esc(ch.raw.slice(a, a0).replace(/\s+/g, ' ')) +
+        '<mark>' + esc(ch.raw.slice(a0, b0).replace(/\s+/g, ' ')) + '</mark>' +
+        esc(ch.raw.slice(b0, b).replace(/\s+/g, ' ')) + (b < ch.raw.length ? '…' : '');
       out.push('<li><button data-i="' + i + '"><em>' + numCell(nums[i]) + '</em>' +
         '<span class="qsnip">' + snip + '</span>' +
         '<span class="qttl">' + esc(novel.list[i].t) + '</span></button></li>');
@@ -2064,8 +2067,10 @@
 
   /* «دوّر في الرواية كلها»: بيدوّر في نص كل الفصول وبيوريك الفصل والجملة،
      ودوسة على النتيجة بتفتح الفصل وبتعلّم الكلمة جواه. */
-  var faCache = {};
+  var faCache = {}, faKey = '';
   function chapterNorm(i) {
+    var key = (novel.kind || 'long') + ':' + novel.id;
+    if (faKey !== key) { faCache = {}; faKey = key; }
     if (faCache[i]) return faCache[i];
     var raw = String((novel.list[i] || {}).x || '')
       .replace(/^[\s\u2500\u2726]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
