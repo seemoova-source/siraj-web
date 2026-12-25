@@ -730,6 +730,28 @@
     toast((kind === 'short' ? 'قصة: ' : 'رواية: ') + (pick.title || ''));
   }
 
+  /* عنوان التاب بيتبع الصفحة اللي الزائر فيها: الفصل والرواية في القارئ، واسم العمل في صفحته.
+     كده لما يفتح كذا تاب أو يعمل Bookmark يبان له هو فين، مش «مكتبة السراج» في كل حاجة. */
+  function syncDocTitle() {
+    var T = String(($title && $title.textContent) || '').trim();
+    var S = String(($sub && $sub.textContent) || '').trim();
+    var t;
+    if (view === 'reader') t = S ? (S + ' · ' + T) : T;
+    else if (view === 'home') t = 'مكتبة السراج — روايات حمدي خالد';
+    else t = T;
+    if (t && t.indexOf('مكتبة السراج') < 0) t += ' — مكتبة السراج';
+    if (t && document.title !== t) document.title = t;
+  }
+  (function () {
+    var watch = [$title, $sub];
+    if (typeof MutationObserver === 'undefined') return;
+    var mo = new MutationObserver(function () { syncDocTitle(); });
+    for (var i = 0; i < watch.length; i++) {
+      if (watch[i]) mo.observe(watch[i], { childList: true, characterData: true, subtree: true });
+    }
+    syncDocTitle();
+  })();
+
   function renderHome() {
     view = 'home';
     updateProg();
