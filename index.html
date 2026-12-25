@@ -1191,7 +1191,7 @@
     var seq = ++deepSeq, metas = src.list.slice();
     var ord = {};
     metas.forEach(function (m, i) { ord[String(m.id)] = i; });
-    var hits = 0, shown = 0, items = [], done = 0, fin = false;
+    var hits = 0, shown = 0, items = [], done = 0, fin = false, missed = 0;
     deepLast = { q: query, html: '', kind: kind };
     box.hidden = false;
     box.innerHTML = deepHead('بيدوّر في نصوص <b>' + ar(metas.length) + '</b> ' + src.word + '…') + '<ol></ol>';
@@ -1225,7 +1225,9 @@
         msg('مفيش ولا فصل فيه «' + esc(query) + '» في ال' + src.words + '. جرّب كلمة أقصر أو تانية.');
       } else {
         msg('فيه <b>' + ar(hits) + '</b> فصل فيه «' + esc(query) + '»' +
-          (hits > shown ? ' (بنعرض أول ' + ar(shown) + ')' : ''));
+          (hits > shown ? ' (بنعرض أول ' + ar(shown) + ')' : '') +
+          /* لو ملف ما جاش، بنقول بصراحة إن البحث ناقص بدل ما النتيجة تبان كاملة */
+          (missed ? ' · <b>' + ar(missed) + '</b> ' + src.word + ' ماجاتش، جرّب تاني' : ''));
         drawSorted();
       }
       deepLast = { q: query, kind: kind, html: box.innerHTML };
@@ -1268,8 +1270,8 @@
         var m = metas[next++];
         active++;
         (function (mm) {
-          getJSON(src.url(mm), 1, 25000)
-            .then(function (n) { take(mm, n); }, function () { /* قصة مش جاية: نكمل الباقي */ })
+          getJSON(src.url(mm), 2, 25000)
+            .then(function (n) { take(mm, n); }, function () { missed++; /* نكمل الباقي ونقول في الآخر */ })
             .then(function () {
               active--; done++;
               if (seq !== deepSeq) return;
