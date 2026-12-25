@@ -339,7 +339,8 @@
   .arow .atxt{flex:1;min-width:0;line-height:1.6}
   .arow .ago{color:var(--accent);flex:0 0 auto}
   .afoot{margin:22px 0 8px;text-align:center;color:var(--hint);font-size:12px;line-height:1.9}
-  .apps .aboutlink{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline}
+  .apps .aboutlink{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;
+    text-decoration:underline;text-underline-offset:2px}
   .apps{text-align:center;padding:16px 0 4px}
   .apps a{font-size:12px;color:var(--hint);text-decoration:none;border-bottom:1px dotted var(--line);padding-bottom:1px}
   /* شاشات اللابتوب: حاوية متوسّطة بعرض ٩٦٠px، والكروت عمودين عشان الغلاف يفضل جنب عنوانه ومايبقاش فيه فراغ */
@@ -822,7 +823,7 @@
       html += ord(pick(sindex)).map(function (x) { return cardHTML(x, 'short'); }).join('');
     }
     html += '<div class="apps"><a href="https://seemoova-source.github.io/hamdy-apps/">باقي تطبيقاتي ←</a>' +
-      ' · <button type="button" class="aboutlink" id="aboutLink">حول التطبيق</button>' +
+      ' · <a class="aboutlink" id="aboutLink" href="#/about">حول التطبيق</a>' +
       ' · <button type="button" class="aboutlink" id="shareSite">↗ شارك المكتبة</button></div>';
     $main.innerHTML = html;
     $main.scrollTop = 0;
@@ -917,8 +918,6 @@
       if (navigator.share) { navigator.share({ title: 'مكتبة السراج', text: msg, url: url }).catch(function () {}); return; }
       copyText(url, 'اتنسخ لينك المكتبة — ابعته لأي حد');
     });
-    var al = document.getElementById('aboutLink');
-    if (al) al.addEventListener('click', function () { pushNext = true; renderAbout(); });
     var dice = document.getElementById('dice');
     if (dice) dice.addEventListener('click', randomPick);
     wireLibSearch();
