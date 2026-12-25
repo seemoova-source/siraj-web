@@ -2027,15 +2027,35 @@
     })
     .catch(function () {});
 
-  fetch('data/index.json').then(function (r) { return r.json(); }).then(function (list) {
+  /* جلب البيانات: محاولة تانية لو الشبكة زعّلت مرة، عشان الزائر ميشوفش رسالة خطأ على نت بطيء */
+  function getJSON(url, tries) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url);
+      return r.json();
+    }).catch(function (e) {
+      if (tries > 1) {
+        return new Promise(function (res) { setTimeout(res, 700); })
+          .then(function () { return getJSON(url, tries - 1); });
+      }
+      throw e;
+    });
+  }
+
+  getJSON('data/index.json', 2).then(function (list) {
     index = list;
-    return fetch('data/short/meta.json').then(function (r) { return r.json(); })
-      .catch(function () { return null; });
+    return getJSON('data/short/meta.json', 2).catch(function () { return null; });
   }).then(function (m) {
     smeta = m;
-    if (/^#\/(n\/|q$|about$)/.test(location.hash || '')) openFromHash();
-    else renderHome();
-  }).catch(function () {
+    /* الخطأ هنا بقى خطأ رسم مش خطأ نت، فمنقولش للزائر «مفيش نت» وهو عنده نت */
+    try {
+      if (/^#\/(n\/|q$|about$)/.test(location.hash || '')) openFromHash();
+      else renderHome();
+    } catch (e) {
+      try { console.error('render failed', e); } catch (x) {}
+      $main.innerHTML = '<div class="loading">حصلت مشكلة والصفحة ما بانتش. حدّث الصفحة وهتشتغل.</div>';
+    }
+  }).catch(function (e) {
+    try { console.error('data failed', e); } catch (x) {}
     $main.innerHTML = '<div class="loading">مش قادر أجيب المكتبة. افتحها مرة والنت شغال.</div>';
   });
 
