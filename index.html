@@ -1117,7 +1117,7 @@
      الملفات بتتجاب وقت البحث بس (مفيش أي تحميل مقدّم)، وعلى دفعات صغيرة عشان الموبايل ما يتقلش،
      والتطبيع بيتخزن عشان البحث التاني في نفس الجلسة يبقى فوري. */
   var deepStr = {}, deepSeq = 0, deepLast = { q: '', html: '', kind: '' };
-  var DEEP_PAR = 6;   /* كام ملف بيتجابوا مع بعض */
+  var DEEP_PAR = 8;   /* كام ملف بيتجابوا مع بعض */
   function deepSrc(kind) {
     if (kind === 'short') {
       return { kind: 'short', list: sindex || [], word: 'قصة', words: 'قصص',
@@ -1142,18 +1142,22 @@
       esc(raw.slice(b0, b).replace(/\s+/g, ' ')) + (b < raw.length ? ' …' : '');
   }
   function deepHead(txt) { return '<div class="deepmsg">' + txt + '</div>'; }
+  /* دوسة واحدة على أي نتيجة، سواء ظهرت أثناء البحث ولا بعد ما خلص */
+  function deepWire(box) {
+    box.onclick = function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('button[data-nid]') : null;
+      if (!b) return;
+      pendingPhrase = String(deepLast.q || '').trim();
+      pushNext = true;
+      openItem(deepLast.kind === 'short' ? 'short' : 'long', b.getAttribute('data-nid'), +b.getAttribute('data-ci'));
+    };
+  }
   function deepRender() {
     var box = document.getElementById('deepres');
     if (!box) return;
     box.innerHTML = deepLast.html || '';
     box.hidden = !deepLast.html;
-    [].forEach.call(box.querySelectorAll('button[data-nid]'), function (b) {
-      b.addEventListener('click', function () {
-        pendingPhrase = String(deepLast.q || '').trim();
-        pushNext = true;
-        openItem(deepLast.kind === 'short' ? 'short' : 'long', b.getAttribute('data-nid'), +b.getAttribute('data-ci'));
-      });
-    });
+    deepWire(box);
   }
   function deepSearch(q0, kind0) {
     var box = document.getElementById('deepres');
@@ -1176,21 +1180,33 @@
     var hits = 0, shown = 0, items = [], done = 0, fin = false;
     deepLast = { q: query, html: '', kind: kind };
     box.hidden = false;
-    box.innerHTML = deepHead('بيدوّر في نصوص <b>' + ar(metas.length) + '</b> ' + src.word + '…');
+    box.innerHTML = deepHead('بيدوّر في نصوص <b>' + ar(metas.length) + '</b> ' + src.word + '…') + '<ol></ol>';
+    deepWire(box);
+    var msgEl = box.querySelector('.deepmsg'), listEl = box.querySelector('ol');
+    var drawn = -1;
+    var msg = function (h) { if (msgEl) msgEl.innerHTML = h; };
+    /* النتايج بتظهر أول ما توصل، مش بعد ما الـ١٠٥ قصة تخلص كلها */
+    var draw = function () {
+      if (drawn === items.length) return;
+      drawn = items.length;
+      if (listEl) listEl.innerHTML = items.join('');
+    };
     var progress = function () {
       if (seq !== deepSeq) return;
-      box.innerHTML = deepHead('بيدوّر… <b>' + ar(done) + '</b> من ' + ar(metas.length) + ' ' + src.word +
+      msg('بيدوّر… <b>' + ar(done) + '</b> من ' + ar(metas.length) + ' ' + src.word +
         ' · لقيت <b>' + ar(hits) + '</b> فصل');
+      draw();
     };
     var finish = function () {
       if (seq !== deepSeq) return;
       if (!shown) {
-        deepLast = { q: query, kind: kind, html: deepHead('مفيش ولا فصل فيه «' + esc(query) + '» في ال' + src.words + '. جرّب كلمة أقصر أو تانية.') };
+        msg('مفيش ولا فصل فيه «' + esc(query) + '» في ال' + src.words + '. جرّب كلمة أقصر أو تانية.');
       } else {
-        deepLast = { q: query, kind: kind, html: deepHead('فيه <b>' + ar(hits) + '</b> فصل فيه «' + esc(query) + '»' +
-          (hits > shown ? ' (بنعرض أول ' + ar(shown) + ')' : '')) + '<ol>' + items.join('') + '</ol>' };
+        msg('فيه <b>' + ar(hits) + '</b> فصل فيه «' + esc(query) + '»' +
+          (hits > shown ? ' (بنعرض أول ' + ar(shown) + ')' : ''));
+        draw();
       }
-      deepRender();
+      deepLast = { q: query, kind: kind, html: box.innerHTML };
     };
     var take = function (m, n) {
       if (seq !== deepSeq) return;
