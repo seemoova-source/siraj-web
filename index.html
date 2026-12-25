@@ -1327,12 +1327,32 @@
                   '<div class="srow">' +
                   '<button type="button" id="saveQuote">✎ احفظ الاقتباس</button>' +
                   '<button type="button" id="quoteImg">❝ صورة الاقتباس</button>' +
+                  '<button type="button" id="copySel">⧉ انسخ</button>' +
+                  '<button type="button" id="shareSel">↗ شارك</button>' +
                   '<button type="button" id="cancelQuote">إلغاء</button>' +
                   '</div>';
     /* من غير ده، الضغط على زرار في الشريط بيلغي التحديد الأول فيختفي الشريط قبل ما الزرار يشتغل */
     d.addEventListener('mousedown', function (e) { e.preventDefault(); });
     document.body.appendChild(d);
     selBar = d;
+    /* الجملة المحددة على طول: انسخها، أو ابعتها واتساب/غيره بلينك الفصل */
+    var copySelBtn = d.querySelector('#copySel');
+    if (copySelBtn) copySelBtn.addEventListener('click', function () {
+      copyText(String(selText || '').replace(/\s+/g, ' ').trim(), 'الجملة اتنسخت');
+      hideSelBar();
+    });
+    var shareSelBtn = d.querySelector('#shareSel');
+    if (shareSelBtn) shareSelBtn.addEventListener('click', function () {
+      var txt = String(selText || '').replace(/\s+/g, ' ').trim();
+      var url = novel ? (location.origin + location.pathname + '#/n/' + novel.id + '/' + ci) : location.href;
+      var label = novel ? (novel.title + ' — ' + ((novel.list[ci] || {}).t || '')) : 'مكتبة السراج';
+      if (navigator.share) {
+        navigator.share({ title: label, text: '«' + txt + '»\n' + label, url: url }).catch(function () {});
+        return;
+      }
+      copyText('«' + txt + '»\n' + label + '\n' + url, 'الجملة واللينك اتنسخوا');
+      hideSelBar();
+    });
     d.querySelector('#saveQuote').addEventListener('click', function () { saveQuote(selText); });
     /* «صورة الاقتباس»: بدل ما يحفظها، يطلّع الجملة المحددة صورة جاهزة للنشر */
     d.querySelector('#quoteImg').addEventListener('click', function () {
