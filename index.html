@@ -294,14 +294,17 @@
   ol.qres mark{background:rgba(216,178,92,.32);color:inherit;border-radius:4px;padding:0 2px}
   /* اقتباساتي: شريط حفظ يظهر لما الزائر يعلّم على جملة في الفصل */
   .selbar{position:fixed;right:50%;transform:translateX(50%);bottom:calc(var(--safe-b) + 74px);z-index:70;
-    display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);
-    box-sizing:border-box;background:var(--toastbg);border:1px solid var(--accent);border-radius:12px;padding:8px}
+    display:flex;flex-direction:column;gap:7px;align-items:center;justify-content:center;
+    max-width:calc(100vw - 24px);box-sizing:border-box;background:var(--toastbg);
+    border:1px solid var(--accent);border-radius:12px;padding:9px 10px}
+  .selbar .srow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
   .selbar button{border:1px solid rgba(242,232,213,.32);background:transparent;color:#f2e8d5;border-radius:9px;
     padding:8px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
   .selbar button#saveQuote{border-color:var(--accent);color:var(--accent)}
   .selbar button#quoteImg{border-color:rgba(242,232,213,.32);color:var(--accent)}
   .selbar button:disabled{opacity:.4;cursor:default;border-color:rgba(242,232,213,.16)}
-  .selbar .shint{color:var(--hint);font-size:12px;font-weight:700;align-self:center;padding:0 4px}
+  .selbar .shint{color:var(--accent);font-size:14px;font-weight:700;line-height:1.5;
+    text-align:center;width:100%;padding:0 2px 1px}
   .quoteslink{display:block;width:100%;text-align:right;margin:0 0 12px;padding:11px 14px;border-radius:14px;
     border:1px solid var(--accent);background:var(--gold-2);color:var(--fg);font:inherit;font-size:13.5px;cursor:pointer}
   .quoteslink b{color:var(--accent);margin-inline-start:4px}
@@ -1229,14 +1232,17 @@
       if (h) h.hidden = okImg;
       selBar.querySelector('#saveQuote').disabled = !okSave;
       selBar.querySelector('#quoteImg').disabled = !okImg;
+      placeSelBar(selBar);
       return;
     }
     var d = document.createElement('div');
     d.className = 'selbar';
     d.innerHTML = '<span class="shint"' + (okImg ? ' hidden' : '') + '>حدد جملة الأول</span>' +
+                  '<div class="srow">' +
                   '<button type="button" id="saveQuote">✎ احفظ الاقتباس</button>' +
                   '<button type="button" id="quoteImg">❝ صورة الاقتباس</button>' +
-                  '<button type="button" id="cancelQuote">إلغاء</button>';
+                  '<button type="button" id="cancelQuote">إلغاء</button>' +
+                  '</div>';
     /* من غير ده، الضغط على زرار في الشريط بيلغي التحديد الأول فيختفي الشريط قبل ما الزرار يشتغل */
     d.addEventListener('mousedown', function (e) { e.preventDefault(); });
     document.body.appendChild(d);
@@ -1258,6 +1264,26 @@
     });
     d.querySelector('#saveQuote').disabled = !okSave;
     d.querySelector('#quoteImg').disabled = !okImg;
+    placeSelBar(d);
+  }
+  /* الشريط بيقف فوق التحديد نفسه بدل ما يغطّي السطر اللي تحته */
+  function placeSelBar(d) {
+    var s = null, r = null;
+    try { s = window.getSelection(); } catch (e) {}
+    try { r = s && s.rangeCount ? s.getRangeAt(0).getBoundingClientRect() : null; } catch (e) {}
+    if (!d) return;
+    var h = d.offsetHeight || 60;
+    if (r && r.height > 0 && r.width > 0) {
+      var top;
+      if (r.top - h - 14 > 64) top = r.top - h - 12;
+      else top = Math.min(window.innerHeight - h - 14, r.bottom + 12);
+      if (top < 64) top = 64;
+      d.style.top = Math.round(top) + 'px';
+      d.style.bottom = 'auto';
+    } else {
+      d.style.top = 'auto';
+      d.style.bottom = 'calc(var(--safe-b) + 74px)';
+    }
   }
   function saveQuote(text) {
     var t = String(text || '').replace(/\s+/g, ' ').trim();
