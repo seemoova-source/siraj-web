@@ -274,6 +274,8 @@
   .deepres .qsnip{display:block;font-size:13px;color:var(--fg);margin-top:5px;line-height:1.75}
   .deepres .qttl{display:block;font-size:12px;color:var(--hint);margin-top:5px}
   .deepres mark{background:rgba(216,178,92,.32);color:inherit;border-radius:4px;padding:0 2px}
+  .deepshare{display:block;margin:2px 0 0;padding:9px 12px;border-radius:11px;border:1px dashed var(--accent);
+    background:transparent;color:var(--accent);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;width:100%}
   [data-theme=light] .deepres mark{background:rgba(138,106,36,.20)}
   .lsort{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
   .lsort button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;
@@ -1130,6 +1132,24 @@
      والتطبيع بيتخزن عشان البحث التاني في نفس الجلسة يبقى فوري. */
   var deepStr = {}, deepSeq = 0, deepLast = { q: '', html: '', kind: '' };
   var DEEP_PAR = 8;   /* كام ملف بيتجابوا مع بعض */
+  /* فتح لينك نتايج بحث: الرئيسية + خانة البحث + البحث نفسه بيبدأ لوحده */
+  var pendingDeep = null;   /* لينك بحث مستني فهرس القصص يوصل */
+  function openDeepLink(kind, q) {
+    var k = kind === 'short' ? 'short' : 'long';
+    state.tab = k;
+    libQuery = q;
+    save(state);
+    pendingDeep = { q: q, kind: k };
+    renderHome();
+    var inp = document.getElementById('lq');
+    if (inp) inp.value = q;
+    deepSearch(q, k);
+    try { history.replaceState(null, '', deepShareURL(q, k)); } catch (e) {}
+  }
+  function deepShareURL(q, kind) {
+    return location.origin + location.pathname + '#/find/' + (kind === 'short' ? 'short' : 'long') +
+      '/' + encodeURIComponent(String(q || '').trim());
+  }
   function deepSrc(kind) {
     if (kind === 'short') {
       return { kind: 'short', list: sindex || [], word: 'قصة', words: 'قصص',
@@ -1157,6 +1177,17 @@
   /* دوسة واحدة على أي نتيجة، سواء ظهرت أثناء البحث ولا بعد ما خلص */
   function deepWire(box) {
     box.onclick = function (e) {
+      var sh = e.target && e.target.closest ? e.target.closest('#deepShare') : null;
+      if (sh) {
+        var q = String(deepLast.q || '').trim();
+        var url = deepShareURL(q, deepLast.kind);
+        if (navigator.share) {
+          navigator.share({ title: 'نتايج البحث في مكتبة السراج', text: '«' + q + '»', url: url }).catch(function () {});
+          return;
+        }
+        copyText(url, 'لينك النتايج اتنسخ — ابعته لأي حد');
+        return;
+      }
       var b = e.target && e.target.closest ? e.target.closest('button[data-nid]') : null;
       if (!b) return;
       pendingPhrase = String(deepLast.q || '').trim();
@@ -1188,6 +1219,7 @@
       if (kind === 'short' && !shortLoading) loadShort(true);
       return;
     }
+    pendingDeep = null;   /* البحث بدأ فعلًا، مفيش حاجة مستنية */
     var seq = ++deepSeq, metas = src.list.slice();
     var ord = {};
     metas.forEach(function (m, i) { ord[String(m.id)] = i; });
@@ -1229,6 +1261,14 @@
           /* لو ملف ما جاش، بنقول بصراحة إن البحث ناقص بدل ما النتيجة تبان كاملة */
           (missed ? ' · <b>' + ar(missed) + '</b> ' + src.word + ' ماجاتش، جرّب تاني' : ''));
         drawSorted();
+      }
+      if (shown) {
+        var shb = document.createElement('button');
+        shb.type = 'button';
+        shb.id = 'deepShare';
+        shb.className = 'deepshare';
+        shb.textContent = '↗ شارك النتايج';
+        box.appendChild(shb);
       }
       deepLast = { q: query, kind: kind, html: box.innerHTML };
     };
@@ -1292,7 +1332,11 @@
     if (shortLoading) return;
     shortLoading = true; shortTried = true;
     fetch('data/short/index.json').then(function (r) { return r.json(); })
-      .then(function (list) { sindex = list; shortLoading = false; renderHome(); })
+      .then(function (list) {
+        sindex = list; shortLoading = false; renderHome();
+        /* كان في لينك بحث مستني فهرس القصص؟ نكمّله دلوقتي */
+        if (pendingDeep) { var pd = pendingDeep; deepSearch(pd.q, pd.kind); }
+      })
       .catch(function () {
         shortLoading = false;
         if (!silent) $main.innerHTML = '<div class="loading">مش قادر أجيب القصص. جرّب تاني والنت شغال.</div>';
@@ -2773,7 +2817,7 @@
          (الرئيسية بتمسح الـhash، فكان ممكن اللينك يضيع على النت البطيء) */
       if (view === 'allquotes') renderAllQuotes();
       else if (view === 'about') return;
-      else if (view === 'home' && !/^#\/(n\/|q$|about$)/.test(location.hash || '')) renderHome();
+      else if (view === 'home' && !/^#\/(n\/|q$|about$|find\/)/.test(location.hash || '')) renderHome();
     })
     .catch(function () {});
 
@@ -2802,7 +2846,7 @@
     smeta = m;
     /* الخطأ هنا بقى خطأ رسم مش خطأ نت، فمنقولش للزائر «مفيش نت» وهو عنده نت */
     try {
-      if (/^#\/(n\/|q$|about$)/.test(location.hash || '')) openFromHash();
+      if (/^#\/(n\/|q$|about$|find\/)/.test(location.hash || '')) openFromHash();
       else renderHome();
     } catch (e) {
       try { console.error('render failed', e); } catch (x) {}
@@ -2818,6 +2862,9 @@
     var hh = (h != null ? h : location.hash) || '';
     if (hh === '#/q') { renderAllQuotes(); return; }
     if (hh === '#/about') { renderAbout(); return; }
+    /* لينك نتايج بحث اتبعت لحد: #/find/قصص/الجملة — بنفتح الرئيسية وبنعيد البحث نفسه */
+    var fm = /^#\/find\/(long|short)\/(.+)$/.exec(hh);
+    if (fm) { openDeepLink(fm[1], decodeURIComponent(fm[2])); return; }
     var m = /^#\/n\/([^\/]+)(?:\/(\d+))?$/.exec(hh);
     if (!m) return;
     var id = decodeURIComponent(m[1]);
@@ -2845,7 +2892,7 @@
   }
 
   window.addEventListener('hashchange', function () {
-    if (/^#\/(n\/|q$|about$)/.test(location.hash || '')) openFromHash();
+    if (/^#\/(n\/|q$|about$|find\/)/.test(location.hash || '')) openFromHash();
     else if (view !== 'home') renderHome();
   });
 
