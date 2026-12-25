@@ -139,6 +139,13 @@
   .chend{margin:24px 0 8px;padding-top:14px;border-top:1px solid var(--line);
     color:var(--hint);font-size:12.5px;line-height:1.9;text-align:center}
   .chend b{color:var(--accent);font-weight:700}
+  /* آخر الفصل: تنقّل من غير ما ترجع للشريط (مفيد في وضع التركيز اللي الشريط فيه مخفي) */
+  .chendnav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+  .chendnav button{flex:1 1 140px;display:flex;align-items:center;justify-content:center;gap:7px;
+    padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:transparent;
+    color:var(--hint);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .chendnav button:active{border-color:var(--accent);color:var(--accent)}
+  .chendnav button b{color:var(--accent)}
   .reader{font-size:calc(17px * var(--rfs,1));line-height:2.05}
   /* سطر صغير فوق الفصل: وقت القراية التقريبي وعدد الكلمات — الزائر يعرف هو داخل على إيه */
   .chmeta{display:flex;justify-content:center;align-items:center;gap:9px;margin:-2px 0 16px;
@@ -1682,15 +1689,23 @@
       nxt = '<button type="button" class="nextch" id="nextCh"><span>الفصل اللي بعده ←</span><b>' +
         esc((novel.list[ci + 1] || {}).t || '') + '</b></button>';
     }
+    var endNav = '<div class="chendnav">' +
+      (ci > 0 ? '<button type="button" id="prevCh2">→ الفصل اللي فات</button>' : '') +
+      '<button type="button" id="tocCh2">☰ كل الفصول · <b>' + ar(ci + 1) + ' / ' + ar(novel.list.length) + '</b></button>' +
+      '</div>';
     $main.innerHTML = '<div class="reader">' +
       '<div class="fsrow" role="group" aria-label="حجم الخط">' +
       '<button type="button" data-fs="-">أ−</button>' +
       '<button type="button" data-fs="+">أ+</button>' +
       (hasArabicVoice() ? '<button type="button" id="speakBtn">🔊 اسمع الفصل</button>' : '') +
       '<button type="button" id="shareChap">↗ شارك الفصل</button>' +
-      '</div>' + chMeta + body + tail + nxt + '</div>';
+      '</div>' + chMeta + body + tail + nxt + endNav + '</div>';
     applyFS();
     wireFS();
+    var pv2 = document.getElementById('prevCh2');
+    if (pv2) pv2.addEventListener('click', function () { if (ci > 0) openChapter(ci - 1); });
+    var tc2 = document.getElementById('tocCh2');
+    if (tc2) tc2.addEventListener('click', function () { openTOC(); });
     var nxb = document.getElementById('nextCh');
     if (nxb) nxb.addEventListener('click', function () { if (ci < novel.list.length - 1) openChapter(ci + 1); });
     var sb = document.getElementById('speakBtn');
