@@ -1187,7 +1187,8 @@
       html += '<button type="button" class="nresume" id="nresume">كمّل من ' +
         esc((n.list[pcur] || {}).t || ('الفصل ' + ar(pcur + 1))) + ' ←</button>';
     } else {
-      /* أول زيارة للعمل: الزرار الأساسي يبقى واضح بدل ما الزائر يدوّر على «الفصل الأول» في الليستة */
+      /* أول زيارة للعمل: الزرار الأساسي يبقى واضح بدل ما الزائر يدوّر على «الفصل الأول» في الليستة.
+         وبيتخطى الإهداء/المقدمة عشان الزائر الجديد يبدأ في الحكاية نفسها. */
       html += '<button type="button" class="nresume" id="nstart">ابدأ القراءة ←</button>';
     }
     if (n.quote) html += '<div class="quote">' + esc(n.quote) + '</div>';
@@ -1237,7 +1238,13 @@
     var nr = document.getElementById('nresume');
     if (nr) nr.addEventListener('click', function () { pushNext = true; openChapter(pcur); });
     var ns0 = document.getElementById('nstart');
-    if (ns0) ns0.addEventListener('click', function () { pushNext = true; openChapter(0); });
+    if (ns0) ns0.addEventListener('click', function () {
+      /* أول فصل فعلي: بنعدّي الإهداء والمقدمة اللي مش فصول */
+      var start = 0;
+      for (var q = 0; q < n.list.length; q++) { if (!isFront(n.list[q])) { start = q; break; } }
+      pushNext = true;
+      openChapter(start);
+    });
     var dln = document.getElementById('dlNovel');
     if (dln) dln.addEventListener('click', function () { downloadNovelFile(n); });
     var sh = document.getElementById('shareNovel');
