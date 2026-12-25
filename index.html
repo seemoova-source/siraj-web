@@ -1181,6 +1181,8 @@
       if (sh) {
         var q = String(deepLast.q || '').trim();
         var url = deepShareURL(q, deepLast.kind);
+        /* اللينك بيبان في شريط العنوان كمان، عشان الزائر يقدر ينسخه بنفسه */
+        try { history.replaceState(null, '', url); } catch (e) {}
         if (navigator.share) {
           navigator.share({ title: 'نتايج البحث في مكتبة السراج', text: '«' + q + '»', url: url }).catch(function () {});
           return;
