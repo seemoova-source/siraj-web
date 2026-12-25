@@ -152,6 +152,13 @@
     color:var(--hint);font-size:12px;font-weight:700}
   .chmeta b{color:var(--accent);font-weight:700}
   .chmeta i{font-style:normal;opacity:.5}
+  /* «لفوق»: بيظهر وانت نازل في فصل طويل، دوسة واحدة ترجّعك لأول الفصل */
+  .totop{position:fixed;inset-inline-start:14px;bottom:calc(var(--safe-b) + 84px);z-index:55;
+    width:42px;height:42px;border-radius:50%;border:1px solid rgba(242,232,213,.34);
+    background:var(--toastbg);color:#f2e8d5;font-size:17px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;transition:opacity .18s}
+  .totop.on{opacity:1;pointer-events:auto}
   .fsrow{display:flex;gap:6px;justify-content:flex-start;margin:0 0 12px}
   .fsrow button{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;
     color:var(--hint);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
@@ -360,6 +367,7 @@
   </header>
   <div class="rprog" id="rprog" hidden><i></i></div>
   <main id="main"><div class="loading">لحظة…</div></main>
+  <button type="button" class="totop" id="toTop" aria-label="ارجع لأول الفصل">↑</button>
   <div class="fhint" id="fhint" hidden></div>
   <div class="bar" id="bar" hidden>
     <button type="button" class="mk" id="markBtn" aria-label="علّم على مكانك في الفصل" title="علّم على مكانك">✦</button>
@@ -1862,10 +1870,23 @@
       }
     }
   }
+  var $toTop = document.getElementById('toTop');
+  function syncToTop() {
+    if (!$toTop) return;
+    var on = view === 'reader' && $main.scrollTop > 600;
+    if (on === $toTop.classList.contains('on')) return;
+    $toTop.classList.toggle('on', on);
+  }
+  if ($toTop) $toTop.addEventListener('click', function () {
+    try { $main.scrollTo({ top: 0, behavior: 'smooth' }); }
+    catch (e) { $main.scrollTop = 0; }
+    if ($toTop) $toTop.classList.remove('on');
+  });
   $main.addEventListener('scroll', function () {
     var y = $main.scrollTop;
     if (view === 'reader') {
       updateProg();
+      syncToTop();
       if (y > 90 && y > lastY + 6) setFocus(true);
       else if (y < lastY - 10 || y < 40) setFocus(false);
     }
