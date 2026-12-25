@@ -153,7 +153,7 @@
   .chmeta b{color:var(--accent);font-weight:700}
   .chmeta i{font-style:normal;opacity:.5}
   /* «لفوق»: بيظهر وانت نازل في فصل طويل، دوسة واحدة ترجّعك لأول الفصل */
-  .totop{position:fixed;inset-inline-start:14px;bottom:calc(var(--safe-b) + 84px);z-index:55;
+  .totop{position:fixed;left:14px;right:auto;bottom:calc(var(--safe-b) + 84px);z-index:55;
     width:42px;height:42px;border-radius:50%;border:1px solid rgba(242,232,213,.34);
     background:var(--toastbg);color:#f2e8d5;font-size:17px;line-height:1;cursor:pointer;
     display:flex;align-items:center;justify-content:center;
@@ -199,6 +199,9 @@
   #app.focus header{display:none}
   #app.focus .bar{display:none}
   .loading{padding:40px 0;text-align:center;color:var(--hint);font-size:13px}
+  .loading .retrybtn{margin-inline-start:8px;padding:8px 14px;border-radius:10px;
+    border:1px solid var(--accent);background:transparent;color:var(--accent);
+    font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
   .orn{color:var(--accent);text-align:center;font-size:12px;letter-spacing:6px;margin:6px 0 14px;opacity:.7}
   .tabs{display:flex;gap:8px;margin:2px 0 12px}
   .tab{flex:1;padding:9px 6px;border-radius:11px;border:1px solid var(--line);background:transparent;
@@ -1204,10 +1207,17 @@
   }
 
   /* ---------- اقتباساتي: الزائر يعلّم على جملة في الفصل ويحفظها على جهازه ---------- */
-  var selBar = null, selText = '';
-  function hideSelBar() { if (selBar) { selBar.parentNode.removeChild(selBar); selBar = null; } selText = ''; }
+  var selBar = null, selText = '', selOpen = false;
+  function hideSelBar() {
+    selOpen = false;
+    if (selBar) { selBar.parentNode.removeChild(selBar); selBar = null; }
+    selText = '';
+    if (typeof syncToTop === 'function') syncToTop();
+  }
   function showSelBar(txt) {
     selText = txt;
+    selOpen = true;
+    if ($toTop) $toTop.classList.remove('on');
     if (selBar) return;
     var d = document.createElement('div');
     d.className = 'selbar';
@@ -1873,7 +1883,7 @@
   var $toTop = document.getElementById('toTop');
   function syncToTop() {
     if (!$toTop) return;
-    var on = view === 'reader' && $main.scrollTop > 600;
+    var on = view === 'reader' && !selOpen && $main.scrollTop > 600;
     if (on === $toTop.classList.contains('on')) return;
     $toTop.classList.toggle('on', on);
   }
@@ -1924,9 +1934,13 @@
       }
     };
     if (cache[k]) return go(cache[k]);
-    fetch(url).then(function (r) { return r.json(); })
-      .then(function (n) { cache[k] = n; go(n); })
-      .catch(function () { $main.innerHTML = '<div class="loading">مش قادر أجيب الفصل. جرّب تاني والنت شغال.</div>'; });
+    getJSON(url, 2, 12000).then(function (n) { cache[k] = n; go(n); })
+      .catch(function () {
+        $main.innerHTML = '<div class="loading">مش قادر أفتح ده دلوقتي. ' +
+          '<button type="button" id="retryOpen" class="retrybtn">جرّب تاني</button></div>';
+        var rb = document.getElementById('retryOpen');
+        if (rb) rb.addEventListener('click', function () { openItem(kind, id, startCh); });
+      });
   }
 
   function openChapter(i) {
@@ -2049,14 +2063,18 @@
     .catch(function () {});
 
   /* جلب البيانات: محاولة تانية لو الشبكة زعّلت مرة، عشان الزائر ميشوفش رسالة خطأ على نت بطيء */
-  function getJSON(url, tries) {
-    return fetch(url).then(function (r) {
+  function getJSON(url, tries, ms) {
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, ms || 12000) : 0;
+    return fetch(url, ctrl ? { signal: ctrl.signal } : undefined).then(function (r) {
+      clearTimeout(timer);
       if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url);
       return r.json();
     }).catch(function (e) {
+      clearTimeout(timer);
       if (tries > 1) {
         return new Promise(function (res) { setTimeout(res, 700); })
-          .then(function () { return getJSON(url, tries - 1); });
+          .then(function () { return getJSON(url, tries - 1, ms); });
       }
       throw e;
     });
