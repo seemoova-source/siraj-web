@@ -1224,6 +1224,8 @@
     d.innerHTML = '<button type="button" id="saveQuote">✎ احفظ الاقتباس</button>' +
                   '<button type="button" id="quoteImg">❝ صورة الاقتباس</button>' +
                   '<button type="button" id="cancelQuote">إلغاء</button>';
+    /* من غير ده، الضغط على زرار في الشريط بيلغي التحديد الأول فيختفي الشريط قبل ما الزرار يشتغل */
+    d.addEventListener('mousedown', function (e) { e.preventDefault(); });
     document.body.appendChild(d);
     selBar = d;
     d.querySelector('#saveQuote').addEventListener('click', function () { saveQuote(selText); });
