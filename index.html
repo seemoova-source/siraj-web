@@ -1186,6 +1186,10 @@
     if (pcur != null && pcur > 0 && pcur < n.list.length) {
       html += '<button type="button" class="nresume" id="nresume">كمّل من ' +
         esc((n.list[pcur] || {}).t || ('الفصل ' + ar(pcur + 1))) + ' ←</button>';
+    } else {
+      /* أول زيارة للعمل: الزرار الأساسي يبقى واضح بدل ما الزائر يدوّر على «الفصل الأول» في الليستة */
+      html += '<button type="button" class="nresume" id="nstart">ابدأ من ' +
+        esc((n.list[0] || {}).t || 'الفصل الأول') + ' ←</button>';
     }
     if (n.quote) html += '<div class="quote">' + esc(n.quote) + '</div>';
     if (n.dedication && n.dedication.length) html += '<div class="quote">' + esc(n.dedication.join(' ')) + '</div>';
@@ -1233,6 +1237,8 @@
     }
     var nr = document.getElementById('nresume');
     if (nr) nr.addEventListener('click', function () { pushNext = true; openChapter(pcur); });
+    var ns0 = document.getElementById('nstart');
+    if (ns0) ns0.addEventListener('click', function () { pushNext = true; openChapter(0); });
     var dln = document.getElementById('dlNovel');
     if (dln) dln.addEventListener('click', function () { downloadNovelFile(n); });
     var sh = document.getElementById('shareNovel');
