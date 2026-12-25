@@ -831,9 +831,10 @@
       dlBarHTML() +
       '<div class="lsearch"><input id="lq" type="search" placeholder="دوّر بالاسم: رواية، قصة، أو فصل جواها…" aria-label="ابحث في المكتبة" autocomplete="off"></div>' +
       '<button type="button" class="xres" id="xres" hidden></button>' +
-      (tab === 'long' ? '<button type="button" class="deepbtn" id="deepBtn">' +
-        '<span class="dbico" aria-hidden="true">⌕</span> دوّر جوه كلام الروايات الـ' + ar(longN) + ' ←</button>' +
-        '<div class="deepres" id="deepres" hidden></div>' : '') +
+      '<button type="button" class="deepbtn" id="deepBtn">' +
+        '<span class="dbico" aria-hidden="true">⌕</span> دوّر جوه كلام ' +
+        (tab === 'short' ? 'القصص الـ' + ar(shortN) : 'الروايات الـ' + ar(longN)) + ' ←</button>' +
+      '<div class="deepres" id="deepres" hidden></div>' +
       '<div class="lsort" role="group" aria-label="ترتيب القائمة">' +
       '<button type="button" data-favonly="1"' + (state.only === 'fav' ? ' class="on"' : '') + '>★ المفضلة' +
         (favCount() ? ' (' + ar(favCount()) + ')' : '') + '</button>' +
@@ -1097,23 +1098,34 @@
         q.focus();
         return;
       }
-      deepSearch(v);
+      deepSearch(v, tab);
     });
     q.addEventListener('input', function () {
       if (deepLast.q && String(q.value || '').trim() !== deepLast.q) {
-        deepLast = { q: '', html: '' };
+        deepLast = { q: '', html: '', kind: '' };
         var dr = document.getElementById('deepres');
         if (dr) { dr.hidden = true; dr.innerHTML = ''; }
       }
     });
     run();
-    if (deepLast.q && String(q.value || '').trim() === deepLast.q) deepRender();
+    /* رجوع للصفحة الرئيسية بعد فتح عمل: نتايج البحث العام بتفضل زي ما هي */
+    if (deepLast.q && deepLast.kind === tab && String(q.value || '').trim() === deepLast.q) deepRender();
   }
 
-  /* ---------- «دوّر جوه كلام الروايات»: بحث في نص كل الفصول في كل الروايات ----------
-     المكتبة بتفلتر العناوين بس؛ هنا الزائر بيدوّر بجملة فاكربها ومش فاكر هي في أي رواية.
-     ملفات الروايات بتتجاب مرة واحدة وتتقري في المتصفح، والتطبيع بيتخزن عشان البحث التاني يبقى فوري. */
-  var deepStr = {}, deepData = {}, deepSeq = 0, deepLast = { q: '', html: '' };
+  /* ---------- «دوّر جوه الكلام»: بحث في نص كل الفصول، في الروايات أو في القصص ----------
+     المكتبة بتفلتر العناوين بس؛ هنا الزائر بيدوّر بجملة فاكرها ومش فاكر هي في أي عمل.
+     الملفات بتتجاب وقت البحث بس (مفيش أي تحميل مقدّم)، وعلى دفعات صغيرة عشان الموبايل ما يتقلش،
+     والتطبيع بيتخزن عشان البحث التاني في نفس الجلسة يبقى فوري. */
+  var deepStr = {}, deepSeq = 0, deepLast = { q: '', html: '', kind: '' };
+  var DEEP_PAR = 6;   /* كام ملف بيتجابوا مع بعض */
+  function deepSrc(kind) {
+    if (kind === 'short') {
+      return { kind: 'short', list: sindex || [], word: 'قصة', words: 'قصص',
+        url: function (m) { return 'data/short/' + m.id + '.json'; } };
+    }
+    return { kind: 'long', list: index || [], word: 'رواية', words: 'روايات',
+      url: function (m) { return 'data/n/' + pad(m.id) + '.json'; } };
+  }
   function deepClean(raw) {
     return String(raw || '').replace(/^[\s\u2500\u2726]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
   }
@@ -1139,70 +1151,100 @@
       b.addEventListener('click', function () {
         pendingPhrase = String(deepLast.q || '').trim();
         pushNext = true;
-        openItem('long', b.getAttribute('data-nid'), +b.getAttribute('data-ci'));
+        openItem(deepLast.kind === 'short' ? 'short' : 'long', b.getAttribute('data-nid'), +b.getAttribute('data-ci'));
       });
     });
   }
-  function deepSearch(q0) {
+  function deepSearch(q0, kind0) {
     var box = document.getElementById('deepres');
     if (!box) return;
+    var kind = kind0 === 'short' ? 'short' : 'long';
+    var src = deepSrc(kind);
     var query = String(q0 || '').trim().replace(/\s+/g, ' ');
     var nq = normMap(query).s;
-    if (nq.length < 3) { deepLast = { q: '', html: '' }; box.hidden = true; box.innerHTML = ''; return; }
-    var seq = ++deepSeq, metas = (index || []).slice();
-    var hits = 0, shown = 0, items = [], done = 0;
-    deepLast = { q: query, html: '' };
+    if (nq.length < 3) { deepLast = { q: '', html: '', kind: kind }; box.hidden = true; box.innerHTML = ''; return; }
+    if (!src.list.length) {
+      deepLast = { q: '', html: '', kind: kind };
+      box.hidden = false;
+      box.innerHTML = deepHead(kind === 'short'
+        ? 'لسه بجيب فهرس القصص… دوس تاني بعد لحظة.'
+        : 'لسه بجيب فهرس المكتبة… دوس تاني بعد لحظة.');
+      if (kind === 'short' && !shortLoading) loadShort(true);
+      return;
+    }
+    var seq = ++deepSeq, metas = src.list.slice();
+    var hits = 0, shown = 0, items = [], done = 0, fin = false;
+    deepLast = { q: query, html: '', kind: kind };
     box.hidden = false;
-    box.innerHTML = deepHead('بيدوّر في نصوص <b>' + ar(metas.length) + '</b> رواية…');
+    box.innerHTML = deepHead('بيدوّر في نصوص <b>' + ar(metas.length) + '</b> ' + src.word + '…');
+    var progress = function () {
+      if (seq !== deepSeq) return;
+      box.innerHTML = deepHead('بيدوّر… <b>' + ar(done) + '</b> من ' + ar(metas.length) + ' ' + src.word +
+        ' · لقيت <b>' + ar(hits) + '</b> فصل');
+    };
     var finish = function () {
       if (seq !== deepSeq) return;
       if (!shown) {
-        deepLast = { q: query, html: deepHead('مفيش ولا فصل فيه «' + esc(query) + '». جرّب كلمة أقصر أو تانية.') };
+        deepLast = { q: query, kind: kind, html: deepHead('مفيش ولا فصل فيه «' + esc(query) + '» في ال' + src.words + '. جرّب كلمة أقصر أو تانية.') };
       } else {
-        deepLast = { q: query, html: deepHead('فيه <b>' + ar(hits) + '</b> فصل فيه «' + esc(query) + '»' +
+        deepLast = { q: query, kind: kind, html: deepHead('فيه <b>' + ar(hits) + '</b> فصل فيه «' + esc(query) + '»' +
           (hits > shown ? ' (بنعرض أول ' + ar(shown) + ')' : '')) + '<ol>' + items.join('') + '</ol>' };
       }
       deepRender();
     };
-    var step = function (k) {
+    var take = function (m, n) {
       if (seq !== deepSeq) return;
-      if (k >= metas.length) { finish(); return; }
-      var m = metas[k];
-      var take = function (n) {
-        if (seq !== deepSeq) return;
-        var chs = (n.chapters || []).concat(n.after || []);
-        deepData[m.id] = chs;
-        for (var i = 0; i < chs.length; i++) {
-          var raw = String((chs[i] || {}).x || '');
-          if (!raw) continue;
-          var key = m.id + ':' + i;
-          var ns = deepStr[key];
-          if (ns == null) { ns = deepNorm(raw); deepStr[key] = ns; }
-          var pos = ns.indexOf(nq);
-          if (pos < 0) continue;
-          hits++;
-          var cnt = 0, kk = pos;
-          while (kk >= 0) { cnt++; kk = ns.indexOf(nq, kk + nq.length); }
-          if (shown >= 40) continue;   /* بنعدّ كل النتايج، بس بنعرض أول ٤٠ */
-          var nm = normMap(deepClean(raw));
-          var a0 = nm.map[pos] || 0;
-          var b0 = (nm.map[pos + nq.length - 1] || a0) + 1;
-          items.push('<li><button type="button" data-nid="' + esc(String(m.id)) + '" data-ci="' + i + '">' +
-            '<span class="dnov">' + esc(m.title || '') + '</span>' +
-            '<span class="qsnip">' + deepSnip(deepClean(raw), a0, b0) + '</span>' +
-            '<span class="qttl">' + esc((chs[i] || {}).t || '') + (cnt > 1 ? ' · ' + ar(cnt) + ' مرة' : '') + '</span>' +
-            '</button></li>');
-          shown++;
-        }
-        done++;
-        if (seq === deepSeq) box.innerHTML = deepHead('بيدوّر… <b>' + ar(done) + '</b> من ' + ar(metas.length) +
-          ' رواية · لقيت <b>' + ar(hits) + '</b> فصل');
-        step(k + 1);
-      };
-      getJSON('data/n/' + pad(m.id) + '.json', 1, 20000).then(take).catch(function () { done++; step(k + 1); });
+      var chs = (n.chapters || []).concat(n.after || []);
+      for (var i = 0; i < chs.length; i++) {
+        var raw = String((chs[i] || {}).x || '');
+        if (!raw) continue;
+        var key = kind + ':' + m.id + ':' + i;
+        var ns = deepStr[key];
+        if (ns == null) { ns = deepNorm(raw); deepStr[key] = ns; }
+        var pos = ns.indexOf(nq);
+        if (pos < 0) continue;
+        hits++;
+        var cnt = 0, kk = pos;
+        while (kk >= 0) { cnt++; kk = ns.indexOf(nq, kk + nq.length); }
+        if (shown >= 40) continue;   /* بنعدّ كل النتايج، بس بنعرض أول ٤٠ */
+        var nm = normMap(deepClean(raw));
+        var a0 = nm.map[pos] || 0;
+        var b0 = (nm.map[pos + nq.length - 1] || a0) + 1;
+        items.push('<li><button type="button" data-nid="' + esc(String(m.id)) + '" data-ci="' + i + '">' +
+          '<span class="dnov">' + esc(m.title || '') + '</span>' +
+          '<span class="qsnip">' + deepSnip(deepClean(raw), a0, b0) + '</span>' +
+          '<span class="qttl">' + esc((chs[i] || {}).t || '') + (cnt > 1 ? ' · ' + ar(cnt) + ' مرة' : '') + '</span>' +
+          '</button></li>');
+        shown++;
+      }
     };
-    step(0);
+    var next = 0, active = 0;
+    var maybe = function () {
+      if (fin || seq !== deepSeq) return;
+      if (next >= metas.length && active === 0) { fin = true; finish(); }
+    };
+    var pump = function () {
+      if (seq !== deepSeq) return;
+      while (active < DEEP_PAR && next < metas.length) {
+        var m = metas[next++];
+        active++;
+        (function (mm) {
+          getJSON(src.url(mm), 1, 25000)
+            .then(function (n) { take(mm, n); }, function () { /* قصة مش جاية: نكمل الباقي */ })
+            .then(function () {
+              active--; done++;
+              if (seq !== deepSeq) return;
+              progress();
+              pump();
+              maybe();
+            });
+        })(m);
+      }
+      maybe();
+    };
+    pump();
   }
+
 
   var shortLoading = false, shortTried = false;
   function loadShort(silent) {
