@@ -315,6 +315,11 @@
   .fhint[hidden]{display:none}
   /* حول التطبيق: لينكات النسخ والمنصات */
   .asec{margin:20px 4px 10px;color:var(--accent);font-size:15px;font-weight:700;
+  /* «المكتبة في أرقام»: كل رقم محسوب من بيانات المكتبة نفسها مش مكتوب بالإيد */
+  .astats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 18px}
+  .astat{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--gold-2);text-align:center}
+  .astat b{display:block;color:var(--accent);font-size:19px;line-height:1.4}
+  .astat span{display:block;color:var(--hint);font-size:11.5px;font-weight:700;margin-top:3px}
     display:flex;align-items:center;gap:10px}
   .asec:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold-4),transparent)}
   .arow{display:flex;align-items:center;gap:10px;padding:12px 14px;margin:0 0 8px;border:1px solid var(--line);
@@ -1519,11 +1524,39 @@
         '<span class="atxt">' + esc(it[1]) + '</span><span class="ago" aria-hidden="true">‹</span></a>';
     };
     $main.innerHTML =
+      '<div class="astats" id="astats">' + statsHTML() + '</div>' +
       '<div class="asec">النسخ والتطبيقات</div>' + ABOUT.builds.map(row).join('') +
       '<div class="asec">المنصات</div>' + ABOUT.platforms.map(row).join('') +
       '<div class="afoot">مكتبة السراج — من إنشاء الروائي حمدي خالد<br>' +
       'الموقع بيفتح من غير نت بعد أول زيارة، ومكانك محفوظ على جهازك.</div>';
     $main.scrollTop = 0;
+    if (!smeta) {
+      fetch('data/short/meta.json').then(function (r) { return r.json(); }).then(function (m) {
+        smeta = m;
+        var box = document.getElementById('astats');
+        if (box) box.innerHTML = statsHTML();
+      }).catch(function () {});
+    }
+  }
+
+  /* أرقام المكتبة: بتتحسب من data/index.json و data/short/meta.json كل مرة */
+  function statsHTML() {
+    var novels = (index || []).length;
+    var stories = (smeta && smeta.stories) || (sindex ? sindex.length : 0);
+    var chapters = (index || []).reduce(function (a, x) { return a + ((x.chapters || []).length); }, 0) +
+      ((smeta && smeta.chapters) || (sindex || []).reduce(function (a, x) { return a + (x.n || 0); }, 0));
+    var mins = (index || []).reduce(function (a, x) { return a + (x.m || 0); }, 0) +
+      ((sindex && sindex.length) ? sindex.reduce(function (a, x) { return a + (x.m || 0); }, 0)
+        : ((smeta && smeta.mins) || 0));
+    var cell = function (v, label) {
+      return '<div class="astat"><b>' + arGroup(v) + '</b><span>' + label + '</span></div>';
+    };
+    var out = '';
+    if (novels) out += cell(novels, novels === 1 ? 'رواية طويلة' : 'روايات طويلة');
+    if (stories) out += cell(stories, 'قصة قصيرة');
+    if (chapters) out += cell(chapters, 'فصل');
+    if (mins) out += cell(Math.round(mins / 60), 'ساعة قراية تقريبًا');
+    return out;
   }
 
   /* ---------- كل الاقتباسات: صفحة بكل اقتباسات المكتبة، كل واحد بصورة ونسخ ولينك ---------- */
