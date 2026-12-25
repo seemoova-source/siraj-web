@@ -424,6 +424,21 @@
   }
   @media (prefers-reduced-motion:no-preference){ .card:active,.resume:active{transform:scale(.995)} }
 </style>
+<script>
+/* لو الصفحة علّقت وهي بتفتح (نت بطيء أو مورد واقف): بعد ١٨ ثانية بنطلّع زرار تحديث
+   بدل ما الزائر يفضل قاعد على «لحظة…» مش عارف يعمل إيه. */
+window.__bootT = setTimeout(function () {
+  if (window.__booted) return;
+  var m = document.getElementById('main');
+  if (!m) return;
+  var t = (m.textContent || '').replace(/\s+/g, ' ').trim();
+  if (t && t.indexOf('لحظة') < 0) return;   /* فيه رسالة تانية، منلغبطهاش */
+  m.innerHTML = '<div class="loading">الموقع بياخد وقت أطول من المعتاد… ' +
+    '<button type="button" class="retrybtn" id="bootRetry">دوس للتحديث</button></div>';
+  var b = document.getElementById('bootRetry');
+  if (b) b.addEventListener('click', function () { location.reload(); });
+}, 18000);
+</script>
 </head>
 <body>
 <div id="app">
@@ -818,7 +833,7 @@
     updateProg();
     setFocus(false);
     hideSelBar();
-    setHash('');
+    setHash(deepHash);   /* نتايج بحث مفتوحة؟ اللينك بتاعها يفضل في العنوان */
     var tab = state.tab === 'short' ? 'short' : 'long';
     $title.textContent = 'مكتبة السراج';
     $sub.textContent = tab === 'short' ? 'قصص قصيرة' : 'روايات حمدي خالد';
@@ -972,6 +987,7 @@
         var t = b.getAttribute('data-tab');
         if (t === tab) return;
         state.tab = t; save(state);
+        deepHash = '';   /* تاب تاني = نتايج التاب القديم مش على الشاشة */
         if (t === 'short' && !sindex) loadShort(); else renderHome();
       });
     });
@@ -1119,6 +1135,7 @@
         deepLast = { q: '', html: '', kind: '' };
         var dr = document.getElementById('deepres');
         if (dr) { dr.hidden = true; dr.innerHTML = ''; }
+        if (deepHash) { deepHash = ''; setHash(''); }
       }
     });
     run();
@@ -1134,17 +1151,19 @@
   var DEEP_PAR = 8;   /* كام ملف بيتجابوا مع بعض */
   /* فتح لينك نتايج بحث: الرئيسية + خانة البحث + البحث نفسه بيبدأ لوحده */
   var pendingDeep = null;   /* لينك بحث مستني فهرس القصص يوصل */
+  var deepHash = '';        /* #/find/... بتاع البحث اللي على الشاشة، عشان يفضل في العنوان */
   function openDeepLink(kind, q) {
     var k = kind === 'short' ? 'short' : 'long';
     state.tab = k;
     libQuery = q;
     save(state);
     pendingDeep = { q: q, kind: k };
+    deepHash = '#/find/' + k + '/' + encodeURIComponent(q);
     renderHome();
     var inp = document.getElementById('lq');
     if (inp) inp.value = q;
     deepSearch(q, k);
-    try { history.replaceState(null, '', deepShareURL(q, k)); } catch (e) {}
+    setHash(deepHash);
   }
   function deepShareURL(q, kind) {
     return location.origin + location.pathname + '#/find/' + (kind === 'short' ? 'short' : 'long') +
@@ -1222,6 +1241,8 @@
       return;
     }
     pendingDeep = null;   /* البحث بدأ فعلًا، مفيش حاجة مستنية */
+    deepHash = '#/find/' + kind + '/' + encodeURIComponent(query);
+    setHash(deepHash);
     var seq = ++deepSeq, metas = src.list.slice();
     var ord = {};
     metas.forEach(function (m, i) { ord[String(m.id)] = i; });
@@ -2841,11 +2862,16 @@
     });
   }
 
+  function bootDone() {
+    window.__booted = true;
+    try { clearTimeout(window.__bootT); } catch (e) {}
+  }
   getJSON('data/index.json', 2).then(function (list) {
     index = list;
     return getJSON('data/short/meta.json', 2).catch(function () { return null; });
   }).then(function (m) {
     smeta = m;
+    bootDone();
     /* الخطأ هنا بقى خطأ رسم مش خطأ نت، فمنقولش للزائر «مفيش نت» وهو عنده نت */
     try {
       if (/^#\/(n\/|q$|about$|find\/)/.test(location.hash || '')) openFromHash();
@@ -2856,7 +2882,11 @@
     }
   }).catch(function (e) {
     try { console.error('data failed', e); } catch (x) {}
-    $main.innerHTML = '<div class="loading">مش قادر أجيب المكتبة. افتحها مرة والنت شغال.</div>';
+    bootDone();
+    $main.innerHTML = '<div class="loading">مش قادر أجيب المكتبة. افتحها مرة والنت شغال. ' +
+      '<button type="button" id="bootRetry2" class="retrybtn">دوس للتحديث</button></div>';
+    var br = document.getElementById('bootRetry2');
+    if (br) br.addEventListener('click', function () { location.reload(); });
   });
 
   /* فتح لينك مباشر: #/n/<id> أو #/n/<id>/<رقم الفصل> */
