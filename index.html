@@ -256,6 +256,25 @@
   .xres[hidden]{display:none}
   .xres b{color:var(--accent)}
   .xres span{flex:1;min-width:0}
+  /* «دوّر جوه نصوص الروايات»: بحث في كلام الفصول نفسها، مش العناوين بس */
+  .deepbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;
+    margin:-2px 0 12px;padding:10px 13px;border-radius:11px;border:1px solid var(--line);
+    background:linear-gradient(180deg,var(--gold-3),transparent);color:var(--accent);
+    font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .deepbtn .dbico{font-size:14px;line-height:1;opacity:.9}
+  .deepres{margin:0 0 14px}
+  .deepres[hidden]{display:none}
+  .deepmsg{font-size:12px;color:var(--hint);margin:0 2px 8px;line-height:1.6}
+  .deepmsg b{color:var(--accent)}
+  .deepres ol{margin:0;padding:0;list-style:none}
+  .deepres li{margin:0 0 8px}
+  .deepres button{display:block;width:100%;box-sizing:border-box;text-align:right;padding:10px 12px;
+    border-radius:11px;border:1px solid var(--line);background:var(--field);color:inherit;font:inherit;cursor:pointer}
+  .deepres .dnov{display:block;font-size:12.5px;font-weight:700;color:var(--accent)}
+  .deepres .qsnip{display:block;font-size:13px;color:var(--fg);margin-top:5px;line-height:1.75}
+  .deepres .qttl{display:block;font-size:12px;color:var(--hint);margin-top:5px}
+  .deepres mark{background:rgba(216,178,92,.32);color:inherit;border-radius:4px;padding:0 2px}
+  [data-theme=light] .deepres mark{background:rgba(138,106,36,.20)}
   .lsort{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
   .lsort button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;
     color:var(--hint);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
@@ -500,6 +519,7 @@
   }
   /* لينك الصفحة: كل رواية ليها عنوان في الـhash عشان تتبعت لحد أو تنحفظ */
   var pushNext = false;   // الضغطة الجاية تفتح خطوة في تاريخ المتصفح، عشان زر الرجوع يرجّع للقايمة
+  var pendingPhrase = ''; // كلمة من نتيجة بحث عامة: تتعلّم في الفصل أول ما يفتح
   function setHash(h) {
     var u = h || location.pathname + location.search;
     try {
@@ -811,6 +831,9 @@
       dlBarHTML() +
       '<div class="lsearch"><input id="lq" type="search" placeholder="دوّر بالاسم: رواية، قصة، أو فصل جواها…" aria-label="ابحث في المكتبة" autocomplete="off"></div>' +
       '<button type="button" class="xres" id="xres" hidden></button>' +
+      (tab === 'long' ? '<button type="button" class="deepbtn" id="deepBtn">' +
+        '<span class="dbico" aria-hidden="true">⌕</span> دوّر جوه كلام الروايات الـ' + ar(longN) + ' ←</button>' +
+        '<div class="deepres" id="deepres" hidden></div>' : '') +
       '<div class="lsort" role="group" aria-label="ترتيب القائمة">' +
       '<button type="button" data-favonly="1"' + (state.only === 'fav' ? ' class="on"' : '') + '>★ المفضلة' +
         (favCount() ? ' (' + ar(favCount()) + ')' : '') + '</button>' +
@@ -1066,7 +1089,119 @@
       var nq = document.getElementById('lq');
       if (nq) { nq.focus(); }
     });
+    var db = document.getElementById('deepBtn');
+    if (db) db.addEventListener('click', function () {
+      var v = String(q.value || '').trim();
+      if (normMap(v).s.length < 3) {
+        toast('اكتب ٣ حروف على الأقل من الجملة اللي بتدوّر عليها');
+        q.focus();
+        return;
+      }
+      deepSearch(v);
+    });
+    q.addEventListener('input', function () {
+      if (deepLast.q && String(q.value || '').trim() !== deepLast.q) {
+        deepLast = { q: '', html: '' };
+        var dr = document.getElementById('deepres');
+        if (dr) { dr.hidden = true; dr.innerHTML = ''; }
+      }
+    });
     run();
+    if (deepLast.q && String(q.value || '').trim() === deepLast.q) deepRender();
+  }
+
+  /* ---------- «دوّر جوه كلام الروايات»: بحث في نص كل الفصول في كل الروايات ----------
+     المكتبة بتفلتر العناوين بس؛ هنا الزائر بيدوّر بجملة فاكربها ومش فاكر هي في أي رواية.
+     ملفات الروايات بتتجاب مرة واحدة وتتقري في المتصفح، والتطبيع بيتخزن عشان البحث التاني يبقى فوري. */
+  var deepStr = {}, deepData = {}, deepSeq = 0, deepLast = { q: '', html: '' };
+  function deepClean(raw) {
+    return String(raw || '').replace(/^[\s\u2500\u2726]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  /* تطبيع من غير خريطة: أسرع، لمسح الفصل كله قبل ما نعرف إن فيه نتيجة */
+  function deepNorm(raw) {
+    var s = deepClean(raw), out = '';
+    for (var i = 0; i < s.length; i++) out += normCh(s.charAt(i));
+    return out;
+  }
+  function deepSnip(raw, a0, b0) {
+    var a = Math.max(0, a0 - 55), b = Math.min(raw.length, b0 + 55);
+    return (a > 0 ? '… ' : '') + esc(raw.slice(a, a0).replace(/\s+/g, ' ')) +
+      '<mark>' + esc(raw.slice(a0, b0).replace(/\s+/g, ' ')) + '</mark>' +
+      esc(raw.slice(b0, b).replace(/\s+/g, ' ')) + (b < raw.length ? ' …' : '');
+  }
+  function deepHead(txt) { return '<div class="deepmsg">' + txt + '</div>'; }
+  function deepRender() {
+    var box = document.getElementById('deepres');
+    if (!box) return;
+    box.innerHTML = deepLast.html || '';
+    box.hidden = !deepLast.html;
+    [].forEach.call(box.querySelectorAll('button[data-nid]'), function (b) {
+      b.addEventListener('click', function () {
+        pendingPhrase = String(deepLast.q || '').trim();
+        pushNext = true;
+        openItem('long', b.getAttribute('data-nid'), +b.getAttribute('data-ci'));
+      });
+    });
+  }
+  function deepSearch(q0) {
+    var box = document.getElementById('deepres');
+    if (!box) return;
+    var query = String(q0 || '').trim().replace(/\s+/g, ' ');
+    var nq = normMap(query).s;
+    if (nq.length < 3) { deepLast = { q: '', html: '' }; box.hidden = true; box.innerHTML = ''; return; }
+    var seq = ++deepSeq, metas = (index || []).slice();
+    var hits = 0, shown = 0, items = [], done = 0;
+    deepLast = { q: query, html: '' };
+    box.hidden = false;
+    box.innerHTML = deepHead('بيدوّر في نصوص <b>' + ar(metas.length) + '</b> رواية…');
+    var finish = function () {
+      if (seq !== deepSeq) return;
+      if (!shown) {
+        deepLast = { q: query, html: deepHead('مفيش ولا فصل فيه «' + esc(query) + '». جرّب كلمة أقصر أو تانية.') };
+      } else {
+        deepLast = { q: query, html: deepHead('فيه <b>' + ar(hits) + '</b> فصل فيه «' + esc(query) + '»' +
+          (hits > shown ? ' (بنعرض أول ' + ar(shown) + ')' : '')) + '<ol>' + items.join('') + '</ol>' };
+      }
+      deepRender();
+    };
+    var step = function (k) {
+      if (seq !== deepSeq) return;
+      if (k >= metas.length) { finish(); return; }
+      var m = metas[k];
+      var take = function (n) {
+        if (seq !== deepSeq) return;
+        var chs = (n.chapters || []).concat(n.after || []);
+        deepData[m.id] = chs;
+        for (var i = 0; i < chs.length; i++) {
+          var raw = String((chs[i] || {}).x || '');
+          if (!raw) continue;
+          var key = m.id + ':' + i;
+          var ns = deepStr[key];
+          if (ns == null) { ns = deepNorm(raw); deepStr[key] = ns; }
+          var pos = ns.indexOf(nq);
+          if (pos < 0) continue;
+          hits++;
+          var cnt = 0, kk = pos;
+          while (kk >= 0) { cnt++; kk = ns.indexOf(nq, kk + nq.length); }
+          if (shown >= 40) continue;   /* بنعدّ كل النتايج، بس بنعرض أول ٤٠ */
+          var nm = normMap(deepClean(raw));
+          var a0 = nm.map[pos] || 0;
+          var b0 = (nm.map[pos + nq.length - 1] || a0) + 1;
+          items.push('<li><button type="button" data-nid="' + esc(String(m.id)) + '" data-ci="' + i + '">' +
+            '<span class="dnov">' + esc(m.title || '') + '</span>' +
+            '<span class="qsnip">' + deepSnip(deepClean(raw), a0, b0) + '</span>' +
+            '<span class="qttl">' + esc((chs[i] || {}).t || '') + (cnt > 1 ? ' · ' + ar(cnt) + ' مرة' : '') + '</span>' +
+            '</button></li>');
+          shown++;
+        }
+        done++;
+        if (seq === deepSeq) box.innerHTML = deepHead('بيدوّر… <b>' + ar(done) + '</b> من ' + ar(metas.length) +
+          ' رواية · لقيت <b>' + ar(hits) + '</b> فصل');
+        step(k + 1);
+      };
+      getJSON('data/n/' + pad(m.id) + '.json', 1, 20000).then(take).catch(function () { done++; step(k + 1); });
+    };
+    step(0);
   }
 
   var shortLoading = false, shortTried = false;
@@ -2276,6 +2411,12 @@
       });
       var np = document.getElementById('nextpick');
       if (np) np.addEventListener('click', function () { pickAnother(kd); });
+    }
+    /* جايّ من نتيجة بحث في كل الروايات: نعلّم الجملة اللي دوّر عليها جوه الفصل */
+    if (pendingPhrase) {
+      var pp = pendingPhrase;
+      pendingPhrase = '';
+      setTimeout(function () { findInChapter(pp); }, 80);
     }
   }
 
