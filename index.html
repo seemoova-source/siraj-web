@@ -1177,6 +1177,8 @@
       return;
     }
     var seq = ++deepSeq, metas = src.list.slice();
+    var ord = {};
+    metas.forEach(function (m, i) { ord[String(m.id)] = i; });
     var hits = 0, shown = 0, items = [], done = 0, fin = false;
     deepLast = { q: query, html: '', kind: kind };
     box.hidden = false;
@@ -1189,7 +1191,9 @@
     var draw = function () {
       if (drawn === items.length) return;
       drawn = items.length;
-      if (listEl) listEl.innerHTML = items.join('');
+      /* النتايج بتوصل مع بعضها من ملفات مختلفة؛ بنعرضها بترتيب المكتبة مش بترتيب وصولها */
+      var sorted = items.slice().sort(function (a, b) { return a.o - b.o || a.i - b.i; });
+      if (listEl) listEl.innerHTML = sorted.map(function (x) { return x.h; }).join('');
     };
     var progress = function () {
       if (seq !== deepSeq) return;
@@ -1226,11 +1230,12 @@
         var nm = normMap(deepClean(raw));
         var a0 = nm.map[pos] || 0;
         var b0 = (nm.map[pos + nq.length - 1] || a0) + 1;
-        items.push('<li><button type="button" data-nid="' + esc(String(m.id)) + '" data-ci="' + i + '">' +
+        items.push({ o: ord[String(m.id)] || 0, i: i,
+          h: '<li><button type="button" data-nid="' + esc(String(m.id)) + '" data-ci="' + i + '">' +
           '<span class="dnov">' + esc(m.title || '') + '</span>' +
           '<span class="qsnip">' + deepSnip(deepClean(raw), a0, b0) + '</span>' +
           '<span class="qttl">' + esc((chs[i] || {}).t || '') + (cnt > 1 ? ' · ' + ar(cnt) + ' مرة' : '') + '</span>' +
-          '</button></li>');
+          '</button></li>' });
         shown++;
       }
     };
