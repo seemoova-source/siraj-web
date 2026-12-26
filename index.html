@@ -281,6 +281,8 @@
   .deepres .qsnip{display:block;font-size:13px;color:var(--fg);margin-top:5px;line-height:1.75}
   .deepres .qttl{display:block;font-size:12px;color:var(--hint);margin-top:5px}
   .deepres mark{background:rgba(216,178,92,.32);color:inherit;border-radius:4px;padding:0 2px}
+  .lnone .noneDeep{display:inline-block;margin-top:10px;padding:9px 14px;border-radius:11px;
+    border:1px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
   .deepshare{display:block;margin:2px 0 0;padding:9px 12px;border-radius:11px;border:1px dashed var(--accent);
     background:transparent;color:var(--accent);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;width:100%}
   [data-theme=light] .deepres mark{background:rgba(138,106,36,.20)}
@@ -853,7 +855,7 @@ window.__bootT = setTimeout(function () {
       '<button class="tab' + (tab === 'short' ? ' on' : '') + '" data-tab="short">القصص القصيرة <b>' + ar(shortN) + '</b></button>' +
       '</div>' +
       dlBarHTML() +
-      '<div class="lsearch"><input id="lq" type="search" placeholder="دوّر بالاسم: رواية، قصة، أو فصل جواها…" aria-label="ابحث في المكتبة" autocomplete="off"></div>' +
+      '<div class="lsearch"><input id="lq" type="search" placeholder="دوّر بالاسم أو بجملة فاكرها…" aria-label="ابحث في المكتبة" autocomplete="off"></div>' +
       '<button type="button" class="xres" id="xres" hidden></button>' +
       '<button type="button" class="deepbtn" id="deepBtn">' +
         '<span class="dbico" aria-hidden="true">⌕</span> دوّر جوه كلام ' +
@@ -1064,7 +1066,10 @@ window.__bootT = setTimeout(function () {
     var cards = [].slice.call($main.querySelectorAll('.card'));
     var none = document.createElement('div');
     none.className = 'lnone';
-    none.textContent = 'مفيش حاجة بالاسم ده. جرّب كلمة أقصر.';
+    /* الطريق المسدود بقى فيه مخرج: نفس الكلمة تتدوّر جوه كلام الروايات/القصص */
+    none.innerHTML = '<div>مفيش حاجة بالاسم ده. جرّب كلمة أقصر، أو دوّر جوه الكلام نفسه.</div>' +
+      '<button type="button" class="noneDeep" id="noneDeep">⌕ دوّر جوه كلام ال' +
+      (tab === 'short' ? 'قصص' : 'روايات') + ' ←</button>';
     none.hidden = true;
     var apps = $main.querySelector('.apps');
     if (apps) apps.parentNode.insertBefore(none, apps);
@@ -1117,6 +1122,14 @@ window.__bootT = setTimeout(function () {
       renderHome();
       var nq = document.getElementById('lq');
       if (nq) { nq.focus(); }
+    });
+    var nd = document.getElementById('noneDeep');
+    if (nd) nd.addEventListener('click', function () {
+      var v = String(q.value || '').trim();
+      if (normMap(v).s.length < 3) { toast('اكتب ٣ حروف على الأقل'); q.focus(); return; }
+      deepSearch(v, tab);
+      var dr2 = document.getElementById('deepres');
+      if (dr2 && dr2.scrollIntoView) dr2.scrollIntoView({ block: 'start' });
     });
     var db = document.getElementById('deepBtn');
     var runDeep = function () {
