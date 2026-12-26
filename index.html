@@ -127,6 +127,11 @@
   ol.chapters em{font-style:normal;color:var(--accent);font-size:12px;min-width:22px}
   ol.chapters button span{flex:1;min-width:0}
   ol.chapters i.rd{font-style:normal;color:var(--hint);font-size:11px;white-space:nowrap;flex:0 0 auto}
+  /* تقدّم القارئ في العمل: كام فصل خلص من كام، بشريط رفيع */
+  .rdline{display:flex;align-items:center;gap:9px;margin:0 2px 12px;color:var(--hint);font-size:12px}
+  .rdline b{color:var(--accent);font-weight:700}
+  .rdline i{flex:1;height:4px;border-radius:999px;background:var(--line);overflow:hidden;display:block}
+  .rdline i>s{display:block;height:100%;background:var(--accent);text-decoration:none}
   .rtotal{color:var(--hint);font-size:12px;margin:0 2px 10px}
   .rtotal b{color:var(--accent);font-weight:700}
   /* زرار «الفصل اللي بعده» في آخر نص الفصل: الشريط بيختفي وانت بتقرا، فده بديله */
@@ -1526,6 +1531,14 @@ window.__bootT = setTimeout(function () {
       /* أول زيارة للعمل: الزرار الأساسي يبقى واضح بدل ما الزائر يدوّر على «الفصل الأول» في الليستة.
          وبيتخطى الإهداء/المقدمة عشان الزائر الجديد يبدأ في الحكاية نفسها. */
       html += '<button type="button" class="nresume" id="nstart">ابدأ القراءة ←</button>';
+    }
+    /* كام فصل خلص من إجمالي فصول العمل — بيتحسب من العلامات اللي على الفصول */
+    var rdN = 0;
+    n.list.forEach(function (c, i) { if (isReadCh(pk, n.id, i)) rdN++; });
+    if (rdN > 0) {
+      var pct = Math.round((rdN / n.list.length) * 100);
+      html += '<div class="rdline">خلصت <b>' + ar(rdN) + '</b> من ' + ar(n.list.length) +
+        ' فصل<i><s style="width:' + pct + '%"></s></i>' + (n.list.length - rdN > 0 ? 'فاضل ' + ar(n.list.length - rdN) : 'كملتها') + '</div>';
     }
     if (n.quote) html += '<div class="quote">' + esc(n.quote) + '</div>';
     if (n.dedication && n.dedication.length) html += '<div class="quote">' + esc(n.dedication.join(' ')) + '</div>';
