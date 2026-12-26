@@ -900,6 +900,7 @@ window.__bootT = setTimeout(function () {
         '<div class="dqt">«' + esc(dq.q) + '»</div>' +
         '<div class="dqs">' + esc(dq.t) + (dq.g ? ' · ' + esc(dq.g) : '') + '</div>' +
         '<div class="dqa"><button type="button" id="dqOpen">افتح القصة ←</button>' +
+        '<button type="button" id="dqSave">✎ احفظه</button>' +
         '<button type="button" id="dqImg">صوّر الاقتباس</button>' +
         '<button type="button" id="dqNext">⟳ اقتباس تاني</button></div>' +
         '<button type="button" class="dqall" id="dqAll">كل الاقتباسات (' + ar((daily || []).length) + ') ←</button></div>';
@@ -964,6 +965,8 @@ window.__bootT = setTimeout(function () {
         pushNext = true;
         openItem('short', q2.id);
       });
+      var dqs = document.getElementById('dqSave');
+      if (dqs) dqs.addEventListener('click', function () { saveDailyQuote(currentQuote()); });
       var dqi = document.getElementById('dqImg');
       if (dqi) dqi.addEventListener('click', function () {
         var q3 = currentQuote();
@@ -1711,6 +1714,31 @@ window.__bootT = setTimeout(function () {
     else if (r === 'dup') toast('الاقتباس ده محفوظ عندك');
     hideSelBar();
     try { window.getSelection().removeAllRanges(); } catch (e) {}
+  }
+  /* حفظ اقتباس من الرئيسية (اقتباس النهارده): بنجيب القصة وندوّر على الفصل اللي فيه الجملة
+     عشان «افتح مكانه» في اقتباساتي يروح للفصل الصح مش لأول القصة. */
+  function saveDailyQuote(dq) {
+    if (!dq || !dq.q) return;
+    var key = 'short:' + dq.id + ':' + String(dq.q).slice(0, 48);
+    state.quotes = state.quotes || [];
+    if (state.quotes.some(function (x) { return x.id === key; })) { toast('الاقتباس ده محفوظ عندك'); return; }
+    var put = function (ci0, ct0) {
+      state.quotes.unshift({ id: key, k: 'short', n: dq.id, t: dq.t || '', c: ci0 || 0,
+        ct: ct0 || '', q: String(dq.q || '').trim(), ts: Date.now() });
+      if (state.quotes.length > 200) state.quotes.length = 200;
+      save(state);
+      toast('اتحفظ في اقتباساتي');
+    };
+    toast('بشوف الفصل بتاعه…');
+    getJSON('data/short/' + dq.id + '.json', 1, 15000).then(function (n) {
+      var chs = (n.chapters || []).concat(n.after || []);
+      var nq = normMap(dq.q).s, found = -1;
+      for (var i = 0; i < chs.length && found < 0; i++) {
+        var raw = String((chs[i] || {}).x || '');
+        if (raw && normMap(deepClean(raw)).s.indexOf(nq) > -1) found = i;
+      }
+      put(found < 0 ? 0 : found, found < 0 ? '' : ((chs[found] || {}).t || ''));
+    }).catch(function () { put(0, ''); });
   }
   /* التحديد بيتقصّ على حدود الكلمة: لو بدأ أو خلص في نص كلمة، بنمده لحد آخر الكلمة */
   function expandToWords(range) {
