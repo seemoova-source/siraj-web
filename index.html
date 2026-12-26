@@ -1995,7 +1995,8 @@ window.__bootT = setTimeout(function () {
       var r = ps[i].getBoundingClientRect();
       if (r.bottom > top + 40) {
         var t = String(ps[i].textContent || '').replace(/^[\s\u2500\u2726]+$/gm, ' ')
-          .replace(/\s+/g, ' ').trim();
+          .replace(/\s+/g, ' ').trim()
+          .replace(/^[\u2500\u2726\s]+/, '');   /* فواصل الفصل اللي في أول سطر */
         return t.length > 110 ? t.slice(0, 110).replace(/\s+\S*$/, '') + '…' : t;
       }
     }
