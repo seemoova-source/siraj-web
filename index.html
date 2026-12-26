@@ -1576,14 +1576,20 @@ window.__bootT = setTimeout(function () {
 
   /* اقتراحات «جرّب كمان»: تشابه في النص نفسه (data/similar.json) — مش تصنيف.
      لو الملف لسه ما وصلش، بنسيب الاقتراحات الافتراضية زي ما هي. */
-  var simMap = null, simLoading = false;
-  function loadSimilar() {
+  var simMap = null, simLoading = false, simWaiters = [];
+  function loadSimilar(cb) {
+    if (cb) {
+      if (simMap) { cb(); return; }
+      simWaiters.push(cb);
+    }
     if (simMap || simLoading) return;
     simLoading = true;
     getJSON('data/similar.json', 1, 12000).then(function (m) {
       simMap = m || {};
+      var ws = simWaiters; simWaiters = [];
+      ws.forEach(function (f) { try { f(); } catch (e) {} });
       paintSuggestions();
-    }).catch(function () { simLoading = false; });
+    }).catch(function () { simLoading = false; simWaiters = []; });
   }
   function paintSuggestions() {
     var w = document.getElementById('suggwrap');
@@ -2856,7 +2862,22 @@ window.__bootT = setTimeout(function () {
         renderChapter();
       });
       var np = document.getElementById('nextpick');
-      if (np) np.addEventListener('click', function () { pickAnother(kd); });
+      /* خلص العمل؟ نرشّح اللي بعده بالتشابه في النص بدل العشوائي */
+      var nextKey = kd + ':' + novel.id, nextPick = null;
+      var applyNext = function () {
+        var top = (simMap && simMap[nextKey] || [])[0];
+        if (!top || !np) return;
+        nextPick = top;
+        np.textContent = 'اللي بعدها: ' + (top.t || '') + ' ←';
+      };
+      if (np) {
+        loadSimilar(applyNext);
+        applyNext();
+        np.addEventListener('click', function () {
+          if (nextPick) { pushNext = true; openItem(nextPick.k, String(nextPick.i)); return; }
+          pickAnother(kd);
+        });
+      }
     }
     try { healMarks(); } catch (e) {}
     /* جايّ من نتيجة بحث في كل الروايات: نعلّم الجملة اللي دوّر عليها جوه الفصل */
