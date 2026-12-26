@@ -2966,11 +2966,20 @@ window.__bootT = setTimeout(function () {
   }
   if ($tocBtn) $tocBtn.addEventListener('click', openTOC);
 
-  /* اختصارات الكيبورد على الكمبيوتر: الأسهم للفصل السابق/التالي زي السحب بالإصبع */
+  /* اختصارات الكيبورد على الكمبيوتر: الأسهم للفصل السابق/التالي زي السحب بالإصبع،
+     و«/» تنقّلك لخانة البحث في أي صفحة (بحث الفصل، بحث الرواية، أو بحث المكتبة) */
   document.addEventListener('keydown', function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     var t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if (e.key === '/') {
+      var target = null;
+      if (view === 'reader') target = document.getElementById('findBtn');
+      else if (view === 'novel') target = document.getElementById('nq');
+      else if (view === 'home') target = document.getElementById('lq');
+      if (target) { e.preventDefault(); target.focus(); if (target.tagName === 'BUTTON') target.click(); }
+      return;
+    }
     if (view !== 'reader' || tocEl) return;
     var sel = window.getSelection && window.getSelection();
     if (sel && String(sel).trim()) return;
