@@ -429,6 +429,14 @@
   .astat{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--gold-2);text-align:center}
   .astat b{display:block;color:var(--accent);font-size:19px;line-height:1.4}
   .astat span{display:block;color:var(--hint);font-size:11.5px;font-weight:700;margin-top:3px}
+  /* «حاجاتك هنا»: علامات الزائر واقتباساته من العمل ده، في مكان واحد */
+  .pmine{margin:18px 0 6px}
+  .pmine button{display:block;width:100%;text-align:right;box-sizing:border-box;margin:0 0 8px;
+    padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--gold-2);
+    color:var(--fg);font:inherit;font-size:12.5px;line-height:1.7;cursor:pointer}
+  .pmine button b{color:var(--accent);font-weight:700}
+  .pmine button i{display:block;color:var(--hint);font-size:11.5px;font-style:normal;margin-top:2px}
+  .pmine .pmall{background:transparent;color:var(--accent);border-style:dashed;text-align:center}
   /* «قراءتي»: شريط آخر ٣٠ يوم — كل مربع يوم، بيتنوّر لو الزائر قرأ فيه */
   .mewrap{grid-column:1 / -1;width:100%;box-sizing:border-box;margin:0 0 16px}
   .hstrip{display:flex;gap:4px;direction:rtl;margin:0 auto 8px;max-width:520px}
@@ -1826,8 +1834,41 @@ window.__bootT = setTimeout(function () {
             '</button>';
         }).join('') + '</div>';
     }
+    /* «حاجاتك هنا»: العلامات والاقتباسات اللي الزائر عملها في العمل ده، ودوسة توديه للفصل */
+    var mine = [];
+    (state.marks || []).forEach(function (m) {
+      if (String(m.n) === String(n.id) && (m.k || 'long') === pk) mine.push({ t: 'mark', c: m.c, ct: m.ct, sn: m.sn, y: m.y, ts: m.ts || 0 });
+    });
+    (state.quotes || []).forEach(function (q) {
+      if (String(q.n) === String(n.id) && (q.k || 'long') === pk) mine.push({ t: 'quote', c: q.c, ct: q.ct, sn: q.q, ts: q.ts || 0 });
+    });
+    if (mine.length) {
+      mine.sort(function (a, b) { return b.ts - a.ts; });
+      html += '<div class="pmine"><div class="asec">حاجاتك هنا</div>' +
+        mine.slice(0, 6).map(function (x) {
+          return '<button type="button" class="pmjump" data-ci="' + x.c + '"' +
+            (x.y != null ? ' data-y="' + x.y + '"' : '') + '>' +
+            '<b>' + (x.t === 'mark' ? '✦ علامة' : '❝ اقتباس') + '</b> · ' +
+            esc(x.ct || ('الفصل ' + ar((x.c || 0) + 1))) +
+            (x.sn ? '<i>«' + esc(String(x.sn).slice(0, 90)) + (String(x.sn).length > 90 ? '…' : '') + '»</i>' : '') +
+            '</button>';
+        }).join('') +
+        (mine.length > 6 ? '<button type="button" class="pmall" id="pmAll">شوف كل حاجة عندك (' + ar(mine.length) + ')</button>' : '') +
+        '</div>';
+    }
     $main.innerHTML = html;
     $main.scrollTop = 0;
+    [].forEach.call($main.querySelectorAll('.pmjump'), function (b) {
+      b.addEventListener('click', function () {
+        var ci2 = +b.getAttribute('data-ci');
+        var y2 = b.getAttribute('data-y');
+        if (y2 != null && y2 !== '') state['y-' + n.id + '-' + ci2] = +y2;
+        pushNext = true;
+        openChapter(ci2);
+      });
+    });
+    var pmAll = document.getElementById('pmAll');
+    if (pmAll) pmAll.addEventListener('click', function () { pushNext = true; renderMarks(); });
     [].forEach.call($main.querySelectorAll('ol.chapters button'), function (b) {
       b.addEventListener('click', function () { pushNext = true; openChapter(+b.getAttribute('data-i')); });
     });
