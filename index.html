@@ -287,6 +287,7 @@
   .deepres .qttl{display:block;font-size:12px;color:var(--hint);margin-top:5px}
   .deepres mark{background:rgba(216,178,92,.32);color:inherit;border-radius:4px;padding:0 2px}
   /* «لو عجبك ده، جرّب كمان»: اقتراحات تحت فهرس الفصول */
+  .shelf .sleft{display:block;font-size:11px;color:var(--hint);margin-top:2px;white-space:nowrap}
   .suggwrap{margin:18px 0 6px}
   .suggh{font-size:13px;font-weight:700;color:var(--accent);margin:0 2px 9px}
   .sugg{display:block;width:100%;box-sizing:border-box;text-align:right;margin:0 0 8px;padding:11px 13px;
@@ -764,7 +765,8 @@ window.__bootT = setTimeout(function () {
       var at = seen[k] || 0;
       if (!at && state.last && (state.last.kind || 'long') === kind && String(state.last.id) === String(id)) at = 1;
       out.push({ kind: kind, id: id, title: m.title, cover: m.cover, ch: ch, total: total,
-        ct: (m.chapters && m.chapters[ch]) || '', at: at });
+        ct: (m.chapters && m.chapters[ch]) || '', at: at,
+        mins: m.m || 0, readN: ((state.rd || {})[kind + ':' + id] || []).length });
     });
     out.sort(function (a, b) { return b.at - a.at; });
     return out.slice(0, 6);
@@ -784,7 +786,13 @@ window.__bootT = setTimeout(function () {
         '<span class="si"><b>' + esc(x.title) + '</b>' +
         '<span class="sct">' + where + '</span>' +
         '<span class="sbar"><i style="width:' + pct + '%"></i></span>' +
-        '<span class="snum"><em>' + ar(pct) + '٪</em></span></span></button>';
+        '<span class="snum"><em>' + ar(pct) + '٪</em>' +
+        (function () {
+          /* فاضل كام؟ تقدير من وقت العمل الكلي بالنسبة للفصول اللي خلصها */
+          if (!x.mins || x.readN >= x.total) return '';
+          var left = Math.round(x.mins * (1 - (x.readN / x.total)));
+          return left > 0 ? '<span class="sleft">فاضل ~' + fmtMin(left, 1) + '</span>' : '';
+        })() + '</span></span></button>';
     });
     return h + '</div></div>';
   }
@@ -1635,8 +1643,11 @@ window.__bootT = setTimeout(function () {
     n.list.forEach(function (c, i) { if (isReadCh(pk, n.id, i)) rdN++; });
     if (rdN > 0) {
       var pct = Math.round((rdN / n.list.length) * 100);
+      var leftMin = 0;
+      n.list.forEach(function (c, i) { if (!isReadCh(pk, n.id, i)) leftMin += readMin(c.x); });
       html += '<div class="rdline">خلصت <b>' + ar(rdN) + '</b> من ' + ar(n.list.length) +
-        ' فصل<i><s style="width:' + pct + '%"></s></i>' + (n.list.length - rdN > 0 ? 'فاضل ' + ar(n.list.length - rdN) : 'كملتها') + '</div>';
+        ' فصل<i><s style="width:' + pct + '%"></s></i>' +
+        (n.list.length - rdN > 0 ? 'فاضل ' + ar(n.list.length - rdN) + (leftMin ? ' · ~' + fmtMin(leftMin, 1) : '') : 'كملتها') + '</div>';
     }
     if (n.quote) html += '<div class="quote">' + esc(n.quote) + '</div>';
     if (n.dedication && n.dedication.length) html += '<div class="quote">' + esc(n.dedication.join(' ')) + '</div>';
