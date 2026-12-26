@@ -1913,6 +1913,25 @@ window.__bootT = setTimeout(function () {
         '</div></div>';
     }).join('');
     $main.scrollTop = 0;
+    var qi = document.getElementById('qq');
+    if (qi) {
+      var qn = document.getElementById('qnone'), qc2 = document.getElementById('qcount');
+      var qitems = [].slice.call($main.querySelectorAll('.qitem'));
+      var qrun = function () {
+        var needle = libNorm(qi.value);
+        var shownQ = 0;
+        qitems.forEach(function (it) {
+          var hit = !needle || (it.getAttribute('data-hay') || '').indexOf(needle) > -1;
+          it.style.display = hit ? '' : 'none';
+          if (hit) shownQ++;
+        });
+        if (qn) qn.hidden = shownQ > 0;
+        if (qc2) qc2.textContent = needle
+          ? 'بتبيّن ' + ar(shownQ) + ' من ' + ar(qitems.length)
+          : 'عددهم ' + ar(qitems.length);
+      };
+      qi.addEventListener('input', qrun);
+    }
     [].forEach.call($main.querySelectorAll('.qacts button'), function (b) {
       b.addEventListener('click', function () {
         var m = (state.marks || [])[+b.getAttribute('data-i')];
@@ -1942,9 +1961,15 @@ window.__bootT = setTimeout(function () {
     $main.innerHTML = '<div class="qtop">' +
       '<button type="button" id="qAll">⤓ نزّلهم ملف</button>' +
       '<button type="button" id="qAllCopy">انسخهم كلهم</button>' +
-      '<span>عددهم ' + ar(qs.length) + '</span>' +
-      '</div>' + qs.map(function (q, i) {
-      return '<div class="qitem"><div class="qtext">«' + esc(q.q) + '»</div>' +
+      '<span id="qcount">عددهم ' + ar(qs.length) + '</span>' +
+      '</div>' +
+      /* لما الاقتباسات تكتر، البحث فيهم بيبقى أهم من التنزيل */
+      (qs.length >= 6 ? '<div class="lsearch"><input id="qq" type="search" autocomplete="off" ' +
+        'placeholder="دوّر في اقتباساتك: كلمة، اسم رواية، أو فصل…" aria-label="ابحث في اقتباساتك"></div>' +
+        '<div class="lnone" id="qnone" hidden>مفيش اقتباس فيه الكلمة دي.</div>' : '') +
+      qs.map(function (q, i) {
+      return '<div class="qitem" data-hay="' + esc(libNorm((q.q || '') + ' ' + (q.t || '') + ' ' + (q.ct || ''))) + '">' +
+        '<div class="qtext">«' + esc(q.q) + '»</div>' +
         '<div class="qsrc">' + esc(q.t || '') + (q.ct ? ' · ' + esc(q.ct) : '') + '</div>' +
         '<div class="qacts">' +
         '<button type="button" data-q="open" data-i="' + i + '">افتح مكانه</button>' +
@@ -1960,6 +1985,25 @@ window.__bootT = setTimeout(function () {
     if (qc) qc.addEventListener('click', function () {
       copyText(quotesText(qs), 'كل الاقتباسات اتنسخت');
     });
+    var qi = document.getElementById('qq');
+    if (qi) {
+      var qn = document.getElementById('qnone'), qc2 = document.getElementById('qcount');
+      var qitems = [].slice.call($main.querySelectorAll('.qitem'));
+      var qrun = function () {
+        var needle = libNorm(qi.value);
+        var shownQ = 0;
+        qitems.forEach(function (it) {
+          var hit = !needle || (it.getAttribute('data-hay') || '').indexOf(needle) > -1;
+          it.style.display = hit ? '' : 'none';
+          if (hit) shownQ++;
+        });
+        if (qn) qn.hidden = shownQ > 0;
+        if (qc2) qc2.textContent = needle
+          ? 'بتبيّن ' + ar(shownQ) + ' من ' + ar(qitems.length)
+          : 'عددهم ' + ar(qitems.length);
+      };
+      qi.addEventListener('input', qrun);
+    }
     [].forEach.call($main.querySelectorAll('.qacts button'), function (b) {
       b.addEventListener('click', function () {
         var q = (state.quotes || [])[+b.getAttribute('data-i')];
@@ -2126,6 +2170,25 @@ window.__bootT = setTimeout(function () {
         none.hidden = shown > 0;
       };
       qsi.addEventListener('input', runQ);
+    }
+    var qi = document.getElementById('qq');
+    if (qi) {
+      var qn = document.getElementById('qnone'), qc2 = document.getElementById('qcount');
+      var qitems = [].slice.call($main.querySelectorAll('.qitem'));
+      var qrun = function () {
+        var needle = libNorm(qi.value);
+        var shownQ = 0;
+        qitems.forEach(function (it) {
+          var hit = !needle || (it.getAttribute('data-hay') || '').indexOf(needle) > -1;
+          it.style.display = hit ? '' : 'none';
+          if (hit) shownQ++;
+        });
+        if (qn) qn.hidden = shownQ > 0;
+        if (qc2) qc2.textContent = needle
+          ? 'بتبيّن ' + ar(shownQ) + ' من ' + ar(qitems.length)
+          : 'عددهم ' + ar(qitems.length);
+      };
+      qi.addEventListener('input', qrun);
     }
     [].forEach.call($main.querySelectorAll('.qacts button'), function (b) {
       b.addEventListener('click', function () {
