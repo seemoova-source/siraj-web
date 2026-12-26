@@ -1574,6 +1574,36 @@ window.__bootT = setTimeout(function () {
     } catch (e) { toast('مش قادر أعمل الملف، جرّب تاني'); }
   }
 
+  /* اقتراحات «جرّب كمان»: تشابه في النص نفسه (data/similar.json) — مش تصنيف.
+     لو الملف لسه ما وصلش، بنسيب الاقتراحات الافتراضية زي ما هي. */
+  var simMap = null, simLoading = false;
+  function loadSimilar() {
+    if (simMap || simLoading) return;
+    simLoading = true;
+    getJSON('data/similar.json', 1, 12000).then(function (m) {
+      simMap = m || {};
+      paintSuggestions();
+    }).catch(function () { simLoading = false; });
+  }
+  function paintSuggestions() {
+    var w = document.getElementById('suggwrap');
+    if (!w || !simMap || !novel || view !== 'novel') return;
+    var key = (novel.kind || 'long') + ':' + novel.id;
+    var list = (simMap[key] || []).slice(0, 3);
+    if (!list.length) return;
+    w.innerHTML = '<div class="suggh">لو عجبك ده، جرّب كمان</div>' + list.map(function (x) {
+      return '<button type="button" class="sugg" data-k="' + esc(x.k) + '" data-id="' + esc(String(x.i)) + '">' +
+        '<b>' + esc(x.t || '') + '</b>' +
+        '<span>' + esc(x.sub || '') + '</span>' +
+        '</button>';
+    }).join('');
+    [].forEach.call(w.querySelectorAll('.sugg'), function (b) {
+      b.addEventListener('click', function () {
+        pushNext = true;
+        openItem(b.getAttribute('data-k'), b.getAttribute('data-id'));
+      });
+    });
+  }
   function renderNovel(n) {
     view = 'novel';
     updateProg();
@@ -1634,7 +1664,7 @@ window.__bootT = setTimeout(function () {
     var sameG = n.genre ? poolAll.filter(function (x) { return (x.genre || '') === n.genre; }) : [];
     var sugg = (sameG.length >= 2 ? sameG : poolAll).slice(0, 3);
     if (sugg.length) {
-      html += '<div class="suggwrap"><div class="suggh">لو عجبك ده، جرّب كمان</div>' +
+      html += '<div class="suggwrap" id="suggwrap"><div class="suggh">لو عجبك ده، جرّب كمان</div>' +
         sugg.map(function (x) {
           return '<button type="button" class="sugg" data-k="' + pk + '" data-id="' + esc(String(x.id)) + '">' +
             '<b>' + esc(x.title || '') + '</b>' +
@@ -1653,6 +1683,7 @@ window.__bootT = setTimeout(function () {
         openItem(b.getAttribute('data-k'), b.getAttribute('data-id'));
       });
     });
+    if (document.getElementById('suggwrap')) { loadSimilar(); paintSuggestions(); }
     var nqi = document.getElementById('nq');
     if (nqi) {
       var tmr = 0;
