@@ -127,6 +127,10 @@
   ol.chapters em{font-style:normal;color:var(--accent);font-size:12px;min-width:22px}
   ol.chapters button span{flex:1;min-width:0}
   ol.chapters .mkm{font-style:normal;font-size:11.5px;color:var(--accent);opacity:.9;flex:0 0 auto}
+  .chfilter{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+  .chfilter button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;
+    color:var(--hint);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .chfilter button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
   ol.chapters i.rd{font-style:normal;color:var(--hint);font-size:11px;white-space:nowrap;flex:0 0 auto}
   /* تقدّم القارئ في العمل: كام فصل خلص من كام، بشريط رفيع */
   .rdline{display:flex;align-items:center;gap:9px;margin:0 2px 12px;color:var(--hint);font-size:12px}
@@ -1818,6 +1822,15 @@ window.__bootT = setTimeout(function () {
     (state.quotes || []).forEach(function (q0) {
       if (String(q0.n) === String(n.id) && (q0.k || 'long') === pk) qtChN[q0.c] = 1;
     });
+    var mineChN = 0, seenCh = {};
+    Object.keys(mkChN).forEach(function (k0) { seenCh[k0] = 1; });
+    Object.keys(qtChN).forEach(function (k0) { seenCh[k0] = 1; });
+    mineChN = Object.keys(seenCh).length;
+    if (mineChN) {
+      html += '<div class="chfilter" role="group" aria-label="فلترة الفصول">' +
+        '<button type="button" data-cf="all" class="on">كل الفصول</button>' +
+        '<button type="button" data-cf="mine">✦ حاجاتك (' + ar(mineChN) + ')</button></div>';
+    }
     n.chapters.forEach(function (c, i) {
       var m = readMin(c.x);
       html += '<li' + (i === curCh && curCh > 0 ? ' class="cur"' : '') + '><button data-i="' + i + '"><em>' + numCell(nums[i]) + '</em><span>' + esc(c.t) + '</span>' +
@@ -1885,6 +1898,18 @@ window.__bootT = setTimeout(function () {
           lastY = $main.scrollTop;
           save(state);
         }
+      });
+    });
+    [].forEach.call($main.querySelectorAll('.chfilter button'), function (b) {
+      b.addEventListener('click', function () {
+        var mine = b.getAttribute('data-cf') === 'mine';
+        [].forEach.call($main.querySelectorAll('.chfilter button'), function (x) { x.classList.toggle('on', x === b); });
+        [].forEach.call($main.querySelectorAll('ol.chapters li'), function (li) {
+          var bt = li.querySelector('button[data-i]');
+          if (!bt) return;
+          var idx = bt.getAttribute('data-i');
+          li.style.display = (!mine || seenCh[idx]) ? '' : 'none';
+        });
       });
     });
     var pmAll = document.getElementById('pmAll');
