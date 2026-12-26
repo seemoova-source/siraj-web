@@ -2882,6 +2882,8 @@ window.__bootT = setTimeout(function () {
 
   function renderChapter() {
     view = 'reader';
+    noteDay();          /* أي فصل بيتفتح = يوم قراية، سواء من الليستة أو من الرف أو من لينك */
+
     setFocus(false);
     var ch = novel.list[ci];
     $title.textContent = novel.title;
@@ -3145,7 +3147,6 @@ window.__bootT = setTimeout(function () {
     ci = i;
     setHash('#/n/' + novel.id + '/' + i);
     state['y-' + novel.id + '-' + ci] = 0;
-    noteDay();
     renderChapter();
   }
 
