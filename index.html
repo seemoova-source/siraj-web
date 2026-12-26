@@ -1996,9 +1996,9 @@ window.__bootT = setTimeout(function () {
       var r = ps[i].getBoundingClientRect();
       var top = r.top - box.top + $main.scrollTop;
       if (top + r.height > y + 40) {
-        var t = String(ps[i].textContent || '').replace(/^[\s\u2500\u2726]+$/gm, ' ')
-          .replace(/\s+/g, ' ').trim()
-          .replace(/^[\u2500\u2726\s]+/, '');   /* فواصل الفصل اللي في أول سطر */
+        /* الزخارف والفواصل (────── ✦ ❖) بتتشال من السطر في أي مكان، مش في أوله بس */
+        var t = String(ps[i].textContent || '').replace(/[\u2500-\u257f\u2726\u2756\u2736]+/g, ' ')
+          .replace(/\s+/g, ' ').trim();
         return t.length > 110 ? t.slice(0, 110).replace(/\s+\S*$/, '') + '…' : t;
       }
     }
