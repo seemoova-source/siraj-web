@@ -421,6 +421,13 @@
   .astat{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--gold-2);text-align:center}
   .astat b{display:block;color:var(--accent);font-size:19px;line-height:1.4}
   .astat span{display:block;color:var(--hint);font-size:11.5px;font-weight:700;margin-top:3px}
+  /* «قراءتي»: شريط آخر ٣٠ يوم — كل مربع يوم، بيتنوّر لو الزائر قرأ فيه */
+  .mewrap{grid-column:1 / -1;width:100%;box-sizing:border-box;margin:0 0 16px}
+  .hstrip{display:flex;gap:4px;direction:rtl;margin:0 0 8px}
+  .hstrip i{flex:1 1 0;height:26px;border-radius:5px;border:1px solid var(--line);background:var(--gold-2)}
+  .hstrip i.on{background:var(--accent);border-color:var(--accent)}
+  .hsum{text-align:center;color:var(--hint);font-size:12.5px;line-height:1.8}
+  .hsum b{color:var(--accent)}
   .arow{display:flex;align-items:center;gap:10px;padding:12px 14px;margin:0 0 8px;border:1px solid var(--line);
     border-radius:12px;background:var(--gold-2);color:var(--fg);text-decoration:none;font-size:13.5px}
   .arow:active{transform:scale(.995)}
@@ -973,6 +980,7 @@ window.__bootT = setTimeout(function () {
     }
     html += '<div class="apps"><a href="https://seemoova-source.github.io/hamdy-apps/">باقي تطبيقاتي ←</a>' +
       ' · <a class="aboutlink" id="aboutLink" href="#/about">حول التطبيق</a>' +
+      ' · <a href="#/me">قراءتي</a>' +
       ' · <button type="button" class="aboutlink" id="shareSite">↗ شارك المكتبة</button></div>';
     $main.innerHTML = html;
     $main.scrollTop = 0;
@@ -2304,6 +2312,62 @@ window.__bootT = setTimeout(function () {
       ['', 'أغنية الأثير — لم تُنشر على نوفل فليكس بعد']
     ]
   };
+  /* «قراءتي»: صفحة شخصية بأرقام الزائر هو — كلها محسوبة من اللي محفوظ على جهازه */
+  function renderMe() {
+    view = 'me';
+    updateProg();
+    hideSelBar();
+    $title.textContent = 'قراءتي';
+    $sub.textContent = 'اللي قريته على الجهاز ده';
+    $bar.hidden = true;
+    setHash('#/me');
+    setBack();
+    var cell = function (v, label) {
+      return '<div class="astat"><b>' + v + '</b><span>' + label + '</span></div>';
+    };
+    var rdN = readChaptersN(), mins = readingMins();
+    var doneN = state.done ? Object.keys(state.done).length : 0;
+    var html = '<div class="orn">✦</div><div class="astats">' +
+      cell(arGroup(rdN), 'فصل قريته') +
+      cell(mins ? '~' + fmtMin(mins, 1) : '—', 'وقت قراية تقريبي') +
+      cell(arGroup(doneN), doneN === 1 ? 'عمل خلصته' : 'أعمال خلصتها') +
+      cell(arGroup(favCount()), 'في المفضلة') +
+      cell(arGroup((state.quotes || []).length), 'اقتباس محفوظ') +
+      cell(arGroup((state.marks || []).length), 'علامة') +
+      '</div>';
+    /* السلسلة: أيام ورا بعض فيها قراية. لو النهارده لسه ما قراش، بنعدّ لحد إمبارح
+       عشان السلسلة ماتتحسبش مكسورة قبل ما اليوم يخلص. */
+    var days = state.days || {};
+    var streak = 0, d = new Date();
+    if (!days[dayKey(d)]) d.setDate(d.getDate() - 1);
+    while (days[dayKey(d)] && streak < 400) { streak++; d.setDate(d.getDate() - 1); }
+    var strip = '';
+    for (var k = 29; k >= 0; k--) {
+      var dd = new Date();
+      dd.setDate(dd.getDate() - k);
+      strip += '<i' + (days[dayKey(dd)] ? ' class="on"' : '') + ' title="' + ar(dayKey(dd)) + '"></i>';
+    }
+    var todayOn = !!days[dayKey()];
+    var line = streak >= 2
+      ? '<b>' + ar(streak) + ' أيام</b> على التوالي' + (todayOn ? ' — كمّلها النهارده' : ' — اقرا النهارده عشان ماتقطعش')
+      : (todayOn ? 'قريت النهارده — رجّع بكرة وتبقى <b>يومين</b> على التوالي'
+                 : 'لسه ما قريتش النهارده — أي فصل بيفتح سلسلة');
+    html += '<div class="mewrap"><div class="hstrip" role="img" aria-label="آخر ٣٠ يوم: الأيام اللي قريت فيها">' +
+      strip + '</div><div class="hsum">' + line +
+      '<br>قريت في <b>' + arGroup(Object.keys(days).length) + '</b> يوم من أصل ٣٠</div></div>';
+    html += '<div class="asec">أرقام المكتبة</div><div class="astats" id="astats">' + statsHTML() + '</div>';
+    html += '<div class="afoot">الأرقام دي محفوظة على جهازك بس — مفيش حساب ولا حاجة بتتبعت لحد.</div>';
+    $main.innerHTML = html;
+    $main.scrollTop = 0;
+    if (!smeta) {
+      fetch('data/short/meta.json').then(function (r) { return r.json(); }).then(function (m) {
+        smeta = m;
+        var box = document.getElementById('astats');
+        if (box) box.innerHTML = statsHTML();
+      }).catch(function () {});
+    }
+  }
+
   function renderAbout() {
     view = 'about';
     updateProg();
@@ -2525,6 +2589,46 @@ window.__bootT = setTimeout(function () {
     if (a.indexOf(i) >= 0) return;
     a.push(i);
     save(state);
+  }
+
+  /* «قراءتي»: بنسجّل اليوم اللي الزائر قرأ فيه على الجهاز ده، عشان السلسلة
+     وخريطة الشهر تتحسب من غير سيرفر ومن غير أي حساب. */
+  function dayKey(d) {
+    d = d || new Date();
+    var m = d.getMonth() + 1, dd = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (dd < 10 ? '0' + dd : dd);
+  }
+  function noteDay() {
+    state.days = state.days || {};
+    var k = dayKey();
+    if (state.days[k]) return;          /* مرة واحدة في اليوم كفاية للشريط */
+    state.days[k] = 1;
+    var ks = Object.keys(state.days);
+    if (ks.length > 400) { ks.sort(); state.days = {}; ks.slice(-400).forEach(function (x) { state.days[x] = 1; }); }
+    save(state);
+  }
+  function readChaptersN() {
+    var rd = state.rd || {}, n = 0;
+    Object.keys(rd).forEach(function (k) { if (rd[k] && rd[k].length) n += rd[k].length; });
+    return n;
+  }
+  /* وقت القراية التقديري: وقت العمل الكلي × نسبة فصوله اللي اتقرت */
+  function readingMins() {
+    var rd = state.rd || {}, total = 0;
+    Object.keys(rd).forEach(function (k) {
+      var list = rd[k] || [];
+      if (!list.length) return;
+      var i = k.indexOf(':');
+      if (i < 1) return;
+      var kind = k.slice(0, i), id = k.slice(i + 1);
+      var meta = (kind === 'short' ? sindex : index) || [], m = null;
+      for (var j = 0; j < meta.length; j++) if (String(meta[j].id) === String(id)) { m = meta[j]; break; }
+      if (!m || !m.m) return;
+      var n = (m.chapters && m.chapters.length) || m.n || 0;
+      if (!n) return;
+      total += m.m * Math.min(1, list.length / n);
+    });
+    return Math.round(total);
   }
 
   /* «دوّر جوه الفصل»: بيدوّر في نص الفصل نفسه وبيعلّم النتايج،
@@ -2972,7 +3076,7 @@ window.__bootT = setTimeout(function () {
   function syncToTop() {
     if (!$toTop) return;
     /* «لفوق» بيظهر كمان في صفحة العمل والرئيسية، لأن ليستة الفصول والمكتبة بيبقوا طويلين */
-    var on = (view === 'reader' || view === 'novel' || view === 'home') && !selOpen && $main.scrollTop > 400;
+    var on = (view === 'reader' || view === 'novel' || view === 'home' || view === 'me') && !selOpen && $main.scrollTop > 400;
     $main.classList.toggle('mtop', on);
     if (on === $toTop.classList.contains('on')) return;
     $toTop.classList.toggle('on', on);
@@ -3041,6 +3145,7 @@ window.__bootT = setTimeout(function () {
     ci = i;
     setHash('#/n/' + novel.id + '/' + i);
     state['y-' + novel.id + '-' + ci] = 0;
+    noteDay();
     renderChapter();
   }
 
@@ -3049,7 +3154,7 @@ window.__bootT = setTimeout(function () {
     stopSpeak();
     hideSelBar();
     if (view === 'reader') { rememberScroll(); save(state); renderNovel(novel); setHash('#/n/' + novel.id); return; }
-    if (view === 'novel' || view === 'quotes' || view === 'marks' || view === 'allquotes' || view === 'about') { renderHome(); return; }
+    if (view === 'novel' || view === 'quotes' || view === 'marks' || view === 'allquotes' || view === 'about' || view === 'me') { renderHome(); return; }
   }
   $back.addEventListener('click', back);
   /* سحب بالإصبع في القارئ: يسار = الفصل التالي، يمين = السابق (اتجاه القراءة العربي) */
@@ -3239,7 +3344,7 @@ window.__bootT = setTimeout(function () {
     bootDone();
     /* الخطأ هنا بقى خطأ رسم مش خطأ نت، فمنقولش للزائر «مفيش نت» وهو عنده نت */
     try {
-      if (/^#\/(n\/|q$|about$|find\/)/.test(location.hash || '')) openFromHash();
+      if (/^#\/(n\/|q$|about$|me$|find\/)/.test(location.hash || '')) openFromHash();
       else renderHome();
     } catch (e) {
       try { console.error('render failed', e); } catch (x) {}
@@ -3259,6 +3364,7 @@ window.__bootT = setTimeout(function () {
     var hh = (h != null ? h : location.hash) || '';
     if (hh === '#/q') { renderAllQuotes(); return; }
     if (hh === '#/about') { renderAbout(); return; }
+    if (hh === '#/me') { renderMe(); return; }
     /* لينك نتايج بحث اتبعت لحد: #/find/قصص/الجملة — بنفتح الرئيسية وبنعيد البحث نفسه */
     var fm = /^#\/find\/(long|short)\/(.+)$/.exec(hh);
     if (fm) { openDeepLink(fm[1], decodeURIComponent(fm[2])); return; }
@@ -3289,7 +3395,7 @@ window.__bootT = setTimeout(function () {
   }
 
   window.addEventListener('hashchange', function () {
-    if (/^#\/(n\/|q$|about$|find\/)/.test(location.hash || '')) openFromHash();
+    if (/^#\/(n\/|q$|about$|me$|find\/)/.test(location.hash || '')) openFromHash();
     else if (view !== 'home') renderHome();
   });
 
