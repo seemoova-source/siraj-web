@@ -1987,13 +1987,15 @@ window.__bootT = setTimeout(function () {
 
   /* ---------- علاماتي: الزائر يعلّم على مكانه في الفصل ويرجع له بعدين ---------- */
   function marksList() { return state.marks || []; }
-  /* أول سطر بيبان على الشاشة عند العلامة — عشان الزائر يفتكر هو علّم ليه */
-  function markSnippet() {
+  /* أول سطر بيبان عند موضع معيّن في الفصل (بالبكسل) — عشان الزائر يفتكر هو علّم ليه.
+     بيشتغل على أي موضع محفوظ، مش على اللي على الشاشة بس، عشان نملأ العلامات القديمة كمان. */
+  function snipAt(y) {
     var ps = $main.querySelectorAll('.reader p');
-    var top = $main.getBoundingClientRect().top;
+    var box = $main.getBoundingClientRect();
     for (var i = 0; i < ps.length; i++) {
       var r = ps[i].getBoundingClientRect();
-      if (r.bottom > top + 40) {
+      var top = r.top - box.top + $main.scrollTop;
+      if (top + r.height > y + 40) {
         var t = String(ps[i].textContent || '').replace(/^[\s\u2500\u2726]+$/gm, ' ')
           .replace(/\s+/g, ' ').trim()
           .replace(/^[\u2500\u2726\s]+/, '');   /* فواصل الفصل اللي في أول سطر */
@@ -2002,6 +2004,24 @@ window.__bootT = setTimeout(function () {
     }
     return '';
   }
+  /* الزائر واقف فين بالنسبة للفصل */
+  function pctAt(y) {
+    var max = $main.scrollHeight - $main.clientHeight;
+    if (!(max > 0)) return null;
+    return Math.max(0, Math.min(100, Math.round((y / max) * 100)));
+  }
+  /* العلامات القديمة (قبل ما نحفظ السطر): بنكمّلها أول ما الفصل يفتح — من غير تخمين */
+  function healMarks() {
+    var ms = state.marks || [], changed = false;
+    for (var i = 0; i < ms.length; i++) {
+      var m = ms[i];
+      if (String(m.n) !== String(novel.id) || m.k !== (novel.kind || 'long') || m.c !== ci) continue;
+      var y = m.y || 0;
+      if (!m.sn) { m.sn = snipAt(y); changed = true; }
+      if (m.pct == null) { var pc = pctAt(y); if (pc != null) { m.pct = pc; changed = true; } }
+    }
+    if (changed) save(state);
+  }
   function saveMark() {
     if (!novel || !novel.list[ci]) return;
     var kind = novel.kind || 'long';
@@ -2009,7 +2029,7 @@ window.__bootT = setTimeout(function () {
     var m = {
       k: kind, n: novel.id, t: novel.title || '', c: ci,
       ct: (novel.list[ci] || {}).t || '', y: y, ts: Date.now(),
-      sn: markSnippet()
+      sn: snipAt(y), pct: pctAt(y)
     };
     state.marks = (state.marks || []).filter(function (x) {
       return !(String(x.n) === String(m.n) && x.k === m.k && x.c === m.c);
@@ -2042,7 +2062,8 @@ window.__bootT = setTimeout(function () {
     }
     $main.innerHTML = ms.map(function (m, i) {
       return '<div class="qitem"><div class="qtext">' + esc(m.t || '') + '</div>' +
-        '<div class="qsrc">' + esc(m.ct || ('الفصل ' + ar(m.c + 1))) + '</div>' +
+        '<div class="qsrc">' + esc(m.ct || ('الفصل ' + ar(m.c + 1))) +
+        (m.pct != null ? ' · بعد ' + ar(m.pct) + '٪ من الفصل' : '') + '</div>' +
         (m.sn ? '<div class="qsn">«' + esc(m.sn) + '»</div>' : '') +
         '<div class="qacts">' +
         '<button type="button" data-m="open" data-i="' + i + '">افتح مكانه</button>' +
@@ -2773,6 +2794,7 @@ window.__bootT = setTimeout(function () {
       var np = document.getElementById('nextpick');
       if (np) np.addEventListener('click', function () { pickAnother(kd); });
     }
+    try { healMarks(); } catch (e) {}
     /* جايّ من نتيجة بحث في كل الروايات: نعلّم الجملة اللي دوّر عليها جوه الفصل */
     if (pendingPhrase) {
       var pp = pendingPhrase;
