@@ -1205,6 +1205,29 @@ window.__bootT = setTimeout(function () {
     return { kind: 'long', list: index || [], word: 'رواية', words: 'روايات',
       url: function (m) { return 'data/n/' + pad(m.id) + '.json'; } };
   }
+  /* القصص القصيرة: ملف واحد مضغوط (data/short/text.json.gz) بيتحمّل وقت البحث بس.
+     أسرع من ١٠٥ طلب شبكة، والنتايج نفسه بالظبط لأن النص هو نفسه.
+     لو المتصفح مش قادر يفكّ gzip، بنرجع لطريقة الملفات القديمة. */
+  var shortBundle = null, bundleLoading = null;
+  function loadShortBundle() {
+    if (shortBundle) return Promise.resolve(shortBundle);
+    if (bundleLoading) return bundleLoading;
+    bundleLoading = fetch('data/short/text.json.gz').then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (typeof DecompressionStream === 'undefined') throw new Error('no DecompressionStream');
+      return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
+    }).then(function (arr) {
+      shortBundle = (arr || []).map(function (x) {
+        return { id: x.i, title: x.t,
+          chapters: (x.c || []).map(function (c) { return { t: c[0], x: c[1] }; }), after: [] };
+      });
+      return shortBundle;
+    }).catch(function (e) {
+      bundleLoading = null;   /* نجرب تاني في البحث اللي بعده */
+      throw e;
+    });
+    return bundleLoading;
+  }
   function deepClean(raw) {
     return String(raw || '').replace(/^[\s\u2500\u2726]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
   }
@@ -1350,31 +1373,62 @@ window.__bootT = setTimeout(function () {
         shown++;
       }
     };
-    var next = 0, active = 0;
-    var maybe = function () {
-      if (fin || seq !== deepSeq) return;
-      if (next >= metas.length && active === 0) { fin = true; finish(); }
+    /* الطريقة القديمة: ملف لكل قصة (بنسيبها كخطة بديلة لو الملف المضغوط مش جاي) */
+    var startFiles = function () {
+      var next = 0, active = 0;
+      var maybe = function () {
+        if (fin || seq !== deepSeq) return;
+        if (next >= metas.length && active === 0) { fin = true; finish(); }
+      };
+      var pump = function () {
+        if (seq !== deepSeq) return;
+        while (active < DEEP_PAR && next < metas.length) {
+          var m = metas[next++];
+          active++;
+          (function (mm) {
+            getJSON(src.url(mm), 2, 25000)
+              .then(function (n) { take(mm, n); }, function () { missed++; /* نكمل الباقي ونقول في الآخر */ })
+              .then(function () {
+                active--; done++;
+                if (seq !== deepSeq) return;
+                progress();
+                pump();
+                maybe();
+              });
+          })(m);
+        }
+        maybe();
+      };
+      pump();
     };
-    var pump = function () {
+    /* القصص: ملف واحد مضغوط — طلب واحد بدل ١٠٥، وبيتقري كله في المتصفح */
+    var runBundle = function () {
       if (seq !== deepSeq) return;
-      while (active < DEEP_PAR && next < metas.length) {
-        var m = metas[next++];
-        active++;
-        (function (mm) {
-          getJSON(src.url(mm), 2, 25000)
-            .then(function (n) { take(mm, n); }, function () { missed++; /* نكمل الباقي ونقول في الآخر */ })
-            .then(function () {
-              active--; done++;
-              if (seq !== deepSeq) return;
-              progress();
-              pump();
-              maybe();
-            });
-        })(m);
-      }
-      maybe();
+      var i = 0;
+      var stepB = function () {
+        if (seq !== deepSeq) return;
+        var end = Math.min(shortBundle.length, i + 12);
+        for (; i < end; i++) {
+          var st = shortBundle[i];
+          take({ id: st.id, title: st.title }, st);
+          done++;
+        }
+        progress();
+        if (i < shortBundle.length) setTimeout(stepB, 0);
+        else if (!fin) { fin = true; finish(); }
+      };
+      stepB();
     };
-    pump();
+    if (kind === 'short') {
+      if (shortBundle) { runBundle(); return; }
+      msg('بنجيب نص القصص مرة واحدة…');
+      loadShortBundle().then(function () {
+        if (seq !== deepSeq) return;
+        runBundle();
+      }, function () { startFiles(); });
+      return;
+    }
+    startFiles();
   }
 
 
