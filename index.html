@@ -286,6 +286,13 @@
   .deepres .qsnip{display:block;font-size:13px;color:var(--fg);margin-top:5px;line-height:1.75}
   .deepres .qttl{display:block;font-size:12px;color:var(--hint);margin-top:5px}
   .deepres mark{background:rgba(216,178,92,.32);color:inherit;border-radius:4px;padding:0 2px}
+  /* «لو عجبك ده، جرّب كمان»: اقتراحات تحت فهرس الفصول */
+  .suggwrap{margin:18px 0 6px}
+  .suggh{font-size:13px;font-weight:700;color:var(--accent);margin:0 2px 9px}
+  .sugg{display:block;width:100%;box-sizing:border-box;text-align:right;margin:0 0 8px;padding:11px 13px;
+    border-radius:12px;border:1px solid var(--line);background:var(--gold-2);color:inherit;font:inherit;cursor:pointer}
+  .sugg b{display:block;font-size:13.5px;color:var(--fg)}
+  .sugg span{display:block;font-size:12px;color:var(--hint);margin-top:4px}
   .qsn{font-size:12.5px;color:var(--hint);margin-top:6px;line-height:1.8}
   .lnone .noneDeep{display:inline-block;margin-top:10px;padding:9px 14px;border-radius:11px;
     border:1px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
@@ -1620,10 +1627,31 @@ window.__bootT = setTimeout(function () {
         (ma ? '<i class="rd">' + ar(ma) + ' د</i>' : '') + '</button></li>';
     });
     html += '</ol>';
+    /* «لو عجبك ده، جرّب كمان»: اقتراح من نفس النوع (وأولوية لنفس التصنيف) عشان الزائر يلاقي اللي بعده */
+    var poolAll = ((pk === 'short' ? sindex : index) || []).filter(function (x) {
+      return String(x.id) !== String(n.id) && !isDone(pk, x.id);
+    });
+    var sameG = n.genre ? poolAll.filter(function (x) { return (x.genre || '') === n.genre; }) : [];
+    var sugg = (sameG.length >= 2 ? sameG : poolAll).slice(0, 3);
+    if (sugg.length) {
+      html += '<div class="suggwrap"><div class="suggh">لو عجبك ده، جرّب كمان</div>' +
+        sugg.map(function (x) {
+          return '<button type="button" class="sugg" data-k="' + pk + '" data-id="' + esc(String(x.id)) + '">' +
+            '<b>' + esc(x.title || '') + '</b>' +
+            '<span>' + esc(x.sub || '') + (x.genre ? ' · ' + esc(x.genre) : '') + '</span>' +
+            '</button>';
+        }).join('') + '</div>';
+    }
     $main.innerHTML = html;
     $main.scrollTop = 0;
     [].forEach.call($main.querySelectorAll('ol.chapters button'), function (b) {
       b.addEventListener('click', function () { pushNext = true; openChapter(+b.getAttribute('data-i')); });
+    });
+    [].forEach.call($main.querySelectorAll('.sugg'), function (b) {
+      b.addEventListener('click', function () {
+        pushNext = true;
+        openItem(b.getAttribute('data-k'), b.getAttribute('data-id'));
+      });
     });
     var nqi = document.getElementById('nq');
     if (nqi) {
