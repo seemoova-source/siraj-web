@@ -141,6 +141,8 @@
   .chfilter button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;
     color:var(--hint);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
   .chfilter button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+  .rdline .undone{background:none;border:0;padding:0;margin-right:6px;color:var(--accent);
+    font:inherit;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
   ol.chapters i.rd{font-style:normal;color:var(--hint);font-size:11px;white-space:nowrap;flex:0 0 auto}
   /* تقدّم القارئ في العمل: كام فصل خلص من كام، بشريط رفيع */
   .rdline{display:flex;align-items:center;gap:9px;margin:0 2px 12px;color:var(--hint);font-size:12px}
@@ -339,6 +341,9 @@
     border:1px solid var(--line);background:var(--field);color:inherit;font:inherit;font-size:13px}
   .lnone{padding:26px 6px;text-align:center;color:var(--hint);font-size:13.5px}
   .card .dn{margin-top:6px;font-size:11.5px;color:var(--ok);font-weight:700}
+  .card button.dn{display:inline-block;background:none;border:0;padding:0;font:inherit;font-size:11.5px;
+    color:var(--ok);font-weight:700;cursor:pointer}
+  .card button.dn i{font-style:normal;color:var(--hint);font-weight:400}
   .card .pg{margin-top:6px;font-size:11.5px;color:var(--hint)}
   /* شريط تقدم صغير على كل كارت: تعرف انت فين في كل رواية من نظرة */
   .card .pbar{height:3px;border-radius:2px;background:var(--line);margin-top:7px;overflow:hidden;direction:rtl}
@@ -764,7 +769,7 @@ window.__bootT = setTimeout(function () {
       '<div class="n">' + ar(n) + ' فصلًا' + extra + (x.m ? ' · ' + ar(x.m) + ' د' : '') +
         (x.genre ? ' · ' + esc(x.genre) : '') + '</div>' +
       pbarHTML(kind, x.id, n) +
-      (isDone(kind, x.id) ? '<div class="dn">✓ خلصتها</div>' : pgHTML(kind, x.id, n)) + '</div></div>';
+      (isDone(kind, x.id) ? '<button type="button" class="dn" data-undone="' + esc(dkey(kind, x.id)) + '" title="شيل علامة خلصتها">✓ خلصتها <i>↺</i></button>' : pgHTML(kind, x.id, n)) + '</div></div>';
   }
 
   /* زرار التحميل: على الموبايل يجيب APK، وعلى الكمبيوتر يجيب نسخة ويندوز
@@ -1115,6 +1120,19 @@ window.__bootT = setTimeout(function () {
       ' · <button type="button" class="aboutlink" id="shareSite">↗ شارك المكتبة</button></div>';
     $main.innerHTML = html;
     $main.scrollTop = 0;
+    /* «↺» على الكارت: الزائر اللي داس «خلصتها» بالغلط يقدر يشيلها من غير ما يفتح آخر فصل */
+    [].forEach.call($main.querySelectorAll('.card .dn[data-undone]'), function (b) {
+      b.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var kk = b.getAttribute('data-undone') || '';
+        var i0 = kk.indexOf(':');
+        if (i0 < 1) return;
+        setDone(kk.slice(0, i0), kk.slice(i0 + 1), false);
+        toast('شيلنا علامة «خلصتها» — رجع للرف');
+        renderHome();
+      });
+    });
     [].forEach.call($main.querySelectorAll('.starter .st'), function (b) {
       b.addEventListener('click', function () {
         pushNext = true;
@@ -1841,6 +1859,10 @@ window.__bootT = setTimeout(function () {
         ' فصل<i><s style="width:' + pct + '%"></s></i>' +
         (n.list.length - rdN > 0 ? 'فاضل ' + ar(n.list.length - rdN) + (leftMin ? ' · ~' + fmtMin(leftMin, 1) : '') : 'كملتها') + '</div>';
     }
+    if (isDone(pk, n.id)) {
+      html += '<div class="rdline">علّمت إنك خلصت العمل ده ✓' +
+        '<button type="button" class="undone" id="undoneNovel">شيل العلامة</button></div>';
+    }
     if (n.quote) html += '<div class="quote">' + esc(n.quote) + '</div>';
     if (n.dedication && n.dedication.length) html += '<div class="quote">' + esc(n.dedication.join(' ')) + '</div>';
     html += '<div class="nshare"><button type="button" id="shareNovel">↗ شارك الرواية</button>' +
@@ -1952,6 +1974,12 @@ window.__bootT = setTimeout(function () {
           li.style.display = (!mine || seenCh[idx]) ? '' : 'none';
         });
       });
+    });
+    var und = document.getElementById('undoneNovel');
+    if (und) und.addEventListener('click', function () {
+      setDone(pk, n.id, false);
+      toast('شيلنا علامة «خلصتها»');
+      renderNovel(n);
     });
     var pmAll = document.getElementById('pmAll');
     if (pmAll) pmAll.addEventListener('click', function () { pushNext = true; renderMarks(); });
