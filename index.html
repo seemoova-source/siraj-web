@@ -299,6 +299,8 @@
     border:1px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
   .deepshare{display:block;margin:2px 0 0;padding:9px 12px;border-radius:11px;border:1px dashed var(--accent);
     background:transparent;color:var(--accent);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;width:100%}
+  .deepmore{display:block;margin:8px 0 0;padding:10px 12px;border-radius:11px;border:1px solid var(--line);
+    background:var(--gold-2);color:var(--accent);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;width:100%}
   [data-theme=light] .deepres mark{background:rgba(138,106,36,.20)}
   .lsort{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
   .lsort button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;
@@ -1337,6 +1339,16 @@ window.__bootT = setTimeout(function () {
         copyText(url, 'لينك النتايج اتنسخ — ابعته لأي حد');
         return;
       }
+      var mb = e.target && e.target.closest ? e.target.closest('#deepMore') : null;
+      if (mb) {
+        var all = box._all || [], from = box._shown || 0, to = Math.min(all.length, from + 40);
+        var ol2 = box.querySelector('ol');
+        if (ol2) ol2.insertAdjacentHTML('beforeend', all.slice(from, to).map(function (x) { return x.h; }).join(''));
+        box._shown = to;
+        if (to >= all.length) mb.remove();
+        else mb.textContent = 'شوف ' + ar(Math.min(40, all.length - to)) + ' نتيجة كمان · فاضل ' + ar(all.length - to);
+        return;
+      }
       var b = e.target && e.target.closest ? e.target.closest('button[data-nid]') : null;
       if (!b) return;
       pendingPhrase = String(deepLast.q || '').trim();
@@ -1391,13 +1403,28 @@ window.__bootT = setTimeout(function () {
         items.slice(drawn, Math.min(items.length, MAXSHOW)).map(function (x) { return x.h; }).join(''));
       drawn = Math.min(items.length, MAXSHOW);
     };
+    /* زرار «شوف كمان»: النتايج كلها متجمّعة، فبنعرض ٤٠ كل مرة بدل ما الباقي يضيع */
+    var moreBtn = function () {
+      var oldb = box.querySelector('#deepMore');
+      if (oldb) oldb.remove();
+      var all = box._all || [];
+      if (!all.length || (box._shown || 0) >= all.length) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.id = 'deepMore'; b.className = 'deepmore';
+      var left = all.length - (box._shown || 0);
+      b.textContent = 'شوف ' + ar(Math.min(MAXSHOW, left)) + ' نتيجة كمان · فاضل ' + ar(left);
+      if (listEl && listEl.parentNode) listEl.parentNode.insertBefore(b, listEl.nextSibling);
+    };
     var drawSorted = function () {
       if (!listEl) return;
       var sorted = items.slice().sort(function (a, b) {
         return (b.c - a.c) || (a.o - b.o) || (a.i - b.i);
       });
-      listEl.innerHTML = sorted.slice(0, MAXSHOW).map(function (x) { return x.h; }).join('');
-      drawn = Math.min(items.length, MAXSHOW);
+      box._all = sorted;
+      box._shown = Math.min(sorted.length, MAXSHOW);
+      listEl.innerHTML = sorted.slice(0, box._shown).map(function (x) { return x.h; }).join('');
+      drawn = box._shown;
+      moreBtn();
     };
     var progress = function () {
       if (seq !== deepSeq) return;
@@ -1412,7 +1439,7 @@ window.__bootT = setTimeout(function () {
         msg('مفيش ولا فصل فيه «' + esc(query) + '» في ال' + src.words + '. جرّب كلمة أقصر أو تانية.');
       } else {
         msg('فيه <b>' + ar(hits) + '</b> فصل فيه «' + esc(query) + '»' +
-          (hits > displayed ? ' (بنعرض أقرب ' + ar(displayed) + '، الأكثر تكرارًا الأول)' : '') +
+          (hits > displayed ? ' (بنعرض أقرب ' + ar(displayed) + '، الأكثر تكرارًا الأول — وتحت في زرار للباقي)' : '') +
           /* لو ملف ما جاش، بنقول بصراحة إن البحث ناقص بدل ما النتيجة تبان كاملة */
           (missed ? ' · <b>' + ar(missed) + '</b> ' + src.word + ' ماجاتش، جرّب تاني' : ''));
         drawSorted();
