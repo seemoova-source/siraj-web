@@ -98,6 +98,16 @@
   .shelf{margin:0 0 14px}
   .shelf-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--accent);margin:0 0 8px}
   .shelf-h:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold-4),transparent)}
+  /* أول زيارة: بدل ما الصفحة تبقى من غير رف، بنقترح ٣ أعمال قصيرة يبدأ بيها الزائر */
+  .starter{margin:0 0 14px}
+  .starter-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--accent);margin:0 0 8px}
+  .starter-h:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold-4),transparent)}
+  .starter .strow{display:flex;gap:8px;flex-wrap:wrap}
+  .starter .st{flex:1 1 150px;display:flex;flex-direction:column;gap:3px;text-align:right;padding:10px 12px;
+    border-radius:11px;border:1px solid var(--line);background:var(--gold-2);color:var(--fg);
+    font:inherit;font-size:12.5px;line-height:1.6;cursor:pointer}
+  .starter .st b{color:var(--accent);font-size:13px}
+  .starter .st span{color:var(--hint);font-size:11.5px}
   .shelf-rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;
     -webkit-overflow-scrolling:touch;padding:0 0 6px;margin:0}
   .shelf-rail::-webkit-scrollbar{height:3px}
@@ -960,6 +970,25 @@ window.__bootT = setTimeout(function () {
       : 'من قايمة المتصفح ⋮ → «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
   }
 
+  /* «أول مرة هنا؟»: أقصر ٣ أعمال لسه ما قريهمش — بدل ما الزائر الجديد يقف قدام المكتبة كلها */
+  var starterAsked = false;
+  function starterList() {
+    var pool = [];
+    (index || []).forEach(function (x) { if (x && x.m && !isDone('long', x.id)) pool.push({ k: 'long', x: x }); });
+    (sindex || []).forEach(function (x) { if (x && x.m && !isDone('short', x.id)) pool.push({ k: 'short', x: x }); });
+    pool.sort(function (a, b) { return a.x.m - b.x.m; });
+    return pool.slice(0, 3);
+  }
+  function starterHTML() {
+    var list = starterList();
+    if (!list.length) return '';
+    return '<div class="starter"><div class="starter-h">أول مرة هنا؟ ابدأ بحاجة تخلص في جلسة</div>' +
+      '<div class="strow">' + list.map(function (it) {
+        return '<button type="button" class="st" data-k="' + it.k + '" data-id="' + esc(String(it.x.id)) + '">' +
+          '<b>' + esc(it.x.title || '') + '</b><span>حوالي ' + fmtMin(it.x.m, 1) + '</span></button>';
+      }).join('') + '</div></div>';
+  }
+
   function renderHome() {
     view = 'home';
     updateProg();
@@ -1018,6 +1047,11 @@ window.__bootT = setTimeout(function () {
         }).join('') + '</select></div>';
     }
     html += shelfHTML();
+    /* مفيش رف خالص (زائر جديد)؟ نعرض له بداية بدل الفراغ */
+    if (!readingList().length && !(state.done && Object.keys(state.done).length)) {
+      html += starterHTML();
+      if (!sindex && !shortTried && !starterAsked) { starterAsked = true; setTimeout(function () { loadShort(true); }, 0); }
+    }
     /* لو الزائر بدأ قصة قصيرة قبل كده، بنجيب فهرس القصص في الخلفية عشان تبان في الرف */
     if (!sindex && !shortTried && state.prog &&
         Object.keys(state.prog).some(function (k) { return k.indexOf('short:') === 0; })) {
@@ -1081,6 +1115,12 @@ window.__bootT = setTimeout(function () {
       ' · <button type="button" class="aboutlink" id="shareSite">↗ شارك المكتبة</button></div>';
     $main.innerHTML = html;
     $main.scrollTop = 0;
+    [].forEach.call($main.querySelectorAll('.starter .st'), function (b) {
+      b.addEventListener('click', function () {
+        pushNext = true;
+        openItem(b.getAttribute('data-k'), b.getAttribute('data-id'), 0);
+      });
+    });
     [].forEach.call($main.querySelectorAll('.sitem'), function (b) {
       b.addEventListener('click', function () {
         pushNext = true;
