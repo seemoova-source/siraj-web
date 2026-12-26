@@ -3312,7 +3312,7 @@ window.__bootT = setTimeout(function () {
          (الرئيسية بتمسح الـhash، فكان ممكن اللينك يضيع على النت البطيء) */
       if (view === 'allquotes') renderAllQuotes();
       else if (view === 'about') return;
-      else if (view === 'home' && !/^#\/(n\/|q$|about$|find\/)/.test(location.hash || '')) renderHome();
+      else if (view === 'home' && !/^#\/(n\/|q$|about$|me$|find\/)/.test(location.hash || '')) renderHome();
     })
     .catch(function () {});
 
