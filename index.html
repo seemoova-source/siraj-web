@@ -2018,6 +2018,11 @@ window.__bootT = setTimeout(function () {
       if (String(m.n) !== String(novel.id) || m.k !== (novel.kind || 'long') || m.c !== ci) continue;
       var y = m.y || 0;
       if (!m.sn) { m.sn = snipAt(y); changed = true; }
+      else if (/[\u2500-\u257f\u2726\u2756\u2736]/.test(m.sn)) {
+        /* سطر اتسجل قبل ما نشيل الزخارف: بننضّفه */
+        m.sn = m.sn.replace(/[\u2500-\u257f\u2726\u2756\u2736]+/g, ' ').replace(/\s+/g, ' ').trim();
+        changed = true;
+      }
       if (m.pct == null) { var pc = pctAt(y); if (pc != null) { m.pct = pc; changed = true; } }
     }
     if (changed) save(state);
