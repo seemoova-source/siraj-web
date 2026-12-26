@@ -1374,27 +1374,30 @@ window.__bootT = setTimeout(function () {
     var seq = ++deepSeq, metas = src.list.slice();
     var ord = {};
     metas.forEach(function (m, i) { ord[String(m.id)] = i; });
-    var hits = 0, shown = 0, items = [], done = 0, fin = false, missed = 0;
+    var hits = 0, items = [], done = 0, fin = false, missed = 0;
     deepLast = { q: query, html: '', kind: kind };
     box.hidden = false;
     box.innerHTML = deepHead('بيدوّر في نصوص <b>' + ar(metas.length) + '</b> ' + src.word + '…') + '<ol></ol>';
     deepWire(box);
     var msgEl = box.querySelector('.deepmsg'), listEl = box.querySelector('ol');
-    var drawn = 0;
+    var drawn = 0, MAXSHOW = 40;
     var msg = function (h) { if (msgEl) msgEl.innerHTML = h; };
     /* النتايج بتظهر أول ما توصل، مش بعد ما الـ١٠٥ قصة تخلص كلها.
        وانت مستني: بتتضاف تحت بعضها زي ما وصلت (مفيش رعشة)، وفي الآخر بتترتب مرة واحدة
-       بترتيب المكتبة — عشان اللي بيدوس على نتيجة ما يتلخبطش وهي بتتحرك. */
+       بالأكثر تكرارًا للكلمة — عشان أقرب فصل للكلمة يبقى فوق، والباقي بترتيب المكتبة. */
     var drawMore = function () {
-      if (!listEl || drawn >= items.length) return;
-      listEl.insertAdjacentHTML('beforeend', items.slice(drawn).map(function (x) { return x.h; }).join(''));
-      drawn = items.length;
+      if (!listEl || drawn >= items.length || drawn >= MAXSHOW) return;
+      listEl.insertAdjacentHTML('beforeend',
+        items.slice(drawn, Math.min(items.length, MAXSHOW)).map(function (x) { return x.h; }).join(''));
+      drawn = Math.min(items.length, MAXSHOW);
     };
     var drawSorted = function () {
       if (!listEl) return;
-      var sorted = items.slice().sort(function (a, b) { return a.o - b.o || a.i - b.i; });
-      listEl.innerHTML = sorted.map(function (x) { return x.h; }).join('');
-      drawn = items.length;
+      var sorted = items.slice().sort(function (a, b) {
+        return (b.c - a.c) || (a.o - b.o) || (a.i - b.i);
+      });
+      listEl.innerHTML = sorted.slice(0, MAXSHOW).map(function (x) { return x.h; }).join('');
+      drawn = Math.min(items.length, MAXSHOW);
     };
     var progress = function () {
       if (seq !== deepSeq) return;
@@ -1404,16 +1407,17 @@ window.__bootT = setTimeout(function () {
     };
     var finish = function () {
       if (seq !== deepSeq) return;
-      if (!shown) {
+      var displayed = Math.min(items.length, MAXSHOW);
+      if (!displayed) {
         msg('مفيش ولا فصل فيه «' + esc(query) + '» في ال' + src.words + '. جرّب كلمة أقصر أو تانية.');
       } else {
         msg('فيه <b>' + ar(hits) + '</b> فصل فيه «' + esc(query) + '»' +
-          (hits > shown ? ' (بنعرض أول ' + ar(shown) + ')' : '') +
+          (hits > displayed ? ' (بنعرض أقرب ' + ar(displayed) + '، الأكثر تكرارًا الأول)' : '') +
           /* لو ملف ما جاش، بنقول بصراحة إن البحث ناقص بدل ما النتيجة تبان كاملة */
           (missed ? ' · <b>' + ar(missed) + '</b> ' + src.word + ' ماجاتش، جرّب تاني' : ''));
         drawSorted();
       }
-      if (shown) {
+      if (displayed) {
         var shb = document.createElement('button');
         shb.type = 'button';
         shb.id = 'deepShare';
@@ -1437,17 +1441,16 @@ window.__bootT = setTimeout(function () {
         hits++;
         var cnt = 0, kk = pos;
         while (kk >= 0) { cnt++; kk = ns.indexOf(nq, kk + nq.length); }
-        if (shown >= 40) continue;   /* بنعدّ كل النتايج، بس بنعرض أول ٤٠ */
+        /* بنجمع كل النتايج (بعدد تكرار الكلمة) وبنرتّبها في الآخر — بنعرض أقرب ٤٠ */
         var nm = normMap(deepClean(raw));
         var a0 = nm.map[pos] || 0;
         var b0 = (nm.map[pos + nq.length - 1] || a0) + 1;
-        items.push({ o: ord[String(m.id)] || 0, i: i,
+        items.push({ o: ord[String(m.id)] || 0, i: i, c: cnt,
           h: '<li><button type="button" data-nid="' + esc(String(m.id)) + '" data-ci="' + i + '">' +
           '<span class="dnov">' + esc(m.title || '') + '</span>' +
           '<span class="qsnip">' + deepSnip(deepClean(raw), a0, b0) + '</span>' +
           '<span class="qttl">' + esc((chs[i] || {}).t || '') + (cnt > 1 ? ' · ' + ar(cnt) + ' مرة' : '') + '</span>' +
           '</button></li>' });
-        shown++;
       }
     };
     /* الطريقة القديمة: ملف لكل قصة (بنسيبها كخطة بديلة لو الملف المضغوط مش جاي) */
