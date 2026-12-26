@@ -789,8 +789,11 @@ window.__bootT = setTimeout(function () {
         '<span class="snum"><em>' + ar(pct) + '٪</em>' +
         (function () {
           /* فاضل كام؟ تقدير من وقت العمل الكلي بالنسبة للفصول اللي خلصها */
-          if (!x.mins || x.readN >= x.total) return '';
-          var left = Math.round(x.mins * (1 - (x.readN / x.total)));
+          if (!x.mins) return '';
+          /* بنحسب اللي عدّاه: الفصول اللي خلصها أو الموضع اللي واقف فيه، أيهم أبعد */
+          var doneN = Math.max(x.readN, x.ch + 1);
+          if (doneN >= x.total) return '';
+          var left = Math.round(x.mins * (1 - (doneN / x.total)));
           return left > 0 ? '<span class="sleft">فاضل ~' + fmtMin(left, 1) + '</span>' : '';
         })() + '</span></span></button>';
     });
