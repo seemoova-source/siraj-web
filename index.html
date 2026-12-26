@@ -938,8 +938,8 @@ window.__bootT = setTimeout(function () {
       '<button type="button" class="dice" id="dice"><span aria-hidden="true">❖</span>' +
         (tab === 'short' ? 'قصة عشوائية' : 'رواية عشوائية') + '</button>' +
       '<div class="wtime" role="group" aria-label="عندك كام دقيقة؟"><span>عندك كام دقيقة؟</span>' +
-        [5, 15, 30, 60].map(function (mm) {
-          return '<button type="button" data-budget="' + mm + '">' + ar(mm) + ' د</button>';
+        [[45, '٤٥ د'], [60, 'ساعة'], [120, 'ساعتين'], [180, '٣ ساعات']].map(function (b) {
+          return '<button type="button" data-budget="' + b[0] + '">' + b[1] + '</button>';
         }).join('') + '</div>';
     var base = tab === 'long' ? index : sindex;
     var genres = [];
@@ -1063,7 +1063,7 @@ window.__bootT = setTimeout(function () {
         var left = pick.left;
         toast(pick.fits
           ? pick.x.title + ' · فاضل ~' + fmtMin(left, 1)
-          : 'مفيش حاجة تخلص في ' + ar(budget) + ' د — أقرب حاجة ' + pick.x.title + ' · ~' + fmtMin(left, 1));
+          : 'مفيش حاجة تخلص في ' + fmtMin(budget, 1) + ' — أقرب حاجة ' + pick.x.title + ' · ~' + fmtMin(left, 1));
         pushNext = true;
         var ch0 = (state.prog && state.prog[dkey(tab, pick.x.id)]) || 0;
         openItem(tab, pick.x.id, ch0 > 0 ? ch0 : 0);
