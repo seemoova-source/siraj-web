@@ -127,7 +127,7 @@
   ol.chapters em{font-style:normal;color:var(--accent);font-size:12px;min-width:22px}
   ol.chapters button span{flex:1;min-width:0}
   ol.chapters .mkm{font-style:normal;font-size:11.5px;color:var(--accent);opacity:.9;flex:0 0 auto}
-  .chfilter{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+  .chfilter{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap;margin:0 0 10px}
   .chfilter button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;
     color:var(--hint);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
   .chfilter button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
@@ -465,6 +465,7 @@
   @media (min-width:820px){
     .astats{grid-template-columns:repeat(4,minmax(0,1fr))}
     .astats.me{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .chfilter, .pmine{grid-column:1 / -1}
     header{padding-left:max(16px,calc((100% - 960px) / 2));padding-right:max(16px,calc((100% - 960px) / 2))}
     main{
       display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;
