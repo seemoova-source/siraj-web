@@ -99,6 +99,14 @@
   .shelf-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--accent);margin:0 0 8px}
   .shelf-h:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold-4),transparent)}
   /* أول زيارة: بدل ما الصفحة تبقى من غير رف، بنقترح ٣ أعمال قصيرة يبدأ بيها الزائر */
+  /* «تصفّح بالحرف»: ليستة ١٠٥ قصة طويلة، فالحرف بيوديك على طول لعنوانه */
+  .abc{display:flex;gap:5px;overflow-x:auto;margin:0 0 12px;padding:0 0 4px;-webkit-overflow-scrolling:touch}
+  .abc::-webkit-scrollbar{height:3px}
+  .abc::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+  .abc button{flex:0 0 auto;min-width:30px;padding:5px 8px;border-radius:9px;border:1px solid var(--line);
+    background:transparent;color:var(--hint);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .abc button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+  .card.flash{box-shadow:0 0 0 2px var(--accent) inset}
   .starter{margin:0 0 14px}
   .starter-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--accent);margin:0 0 8px}
   .starter-h:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold-4),transparent)}
@@ -994,6 +1002,34 @@ window.__bootT = setTimeout(function () {
       }).join('') + '</div></div>';
   }
 
+  /* تصفّح بالحرف: بنجيب أول عمل بيبدأ بكل حرف في التاب الحالي */
+  var AR_LETTERS = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
+  function firstLetter(t) {
+    var s = String(libNorm(String(t || '')) || '').replace(/^[\s«"'\-]+/, '');
+    var ch = s.charAt(0);
+    return AR_LETTERS.indexOf(ch) >= 0 ? ch : '#';
+  }
+  function abcHTML(tab) {
+    var base = (tab === 'short' ? sindex : index) || [];
+    if (base.length < 8) return '';
+    var seen = {}, order = [];
+    base.forEach(function (x) {
+      var L = firstLetter(x.title);
+      if (!seen[L]) { seen[L] = String(x.id); order.push(L); }
+    });
+    if (order.length < 4) return '';
+    order.sort(function (a, b) {
+      var ia = AR_LETTERS.indexOf(a), ib = AR_LETTERS.indexOf(b);
+      if (ia < 0) return 1;
+      if (ib < 0) return -1;
+      return ia - ib;
+    });
+    return '<div class="abc" role="group" aria-label="تصفّح بالحرف">' +
+      order.map(function (L) {
+        return '<button type="button" data-abc="' + esc(seen[L]) + '">' + esc(L) + '</button>';
+      }).join('') + '</div>';
+  }
+
   function renderHome() {
     view = 'home';
     updateProg();
@@ -1105,6 +1141,7 @@ window.__bootT = setTimeout(function () {
         : state.only === 'reading' ? 'مفيش حاجة مفتوحة دلوقتي — افتح أي عمل وابدأ القراية.'
         : 'لسه مفيش حاجة في المفضلة — دوس ★ على أي كارت.') + '</div>';
     }
+    html += abcHTML(tab);
     if (tab === 'long') {
       html += ord(pick(index)).map(function (n) { return cardHTML(n, 'long'); }).join('');
     } else if (!sindex) {
@@ -1120,6 +1157,17 @@ window.__bootT = setTimeout(function () {
       ' · <button type="button" class="aboutlink" id="shareSite">↗ شارك المكتبة</button></div>';
     $main.innerHTML = html;
     $main.scrollTop = 0;
+    [].forEach.call($main.querySelectorAll('.abc button'), function (b) {
+      b.addEventListener('click', function () {
+        var id0 = b.getAttribute('data-abc');
+        var card = $main.querySelector('.card[data-id="' + id0 + '"]');
+        if (!card) return;
+        [].forEach.call($main.querySelectorAll('.abc button'), function (x) { x.classList.toggle('on', x === b); });
+        card.scrollIntoView({ block: 'start' });
+        card.classList.add('flash');
+        setTimeout(function () { card.classList.remove('flash'); }, 1400);
+      });
+    });
     /* «↺» على الكارت: الزائر اللي داس «خلصتها» بالغلط يقدر يشيلها من غير ما يفتح آخر فصل */
     [].forEach.call($main.querySelectorAll('.card .dn[data-undone]'), function (b) {
       b.addEventListener('click', function (e) {
