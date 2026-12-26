@@ -902,6 +902,49 @@ window.__bootT = setTimeout(function () {
     syncDocTitle();
   })();
 
+  /* «ثبّت المكتبة على شاشتك»: بيخلي الموقع يفتح كتطبيق من غير نت.
+     لو المتصفح بيسمح بالتركيب بضغطة بنستخدم beforeinstallprompt، ولو لأ (سفاري مثلًا)
+     بنقول للزائر الخطوات بدل ما الزرار يبقى مالهوش لازمة. */
+  var bipEvt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    try { e.preventDefault(); } catch (x) {}
+    bipEvt = e;
+    var ib = document.getElementById('installBtn');
+    if (ib) ib.hidden = false;
+  });
+  window.addEventListener('appinstalled', function () {
+    bipEvt = null;
+    var ib = document.getElementById('installBtn');
+    if (ib) ib.hidden = true;
+  });
+  function isStandalone() {
+    try {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+  function isIOS() {
+    var ua = navigator.userAgent || '';
+    if (/iphone|ipad|ipod/i.test(ua)) return true;
+    return /macintosh/i.test(ua) && navigator.maxTouchPoints > 1;   /* آيباد جديد بيتعرّف كـMac */
+  }
+  function canInstall() { return !isStandalone(); }
+  function installSite() {
+    if (bipEvt && bipEvt.prompt) {
+      var ev = bipEvt;
+      ev.prompt();
+      try {
+        ev.userChoice.then(function (r) {
+          if (r && r.outcome === 'accepted') { bipEvt = null; toast('اتثبتت — هتلاقيها على شاشتك.'); }
+        }).catch(function () {});
+      } catch (e) {}
+      return;
+    }
+    toast(isIOS()
+      ? 'من سفاري: زرار المشاركة ⤴ → «إضافة إلى الشاشة الرئيسية».'
+      : 'من قايمة المتصفح ⋮ → «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
+  }
+
   function renderHome() {
     view = 'home';
     updateProg();
@@ -1019,6 +1062,7 @@ window.__bootT = setTimeout(function () {
     html += '<div class="apps"><a href="https://seemoova-source.github.io/hamdy-apps/">باقي تطبيقاتي ←</a>' +
       ' · <a class="aboutlink" id="aboutLink" href="#/about">حول التطبيق</a>' +
       ' · <a href="#/me">قراءتي</a>' +
+      (canInstall() ? ' · <button type="button" class="aboutlink" id="installBtn">ثبّت المكتبة على شاشتك</button>' : '') +
       ' · <button type="button" class="aboutlink" id="shareSite">↗ شارك المكتبة</button></div>';
     $main.innerHTML = html;
     $main.scrollTop = 0;
@@ -1028,6 +1072,8 @@ window.__bootT = setTimeout(function () {
         openItem(b.getAttribute('data-kind'), b.getAttribute('data-id'), +b.getAttribute('data-ch'));
       });
     });
+    var ib2 = document.getElementById('installBtn');
+    if (ib2) ib2.addEventListener('click', installSite);
     var dqEl = document.getElementById('dq');
     if (dqEl) {
       var dqo = document.getElementById('dqOpen');
