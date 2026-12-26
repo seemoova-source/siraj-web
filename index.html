@@ -1720,8 +1720,12 @@ window.__bootT = setTimeout(function () {
   function saveDailyQuote(dq) {
     if (!dq || !dq.q) return;
     var key = 'short:' + dq.id + ':' + String(dq.q).slice(0, 48);
+    var qtxt = String(dq.q || '').replace(/^[\s\u2500\u2726]+$/gm, ' ').replace(/\s+/g, ' ').trim();
     state.quotes = state.quotes || [];
-    if (state.quotes.some(function (x) { return x.id === key; })) { toast('الاقتباس ده محفوظ عندك'); return; }
+    /* نفس الجملة ممكن تكون محفوظة من القارئ، فبنقارن النص كمان مش المعرّف بس */
+    if (state.quotes.some(function (x) { return x.id === key || x.q === qtxt; })) {
+      toast('الاقتباس ده محفوظ عندك'); return;
+    }
     var put = function (ci0, ct0) {
       state.quotes.unshift({ id: key, k: 'short', n: dq.id, t: dq.t || '', c: ci0 || 0,
         ct: ct0 || '', q: String(dq.q || '').trim(), ts: Date.now() });
@@ -2175,6 +2179,7 @@ window.__bootT = setTimeout(function () {
         '<div class="qsrc">' + esc(q.t || '') + (q.g ? ' · ' + esc(q.g) : '') + '</div>' +
         '<div class="qacts">' +
         '<button type="button" data-a="open" data-i="' + i + '">افتح القصة</button>' +
+        '<button type="button" data-a="save" data-i="' + i + '">✎ احفظه</button>' +
         '<button type="button" data-a="copy" data-i="' + i + '">انسخ</button>' +
         '<button type="button" data-a="img" data-i="' + i + '">صوّر</button>' +
         '</div></div>';
@@ -2231,6 +2236,7 @@ window.__bootT = setTimeout(function () {
         if (!q) return;
         var act = b.getAttribute('data-a');
         if (act === 'open') { pushNext = true; openItem('short', q.id); return; }
+        if (act === 'save') { saveDailyQuote(q); return; }
         if (act === 'img') { shareQuoteImage({ q: q.q, t: q.t, ct: q.g || '' }); return; }
         copyText('«' + q.q + '»\n' + (q.t || '') + (q.g ? ' · ' + q.g : '') + '\n' +
           location.origin + location.pathname + '#/n/' + q.id, 'الاقتباس اتنسخ مع اللينك');
