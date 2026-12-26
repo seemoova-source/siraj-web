@@ -1862,9 +1862,16 @@ window.__bootT = setTimeout(function () {
       b.addEventListener('click', function () {
         var ci2 = +b.getAttribute('data-ci');
         var y2 = b.getAttribute('data-y');
-        if (y2 != null && y2 !== '') state['y-' + n.id + '-' + ci2] = +y2;
         pushNext = true;
         openChapter(ci2);
+        /* openChapter بيصفّر موضع الفصل الجديد، فبنرجّع المكان المعلَّم بعد ما الفصل يفتح */
+        if (y2 != null && y2 !== '') {
+          var yy = +y2;
+          state['y-' + n.id + '-' + ci2] = yy;
+          $main.scrollTop = yy;
+          lastY = $main.scrollTop;
+          save(state);
+        }
       });
     });
     var pmAll = document.getElementById('pmAll');
