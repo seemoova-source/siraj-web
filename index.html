@@ -304,6 +304,12 @@
   .lsort button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;
     color:var(--hint);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
   .lsort button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+  /* «عندك كام دقيقة؟»: الزائر يقول وقته، وإحنا نختار له حاجة تخلص فيه */
+  .wtime{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+  .wtime>span{color:var(--hint);font-size:12px;font-weight:700}
+  .wtime button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;
+    color:var(--hint);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .wtime button:active{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
   /* «رواية عشوائية»: زرار واحد للزائر اللي مش عارف يبدأ بإيه */
   .dice{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:0 0 12px;
     padding:11px 14px;border-radius:12px;border:1px solid var(--line);
@@ -779,6 +785,31 @@ window.__bootT = setTimeout(function () {
     out.sort(function (a, b) { return b.at - a.at; });
     return out.slice(0, 6);
   }
+  /* «عندك كام دقيقة؟»: الوقت الباقي في العمل (مش الكلي) لو الزائر بدأه قبل كده */
+  function budgetLeft(x, kind) {
+    var total = (x.chapters && x.chapters.length) || x.n || 0;
+    var m = x.m || 0;
+    if (!m || !total) return 0;
+    var doneN = (((state.rd || {})[dkey(kind, x.id)]) || []).length;
+    var p = state.prog && state.prog[dkey(kind, x.id)];
+    if (p != null && p > 0) doneN = Math.max(doneN, p + 1);
+    return Math.round(m * (1 - Math.min(1, doneN / total)));
+  }
+  function pickByBudget(tab, budget) {
+    var list = (tab === 'short' ? sindex : index) || [];
+    var best = null, bestLeft = 0, fb = null, fbLeft = 1e9;
+    list.forEach(function (x) {
+      if (isDone(tab, x.id)) return;
+      var left = budgetLeft(x, tab);
+      if (!left) return;
+      if (left <= budget && left > bestLeft) { best = x; bestLeft = left; }
+      if (left < fbLeft) { fbLeft = left; fb = x; }
+    });
+    if (best) return { x: best, left: bestLeft, fits: true };
+    if (fb) return { x: fb, left: fbLeft, fits: false };
+    return null;
+  }
+
   function shelfHTML() {
     var list = readingList();
     if (!list.length) return '';
@@ -905,7 +936,11 @@ window.__bootT = setTimeout(function () {
       '<button type="button" data-sort="long"' + (state.sort === 'long' ? ' class="on"' : '') + '>الأطول الأول</button>' +
       '</div>' +
       '<button type="button" class="dice" id="dice"><span aria-hidden="true">❖</span>' +
-        (tab === 'short' ? 'قصة عشوائية' : 'رواية عشوائية') + '</button>';
+        (tab === 'short' ? 'قصة عشوائية' : 'رواية عشوائية') + '</button>' +
+      '<div class="wtime" role="group" aria-label="عندك كام دقيقة؟"><span>عندك كام دقيقة؟</span>' +
+        [5, 15, 30, 60].map(function (mm) {
+          return '<button type="button" data-budget="' + mm + '">' + ar(mm) + ' د</button>';
+        }).join('') + '</div>';
     var base = tab === 'long' ? index : sindex;
     var genres = [];
     (base || []).forEach(function (e) {
@@ -1019,6 +1054,20 @@ window.__bootT = setTimeout(function () {
     var gsel = document.getElementById('lgenre');
     if (gsel) gsel.addEventListener('change', function () {
       state.genre = gsel.value || ''; save(state); renderHome();
+    });
+    [].forEach.call($main.querySelectorAll('.wtime button'), function (b) {
+      b.addEventListener('click', function () {
+        var budget = +b.getAttribute('data-budget');
+        var pick = pickByBudget(tab, budget);
+        if (!pick) { toast('مفيش حاجة مناسبة هنا — جرّب التاب التاني.'); return; }
+        var left = pick.left;
+        toast(pick.fits
+          ? pick.x.title + ' · فاضل ~' + fmtMin(left, 1)
+          : 'مفيش حاجة تخلص في ' + ar(budget) + ' د — أقرب حاجة ' + pick.x.title + ' · ~' + fmtMin(left, 1));
+        pushNext = true;
+        var ch0 = (state.prog && state.prog[dkey(tab, pick.x.id)]) || 0;
+        openItem(tab, pick.x.id, ch0 > 0 ? ch0 : 0);
+      });
     });
     [].forEach.call($main.querySelectorAll('.lsort button'), function (b) {
       b.addEventListener('click', function () {
