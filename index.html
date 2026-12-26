@@ -243,6 +243,7 @@
   .toclist button.cur span:after{content:' · انت هنا';font-size:11.5px;font-weight:400;color:var(--hint)}
   .toclist button.af span{color:var(--accent);font-weight:700}
   .toclist .rdm,.chapters .rdm{margin-right:auto;color:var(--ok);font-style:normal;font-size:12px;font-weight:700}
+  .toclist .mkm{font-style:normal;font-size:11.5px;color:var(--accent);opacity:.9;flex:0 0 auto}
   /* وضع التركيز: وانت بتقرأ، الهيدر والشريط بيختفوا لما تنزل في الفصل، ودوسة واحدة بترجّعهم */
   #app.focus header{display:none}
   #app.focus .bar{display:none}
@@ -3368,6 +3369,14 @@ window.__bootT = setTimeout(function () {
     var nums = chapNums(novel.list);
     var readN = 0;
     for (var rc = 0; rc < n; rc++) if (isReadCh(novel.kind || 'long', novel.id, rc)) readN++;
+    /* الفصول اللي فيها حاجة للزائر (علامة أو اقتباس) بتتعلم في القائمة، وفيه فلتر ليها */
+    var mkCh = {}, qtCh = {}, mineN = 0;
+    (state.marks || []).forEach(function (m) {
+      if (String(m.n) === String(novel.id) && (m.k || 'long') === (novel.kind || 'long')) { mkCh[m.c] = 1; mineN++; }
+    });
+    (state.quotes || []).forEach(function (q) {
+      if (String(q.n) === String(novel.id) && (q.k || 'long') === (novel.kind || 'long')) { qtCh[q.c] = 1; mineN++; }
+    });
     var h = '<div class="tocwrap"><div class="tocsheet" role="dialog" aria-label="قائمة الفصول">' +
       '<div class="th"><b>الفصول · ' + ar(n) + '</b><button type="button" id="tocClose">إغلاق</button></div>' +
       '<div class="tocq"><input id="tocq" type="search" autocomplete="off" ' +
@@ -3376,12 +3385,17 @@ window.__bootT = setTimeout(function () {
         '<button type="button" data-f="all" class="on">الكل</button>' +
         '<button type="button" data-f="unread">اللي لسه</button>' +
         '<button type="button" data-f="read">اللي خلصته</button>' +
+        (mineN ? '<button type="button" data-f="mine">✦ اللي علّمت عليه</button>' : '') +
         '<span class="tocprog">خلصت <b>' + ar(readN) + '</b> من ' + ar(n) + '</span></div>' : '') +
+      (!readN && mineN ? '<div class="tocchips"><button type="button" data-f="all" class="on">الكل</button>' +
+        '<button type="button" data-f="mine">✦ اللي علّمت عليه</button></div>' : '') +
       '<div class="toclist">';
     novel.list.forEach(function (c, i) {
       var isAfter = i >= (novel.chapters || []).length;
       h += '<button type="button" data-i="' + i + '"' + (i === ci ? ' class="cur"' : (isAfter ? ' class="af"' : '')) +
         '><em>' + (isAfter ? '✦' : numCell(nums[i])) + '</em><span>' + esc(c.t) + '</span>' +
+        (mkCh[i] ? '<i class="mkm" aria-label="فيه علامة">✦</i>' : '') +
+        (qtCh[i] ? '<i class="mkm" aria-label="فيه اقتباس">❝</i>' : '') +
         (isReadCh(novel.kind || 'long', novel.id, i) ? '<i class="rdm" aria-label="قريته">✓</i>' : '') + '</button>';
     });
     h += '</div><div class="tocnone" hidden>مفيش فصل بالرقم أو الاسم ده</div></div></div>';
@@ -3410,10 +3424,11 @@ window.__bootT = setTimeout(function () {
     var noneEl = tocEl.querySelector('.tocnone');
     function latin(s) { return String(s || '').replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }); }
     var tocBtns = tocEl.querySelectorAll('.toclist button[data-i]');
-    var tocText = [], tocRead = [];
+    var tocText = [], tocRead = [], tocMine = [];
     for (var b0 = 0; b0 < tocBtns.length; b0++) {
       tocText.push(latin(tocBtns[b0].textContent).replace(/\s+/g, ' '));
       tocRead.push(!!tocBtns[b0].querySelector('.rdm'));
+      tocMine.push(!!tocBtns[b0].querySelector('.mkm'));
     }
     var tocFilter = 'all';
     function filterTOC() {
@@ -3421,13 +3436,16 @@ window.__bootT = setTimeout(function () {
       var shown = 0, first = null;
       for (var k = 0; k < tocBtns.length; k++) {
         var byText = !q || tocText[k].indexOf(q) >= 0;
-        var byRead = tocFilter === 'all' || (tocFilter === 'read' ? tocRead[k] : !tocRead[k]);
+        var byRead = tocFilter === 'all' ? true
+          : tocFilter === 'mine' ? tocMine[k]
+          : (tocFilter === 'read' ? tocRead[k] : !tocRead[k]);
         var ok = byText && byRead;
         tocBtns[k].style.display = ok ? '' : 'none';
         if (ok) { shown++; if (!first) first = tocBtns[k]; }
       }
       if (noneEl) {
         noneEl.textContent = tocFilter === 'read' ? 'لسه مفيش فصل معلّم إنك خلصته'
+          : tocFilter === 'mine' ? 'مفيش فصل فيه علامة أو اقتباس هنا لسه'
           : tocFilter === 'unread' ? 'خلصت كل الفصول هنا' : 'مفيش فصل بالرقم أو الاسم ده';
         noneEl.hidden = shown > 0;
       }
