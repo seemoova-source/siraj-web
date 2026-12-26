@@ -220,6 +220,13 @@
     border:1px solid var(--line);background:var(--bg2);color:var(--fg);font:inherit;font-size:13.5px}
   .tocsheet .tocq input::placeholder{color:var(--hint);opacity:.8}
   .tocsheet .tocq input:focus{outline:none;border-color:var(--accent)}
+  /* فهرس القارئ: فلتر «اللي لسه / اللي خلصته» + عدّاد تقدّم للروايات الطويلة */
+  .tocchips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 14px 2px}
+  .tocchips button{padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;
+    color:var(--hint);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .tocchips button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+  .tocprog{margin-inline-start:auto;font-size:12px;color:var(--hint)}
+  .tocprog b{color:var(--accent)}
   .tocnone{padding:18px 4px;color:var(--hint);font-size:13px;text-align:center}
   .tocnone[hidden]{display:none}
   .toclist{overflow:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 6px}
@@ -2826,10 +2833,17 @@ window.__bootT = setTimeout(function () {
     closeTOC();
     var n = novel.list.length;
     var nums = chapNums(novel.list);
+    var readN = 0;
+    for (var rc = 0; rc < n; rc++) if (isReadCh(novel.kind || 'long', novel.id, rc)) readN++;
     var h = '<div class="tocwrap"><div class="tocsheet" role="dialog" aria-label="قائمة الفصول">' +
       '<div class="th"><b>الفصول · ' + ar(n) + '</b><button type="button" id="tocClose">إغلاق</button></div>' +
       '<div class="tocq"><input id="tocq" type="search" autocomplete="off" ' +
         'placeholder="دوّر برقم الفصل أو باسمه…" aria-label="ابحث في الفصول"></div>' +
+      (readN ? '<div class="tocchips">' +
+        '<button type="button" data-f="all" class="on">الكل</button>' +
+        '<button type="button" data-f="unread">اللي لسه</button>' +
+        '<button type="button" data-f="read">اللي خلصته</button>' +
+        '<span class="tocprog">خلصت <b>' + ar(readN) + '</b> من ' + ar(n) + '</span></div>' : '') +
       '<div class="toclist">';
     novel.list.forEach(function (c, i) {
       var isAfter = i >= (novel.chapters || []).length;
@@ -2844,6 +2858,15 @@ window.__bootT = setTimeout(function () {
     document.body.appendChild(tocEl);
     tocEl.addEventListener('click', function (e) {
       if (e.target === tocEl) { closeTOC(); return; }
+      var fb = e.target.closest ? e.target.closest('button[data-f]') : null;
+      if (fb) {
+        tocFilter = fb.getAttribute('data-f') || 'all';
+        [].forEach.call(tocEl.querySelectorAll('.tocchips button'), function (x) {
+          x.classList.toggle('on', x === fb);
+        });
+        filterTOC();
+        return;
+      }
       var b = e.target.closest ? e.target.closest('button[data-i]') : null;
       if (b) { closeTOC(); pushNext = true; openChapter(+b.getAttribute('data-i')); return; }
       if (e.target.id === 'tocClose') closeTOC();
@@ -2854,19 +2877,27 @@ window.__bootT = setTimeout(function () {
     var noneEl = tocEl.querySelector('.tocnone');
     function latin(s) { return String(s || '').replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }); }
     var tocBtns = tocEl.querySelectorAll('.toclist button[data-i]');
-    var tocText = [];
+    var tocText = [], tocRead = [];
     for (var b0 = 0; b0 < tocBtns.length; b0++) {
       tocText.push(latin(tocBtns[b0].textContent).replace(/\s+/g, ' '));
+      tocRead.push(!!tocBtns[b0].querySelector('.rdm'));
     }
+    var tocFilter = 'all';
     function filterTOC() {
       var q = latin(String(qEl.value || '').trim()).replace(/\s+/g, ' ');
       var shown = 0, first = null;
       for (var k = 0; k < tocBtns.length; k++) {
-        var ok = !q || tocText[k].indexOf(q) >= 0;
+        var byText = !q || tocText[k].indexOf(q) >= 0;
+        var byRead = tocFilter === 'all' || (tocFilter === 'read' ? tocRead[k] : !tocRead[k]);
+        var ok = byText && byRead;
         tocBtns[k].style.display = ok ? '' : 'none';
         if (ok) { shown++; if (!first) first = tocBtns[k]; }
       }
-      if (noneEl) noneEl.hidden = shown > 0;
+      if (noneEl) {
+        noneEl.textContent = tocFilter === 'read' ? 'لسه مفيش فصل معلّم إنك خلصته'
+          : tocFilter === 'unread' ? 'خلصت كل الفصول هنا' : 'مفيش فصل بالرقم أو الاسم ده';
+        noneEl.hidden = shown > 0;
+      }
       if (q && first && first.scrollIntoView) first.scrollIntoView({ block: 'nearest' });
     }
     if (qEl) qEl.addEventListener('input', filterTOC);
