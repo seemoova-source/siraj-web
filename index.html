@@ -1810,7 +1810,6 @@ window.__bootT = setTimeout(function () {
     var totalMin = 0;
     n.list.forEach(function (c) { totalMin += readMin(c.x); });
     if (totalMin) html += '<div class="rtotal">الرواية كلها حوالي <b>' + fmtMin(totalMin, 1) + '</b></div>';
-    html += '<ol class="chapters">';
     var nums = chapNums(n.chapters);
     var curCh = (state.prog && state.prog[dkey(pk, n.id)]) || 0;
     /* نفس علامات الفهرس: أي فصل فيه علامة (✦) أو اقتباس (❝) بيتعلّم هنا كمان،
@@ -1831,6 +1830,7 @@ window.__bootT = setTimeout(function () {
         '<button type="button" data-cf="all" class="on">كل الفصول</button>' +
         '<button type="button" data-cf="mine">✦ حاجاتك (' + ar(mineChN) + ')</button></div>';
     }
+    html += '<ol class="chapters">';
     n.chapters.forEach(function (c, i) {
       var m = readMin(c.x);
       html += '<li' + (i === curCh && curCh > 0 ? ' class="cur"' : '') + '><button data-i="' + i + '"><em>' + numCell(nums[i]) + '</em><span>' + esc(c.t) + '</span>' +
