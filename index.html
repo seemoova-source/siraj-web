@@ -1787,7 +1787,7 @@ window.__bootT = setTimeout(function () {
     run();
     warmSearchSoon();
     /* رجوع للصفحة الرئيسية بعد فتح عمل: نتايج البحث العام بتفضل زي ما هي */
-    if (deepLast.q && deepLast.kind === tab && String(q.value || '').trim() === deepLast.q) deepRender();
+    if (deepLast.q && (deepLast.kind === tab || deepLast.kind === 'all') && String(q.value || '').trim() === deepLast.q) deepRender();
   }
 
   /* ---------- «دوّر جوه الكلام»: بحث في نص كل الفصول، في الروايات أو في القصص ----------
