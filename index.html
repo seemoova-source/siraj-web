@@ -162,6 +162,7 @@
   .rdline .donebtn{padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:transparent;
     color:var(--accent);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
   .rdline .donebtn:active{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+  .rdline .favbtn.on{border-color:var(--accent);color:var(--accent)}
   .rdline b{color:var(--accent);font-weight:700}
   .rdline i{flex:1;height:4px;border-radius:999px;background:var(--line);overflow:hidden;display:block}
   .rdline i>s{display:block;height:100%;background:var(--accent);text-decoration:none}
@@ -2158,10 +2159,11 @@ window.__bootT = setTimeout(function () {
           '<button type="button" class="tgo" id="teaserGo">اقرأ من هنا ← ' + esc((n.list[tIdx] || {}).t || '') + '</button></div>';
       }
     }
-    /* «خلصتها ✓» من صفحة العمل نفسها — مش لازم يوصل لآخر فصل عشان يعلّم إنه خلص */
-    if (!isDone(pk, n.id)) {
-      html += '<div class="rdline"><button type="button" class="donebtn" id="doneNovel">خلصتها ✓</button></div>';
-    }
+    /* «خلصتها ✓» و«★ المفضلة» من صفحة العمل نفسها — من غير رجوع للمكتبة */
+    html += '<div class="rdline">' +
+      (isDone(pk, n.id) ? '' : '<button type="button" class="donebtn" id="doneNovel">خلصتها ✓</button>') +
+      '<button type="button" class="donebtn favbtn' + (isFav(pk, n.id) ? ' on' : '') + '" id="favNovel">' +
+        (isFav(pk, n.id) ? '★ في المفضلة' : '☆ ضيف للمفضلة') + '</button></div>';
     if (n.quote) html += '<div class="quote">' + esc(n.quote) + '</div>';
     if (n.dedication && n.dedication.length) html += '<div class="quote">' + esc(n.dedication.join(' ')) + '</div>';
     html += '<div class="nshare"><button type="button" id="shareNovel">↗ شارك الرواية</button>' +
@@ -2284,6 +2286,13 @@ window.__bootT = setTimeout(function () {
     });
     var tg2 = document.getElementById('teaserGo');
     if (tg2) tg2.addEventListener('click', function () { pushNext = true; openChapter(tIdx); });
+    var fvn = document.getElementById('favNovel');
+    if (fvn) fvn.addEventListener('click', function () {
+      var on = isFav(pk, n.id);
+      setFav(pk, n.id, !on);
+      toast(on ? 'شيلناها من المفضلة' : 'ضفناها للمفضلة ★');
+      renderNovel(n);
+    });
     var dnv = document.getElementById('doneNovel');
     if (dnv) dnv.addEventListener('click', function () {
       setDone(pk, n.id, true);
