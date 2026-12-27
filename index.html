@@ -1898,11 +1898,15 @@ window.__bootT = setTimeout(function () {
   /* بيقص النص عند آخر جملة كاملة قبل الحد، ولو مفيش بيقص عند آخر كلمة */
   function cutAtSentence(txt, max) {
     var t = String(txt || '').replace(/\s+/g, ' ').trim();
-    if (t.length <= max) return { text: t, cut: false };
+    if (t.length <= max) return { text: t, cut: false, rest: '' };
     var slice = t.slice(0, max);
     var m = slice.match(/^[\s\S]*[.!؟?…»]/);
-    if (m && m[0].trim().length > 80) return { text: m[0].trim().replace(/[»\s]+$/, ''), cut: true };
-    return { text: slice.replace(/\s+\S*$/, ''), cut: true };
+    if (m && m[0].trim().length > 80) {
+      var head = m[0].trim().replace(/[»\s]+$/, '');
+      return { text: head, cut: true, rest: t.slice(head.length).replace(/^[»…\s]+/, '').trim() };
+    }
+    var head2 = slice.replace(/\s+\S*$/, '');
+    return { text: head2, cut: true, rest: t.slice(head2.length).replace(/^[»…\s]+/, '').trim() };
   }
 
   function renderNovel(n) {
@@ -1965,13 +1969,15 @@ window.__bootT = setTimeout(function () {
       var sideTxt = flat((n.quote || '') + ' ' + ((n.dedication || []).join(' ')));
       var head = flat(cutP.text).slice(0, 50);
       var dupTeaser = head.length > 20 && sideTxt.indexOf(head) >= 0;
+      var restP = String(cutP.rest || '');
+      var moreList = (restP.length > 40 ? [restP] : []).concat(moreParas);
       if (cutP.text.length > 40 && !dupTeaser) {
         html += '<div class="teaser"><div class="th">من أول العمل</div>' +
-          '<p>' + esc(cutP.text) + (cutP.cut ? '…' : '') + '</p>' +
-          (moreParas.length ? '<div id="teaserMore" hidden>' + moreParas.map(function (pp) {
+          '<p>' + esc(cutP.text) + '<span id="teaserDots">' + (cutP.cut ? '…' : '') + '</span></p>' +
+          (moreList.length ? '<div id="teaserMore" hidden>' + moreList.map(function (pp) {
             return '<p>' + esc(pp) + '</p>';
           }).join('') + '</div>' : '') +
-          ((cutP.cut || moreParas.length) ? '<button type="button" class="tgo" id="teaserMoreBtn">اقرأ المزيد</button>' : '') +
+          (moreList.length ? '<button type="button" class="tgo" id="teaserMoreBtn">اقرأ المزيد</button>' : '') +
           '<button type="button" class="tgo" id="teaserGo">اقرأ من هنا ← ' + esc((n.list[tIdx] || {}).t || '') + '</button></div>';
       }
     }
@@ -2091,6 +2097,8 @@ window.__bootT = setTimeout(function () {
     if (tmb) tmb.addEventListener('click', function () {
       var more = document.getElementById('teaserMore');
       if (more) more.hidden = false;
+      var dots = document.getElementById('teaserDots');
+      if (dots) dots.style.display = 'none';
       tmb.hidden = true;
     });
     var tg2 = document.getElementById('teaserGo');
