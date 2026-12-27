@@ -1895,6 +1895,16 @@ window.__bootT = setTimeout(function () {
       });
     });
   }
+  /* بيقص النص عند آخر جملة كاملة قبل الحد، ولو مفيش بيقص عند آخر كلمة */
+  function cutAtSentence(txt, max) {
+    var t = String(txt || '').replace(/\s+/g, ' ').trim();
+    if (t.length <= max) return { text: t, cut: false };
+    var slice = t.slice(0, max);
+    var m = slice.match(/^[\s\S]*[.!؟?…»]/);
+    if (m && m[0].trim().length > 80) return { text: m[0].trim().replace(/[»\s]+$/, ''), cut: true };
+    return { text: slice.replace(/\s+\S*$/, ''), cut: true };
+  }
+
   function renderNovel(n) {
     view = 'novel';
     updateProg();
@@ -1943,12 +1953,25 @@ window.__bootT = setTimeout(function () {
         var cl = pp.replace(/[\u2500-\u257f\u2726\u2756\u2736✦❖]/g, '').replace(/\s+/g, ' ').trim();
         return cl.replace(/[^\u0621-\u064A]/g, '').length > 20;
       });
-      var firstP = tParas[0] || String(n.list[tIdx].x || '');
-      firstP = firstP.replace(/[\u2500-\u257f\u2726\u2756\u2736✦❖]/g, ' ').replace(/\s+/g, ' ').trim();
-      if (firstP.length > 320) firstP = firstP.slice(0, 320).replace(/\s+\S*$/, '') + '…';
-      if (firstP.length > 40) {
+      var cleanP = function (pp) {
+        return String(pp || '').replace(/[\u2500-\u257f\u2726\u2756\u2736✦❖]/g, ' ').replace(/\s+/g, ' ').trim();
+      };
+      var firstP = cleanP(tParas[0]);
+      /* بنقطع عند آخر جملة كاملة قبل ٣٢٠ حرف، مش في نص الجملة */
+      var cutP = cutAtSentence(firstP, 320);
+      var moreParas = tParas.slice(1, 3).map(cleanP).filter(function (x) { return x.length > 20; });
+      /* لو المطلع هو نفسه الاقتباس أو الإهداء اللي ظاهرين في نفس الصفحة، مانكررهوش */
+      var flat = function (x) { return String(x || '').replace(/[\s«»"'\-.,،؛:!؟?…]/g, ''); };
+      var sideTxt = flat((n.quote || '') + ' ' + ((n.dedication || []).join(' ')));
+      var head = flat(cutP.text).slice(0, 50);
+      var dupTeaser = head.length > 20 && sideTxt.indexOf(head) >= 0;
+      if (cutP.text.length > 40 && !dupTeaser) {
         html += '<div class="teaser"><div class="th">من أول العمل</div>' +
-          '<p>' + esc(firstP) + '</p>' +
+          '<p>' + esc(cutP.text) + (cutP.cut ? '…' : '') + '</p>' +
+          (moreParas.length ? '<div id="teaserMore" hidden>' + moreParas.map(function (pp) {
+            return '<p>' + esc(pp) + '</p>';
+          }).join('') + '</div>' : '') +
+          ((cutP.cut || moreParas.length) ? '<button type="button" class="tgo" id="teaserMoreBtn">اقرأ المزيد</button>' : '') +
           '<button type="button" class="tgo" id="teaserGo">اقرأ من هنا ← ' + esc((n.list[tIdx] || {}).t || '') + '</button></div>';
       }
     }
@@ -2063,6 +2086,12 @@ window.__bootT = setTimeout(function () {
           li.style.display = (!mine || seenCh[idx]) ? '' : 'none';
         });
       });
+    });
+    var tmb = document.getElementById('teaserMoreBtn');
+    if (tmb) tmb.addEventListener('click', function () {
+      var more = document.getElementById('teaserMore');
+      if (more) more.hidden = false;
+      tmb.hidden = true;
     });
     var tg2 = document.getElementById('teaserGo');
     if (tg2) tg2.addEventListener('click', function () { pushNext = true; openChapter(tIdx); });
