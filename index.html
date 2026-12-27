@@ -232,7 +232,10 @@
   .falist .fsn{display:block;font-size:13px;color:var(--hint);line-height:1.75}
   .falist .fsn b{color:var(--fg);background:rgba(216,178,92,.28);border-radius:3px;padding:0 2px}
   mark.sq.cur{background:var(--accent);color:var(--accent-fg)}
-  .reader p{margin:0 0 1.1em}
+  /* نص الفصل: مضبوط من الاتجاهين (justify) زي الكتاب المطبوع — العناوين والزخارف تفضل زي ما هي */
+  .reader p{margin:0 0 1.1em;text-align:justify;text-justify:inter-word;overflow-wrap:break-word}
+  /* السطر الأخير والزخارف القصيرة تفضل على اليمين مش متفرقة */
+  .reader p:last-child{text-align-last:right}
   .reader h2{font-size:calc(18px * var(--rfs,1));color:var(--accent);margin:2px 0 14px;text-align:center}
   .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;
     padding:9px 14px calc(var(--safe-b) + 9px);border-top:1px solid var(--line);background:var(--bg2);flex:0 0 auto}
