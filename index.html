@@ -1341,6 +1341,7 @@ window.__bootT = setTimeout(function () {
       ' · <button type="button" class="aboutlink" id="shareSite">↗ شارك المكتبة</button></div>';
     $main.innerHTML = html;
     $main.scrollTop = restoreLib ? libReturnY : 0;
+    paintDoneSugg();   /* «زي اللي خلصته» — بتتحسب بعد ما الصفحة اترسمت */
     [].forEach.call($main.querySelectorAll('.abc button'), function (b) {
       b.addEventListener('click', function () {
         var id0 = b.getAttribute('data-abc');
@@ -2355,7 +2356,6 @@ window.__bootT = setTimeout(function () {
       });
     });
     if (document.getElementById('suggwrap')) { loadSimilar(); paintSuggestions(); }
-    if (document.getElementById('donesugg')) paintDoneSugg();
     var nqi = document.getElementById('nq');
     if (nqi) {
       var tmr = 0;
