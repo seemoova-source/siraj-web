@@ -1486,14 +1486,17 @@ window.__bootT = setTimeout(function () {
     var heroStart = document.getElementById('heroStart');
     if (heroStart) heroStart.addEventListener('click', function () {
       var all = sindex || [];
-      /* «ابدأ دلوقتي» = حاجة تخلص في جلسة: بين ٥ و١٥ دقيقة */
-      var quick = function (x) { var m = +x.m || 0; return m >= 5 && m <= 15; };
+      /* «ابدأ دلوقتي»: أقصر القصص وأقلها قراية قبل كده — أقصر قصة في المكتبة ~٤١ دقيقة،
+         فبنديله أول فصل منها (~٦ دقايق) عشان يخلص حاجة في الجلسة */
+      var shortest = function (list) {
+        return list.slice().sort(function (a, b) { return (+a.m || 0) - (+b.m || 0); }).slice(0, 12);
+      };
       var fresh = all.filter(function (x) {
-        return quick(x) && !isDone('short', x.id) && !(state.prog && state.prog[dkey('short', x.id)]);
+        return !isDone('short', x.id) && !(state.prog && state.prog[dkey('short', x.id)]);
       });
-      var pool = fresh.length ? fresh : all.filter(function (x) { return quick(x) && !isDone('short', x.id); });
-      if (!pool.length) pool = all.filter(quick);
-      if (!pool.length) pool = all.filter(function (x) { return !isDone('short', x.id); });
+      var pool = fresh.length ? shortest(fresh)
+        : shortest(all.filter(function (x) { return !isDone('short', x.id); }));
+      if (!pool.length) pool = shortest(all);
       if (!pool.length) pool = all;
       if (!pool.length) {
         toast('ثانية… بنجيب القصص');
@@ -3829,14 +3832,15 @@ window.__bootT = setTimeout(function () {
         if (c2.length) { pushNext = true; openItem(c2[0].k, c2[0].i); return; }
       }
       if (kA === 'short') {
-        var allS = sindex || [];
-        var quickS = allS.filter(function (x) { var m = +x.m || 0; return m >= 5 && m <= 15; });
-        var fr = quickS.filter(function (x) {
-          return String(x.id) !== String(novel.id) && !isDone('short', x.id) &&
-            !(state.prog && state.prog[dkey('short', x.id)]);
+        var allS = (sindex || []).filter(function (x) { return String(x.id) !== String(novel.id); });
+        var fr = allS.filter(function (x) {
+          return !isDone('short', x.id) && !(state.prog && state.prog[dkey('short', x.id)]);
         });
-        var poolS = fr.length ? fr : quickS.filter(function (x) { return String(x.id) !== String(novel.id); });
-        if (!poolS.length) poolS = allS.filter(function (x) { return String(x.id) !== String(novel.id); });
+        var shortlist = function (l) {
+          return l.slice().sort(function (a, b) { return (+a.m || 0) - (+b.m || 0); }).slice(0, 12);
+        };
+        var poolS = fr.length ? shortlist(fr) : shortlist(allS);
+        if (!poolS.length) poolS = allS;
         if (poolS.length) { pushNext = true; openItem('short', poolS[Math.floor(Math.random() * poolS.length)].id); return; }
         setHash('#/'); renderHome(); return;
       }
