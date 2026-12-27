@@ -1,7 +1,7 @@
 /* مكتبة السراج — service worker
    يخلي الموقع يفتح من غير نت بعد أول زيارة، ويخزّن صفحة القراءة (كل الفصول) والصور.
    لو غيّرت أي ملف في الموقع، غيّر رقم VERSION عشان الكاش يتجدد. */
-const VERSION = 'v186';  /* v186: رسالة الطباعة أوضح + تحسينات قارئ الشاشة (aria-live، aria-current، aria-pressed) */
+const VERSION = 'v187';  /* v187: «زي اللي خلصته» — اقتراح من التشابه النصي لآخر عمل خلصه الزائر */
 const CACHE = 'siraj-lib-' + VERSION;
 const OLD_PREFIX = 'siraj-lib-';
 

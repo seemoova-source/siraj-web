@@ -1271,6 +1271,7 @@ window.__bootT = setTimeout(function () {
         }).join('') + '</select></div>';
     }
     html += shelfHTML();
+    html += '<div class="suggwrap" id="donesugg"></div>';
     /* مفيش رف خالص (زائر جديد)؟ نعرض له بداية بدل الفراغ */
     if (!readingList().length && !(state.done && Object.keys(state.done).length)) {
       html += starterHTML();
@@ -2053,6 +2054,35 @@ window.__bootT = setTimeout(function () {
       paintSuggestions();
     }).catch(function () { simLoading = false; simWaiters = []; });
   }
+  /* «زي اللي خلصته»: اقتراح من التشابه النصي لآخر عمل علّمه الزائر إنه خلصه */
+  function paintDoneSugg() {
+    var box = document.getElementById('donesugg');
+    if (!box) return;
+    var ks = Object.keys(state.done || {});
+    if (!ks.length) { box.innerHTML = ''; return; }
+    var key = ks[ks.length - 1];
+    var i0 = key.indexOf(':');
+    if (i0 < 1) { box.innerHTML = ''; return; }
+    var kd = key.slice(0, i0), id0 = key.slice(i0 + 1);
+    if (!simMap) { loadSimilar(paintDoneSugg); return; }
+    var list = (simMap[kd + ':' + id0] || []).filter(function (x) {
+      return !isDone(x.k, String(x.i));
+    }).slice(0, 3);
+    if (!list.length) { box.innerHTML = ''; return; }
+    var base = (kd === 'short' ? sindex : index) || [], title = '';
+    for (var i = 0; i < base.length; i++) { if (String(base[i].id) === String(id0)) title = base[i].title || ''; }
+    box.innerHTML = '<div class="suggh">' + (title ? 'زي «' + esc(title) + '»' : 'زي اللي خلصته') + '</div>' +
+      list.map(function (x) {
+        return '<button type="button" class="sugg" data-k="' + esc(x.k) + '" data-id="' + esc(String(x.i)) + '">' +
+          '<b>' + esc(x.t || '') + '</b><span>' + esc(x.sub || '') + '</span></button>';
+      }).join('');
+    [].forEach.call(box.querySelectorAll('.sugg'), function (b) {
+      b.addEventListener('click', function () {
+        pushNext = true;
+        openItem(b.getAttribute('data-k'), b.getAttribute('data-id'));
+      });
+    });
+  }
   function paintSuggestions() {
     var w = document.getElementById('suggwrap');
     if (!w || !simMap || !novel || view !== 'novel') return;
@@ -2325,6 +2355,7 @@ window.__bootT = setTimeout(function () {
       });
     });
     if (document.getElementById('suggwrap')) { loadSimilar(); paintSuggestions(); }
+    if (document.getElementById('donesugg')) paintDoneSugg();
     var nqi = document.getElementById('nq');
     if (nqi) {
       var tmr = 0;
