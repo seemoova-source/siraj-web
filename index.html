@@ -1365,11 +1365,13 @@ window.__bootT = setTimeout(function () {
       '<br><span class="sm">ومعاهم ' + ar(longN) + ' رواية طويلة</span></div>' +
       '<div class="mh2">اقرا من غير حساب — والموقع بيفتكر مكانك وآخر فصل وقفت عنده</div></div>' +
       '<button type="button" class="mhero-cta" id="heroStart">' +
-        (heroPick && heroPick.mode === 'resume' ? 'كمّل «' + esc(heroPick.title) + '» ←' : 'ابدأ بقصة قصيرة ←') +
+        (heroPick && heroPick.mode === 'resume'
+          ? (heroPick.ch > 0 ? 'كمّل «' + esc(heroPick.title) + '» ←' : 'اقرا «' + esc(heroPick.title) + '» ←')
+          : 'ابدأ بقصة قصيرة ←') +
       '</button>' +
       '<div class="mhero-sub">' +
         (heroPick && heroPick.mode === 'resume'
-          ? 'وقفت عند ' + esc(heroPick.ct || ('الفصل ' + ar(heroPick.ch + 1)))
+          ? (heroPick.ch > 0 ? 'وقفت عند ' + esc(heroPick.ct || ('الفصل ' + ar(heroPick.ch + 1))) : 'من أول العمل — مكمّلتهاش لسه')
           : (heroPick ? 'فصل واحد في حوالي ' + ar(heroPick.mins) + ' دقايق — والباقي لما تحب'
             : 'فصل واحد بس — والباقي لما تحب')) +
       '</div>' +
@@ -1553,6 +1555,10 @@ window.__bootT = setTimeout(function () {
       if (!heroPick) {
         toast('ثانية… بنجيب القصص');
         loadShort(true);
+        setTimeout(function () {
+          var again = makeHeroPick();
+          if (again) { pushNext = true; openItem(again.mode === 'resume' ? again.kind : 'short', again.id, again.mode === 'resume' ? again.ch : 0); }
+        }, 900);
         return;
       }
       pushNext = true;
@@ -1562,10 +1568,21 @@ window.__bootT = setTimeout(function () {
     var heroNew = document.getElementById('heroNew');
     if (heroNew) heroNew.addEventListener('click', function () {
       /* «قصة جديدة» بتتخطى «كمّل» وتفتح قصة مش مقروءة */
-      heroPick = null;
-      var prev = state.prog;
-      try { state.prog = {}; var pickN = makeHeroPick(); } finally { state.prog = prev; }
-      if (!pickN) { toast('ثانية… بنجيب القصص'); loadShort(true); return; }
+      var pickFresh = function () {
+        var prev = state.prog;
+        try { state.prog = {}; return makeHeroPick(); } finally { state.prog = prev; }
+      };
+      var pickN = pickFresh();
+      if (!pickN) {
+        toast('ثانية… بنجيب القصص');
+        loadShort(true);
+        setTimeout(function () {
+          var again = pickFresh();
+          if (again) { pushNext = true; openItem('short', again.id, 0); }
+          else toast('ماجابتش قصص — جرّب تاني');
+        }, 900);
+        return;
+      }
       pushNext = true;
       openItem('short', pickN.id, 0);
     });
