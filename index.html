@@ -3522,7 +3522,16 @@ window.__bootT = setTimeout(function () {
 
   function openItem(kind, id, startCh) {
     restoreLib = false;
-    $main.innerHTML = '<div class="loading">لحظة…</div>';
+    $main.innerHTML = '<div class="loading" id="openLoad">لحظة…</div>';
+    /* على النت البطيء بنقوله إن الدنيا بتبطأ ونديله زرار «جرّب تاني» بدل ما يستنى في السكات */
+    var slowT = setTimeout(function () {
+      var el = document.getElementById('openLoad');
+      if (!el) return;
+      el.innerHTML = 'النت بيبطأ شوية — لسه بنجيب الفصل… ' +
+        '<button type="button" id="slowRetry" class="retrybtn">جرّب تاني</button>';
+      var rb0 = document.getElementById('slowRetry');
+      if (rb0) rb0.addEventListener('click', function () { openItem(kind, id, startCh); });
+    }, 6000);
     var k = kind + ':' + id;
     var url = kind === 'short' ? 'data/short/' + id + '.json' : 'data/n/' + pad(id) + '.json';
     var go = function (n) {
@@ -3545,9 +3554,10 @@ window.__bootT = setTimeout(function () {
         renderNovel(n);
       }
     };
-    if (cache[k]) return go(cache[k]);
-    getJSON(url, 2, 12000).then(function (n) { cache[k] = n; go(n); })
+    if (cache[k]) { clearTimeout(slowT); return go(cache[k]); }
+    getJSON(url, 2, 20000).then(function (n) { clearTimeout(slowT); cache[k] = n; go(n); })
       .catch(function () {
+        clearTimeout(slowT);
         $main.innerHTML = '<div class="loading">مش قادر أفتح ده دلوقتي. ' +
           '<button type="button" id="retryOpen" class="retrybtn">جرّب تاني</button></div>';
         var rb = document.getElementById('retryOpen');
