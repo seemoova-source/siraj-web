@@ -149,6 +149,7 @@
   .chfilter button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;
     color:var(--hint);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
   .chfilter button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+  .chmeta .reread{color:var(--ok);font-weight:700}
   .rdline .undone{background:none;border:0;padding:0;margin-right:6px;color:var(--accent);
     font:inherit;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
   ol.chapters i.rd{font-style:normal;color:var(--hint);font-size:11px;white-space:nowrap;flex:0 0 auto}
@@ -3273,8 +3274,12 @@ window.__bootT = setTimeout(function () {
     setBack();
     var chWords = String(ch.x || '').split(/\s+/).filter(function (x) { return x.length > 1; }).length;
     var chMin = readMin(ch.x);
-    var chMeta = chMin ? '<div class="chmeta"><span>⏱ حوالي <b>' + fmtMin(chMin, 1) + '</b> قراية</span>' +
-      (chWords ? '<i>·</i><span><b>' + arGroup(chWords) + '</b> كلمة</span>' : '') + '</div>' : '';
+    var chRead = isReadCh(novel.kind || 'long', novel.id, ci);
+    var chMeta = '<div class="chmeta">' +
+      (chMin ? '<span>⏱ حوالي <b>' + fmtMin(chMin, 1) + '</b> قراية</span>' : '') +
+      (chWords ? '<i>·</i><span><b>' + arGroup(chWords) + '</b> كلمة</span>' : '') +
+      (chRead ? '<i>·</i><span class="reread">✓ قريت الفصل ده قبل كده</span>' : '') +
+      '</div>';
     var parts = String(ch.x || '').split(/\n{2,}/);
     var body = parts.map(function (p) {
       return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>';
