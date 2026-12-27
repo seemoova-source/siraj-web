@@ -527,12 +527,6 @@
   .mhero .mh1 .lbl{font-size:20px;color:var(--fg)}
   .mhero .mh1 .sm{display:inline-block;margin-top:2px;font-size:14px;font-weight:700;color:var(--hint)}
   .mhero .mh2{margin-top:8px;font-size:13px;line-height:1.75;color:var(--hint)}
-  /* «حمّل للقراءة من غير نت»: زائر بشبكة ضعيفة يقدر ينزّل العمل مرة ويقراه بعدين */
-  .dloff{display:block;width:100%;max-width:420px;margin:10px auto 0;padding:9px 14px;
-    border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--hint);
-    font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;min-height:40px}
-  .dloff:hover{border-color:var(--accent);color:var(--accent)}
-  .dloff.on{border-color:var(--accent);color:var(--accent)}
   /* آخر الفصل: الزائر اللي خلص يلاقي حاجة يروح لها على طول */
   .afterbox{margin:18px 0 6px;padding:16px 14px;border:1px solid rgba(216,178,92,.4);border-radius:16px;
     text-align:center;background:radial-gradient(120% 150% at 50% 0%,rgba(216,178,92,.14),rgba(0,0,0,0) 70%),var(--gold-2)}
@@ -2642,8 +2636,6 @@ window.__bootT = setTimeout(function () {
          وبيتخطى الإهداء/المقدمة عشان الزائر الجديد يبدأ في الحكاية نفسها. */
       html += '<button type="button" class="nresume" id="nstart">ابدأ القراءة ←</button>';
     }
-    /* تنزيل العمل على الجهاز: مفيد لو النت ضعيف أو هيقرا في مكان من غير شبكة */
-    html += '<button type="button" class="dloff" id="dlOff">⤓ حمّل العمل للقراءة من غير نت</button>';
     /* كام فصل خلص من إجمالي فصول العمل — بيتحسب من العلامات اللي على الفصول */
     var rdN = 0;
     n.list.forEach(function (c, i) { if (isReadCh(pk, n.id, i)) rdN++; });
@@ -2845,36 +2837,6 @@ window.__bootT = setTimeout(function () {
       toast('علّمنا العمل «خلصتها» ✓');
       renderNovel(n);
     });
-    var dlo = document.getElementById('dlOff');
-    if (dlo) {
-      var offURL = (pk === 'short') ? 'data/short/' + n.id + '.json' : 'data/n/' + pad(n.id) + '.json';
-      var setDl = function (txt, on) {
-        dlo.textContent = txt;
-        dlo.classList.toggle('on', !!on);
-      };
-      if (window.caches && caches.match) {
-        caches.match(offURL, { ignoreSearch: true }).then(function (hit) {
-          if (hit) setDl('✓ متحفظ على جهازك — بيقرا من غير نت', true);
-        }).catch(function () {});
-      }
-      dlo.addEventListener('click', function () {
-        if (dlo.disabled) return;
-        dlo.disabled = true;
-        setDl('بننزّل… استنى لحظة', false);
-        fetch(offURL, { cache: 'reload' }).then(function (r) {
-          if (!r.ok) throw new Error('HTTP ' + r.status);
-          return r.clone().arrayBuffer().then(function (buf) {
-            var kb = Math.round(buf.byteLength / 1024);
-            var mb = kb >= 1024 ? (Math.round(kb / 102.4) / 10) + ' ميجا' : kb + ' كيلو';
-            setDl('✓ متحفظ على جهازك (' + mb + ') — بيقرا من غير نت', true);
-            toast('العمل اتحفظ على جهازك — هيفتح من غير نت');
-          });
-        }).catch(function () {
-          setDl('التنزيل ماجاش — جرّب تاني', false);
-          toast('التنزيل ماجاش، جرّب تاني والنت شغال');
-        }).then(function () { dlo.disabled = false; });
-      });
-    }
     var und = document.getElementById('undoneNovel');
     if (und) und.addEventListener('click', function () {
       setDone(pk, n.id, false);
@@ -4175,6 +4137,13 @@ window.__bootT = setTimeout(function () {
         if (cand.length) sug = cand[0];
       }
       var sugLabel = sug ? esc(sug.t || '') : '';
+      if (sug) {
+        /* نجيب نص العمل المقترح في الخلفية: «قصة تانية زيها» تفتح على طول حتى لو النت ضعيف */
+        try {
+          var prefURL = sug.k === 'short' ? 'data/short/' + sug.i + '.json' : 'data/n/' + pad(sug.i) + '.json';
+          setTimeout(function () { try { fetch(prefURL, { cache: 'default' }); } catch (e) {} }, 1200);
+        } catch (e) {}
+      }
       afterBox = '<div class="afterbox"><div class="after-h">' +
         (kAfter === 'short' ? 'خلصت القصة؟' : 'خلصت الرواية؟') + ' خد حاجة تانية على طول</div>' +
         '<button type="button" class="aftergo" id="afterGo">' +
