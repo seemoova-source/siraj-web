@@ -2193,7 +2193,20 @@ window.__bootT = setTimeout(function () {
       var ws = simWaiters; simWaiters = [];
       ws.forEach(function (f) { try { f(); } catch (e) {} });
       paintSuggestions();
+      paintAfterLabel();
     }).catch(function () { simLoading = false; simWaiters = []; });
+  }
+  /* «حاجة تانية زيها» آخر الفصل: لو الاقتراحات وصلت بعد ما الصفحة اترسمت، بنكتب اسم القصة */
+  function paintAfterLabel() {
+    var b = document.getElementById('afterGo');
+    if (!b || !simMap || !novel) return;
+    var k = novel.kind || 'long';
+    var c = (simMap[k + ':' + novel.id] || []).filter(function (x) {
+      return !isDone(x.k, String(x.i)) && !(String(x.k) === k && String(x.i) === String(novel.id));
+    });
+    if (!c.length) return;
+    b.innerHTML = (k === 'short' ? 'قصة تانية زيها ←' : 'رواية تانية زيها ←') +
+      '<b>' + esc(c[0].t || '') + '</b>';
   }
   /* «زي اللي خلصته»: اقتراح من التشابه النصي لآخر عمل علّمه الزائر إنه خلصه */
   function paintDoneSugg() {
