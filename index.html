@@ -1263,6 +1263,7 @@ window.__bootT = setTimeout(function () {
     });
     [].forEach.call($main.querySelectorAll('.card'), function (c) {
       c.addEventListener('click', function () {
+        libScroll = $main.scrollTop;   /* مكانه بالظبط لحظة ما فتح العمل */
         pushNext = true;
         openItem(c.getAttribute('data-kind'), c.getAttribute('data-id'));
       });
