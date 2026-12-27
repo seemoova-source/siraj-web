@@ -727,6 +727,17 @@ window.__bootT = setTimeout(function () {
     save(state);
   }
   function favCount() { return state.favs ? Object.keys(state.favs).length : 0; }
+  /* أعمال لسه ما اتعملش عليها حاجة: مفتوحة ولا خلصت ولا في المفضلة */
+  function newCount(kind) {
+    var list = (kind === 'short' ? sindex : index) || [];
+    var n = 0;
+    list.forEach(function (e) {
+      var pp = state.prog && state.prog[dkey(kind, e.id)];
+      if (isDone(kind, e.id) || isFav(kind, e.id) || (pp != null && pp > 0)) return;
+      n++;
+    });
+    return n;
+  }
   /* فلتر «خلصتها» و«بتقرأها»: بيعتمدوا على علامات الزائر على جهازه */
   function tabList(kind) { return (kind === 'short' ? sindex : index) || []; }
   function doneCount(kind) { return tabList(kind).filter(function (x) { return isDone(kind, x.id); }).length; }
@@ -1239,6 +1250,8 @@ window.__bootT = setTimeout(function () {
         (readingCount(tab) ? ' (' + ar(readingCount(tab)) + ')' : '') + '</button>' +
       '<button type="button" data-only="done"' + (state.only === 'done' ? ' class="on"' : '') + '>✓ خلصتها' +
         (doneCount(tab) ? ' (' + ar(doneCount(tab)) + ')' : '') + '</button>' +
+      '<button type="button" data-only="new"' + (state.only === 'new' ? ' class="on"' : '') + '>✦ لسه ما فتحتهوش' +
+        (newCount(tab) ? ' (' + ar(newCount(tab)) + ')' : '') + '</button>' +
       '<button type="button" data-sort="def"' + ((state.sort || 'def') === 'def' && !state.only ? ' class="on"' : '') + '>زي ما هي</button>' +
       '<button type="button" data-sort="short"' + (state.sort === 'short' ? ' class="on"' : '') + '>الأقصر الأول</button>' +
       '<button type="button" data-sort="long"' + (state.sort === 'long' ? ' class="on"' : '') + '>الأطول الأول</button>' +
@@ -1310,6 +1323,10 @@ window.__bootT = setTimeout(function () {
           var pp = state.prog && state.prog[dkey(tab, e.id)];
           if (!(pp != null && pp > 0) || isDone(tab, e.id)) return false;
         }
+        if (state.only === 'new') {
+          var pn = state.prog && state.prog[dkey(tab, e.id)];
+          if (isDone(tab, e.id) || isFav(tab, e.id) || (pn != null && pn > 0)) return false;
+        }
         return true;
       });
     };
@@ -1323,6 +1340,7 @@ window.__bootT = setTimeout(function () {
     if (state.only && (tab === 'long' ? index : sindex) && !shownNow.length) {
       html += '<div class="lnone">' + (state.only === 'done' ? 'لسه مفيش حاجة معلّمة «خلصتها» هنا.'
         : state.only === 'reading' ? 'مفيش حاجة مفتوحة دلوقتي — افتح أي عمل وابدأ القراية.'
+        : state.only === 'new' ? 'فتحت كل حاجة هنا — مفيش جديد تبدأه في التاب ده.'
         : 'لسه مفيش حاجة في المفضلة — دوس ★ على أي كارت.') + '</div>';
     }
     html += abcHTML(tab);
