@@ -3071,7 +3071,8 @@ window.__bootT = setTimeout(function () {
     var shareSelBtn = d.querySelector('#shareSel');
     if (shareSelBtn) shareSelBtn.addEventListener('click', function () {
       var txt = String(selText || '').replace(/\s+/g, ' ').trim();
-      var url = novel ? (location.origin + location.pathname + '#/n/' + novel.id + '/' + ci) : location.href;
+      /* لينك الفصل: صفحة العمل الثابتة (بطاقة باسم العمل) + الفصل جواها */
+      var url = novel ? (novelLink(novel.id) + '#/n/' + novel.id + '/' + ci) : location.href;
       var label = novel ? (novel.title + ' — ' + ((novel.list[ci] || {}).t || '')) : 'مكتبة السراج';
       if (navigator.share) {
         navigator.share({ title: label, text: '«' + txt + '»\n' + label, url: url }).catch(function () {});
@@ -3313,7 +3314,7 @@ window.__bootT = setTimeout(function () {
     else toast('مش قادر أعمل الصورة، جرّب تاني');
   }
   function quoteLink(q) {
-    return location.origin + location.pathname + '#/n/' + q.n + '/' + q.c;
+    return novelLink(q.n) + '#/n/' + q.n + '/' + q.c;
   }
   /* اقتباساتي كملف: الزائر يقدر ينزّلهم نص أو ينسخهم كلهم */
   function quotesText(qs) {
@@ -3833,7 +3834,7 @@ window.__bootT = setTimeout(function () {
         if (act === 'save') { saveDailyQuote(q); return; }
         if (act === 'img') { shareQuoteImage({ q: q.q, t: q.t, ct: q.g || '' }); return; }
         copyText('«' + q.q + '»\n' + (q.t || '') + (q.g ? ' · ' + q.g : '') + '\n' +
-          location.origin + location.pathname + '#/n/' + q.id, 'الاقتباس اتنسخ مع اللينك');
+          novelLink(q.id), 'الاقتباس اتنسخ مع اللينك');
       });
     });
   }
@@ -4336,7 +4337,7 @@ window.__bootT = setTimeout(function () {
     });
     var sc = document.getElementById('shareChap');
     if (sc) sc.addEventListener('click', function () {
-      var url = location.origin + location.pathname + '#/n/' + novel.id + '/' + ci;
+      var url = novelLink(novel.id) + '#/n/' + novel.id + '/' + ci;
       var label = novel.title + ' — ' + ch.t;
       if (navigator.share) {
         navigator.share({ title: label, text: label + ' · مكتبة السراج', url: url }).catch(function () {});

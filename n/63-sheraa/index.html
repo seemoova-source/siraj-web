@@ -41,7 +41,12 @@
   <a class="b" href="https://seemoova-source.github.io/siraj-web/#/n/63-sheraa">افتح القصة</a>
   <div class="n">بتنقلك على المكتبة…</div>
 </div>
-<script>location.replace("https://seemoova-source.github.io/siraj-web/#/n/63-sheraa");</script>
+<script>
+(function(){
+  var base="https://seemoova-source.github.io/siraj-web/#/n/63-sheraa", h=location.hash||'', m=/^#\/n\/[^\/]+\/(\d+)$/.exec(h);
+  location.replace(m ? base+'/'+m[1] : base);
+})();
+</script>
 <noscript><meta http-equiv="refresh" content="0;url=https://seemoova-source.github.io/siraj-web/#/n/63-sheraa"></noscript>
 </body>
 </html>

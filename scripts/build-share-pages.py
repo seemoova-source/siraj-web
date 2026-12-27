@@ -186,7 +186,12 @@ PAGE = '''<!doctype html>
   <a class="b" href="{hash}">افتح {kind}</a>
   <div class="n">بتنقلك على المكتبة…</div>
 </div>
-<script>location.replace({jsurl});</script>
+<script>
+(function(){{
+  var base={jsurl}, h=location.hash||'', m=/^#\/n\/[^\/]+\/(\d+)$/.exec(h);
+  location.replace(m ? base+'/'+m[1] : base);
+}})();
+</script>
 <noscript><meta http-equiv="refresh" content="0;url={hash}"></noscript>
 </body>
 </html>
