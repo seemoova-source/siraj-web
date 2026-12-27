@@ -1787,7 +1787,8 @@ window.__bootT = setTimeout(function () {
     run();
     warmSearchSoon();
     /* رجوع للصفحة الرئيسية بعد فتح عمل: نتايج البحث العام بتفضل زي ما هي */
-    if (deepLast.q && (deepLast.kind === tab || deepLast.kind === 'all') && String(q.value || '').trim() === deepLast.q) deepRender();
+    if (!deepInFlight && deepLast.q && (deepLast.kind === tab || deepLast.kind === 'all') &&
+        String(q.value || '').trim() === deepLast.q) deepRender();
   }
 
   /* ---------- «دوّر جوه الكلام»: بحث في نص كل الفصول، في الروايات أو في القصص ----------
@@ -1795,6 +1796,7 @@ window.__bootT = setTimeout(function () {
      الملفات بتتجاب وقت البحث بس (مفيش أي تحميل مقدّم)، وعلى دفعات صغيرة عشان الموبايل ما يتقلش،
      والتطبيع بيتخزن عشان البحث التاني في نفس الجلسة يبقى فوري. */
   var deepStr = {}, deepSeq = 0, deepLast = { q: '', html: '', kind: '' };
+  var deepInFlight = false;   /* بحث شغال دلوقتي: الرسم التاني للصفحة مايمسحش النتايج */
   var DEEP_PAR = 8;   /* كام ملف بيتجابوا مع بعض */
   /* فتح لينك نتايج بحث: الرئيسية + خانة البحث + البحث نفسه بيبدأ لوحده */
   var pendingDeep = null;   /* لينك بحث مستني فهرس القصص يوصل */
@@ -1956,6 +1958,7 @@ window.__bootT = setTimeout(function () {
     var nq = normMap(query).s;
     if (nq.length < 3) { deepLast = { q: '', html: '', kind: 'all' }; box.hidden = true; box.innerHTML = ''; return; }
     var seq = ++deepSeq;
+    deepInFlight = true;
     pendingDeep = null;
     deepHash = '#/find/all/' + encodeURIComponent(query);
     setHash(deepHash);
@@ -1969,9 +1972,16 @@ window.__bootT = setTimeout(function () {
     deepWire(box);
     var msgEl = box.querySelector('.deepmsg');
     var items = [], hits = 0, doneN = 0, missed = 0;
-    var msg = function (h) { if (msgEl) msgEl.innerHTML = h; };
+    /* الصفحة ممكن تترسم تاني و#deepres يتعمل من جديد — فبندور على العنصر الحالي كل مرة */
+    var liveBox = function () { return document.getElementById('deepres') || box; };
+    var msg = function (h) {
+      var el = liveBox().querySelector('.deepmsg');
+      if (el) el.innerHTML = h;
+    };
     var busy = function (txt) {
-      if (msgEl) msgEl.innerHTML = '<span class="deepbusy"><span class="sp"></span><span>' + txt + '</span></span>';
+      var bx = liveBox(), el = bx.querySelector('.deepmsg');
+      if (!el) { bx.hidden = false; bx.innerHTML = '<div class="deepmsg"></div><ol></ol>'; el = bx.querySelector('.deepmsg'); }
+      if (el) el.innerHTML = '<span class="deepbusy"><span class="sp"></span><span>' + txt + '</span></span>';
     };
     var progress = function () {
       if (seq !== deepSeq) return;
@@ -2004,6 +2014,8 @@ window.__bootT = setTimeout(function () {
     };
     var render = function () {
       if (seq !== deepSeq) return;
+      box = liveBox();
+      deepInFlight = false;
       var MAXSHOW = 40;
       box._deepGroups = {};
       var sec = function (title, sub, arr, gkey) {
@@ -2022,6 +2034,7 @@ window.__bootT = setTimeout(function () {
       var longs = items.filter(function (x) { return x.kind === 'long'; });
       var shorts = items.filter(function (x) { return x.kind === 'short'; });
       if (!items.length) {
+        deepInFlight = false;
         box.innerHTML = deepHead('مفيش ولا فصل فيه «' + esc(query) + '» في المكتبة كلها (' + ar(totalN) + ' عمل). جرّب كلمة أقصر أو تانية.');
         deepWire(box);
         deepLast = { q: query, kind: 'all', html: box.innerHTML };
