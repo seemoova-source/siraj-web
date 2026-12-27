@@ -1156,7 +1156,7 @@ window.__bootT = setTimeout(function () {
       (canInstall() ? ' · <button type="button" class="aboutlink" id="installBtn">ثبّت المكتبة على شاشتك</button>' : '') +
       ' · <button type="button" class="aboutlink" id="shareSite">↗ شارك المكتبة</button></div>';
     $main.innerHTML = html;
-    $main.scrollTop = restoreLib ? libScroll : 0;
+    $main.scrollTop = restoreLib ? libReturnY : 0;
     [].forEach.call($main.querySelectorAll('.abc button'), function (b) {
       b.addEventListener('click', function () {
         var id0 = b.getAttribute('data-abc');
@@ -1257,7 +1257,7 @@ window.__bootT = setTimeout(function () {
     });
     [].forEach.call($main.querySelectorAll('.card'), function (c) {
       c.addEventListener('click', function () {
-        libScroll = $main.scrollTop;   /* مكانه بالظبط لحظة ما فتح العمل */
+        libReturnY = $main.scrollTop;   /* مكانه بالظبط لحظة ما فتح العمل */
         pushNext = true;
         openItem(c.getAttribute('data-kind'), c.getAttribute('data-id'));
       });
@@ -3388,7 +3388,7 @@ window.__bootT = setTimeout(function () {
 
   var lastY = 0;
   /* موضع الزائر في ليستة المكتبة: لما يفتح عمل ويرجع، بيرجع لنفس المكان مش لأول الصفحة */
-  var libScroll = 0, restoreLib = false;
+  var libReturnY = 0, restoreLib = false;
   /* الرجوع للموضع بيفضل شغال لحد ما الزائر يغيّر الليستة بنفسه (تاب/فلتر/ترتيب/حرف)
      أو يفتح عمل تاني — كده أي رسم تلقائي في النص مايضيّعش مكانه */
   document.addEventListener('click', function (e) {
@@ -3430,7 +3430,6 @@ window.__bootT = setTimeout(function () {
   });
   $main.addEventListener('scroll', function () {
     var y = $main.scrollTop;
-    if (view === 'home') libScroll = y;
     if (view === 'reader') {
       updateProg();
       if (y > 90 && y > lastY + 6) setFocus(true);
@@ -3502,7 +3501,7 @@ window.__bootT = setTimeout(function () {
       renderHome();
       /* الرسم ممكن يتكرر بعد ما فهرس القصص يوصل، فبنرجّع الموضع كذا مرة في أول ثانية */
       [0, 200, 600, 1500, 3000].forEach(function (d) {
-        setTimeout(function () { if (view === 'home' && libScroll) $main.scrollTop = libScroll; }, d);
+        setTimeout(function () { if (view === 'home' && libReturnY) $main.scrollTop = libReturnY; }, d);
       });
       return;
     }
