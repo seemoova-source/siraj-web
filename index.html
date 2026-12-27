@@ -2041,8 +2041,8 @@ window.__bootT = setTimeout(function () {
       target = { kind: state.last.kind || 'long', id: state.last.id, ch: state.last.ch };
     }
     if (!target) {
-      /* اللينك بيتفتح قبل ما حالة الزائر تتقري من الجهاز — بنستنى لحظة ونجرب تاني */
-      if (tries < 8) { setTimeout(function () { openContinue(tries + 1); }, 200); return; }
+      /* اللينك ممكن يتفتح قبل ما المكتبة وحالة الزائر يخلصوا تحميل — بنستنى الرسمة الجاية */
+      if (tries < 40) { setTimeout(function () { openContinue(tries + 1); }, 250); return; }
       setHash('#/');
       renderHome();
       toast('لسه مفيش حاجة نكمّلها — اختار قصة وابدأ');
