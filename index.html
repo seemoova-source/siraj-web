@@ -897,7 +897,15 @@ window.__bootT = setTimeout(function () {
         label: start > 0 ? 'الفصل اللي وقفت عنده' : 'أول فصل' });
     });
     out.sort(function (a, b) { return b.m - a.m; });
-    return out.slice(0, 8);
+    /* خلطة: نص الليستة قصص قصيرة ونصها فصول روايات، عشان الزائر يشوف النوعين */
+    var half = 4, longs = out.filter(function (x) { return x.kind === 'long'; });
+    var shorts = out.filter(function (x) { return x.kind === 'short'; });
+    var mix = longs.slice(0, half).concat(shorts.slice(0, half));
+    if (mix.length < 8) {
+      var rest = longs.slice(half).concat(shorts.slice(half)).sort(function (a, b) { return b.m - a.m; });
+      mix = mix.concat(rest.slice(0, 8 - mix.length));
+    }
+    return mix.sort(function (a, b) { return b.m - a.m; });
   }
   function fitHTML(budget) {
     var items = fitItems(budget);
