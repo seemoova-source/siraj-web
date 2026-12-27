@@ -1830,6 +1830,45 @@ window.__bootT = setTimeout(function () {
      أسرع من ١٠٥ طلب شبكة، والنتايج نفسه بالظبط لأن النص هو نفسه.
      لو المتصفح مش قادر يفكّ gzip، بنرجع لطريقة الملفات القديمة. */
   var shortBundle = null, bundleLoading = null;
+  /* ---------- أجزاء نص القصص (١٠ أجزاء) ----------
+     بنحمّل كل جزء لوحده، وأول ما يوصل بنمسحه ونبعت النتايج — عشان أول نتيجة
+     تظهر بسرعة على النت الضعيف بدل ما نستنى ٢٫٣ ميجا كاملة. */
+  var shortChunks = [], chunkPromise = null;
+  function chunkItems(arr) {
+    return (arr || []).map(function (x) {
+      return { id: x.i, title: x.t,
+        chapters: (x.c || []).map(function (c) { return { t: c[0], x: c[1] }; }), after: [] };
+    });
+  }
+  function fetchChunk(k) {
+    return fetch('data/short/t' + k + '.json.gz').then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (typeof DecompressionStream === 'undefined') throw new Error('no DecompressionStream');
+      return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
+    }).then(function (arr) {
+      var items = chunkItems(arr);
+      shortChunks[k - 1] = items;
+      return items;
+    });
+  }
+  function loadShortChunks(onChunk) {
+    var N = 10;
+    if (chunkPromise) return chunkPromise;
+    var jobs = [];
+    for (var k = 1; k <= N; k++) {
+      (function (kk) {
+        jobs.push(fetchChunk(kk).then(function (items) {
+          if (onChunk) { try { onChunk(items, kk); } catch (e) {} }
+          return items;
+        }).catch(function () { return []; }));
+      })(k);
+    }
+    chunkPromise = Promise.all(jobs).then(function (all) {
+      shortBundle = [].concat.apply([], all);   /* نكمل نستخدمه في البحث القديم */
+      return shortBundle;
+    });
+    return chunkPromise;
+  }
   function loadShortBundle() {
     if (shortBundle) return Promise.resolve(shortBundle);
     if (bundleLoading) return bundleLoading;
@@ -1856,7 +1895,7 @@ window.__bootT = setTimeout(function () {
   function warmSearch() {
     if (warmDone || shortBundle || bundleLoading) return;
     warmDone = true;
-    try { loadShortBundle().catch(function () { warmDone = false; }); } catch (e) { warmDone = false; }
+    try { loadShortChunks().catch(function () { warmDone = false; }); } catch (e) { warmDone = false; }
   }
   function warmSearchSoon() {
     var c = navigator.connection || {};
@@ -2012,10 +2051,10 @@ window.__bootT = setTimeout(function () {
             '</button></li>' });
       }
     };
-    var render = function () {
+    var render = function (partial) {
       if (seq !== deepSeq) return;
       box = liveBox();
-      deepInFlight = false;
+      if (!partial) deepInFlight = false;
       var MAXSHOW = 40;
       box._deepGroups = {};
       var sec = function (title, sub, arr, gkey) {
@@ -2034,14 +2073,18 @@ window.__bootT = setTimeout(function () {
       var longs = items.filter(function (x) { return x.kind === 'long'; });
       var shorts = items.filter(function (x) { return x.kind === 'short'; });
       if (!items.length) {
+        if (partial) return;
         deepInFlight = false;
         box.innerHTML = deepHead('مفيش ولا فصل فيه «' + esc(query) + '» في المكتبة كلها (' + ar(totalN) + ' عمل). جرّب كلمة أقصر أو تانية.');
         deepWire(box);
         deepLast = { q: query, kind: 'all', html: box.innerHTML };
         return;
       }
-      var head = deepHead('فيه <b>' + ar(hits) + '</b> فصل فيه «' + esc(query) + '» في المكتبة كلها' +
-        (missed ? ' · <b>' + ar(missed) + '</b> عمل ماجاش، جرّب تاني' : ''));
+      var head = deepHead((partial ? '<span class="deepbusy"><span class="sp"></span><span>بيدوّر… ' : '') +
+        'فيه <b>' + ar(hits) + '</b> فصل فيه «' + esc(query) + '» في المكتبة كلها' +
+        (partial ? ' (لسه بيكمّل)' : '') +
+        (missed ? ' · <b>' + ar(missed) + '</b> عمل ماجاش، جرّب تاني' : '') +
+        (partial ? '</span></span>' : ''));
       box.innerHTML = head +
         sec('روايات', ar(nLong) + ' رواية', longs, 'long') +
         sec('قصص', ar(nShort) + ' قصة', shorts, 'short');
@@ -2117,9 +2160,28 @@ window.__bootT = setTimeout(function () {
         };
         pump();
       };
-      if (shortBundle) { byBundle(); return; }
-      busy('بنجيب نص القصص مرة واحدة… (أول بحث بس، وبعدها فوري)');
-      loadShortBundle().then(byBundle).catch(function () {
+      var scanned = {};
+      var scanChunk = function (items, k) {
+        if (seq !== deepSeq || scanned[k]) return;
+        scanned[k] = 1;
+        for (var j = 0; j < items.length; j++) {
+          take('short', { id: items[j].id, title: items[j].title }, items[j]);
+          doneN++;
+        }
+        progress();
+        /* أول جزء وصل؟ نعرض اللي لقيناه على طول بدل ما نستنى الباقي */
+        if (items.length) render(true);
+      };
+      var haveAll = shortChunks.length === 10 && shortChunks.every(function (x) { return !!x; });
+      if (haveAll) {
+        shortChunks.forEach(function (items, ix) { scanChunk(items, ix + 1); });
+        shortsDone = true; finish(); return;
+      }
+      busy('بنجيب نص القصص على أجزاء… (أول بحث بس، وبعدها فوري)');
+      loadShortChunks(function (items, k) {
+        if (seq !== deepSeq) return;
+        scanChunk(items, k);
+      }).then(function () { shortsDone = true; finish(); }).catch(function () {
         if (sindex) { byFiles(); return; }
         loadShort(true);
         setTimeout(function () { if (seq === deepSeq) byFiles(); }, 600);
