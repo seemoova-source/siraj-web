@@ -1,7 +1,7 @@
 /* مكتبة السراج — service worker
    يخلي الموقع يفتح من غير نت بعد أول زيارة، ويخزّن صفحة القراءة (كل الفصول) والصور.
    لو غيّرت أي ملف في الموقع، غيّر رقم VERSION عشان الكاش يتجدد. */
-const VERSION = 'v230';  /* v230: تجهيز العمل المقترح بعد ما الاقتراحات توصل (paintAfterLabel) */
+const VERSION = 'v231';  /* v231: التجهيز بيتم عبر الـservice worker عشان يتخزن ويتقري من غير نت */
 const CACHE = 'siraj-lib-' + VERSION;
 const OLD_PREFIX = 'siraj-lib-';
 
@@ -109,6 +109,17 @@ self.addEventListener('activate', (event) => {
 /* ---------- messages ---------- */
 self.addEventListener('message', (event) => {
   const data = event.data || {};
+  if (data.type === 'prefetch' && data.url) {
+    event.waitUntil((async () => {
+      try {
+        const cache = await caches.open(CACHE);
+        const hit = await cache.match(data.url, { ignoreSearch: true });
+        if (hit) return;
+        const res = await fetch(data.url, { cache: 'no-cache' });
+        if (res && res.ok && res.type === 'basic') await cache.put(data.url, res.clone());
+      } catch (e) {}
+    })());
+  }
   if (data.type === 'warm-reading') {
     event.waitUntil(warmReading());
   }

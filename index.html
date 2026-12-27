@@ -2551,7 +2551,15 @@ window.__bootT = setTimeout(function () {
       var pr = c[0].k === 'short' ? 'data/short/' + c[0].i + '.json' : 'data/n/' + pad(c[0].i) + '.json';
       if (pr !== afterPrefetched) {
         afterPrefetched = pr;
-        setTimeout(function () { try { fetch(pr, { cache: 'default' }); } catch (e) {} }, 800);
+        setTimeout(function () {
+          try {
+            if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+              navigator.serviceWorker.controller.postMessage({ type: 'prefetch', url: pr });
+            } else {
+              fetch(pr, { cache: 'default' });
+            }
+          } catch (e) {}
+        }, 800);
       }
     } catch (e) {}
   }
