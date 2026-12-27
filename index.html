@@ -2060,19 +2060,26 @@ window.__bootT = setTimeout(function () {
     var box = document.getElementById('donesugg');
     if (!box) return;
     var ks = Object.keys(state.done || {});
-    if (!ks.length) { box.innerHTML = ''; return; }
-    var key = ks[ks.length - 1];
+    var lastDone = ks.length ? ks[ks.length - 1] : '';
+    /* آخر عمل فتحه: من الرف (مرتب بالأحدث)، ولو هو نفسه آخر عمل خلصه بنعتمد على «خلصته» */
+    var rl = readingList();
+    var lastOpen = rl.length ? (rl[0].kind + ':' + rl[0].id) : '';
+    var key = '', label = '';
+    if (lastOpen && lastOpen !== lastDone) { key = lastOpen; label = 'زي اللي بتقراه'; }
+    else if (lastDone) { key = lastDone; label = 'زي اللي خلصته'; }
+    if (!key) { box.innerHTML = ''; return; }
     var i0 = key.indexOf(':');
     if (i0 < 1) { box.innerHTML = ''; return; }
     var kd = key.slice(0, i0), id0 = key.slice(i0 + 1);
     if (!simMap) { loadSimilar(paintDoneSugg); return; }
     var list = (simMap[kd + ':' + id0] || []).filter(function (x) {
-      return !isDone(x.k, String(x.i));
+      if (isDone(x.k, String(x.i))) return false;
+      return !(String(x.k) === String(kd) && String(x.i) === String(id0));
     }).slice(0, 3);
     if (!list.length) { box.innerHTML = ''; return; }
     var base = (kd === 'short' ? sindex : index) || [], title = '';
     for (var i = 0; i < base.length; i++) { if (String(base[i].id) === String(id0)) title = base[i].title || ''; }
-    box.innerHTML = '<div class="suggh">' + (title ? 'زي «' + esc(title) + '»' : 'زي اللي خلصته') + '</div>' +
+    box.innerHTML = '<div class="suggh">' + label + (title ? ' — «' + esc(title) + '»' : '') + '</div>' +
       list.map(function (x) {
         return '<button type="button" class="sugg" data-k="' + esc(x.k) + '" data-id="' + esc(String(x.i)) + '">' +
           '<b>' + esc(x.t || '') + '</b><span>' + esc(x.sub || '') + '</span></button>';
