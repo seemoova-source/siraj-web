@@ -781,6 +781,26 @@ window.__bootT = setTimeout(function () {
 
   /* ---------- الرئيسية ---------- */
   /* «خلصتها»: علامة بسيطة في المتصفح نفسه، بتظهر على الكارت وفي آخر فصل */
+  /* «ابدأ بقصة قصيرة»: بنختار القصة وقت الرسم عشان نقول وقته الحقيقي في السطر */
+  var heroPick = null;
+  function makeHeroPick() {
+    var all = sindex || [];
+    if (!all.length) return null;
+    var fresh = all.filter(function (x) {
+      return !isDone('short', x.id) && !(state.prog && state.prog[dkey('short', x.id)]);
+    });
+    var base = fresh.length ? fresh : all.filter(function (x) { return !isDone('short', x.id); });
+    if (!base.length) base = all;
+    var short12 = base.slice().sort(function (a, b) { return (+a.m || 0) - (+b.m || 0); }).slice(0, 12);
+    var pick = short12[Math.floor(Math.random() * short12.length)];
+    var mins = 0;
+    if (rtData && rtData.short && rtData.short[String(pick.id)] && rtData.short[String(pick.id)][0]) {
+      var w0 = rtData.short[String(pick.id)][0].w;
+      if (w0 >= 300) mins = Math.round(w0 / 200);
+    }
+    if (!mins) { var mm = +pick.m || 0, nn = +pick.n || 1; mins = Math.round(mm / nn) || 7; }
+    return { id: pick.id, mins: mins };
+  }
   function dkey(kind, id) { return String(kind || 'long') + ':' + id; }
   function isDone(kind, id) { return !!(state.done && state.done[dkey(kind, id)]); }
   function setDone(kind, id, v) {
@@ -1316,12 +1336,14 @@ window.__bootT = setTimeout(function () {
     setBack();
     var longN = index ? index.length : 0;
     var shortN = smeta ? smeta.stories : (sindex ? sindex.length : 0);
+    heroPick = makeHeroPick();
     var html = '<div class="mhero"><div class="mh1">' +
       '<span class="num">' + ar(shortN) + '</span> <span class="lbl">قصة قصيرة تقراها دلوقتي</span>' +
       '<br><span class="sm">ومعاهم ' + ar(longN) + ' رواية طويلة</span></div>' +
       '<div class="mh2">اقرا من غير حساب — والموقع بيفتكر مكانك وآخر فصل وقفت عنده</div></div>' +
       '<button type="button" class="mhero-cta" id="heroStart">ابدأ بقصة قصيرة ←</button>' +
-      '<div class="mhero-sub">فصل واحد في حوالي ٧ دقايق — والباقي لما تحب</div>' +
+      '<div class="mhero-sub">' + (heroPick ? 'فصل واحد في حوالي ' + ar(heroPick.mins) + ' دقايق — والباقي لما تحب'
+        : 'فصل واحد بس — والباقي لما تحب') + '</div>' +
       '<div class="tabs">' +
       '<button class="tab' + (tab === 'long' ? ' on' : '') + '" data-tab="long">الروايات الطويلة <b>' + ar(longN) + '</b></button>' +
       '<button class="tab' + (tab === 'short' ? ' on' : '') + '" data-tab="short">القصص القصيرة <b>' + ar(shortN) + '</b></button>' +
@@ -1349,7 +1371,7 @@ window.__bootT = setTimeout(function () {
       '<button type="button" class="dice" id="dice"><span aria-hidden="true">❖</span>' +
         (tab === 'short' ? 'قصة عشوائية' : 'رواية عشوائية') + '</button>' +
       '<div class="wtime" role="group" aria-label="عندك كام دقيقة؟"><span>وقتك قصير؟</span>' +
-        [[5, 'فصل في ٥ دقايق'], [10, 'فصل في ١٠ دقايق'], [15, 'فصل في ١٥ دقايق']].map(function (b) {
+        [[5, 'فصل في ٥ دقايق'], [10, 'فصل في ١٠ دقايق']].map(function (b) {
           return '<button type="button" data-budget="' + b[0] + '" data-mode="start">' + b[1] + '</button>';
         }).join('') + '</div>' +
       (function () {
@@ -1496,27 +1518,14 @@ window.__bootT = setTimeout(function () {
     /* «ابدأ بقصة قصيرة»: قصة مش مقروءة، من غير ما الزائر يختار حاجة */
     var heroStart = document.getElementById('heroStart');
     if (heroStart) heroStart.addEventListener('click', function () {
-      var all = sindex || [];
-      /* «ابدأ دلوقتي»: أقصر القصص وأقلها قراية قبل كده — أقصر قصة في المكتبة ~٤١ دقيقة،
-         فبنديله أول فصل منها (~٦ دقايق) عشان يخلص حاجة في الجلسة */
-      var shortest = function (list) {
-        return list.slice().sort(function (a, b) { return (+a.m || 0) - (+b.m || 0); }).slice(0, 12);
-      };
-      var fresh = all.filter(function (x) {
-        return !isDone('short', x.id) && !(state.prog && state.prog[dkey('short', x.id)]);
-      });
-      var pool = fresh.length ? shortest(fresh)
-        : shortest(all.filter(function (x) { return !isDone('short', x.id); }));
-      if (!pool.length) pool = shortest(all);
-      if (!pool.length) pool = all;
-      if (!pool.length) {
+      if (!heroPick) { heroPick = makeHeroPick(); }
+      if (!heroPick) {
         toast('ثانية… بنجيب القصص');
         loadShort(true);
         return;
       }
-      var pick0 = pool[Math.floor(Math.random() * pool.length)];
       pushNext = true;
-      openItem('short', pick0.id, 0);
+      openItem('short', heroPick.id, 0);
     });
     [].forEach.call($main.querySelectorAll('.starter .st'), function (b) {
       b.addEventListener('click', function () {
