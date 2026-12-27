@@ -16,6 +16,7 @@
 <meta property="og:image:alt" content="غلاف رواية وادي السراج — مكتبة السراج">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:url" content="https://seemoova-source.github.io/siraj-web/">
+<link rel="canonical" href="https://seemoova-source.github.io/siraj-web/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://seemoova-source.github.io/siraj-web/og-cover.jpg">
 <link rel="manifest" href="manifest.webmanifest">
@@ -747,7 +748,15 @@ window.__bootT = setTimeout(function () {
       else history.replaceState(null, '', u);
     } catch (e) { pushNext = false; }
   }
-  function novelLink(id) { return location.origin + location.pathname + '#/n/' + id; }
+  /* جذر الموقع من اللينك الأساسي، عشان لينكات المشاركة تفضل صح مهما كان المسار */
+  function siteRoot() {
+    var c = document.querySelector('link[rel="canonical"]');
+    var b = (c && c.href) ? c.href : (location.origin + location.pathname);
+    return b.replace(/[^\/]*$/, '');
+  }
+  /* لينك المشاركة: صفحة ثابتة فيها اسم العمل وصورته، عشان البطاقة على واتساب
+     تطلع باسم الرواية مش باسم المكتبة. الصفحة نفسها بتحوّل على #/n/<id> */
+  function novelLink(id) { return siteRoot() + 'n/' + encodeURIComponent(id) + '/'; }
   var cache = {};
 
   var $title = document.getElementById('title'), $sub = document.getElementById('subtitle'),
