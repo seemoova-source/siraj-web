@@ -864,6 +864,9 @@ window.__bootT = setTimeout(function () {
   }
   /* «اللي يخلص في وقتك»: الوقت من عدد الكلمات الفعلي (٢٠٠ كلمة/دقيقة)، والفصول أقل من ٣٠٠ كلمة مش محسوبة */
   var READ_WPM = 200, rtData = null, rtLoading = false;
+  /* أعمال محتواها لوحات/وصف صور مش نص متصل — ميتعرضوش في قوايم «عندك كام دقيقة»
+     (نفس العلامة بتتحسب في scripts/build-readtime.py وتتحفظ في data/readtime.json) */
+  var SKIP_WORKS = { long: ['8'], short: [] };
   function minsOf(w) { return w ? Math.max(1, Math.round(w / READ_WPM)) : 0; }
   function ensureShortIndex(cb) {
     if (sindex) { cb(); return; }
@@ -876,13 +879,18 @@ window.__bootT = setTimeout(function () {
     if (rtData) { go(); return; }
     if (rtLoading) return;
     rtLoading = true;
-    getJSON('data/readtime.json', 1, 15000).then(function (d) { rtData = d; rtLoading = false; go(); })
+    /* no-store: عشان الكاش القديم بتاع الـservice worker ميرجّعش أرقام قديمة */
+    fetch('data/readtime.json', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) { rtData = d; rtLoading = false; go(); })
       .catch(function () { rtLoading = false; toast('مش قادر أجيب أوقات القراية دلوقتي — جرّب تاني.'); });
   }
   function fitItems(budget, mode) {
     if (!rtData) return [];
     var out = [];
-    var skipL = (rtData.skip && rtData.skip.long) || [], skipS = (rtData.skip && rtData.skip.short) || [];
+    var skipL = SKIP_WORKS.long.concat((rtData.skip && rtData.skip.long) || []);
+    var skipS = SKIP_WORKS.short.concat((rtData.skip && rtData.skip.short) || []);
     (sindex || []).forEach(function (x) {
       if (skipS.indexOf(String(x.id)) >= 0) return;   /* عمل لوحات/وصف صور مش نص */
       var chs = (rtData.short || {})[String(x.id)] || [];
