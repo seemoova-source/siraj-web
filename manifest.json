@@ -38,5 +38,20 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "كمّل القراءة",
+      "short_name": "كمّل",
+      "description": "افتح المكان اللي وقفت عنده",
+      "url": "./#/continue",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }
