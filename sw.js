@@ -1,7 +1,7 @@
 /* مكتبة السراج — service worker
    يخلي الموقع يفتح من غير نت بعد أول زيارة، ويخزّن صفحة القراءة (كل الفصول) والصور.
    لو غيّرت أي ملف في الموقع، غيّر رقم VERSION عشان الكاش يتجدد. */
-const VERSION = 'v160';  /* v160: «إزاي تستخدم المكتبة» في صفحة حول التطبيق */
+const VERSION = 'v161';  /* v161: بنحتفظ بكاش النسخة القديمة كخطة بديلة */
 const CACHE = 'siraj-lib-' + VERSION;
 const OLD_PREFIX = 'siraj-lib-';
 
@@ -93,9 +93,8 @@ self.addEventListener('install', (event) => {
 /* ---------- activate ---------- */
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k.startsWith(OLD_PREFIX) && k !== CACHE)
-      .map((k) => caches.delete(k)));
+    /* مش بنمسح كاش النسخة القديمة على طول: لو النت بطيء أو لسه بيحمّل، الزائر
+       يفضل عنده حاجة يفتحها. بنمسحها بعدين في trim لما الكاش الجديد يتملى. */
     await self.clients.claim();
     await trim();
   })());
@@ -144,9 +143,34 @@ async function trim() {
     const cache = await caches.open(CACHE);
     const keys = await cache.keys();
     const MAX = 600;
-    if (keys.length <= MAX) return;
-    for (const req of keys.slice(0, keys.length - MAX)) await cache.delete(req);
+    if (keys.length > MAX) {
+      for (const req of keys.slice(0, keys.length - MAX)) await cache.delete(req);
+    }
+    /* الكاش الجديد بقى فيه حاجات كفاية؟ نمسح كاشات النسخ القديمة */
+    if (keys.length >= 20) {
+      const all = await caches.keys();
+      await Promise.all(all.filter((k) => k.startsWith(OLD_PREFIX) && k !== CACHE)
+        .map((k) => caches.delete(k)));
+    }
   } catch (e) {}
+}
+
+/* بندوّر في الكاش الجديد الأول، ولو مفيش بنشوف كاش نسخة قديمة (بعد تحديث أو على نت بطيء) */
+async function matchAnywhere(req) {
+  try {
+    const cache = await caches.open(CACHE);
+    const hit = await cache.match(req, { ignoreSearch: true });
+    if (hit) return hit;
+    const all = await caches.keys();
+    for (const k of all) {
+      if (k.startsWith(OLD_PREFIX) && k !== CACHE) {
+        const c2 = await caches.open(k);
+        const h2 = await c2.match(req, { ignoreSearch: true });
+        if (h2) return h2;
+      }
+    }
+  } catch (e) {}
+  return null;
 }
 
 async function networkFirstNav(req) {
@@ -160,7 +184,7 @@ async function networkFirstNav(req) {
     }
     return res;
   } catch (e) {
-    const hit = (await cache.match(req, { ignoreSearch: true })) ||
+    const hit = (await matchAnywhere(req)) ||
                 (await cache.match(req.url, { ignoreSearch: true }));
     if (hit) return hit;
     if (path.startsWith(SCOPE + 'reading')) {
@@ -180,7 +204,7 @@ async function networkFirstNav(req) {
 
 async function staleWhileRevalidate(req) {
   const cache = await caches.open(CACHE);
-  const hit = await cache.match(req, { ignoreSearch: true });
+  const hit = await matchAnywhere(req);
   const network = fetch(req).then((res) => {
     if (res && res.ok && res.type === 'basic') {
       cache.put(req, res.clone()).catch(() => {});
