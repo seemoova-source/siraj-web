@@ -1157,7 +1157,12 @@ window.__bootT = setTimeout(function () {
       ' · <button type="button" class="aboutlink" id="shareSite">↗ شارك المكتبة</button></div>';
     $main.innerHTML = html;
     $main.scrollTop = restoreLib ? libScroll : 0;
-    restoreLib = false;
+    /* الرجوع من عمل ممكن يتعمله رسم تاني بسرعة (تحميل فهرس القصص مثلًا)،
+       فبنخلي الموضع شغال شوية بدل مرة واحدة عشان الرسم التاني مايرجّعش لفوق */
+    if (restoreLib) {
+      clearTimeout(libRestoreT);
+      libRestoreT = setTimeout(function () { restoreLib = false; }, 1200);
+    }
     [].forEach.call($main.querySelectorAll('.abc button'), function (b) {
       b.addEventListener('click', function () {
         var id0 = b.getAttribute('data-abc');
@@ -3388,7 +3393,7 @@ window.__bootT = setTimeout(function () {
 
   var lastY = 0;
   /* موضع الزائر في ليستة المكتبة: لما يفتح عمل ويرجع، بيرجع لنفس المكان مش لأول الصفحة */
-  var libScroll = 0, restoreLib = false;
+  var libScroll = 0, restoreLib = false, libRestoreT = 0;
   function setFocus(on) {
     var app = document.getElementById('app');
     if (!app) return;
