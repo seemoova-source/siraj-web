@@ -879,11 +879,19 @@ window.__bootT = setTimeout(function () {
     getJSON('data/readtime.json', 1, 15000).then(function (d) { rtData = d; rtLoading = false; go(); })
       .catch(function () { rtLoading = false; toast('مش قادر أجيب أوقات القراية دلوقتي — جرّب تاني.'); });
   }
-  function fitItems(budget) {
+  function fitItems(budget, mode) {
     if (!rtData) return [];
     var out = [];
     (sindex || []).forEach(function (x) {
       var chs = (rtData.short || {})[String(x.id)] || [];
+      if (mode === 'full') {
+        /* قصة كاملة: مجموع كلام القصة كلها */
+        var tw = chs.reduce(function (a, c) { return a + c.w; }, 0);
+        var tm = minsOf(tw);
+        if (!tm || tm > budget || isDone('short', x.id)) return;
+        out.push({ kind: 'short', id: x.id, title: x.title || '', ch: 0, m: tm, label: 'قصة كاملة' });
+        return;
+      }
       var f0 = null;
       for (var j = 0; j < chs.length; j++) { if (chs[j].w >= 300) { f0 = chs[j]; break; } }
       if (!f0 || isDone('short', x.id)) return;
@@ -893,6 +901,13 @@ window.__bootT = setTimeout(function () {
     });
     (index || []).forEach(function (n) {
       var chs = (rtData.long || {})[String(n.id)] || [];
+      if (mode === 'full') {
+        var twl = chs.reduce(function (a, c) { return a + c.w; }, 0);
+        var tml = minsOf(twl);
+        if (!tml || tml > budget || isDone('long', n.id)) return;
+        out.push({ kind: 'long', id: n.id, title: n.title || '', ch: 0, m: tml, label: 'رواية كاملة' });
+        return;
+      }
       var start = (state.prog && state.prog[dkey('long', n.id)]) || 0;
       var pick0 = null;
       for (var i = start; i < chs.length; i++) {
@@ -903,7 +918,7 @@ window.__bootT = setTimeout(function () {
       var m = minsOf(pick0.w);
       if (!m || m > budget) return;
       out.push({ kind: 'long', id: n.id, title: n.title || '', ch: pick0.c, m: m,
-        label: start > 0 ? 'الفصل اللي وقفت عنده' : 'أول فصل' });
+        label: start > 0 ? 'الفصل اللي وقفت عنده من رواية' : 'أول فصل من رواية' });
     });
     out.sort(function (a, b) { return b.m - a.m; });
     /* خلطة: نص الليستة قصص قصيرة ونصها فصول روايات، عشان الزائر يشوف النوعين */
@@ -916,9 +931,11 @@ window.__bootT = setTimeout(function () {
     }
     return mix.sort(function (a, b) { return b.m - a.m; });
   }
-  function fitHTML(budget) {
-    var items = fitItems(budget);
-    var h = '<div class="fith"><span>حوالي ' + fmtMin(budget, 1) + ' عندك؟</span>' +
+  function fitHTML(budget, mode) {
+    var items = fitItems(budget, mode);
+    var h = '<div class="fith"><span>' + (mode === 'full'
+      ? 'حوالي ' + fmtMin(budget, 1) + ' عندك؟ دي أعمال كاملة تخلص في الوقت ده'
+      : 'حوالي ' + fmtMin(budget, 1) + ' عندك؟ دي حاجات تبدأها') + '</span>' +
       '<button type="button" id="fitClose" aria-label="اقفل">✕</button></div>';
     if (!items.length) {
       h += '<div class="fitnone">مفيش حاجة تخلص في الوقت ده. أقصر حاجة عندنا حوالي ' +
@@ -1175,9 +1192,13 @@ window.__bootT = setTimeout(function () {
       '</div>' +
       '<button type="button" class="dice" id="dice"><span aria-hidden="true">❖</span>' +
         (tab === 'short' ? 'قصة عشوائية' : 'رواية عشوائية') + '</button>' +
-      '<div class="wtime" role="group" aria-label="عندك كام دقيقة؟"><span>عندك كام دقيقة؟</span>' +
-        [[5, '٥ د'], [10, '١٠ د'], [15, '١٥ د'], [45, '٤٥ د'], [60, 'ساعة'], [120, 'ساعتين'], [180, '٣ ساعات']].map(function (b) {
-          return '<button type="button" data-budget="' + b[0] + '">' + b[1] + '</button>';
+      '<div class="wtime" role="group" aria-label="عندك كام دقيقة؟"><span>وقتك قصير؟</span>' +
+        [[5, '٥ د'], [10, '١٠ د'], [15, '١٥ د']].map(function (b) {
+          return '<button type="button" data-budget="' + b[0] + '" data-mode="start">' + b[1] + '</button>';
+        }).join('') + '</div>' +
+      '<div class="wtime" role="group" aria-label="قصة كاملة في وقتك"><span>قصة كاملة:</span>' +
+        [[45, '٤٥ د'], [60, 'ساعة'], [120, 'ساعتين'], [180, '٣ ساعات']].map(function (b) {
+          return '<button type="button" data-budget="' + b[0] + '" data-mode="full">' + b[1] + '</button>';
         }).join('') + '</div>' +
       '<div class="fitres" id="fitres" hidden></div>';
     var base = tab === 'long' ? index : sindex;
@@ -1337,37 +1358,26 @@ window.__bootT = setTimeout(function () {
     [].forEach.call($main.querySelectorAll('.wtime button'), function (b) {
       b.addEventListener('click', function () {
         var budget = +b.getAttribute('data-budget');
-        /* وقته قصير (٥ / ١٠ / ١٥ دقيقة)؟ نعرض له ليستة حاجات تخلص في الوقت ده بدل ما نختار له حاجة واحدة */
-        if (budget <= 15) {
-          var box0 = document.getElementById('fitres');
-          if (!box0) return;
-          box0.hidden = false;
-          box0.innerHTML = '<div class="fith"><span>بجيب حاجات تخلص في وقتك…</span></div>';
-          loadReadTime(function () {
-            var box = document.getElementById('fitres');
-            if (!box) return;
-            box.innerHTML = fitHTML(budget);
-            box.hidden = false;
-            [].forEach.call(box.querySelectorAll('.fitrow'), function (r) {
-              r.addEventListener('click', function () {
-                pushNext = true;
-                openItem(r.getAttribute('data-kind'), r.getAttribute('data-id'), +r.getAttribute('data-ch') || 0);
-              });
+        var mode = b.getAttribute('data-mode') === 'full' ? 'full' : 'start';
+        /* ليستة على حسب وقته: «وقتك قصير» = أول فصل، «قصة كاملة» = عمل كامل يخلص في الوقت ده */
+        var box0 = document.getElementById('fitres');
+        if (!box0) return;
+        box0.hidden = false;
+        box0.innerHTML = '<div class="fith"><span>بجيب حاجات على قد وقتك…</span></div>';
+        loadReadTime(function () {
+          var box = document.getElementById('fitres');
+          if (!box) return;
+          box.innerHTML = fitHTML(budget, mode);
+          box.hidden = false;
+          [].forEach.call(box.querySelectorAll('.fitrow'), function (r) {
+            r.addEventListener('click', function () {
+              pushNext = true;
+              openItem(r.getAttribute('data-kind'), r.getAttribute('data-id'), +r.getAttribute('data-ch') || 0);
             });
-            var fc = document.getElementById('fitClose');
-            if (fc) fc.addEventListener('click', function () { box.hidden = true; box.innerHTML = ''; });
           });
-          return;
-        }
-        var pick = pickByBudget(tab, budget);
-        if (!pick) { toast('مفيش حاجة مناسبة هنا — جرّب التاب التاني.'); return; }
-        var left = pick.left;
-        toast(pick.fits
-          ? pick.x.title + ' · فاضل ~' + fmtMin(left, 1)
-          : 'مفيش حاجة تخلص في ' + fmtMin(budget, 1) + ' — أقرب حاجة ' + pick.x.title + ' · ~' + fmtMin(left, 1));
-        pushNext = true;
-        var ch0 = (state.prog && state.prog[dkey(tab, pick.x.id)]) || 0;
-        openItem(tab, pick.x.id, ch0 > 0 ? ch0 : 0);
+          var fc = document.getElementById('fitClose');
+          if (fc) fc.addEventListener('click', function () { box.hidden = true; box.innerHTML = ''; });
+        });
       });
     });
     [].forEach.call($main.querySelectorAll('.lsort button'), function (b) {
