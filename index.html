@@ -801,7 +801,7 @@ window.__bootT = setTimeout(function () {
   var heroPick = null;
   function makeHeroPick() {
     /* الزائر الراجع: أول حاجة يشوفها تبقى «كمّل» مش قصة جديدة */
-    var rl = (typeof readingList === 'function') ? readingList() : [];
+    var rl = (typeof readingList === 'function') ? readingList().filter(function (x) { return x.ch > 0; }) : [];
     if (rl.length) {
       var r0 = rl[0];
       return { mode: 'resume', kind: r0.kind, id: r0.id, ch: r0.ch,
