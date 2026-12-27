@@ -1962,6 +1962,25 @@ window.__bootT = setTimeout(function () {
       var displayed = Math.min(items.length, MAXSHOW);
       if (!displayed) {
         msg('مفيش ولا فصل فيه «' + esc(query) + '» في ال' + src.words + '. جرّب كلمة أقصر أو تانية.');
+        /* بدل الطريق المسدود: ندوّره في النوع التاني كمان بدوسة واحدة */
+        var otherKind = kind === 'short' ? 'long' : 'short';
+        var otherN = otherKind === 'short' ? ((smeta && smeta.stories) || (sindex ? sindex.length : 105)) : ((index || []).length);
+        if (otherN) {
+          var ob = document.createElement('button');
+          ob.type = 'button';
+          ob.id = 'deepOther';
+          ob.className = 'deepmore';
+          ob.textContent = 'دوّر «' + query + '» في ' + (otherKind === 'short' ? 'القصص الـ' + ar(otherN) : 'الروايات الـ' + ar(otherN)) + ' كمان';
+          ob.addEventListener('click', function () {
+            state.tab = otherKind;
+            save(state);
+            renderHome();
+            var go2 = function () { deepSearch(query, otherKind); };
+            if (otherKind === 'short' && !sindex) { loadShort(true); setTimeout(go2, 400); }
+            else setTimeout(go2, 30);
+          });
+          box.appendChild(ob);
+        }
       } else {
         msg('فيه <b>' + ar(hits) + '</b> فصل فيه «' + esc(query) + '»' +
           (hits > displayed ? ' (بنعرض أقرب ' + ar(displayed) + '، الأكثر تكرارًا الأول — وتحت في زرار للباقي)' : '') +
