@@ -882,7 +882,9 @@ window.__bootT = setTimeout(function () {
   function fitItems(budget, mode) {
     if (!rtData) return [];
     var out = [];
+    var skipL = (rtData.skip && rtData.skip.long) || [], skipS = (rtData.skip && rtData.skip.short) || [];
     (sindex || []).forEach(function (x) {
+      if (skipS.indexOf(String(x.id)) >= 0) return;   /* عمل لوحات/وصف صور مش نص */
       var chs = (rtData.short || {})[String(x.id)] || [];
       if (mode === 'full') {
         /* قصة كاملة: مجموع كلام القصة كلها */
@@ -900,6 +902,7 @@ window.__bootT = setTimeout(function () {
       out.push({ kind: 'short', id: x.id, title: x.title || '', ch: f0.c, m: ms, label: 'أول فصل من قصة' });
     });
     (index || []).forEach(function (n) {
+      if (skipL.indexOf(String(n.id)) >= 0) return;   /* عمل لوحات/وصف صور مش نص */
       var chs = (rtData.long || {})[String(n.id)] || [];
       if (mode === 'full') {
         var twl = chs.reduce(function (a, c) { return a + c.w; }, 0);
