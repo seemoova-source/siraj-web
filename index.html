@@ -481,6 +481,9 @@
   .arow .atxt{flex:1;min-width:0;line-height:1.6}
   .arow .ago{color:var(--accent);flex:0 0 auto}
   .arow.soon{opacity:.6;cursor:default}
+  .arow.tip{display:block;cursor:default}
+  .arow.tip b{color:var(--accent);font-size:13px}
+  .arow.tip .atxt{line-height:1.9}
   .afoot{margin:22px 0 8px;text-align:center;color:var(--hint);font-size:12px;line-height:1.9}
   .apps .aboutlink{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;
     text-decoration:underline;text-underline-offset:2px}
@@ -2763,8 +2766,20 @@ window.__bootT = setTimeout(function () {
       return '<a class="arow" href="' + esc(it[0]) + '" target="_blank" rel="noopener">' +
         '<span class="atxt">' + esc(it[1]) + '</span><span class="ago" aria-hidden="true">‹</span></a>';
     };
+    /* «إزاي تستخدم المكتبة»: ٥ حاجات بتفرق في الاستخدام ومش كل زائر بيكتشفها لوحده */
+    var TIPS = [
+      ['✦ علّم على مكانك', 'وانت بتقرا دوس «✦» فوق، وهتلاقي مكانك في «علاماتي» وفي فهرس الفصل نفسه.'],
+      ['❝ اقتباس في دوسة', 'حدد جملة من الفصل → «✎ احفظ الاقتباس» أو «❝ صورة الاقتباس» جاهزة للنشر.'],
+      ['⌕ دوّر بجملة فاكرها', 'لو مش فاكر اسم العمل، «دوّر جوه الكلام» بيدوّر في نص كل الروايات والقصص.'],
+      ['▶ كمّل من حيث ما وقفت', 'رف «بتقرأ دلوقتي» فوق المكتبة بيفتحك على آخر فصل، ومكتوب فاضل قد إيه.'],
+      ['⤓ ثبّت المكتبة', 'من فوتر الرئيسية: «ثبّت المكتبة على شاشتك» — وتفتح من غير نت بعد أول زيارة.']
+    ];
+    var tip = function (t) {
+      return '<div class="arow tip"><span class="atxt"><b>' + esc(t[0]) + '</b><br>' + esc(t[1]) + '</span></div>';
+    };
     $main.innerHTML =
       '<div class="astats" id="astats">' + statsHTML() + '</div>' +
+      '<div class="asec">إزاي تستخدم المكتبة</div>' + TIPS.map(tip).join('') +
       '<div class="asec">النسخ والتطبيقات</div>' + ABOUT.builds.map(row).join('') +
       '<div class="asec">المنصات</div>' + ABOUT.platforms.map(row).join('') +
       '<div class="asec">نوفل فليكس — اقرأ الروايات فصولًا (فهرس الأعمال)</div>' +
