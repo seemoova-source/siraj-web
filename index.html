@@ -3844,6 +3844,12 @@ window.__bootT = setTimeout(function () {
   /* ---------- service worker ---------- */
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () {
+      /* الـservice worker بياخد التحكم على طول (skipWaiting)، فالإشارة اللي بنعتمد
+         عليها إن الصفحة اللي فاتحة بقت على نسخة قديمة هي «controllerchange» */
+      var hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (hadController) showUpdateBtn();
+      });
       navigator.serviceWorker.register('./sw.js').then(function (reg) {
         /* لو نزلت نسخة جديدة والزائر لسه فاتح الصفحة القديمة، بنقوله بدل ما يفضل على نسخة قديمة */
         var offer = function (w) {
