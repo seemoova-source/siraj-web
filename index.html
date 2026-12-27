@@ -505,6 +505,8 @@
   .pmine .undoDone{color:var(--ok);font-weight:700;text-decoration:underline;text-underline-offset:2px}
   /* «قراءتي»: شريط آخر ٣٠ يوم — كل مربع يوم، بيتنوّر لو الزائر قرأ فيه */
   .mewrap{grid-column:1 / -1;width:100%;box-sizing:border-box;margin:0 0 16px}
+  /* سطر أول شاشة الموبايل — مخفي على الديسكتوب (الهيدر هناك بيكفي) */
+  .mhero{display:none}
   .hstrip{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;direction:rtl;margin:2px auto 10px;max-width:420px}
   .hstrip i{width:16px;height:16px;border-radius:5px;border:1px solid var(--line);background:transparent}
   .hstrip i.on{background:var(--accent);border-color:var(--accent)}
@@ -531,7 +533,7 @@
     header button, .lsort button, .wtime button, .qtop button, .deepres button,
     .pmine button, .dlalt, .abc button, .tgo, .donebtn, .dqa button, .qres button, .qacts button, .updbtn{min-height:40px}
     /* أول شاشة الموبايل: سطر واحد يقول للزائر إيه اللي عنده بالظبط */
-    .mhero{padding:12px 14px 14px;margin:0 0 10px;text-align:center;
+    .mhero{display:block;padding:12px 14px 14px;margin:0 0 10px;text-align:center;
       border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(216,178,92,.10),transparent)}
     .mhero .mh1{font-size:19.5px;font-weight:800;line-height:1.5;color:var(--accent)}
     .mhero .mh2{margin-top:5px;font-size:12.5px;line-height:1.75;color:var(--hint)}
