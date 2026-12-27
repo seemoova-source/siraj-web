@@ -2546,7 +2546,16 @@ window.__bootT = setTimeout(function () {
     if (!c.length) return;
     b.innerHTML = (k === 'short' ? 'قصة تانية زيها ←' : 'رواية تانية زيها ←') +
       '<b>' + esc(c[0].t || '') + '</b>';
+    /* بنجهّز نص العمل المقترح في الخلفية — «قصة تانية زيها» تفتح على طول على النت الضعيف */
+    try {
+      var pr = c[0].k === 'short' ? 'data/short/' + c[0].i + '.json' : 'data/n/' + pad(c[0].i) + '.json';
+      if (pr !== afterPrefetched) {
+        afterPrefetched = pr;
+        setTimeout(function () { try { fetch(pr, { cache: 'default' }); } catch (e) {} }, 800);
+      }
+    } catch (e) {}
   }
+  var afterPrefetched = '';
   /* «زي اللي خلصته»: اقتراح من التشابه النصي لآخر عمل علّمه الزائر إنه خلصه */
   function paintDoneSugg() {
     var box = document.getElementById('donesugg');
@@ -4137,13 +4146,6 @@ window.__bootT = setTimeout(function () {
         if (cand.length) sug = cand[0];
       }
       var sugLabel = sug ? esc(sug.t || '') : '';
-      if (sug) {
-        /* نجيب نص العمل المقترح في الخلفية: «قصة تانية زيها» تفتح على طول حتى لو النت ضعيف */
-        try {
-          var prefURL = sug.k === 'short' ? 'data/short/' + sug.i + '.json' : 'data/n/' + pad(sug.i) + '.json';
-          setTimeout(function () { try { fetch(prefURL, { cache: 'default' }); } catch (e) {} }, 1200);
-        } catch (e) {}
-      }
       afterBox = '<div class="afterbox"><div class="after-h">' +
         (kAfter === 'short' ? 'خلصت القصة؟' : 'خلصت الرواية؟') + ' خد حاجة تانية على طول</div>' +
         '<button type="button" class="aftergo" id="afterGo">' +
