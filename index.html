@@ -232,10 +232,9 @@
   .falist .fsn{display:block;font-size:13px;color:var(--hint);line-height:1.75}
   .falist .fsn b{color:var(--fg);background:rgba(216,178,92,.28);border-radius:3px;padding:0 2px}
   mark.sq.cur{background:var(--accent);color:var(--accent-fg)}
-  /* نص الفصل: مضبوط من الاتجاهين (justify) زي الكتاب المطبوع — العناوين والزخارف تفضل زي ما هي */
-  .reader p{margin:0 0 1.1em;text-align:justify;text-justify:inter-word;overflow-wrap:break-word}
-  /* السطر الأخير والزخارف القصيرة تفضل على اليمين مش متفرقة */
-  .reader p:last-child{text-align-last:right}
+  /* نص الفصل: الفقرات الطويلة مضبوطة من الاتجاهين (زي الكتاب المطبوع)، والسطور القصيرة والزخارف على اليمين */
+  .reader p{margin:0 0 1.1em;text-align:right;overflow-wrap:break-word}
+  .reader p.jl{text-align:justify;text-justify:inter-word;text-align-last:right}
   .reader h2{font-size:calc(18px * var(--rfs,1));color:var(--accent);margin:2px 0 14px;text-align:center}
   .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;
     padding:9px 14px calc(var(--safe-b) + 9px);border-top:1px solid var(--line);background:var(--bg2);flex:0 0 auto}
@@ -536,7 +535,8 @@
     }
     main > .tabs, main > .orn, main > .resume, main > .shelf, main > .seven-series, main > .apps, main > .loading, main > .reader, main > .dlbar, main > .dlaltrow, main > .dq, main > .quoteslink, main > .nresume, main > .deepres{grid-column:1 / -1}
     .card{margin-bottom:0}
-    .reader{max-width:760px;margin:0 auto;width:100%}
+    /* عمود القراية على الشاشات الواسعة: بيبدأ من اليمين زي الكتاب، مش متوسّط في نص الشاشة */
+    .reader{max-width:760px;margin-inline-start:auto;margin-inline-end:0;width:100%}
     .bar{padding-left:max(14px,calc((100% - 960px) / 2));padding-right:max(14px,calc((100% - 960px) / 2))}
   }
   @media (prefers-reduced-motion:no-preference){ .card:active,.resume:active{transform:scale(.995)} }
@@ -3659,7 +3659,8 @@ window.__bootT = setTimeout(function () {
       '</div>';
     var parts = String(ch.x || '').split(/\n{2,}/);
     var body = parts.map(function (p) {
-      return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>';
+      var long = String(p).replace(/\s+/g, ' ').trim().length > 180;
+      return '<p' + (long ? ' class="jl"' : '') + '>' + esc(p).replace(/\n/g, '<br>') + '</p>';
     }).join('');
     var restMin = 0, restCh = 0;
     for (var ri = ci + 1; ri < novel.list.length; ri++) {
