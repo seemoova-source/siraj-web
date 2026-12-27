@@ -2031,27 +2031,6 @@ window.__bootT = setTimeout(function () {
     deepWire(box);
   }
   /* فتح لينك بحث موحّد: #/find/all/الجملة */
-  /* #/continue — «كمّل القراءة»: بيفتح المكان اللي الزائر وقف عنده بالظبط.
-     مفيد كلينك محفوظ أو اختصار من أيقونة التطبيق. */
-  function openContinue(tries) {
-    tries = tries || 0;
-    var rl = (typeof readingList === 'function' ? readingList() : []).filter(function (x) { return x.ch > 0; });
-    var target = rl.length ? { kind: rl[0].kind, id: rl[0].id, ch: rl[0].ch } : null;
-    if (!target && state.last && state.last.id != null && state.last.ch > 0) {
-      target = { kind: state.last.kind || 'long', id: state.last.id, ch: state.last.ch };
-    }
-    if (!target) {
-      /* اللينك ممكن يتفتح قبل ما المكتبة وحالة الزائر يخلصوا تحميل — بنستنى الرسمة الجاية */
-      if (tries < 40) { setTimeout(function () { openContinue(tries + 1); }, 250); return; }
-      setHash('#/');
-      renderHome();
-      toast('لسه مفيش حاجة نكمّلها — اختار قصة وابدأ');
-      return;
-    }
-    pushNext = true;
-    openItem(target.kind, target.id, target.ch);
-  }
-
   function openDeepAll(q) {
     libQuery = q;
     save(state);
@@ -4796,7 +4775,6 @@ window.__bootT = setTimeout(function () {
     if (hh === '#/q') { renderAllQuotes(); return; }
     if (hh === '#/about') { renderAbout(); return; }
     if (hh === '#/me') { renderMe(); return; }
-    if (hh === '#/continue') { openContinue(); return; }
     /* لينك نتايج بحث اتبعت لحد: #/find/قصص/الجملة — بنفتح الرئيسية وبنعيد البحث نفسه */
     var fm = /^#\/find\/(long|short|all)\/(.+)$/.exec(hh);
     if (fm) {
