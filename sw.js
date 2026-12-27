@@ -1,7 +1,7 @@
 /* مكتبة السراج — service worker
    يخلي الموقع يفتح من غير نت بعد أول زيارة، ويخزّن صفحة القراءة (كل الفصول) والصور.
    لو غيّرت أي ملف في الموقع، غيّر رقم VERSION عشان الكاش يتجدد. */
-const VERSION = 'v179';  /* v179: استبعاد أعمال اللوحات من قوايم الوقت + قراءة أوقات القراية من غير كاش قديم */
+const VERSION = 'v180';  /* v180: الصفحة وملفات data/ نت-أول — الزائر الراجع بيشوف آخر نسخة مش كاش ١٠ دقايق */
 const CACHE = 'siraj-lib-' + VERSION;
 const OLD_PREFIX = 'siraj-lib-';
 
@@ -178,7 +178,9 @@ async function networkFirstNav(req) {
   const cache = await caches.open(CACHE);
   const path = new URL(req.url).pathname;
   try {
-    const res = await fetch(req);
+    /* cache:'no-cache' = راجع السيرفر كل مرة (Last-Modified/ETag) بدل ما تاخد نسخة
+       من كاش المتصفح عايشة ١٠ دقايق — عشان الزائر الراجع يشوف آخر نسخة */
+    const res = await fetch(req, { cache: 'no-cache' });
     if (res && res.ok) {
       const key = path.startsWith(SCOPE + 'reading') ? READ_PAGE : req;
       cache.put(key, res.clone()).catch(() => {});
@@ -200,6 +202,19 @@ async function networkFirstNav(req) {
       '<h1>مكتبة السراج</h1><p>الصفحة مش متخزنة على جهازك لسه. افتحها مرة واحدة والنت شغال وهتشتغل بعدها من غيره.</p></body>',
       { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
     );
+  }
+}
+
+/* ملفات data/ صغيرة وبتتغير مع كل تحسين: نت-أول عشان الأرقام ماتبقاش قديمة */
+async function networkFirstData(req) {
+  const cache = await caches.open(CACHE);
+  try {
+    const res = await fetch(req, { cache: 'no-cache' });
+    if (res && res.ok && res.type === 'basic') cache.put(req, res.clone()).catch(() => {});
+    return res;
+  } catch (e) {
+    const hit = await matchAnywhere(req);
+    return hit || new Response('', { status: 504, statusText: 'Offline' });
   }
 }
 
@@ -227,6 +242,10 @@ self.addEventListener('fetch', (event) => {
 
   if (req.mode === 'navigate') {
     event.respondWith(networkFirstNav(req));
+    return;
+  }
+  if (under(url.pathname, 'data/')) {
+    event.respondWith(networkFirstData(req));
     return;
   }
   if (cacheable(url)) {
