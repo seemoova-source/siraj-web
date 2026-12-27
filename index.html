@@ -319,6 +319,12 @@
     font-size:13px;font-weight:800;color:var(--accent);border-bottom:1px solid var(--line)}
   .deepgh i{font-style:normal;color:var(--hint);font-weight:600;font-size:12px}
   .deepmorenote{padding:8px 2px 0;font-size:12px;color:var(--hint)}
+  /* مؤشر «بيدوّر» واضح بدل شاشة واقفة */
+  .deepbusy{display:flex;align-items:center;gap:9px;font-weight:700;color:var(--accent)}
+  .deepbusy .sp{width:14px;height:14px;border-radius:50%;border:2px solid rgba(216,178,92,.28);
+    border-top-color:var(--accent);display:inline-block;animation:deepspin .8s linear infinite}
+  @keyframes deepspin{to{transform:rotate(360deg)}}
+  .deepgroup .deepmore{width:100%;margin-top:8px}
   .deepmsg{font-size:12px;color:var(--hint);margin:0 2px 8px;line-height:1.6}
   .deepmsg b{color:var(--accent)}
   .deepres ol{margin:0;padding:0;list-style:none}
@@ -1757,6 +1763,8 @@ window.__bootT = setTimeout(function () {
       deepSearchAll(v);
     };
     if (db) db.addEventListener('click', runDeep);
+    q.addEventListener('focus', warmSearch, { once: true });
+    q.addEventListener('pointerdown', warmSearch, { once: true });
     /* Enter في خانة البحث = نفس زرار البحث في الكلام (وعلى الموبايل بيقفل الكيبورد) */
     q.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') return;
@@ -1777,6 +1785,7 @@ window.__bootT = setTimeout(function () {
       }
     });
     run();
+    warmSearchSoon();
     /* رجوع للصفحة الرئيسية بعد فتح عمل: نتايج البحث العام بتفضل زي ما هي */
     if (deepLast.q && deepLast.kind === tab && String(q.value || '').trim() === deepLast.q) deepRender();
   }
@@ -1838,6 +1847,23 @@ window.__bootT = setTimeout(function () {
     });
     return bundleLoading;
   }
+  /* تسخين البحث في الخلفية: نص القصص (ملف واحد مضغوط) بيتحمّل بعد ما الصفحة تفتح،
+     عشان أول بحث ما يستناش. بنحترم وضع توفير الداتا والشبكات البطيئة جدًا،
+     وبنحمّله فورًا أول ما الزائر يلمس خانة البحث. */
+  var warmDone = false;
+  function warmSearch() {
+    if (warmDone || shortBundle || bundleLoading) return;
+    warmDone = true;
+    try { loadShortBundle().catch(function () { warmDone = false; }); } catch (e) { warmDone = false; }
+  }
+  function warmSearchSoon() {
+    var c = navigator.connection || {};
+    if (c.saveData) return;                       /* الزائر طالب توفير داتا */
+    if (c.effectiveType && /(^|-)2g$/.test(c.effectiveType)) return;
+    var go = function () { setTimeout(warmSearch, 2500); };
+    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 6000 });
+    else setTimeout(go, 4000);
+  }
   function deepClean(raw) {
     return String(raw || '').replace(/^[\s\u2500\u2726]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
   }
@@ -1868,6 +1894,20 @@ window.__bootT = setTimeout(function () {
           return;
         }
         copyText(url, 'لينك النتايج اتنسخ — ابعته لأي حد');
+        return;
+      }
+      var gm = e.target && e.target.closest ? e.target.closest('[data-gmore]') : null;
+      if (gm) {
+        var gkey = gm.getAttribute('data-gmore');
+        var arr2 = (box._deepGroups || {})[gkey] || [];
+        var grp = box.querySelector('.deepgroup[data-g="' + gkey + '"]');
+        var ol3 = grp ? grp.querySelector('ol') : null;
+        var have = ol3 ? ol3.querySelectorAll('li').length : 0;
+        var to2 = Math.min(arr2.length, have + 40);
+        if (ol3) ol3.insertAdjacentHTML('beforeend', arr2.slice(have, to2).map(function (x) { return x.h; }).join(''));
+        var left2 = arr2.length - to2;
+        if (left2 <= 0) gm.remove();
+        else gm.textContent = 'شوف ' + ar(Math.min(40, left2)) + ' نتيجة كمان · فاضل ' + ar(left2);
         return;
       }
       var mb = e.target && e.target.closest ? e.target.closest('#deepMore') : null;
@@ -1924,14 +1964,18 @@ window.__bootT = setTimeout(function () {
     var nLong = (index || []).length;
     var nShort = (smeta && smeta.stories) || (sindex ? sindex.length : 105);
     var totalN = nLong + nShort;
-    box.innerHTML = deepHead('بيدوّر في المكتبة كلها — <b>' + ar(totalN) + '</b> عمل…') + '<ol></ol>';
+    box.innerHTML = '<div class="deepmsg"><span class="deepbusy"><span class="sp"></span>' +
+      '<span>بيدوّر في المكتبة كلها — <b>' + ar(totalN) + '</b> عمل…</span></span></div>' + '<ol></ol>';
     deepWire(box);
     var msgEl = box.querySelector('.deepmsg');
     var items = [], hits = 0, doneN = 0, missed = 0;
     var msg = function (h) { if (msgEl) msgEl.innerHTML = h; };
+    var busy = function (txt) {
+      if (msgEl) msgEl.innerHTML = '<span class="deepbusy"><span class="sp"></span><span>' + txt + '</span></span>';
+    };
     var progress = function () {
       if (seq !== deepSeq) return;
-      msg('بيدوّر… <b>' + ar(doneN) + '</b> من ' + ar(totalN) + ' عمل · لقيت <b>' + ar(hits) + '</b> فصل');
+      busy('بيدوّر… <b>' + ar(doneN) + '</b> من ' + ar(totalN) + ' عمل · لقيت <b>' + ar(hits) + '</b> فصل');
     };
     var take = function (kind, m, n) {
       if (seq !== deepSeq) return;
@@ -1961,13 +2005,18 @@ window.__bootT = setTimeout(function () {
     var render = function () {
       if (seq !== deepSeq) return;
       var MAXSHOW = 40;
-      var sec = function (title, sub, arr) {
+      box._deepGroups = {};
+      var sec = function (title, sub, arr, gkey) {
         if (!arr.length) return '';
         var sorted = arr.slice().sort(function (a, b) { return (b.c - a.c) || (a.i - b.i); });
+        box._deepGroups[gkey] = sorted;
         var shown = sorted.slice(0, MAXSHOW);
-        return '<div class="deepgroup"><div class="deepgh">' + title + ' <i>(' + ar(arr.length) + ' فصل' + (sub ? ' · ' + sub : '') + ')</i></div>' +
+        return '<div class="deepgroup" data-g="' + gkey + '"><div class="deepgh">' + title + ' <i>(' + ar(arr.length) + ' فصل' + (sub ? ' · ' + sub : '') + ')</i></div>' +
           '<ol>' + shown.map(function (x) { return x.h; }).join('') + '</ol>' +
-          (sorted.length > MAXSHOW ? '<div class="deepmorenote">وفيه ' + ar(sorted.length - MAXSHOW) + ' نتيجة كمان — ضيّق البحث بكلمة زيادة</div>' : '') +
+          (sorted.length > MAXSHOW
+            ? '<button type="button" class="deepmore" data-gmore="' + gkey + '">شوف ' +
+              ar(Math.min(MAXSHOW, sorted.length - MAXSHOW)) + ' نتيجة كمان في ' + title + ' · فاضل ' + ar(sorted.length - MAXSHOW) + '</button>'
+            : '') +
           '</div>';
       };
       var longs = items.filter(function (x) { return x.kind === 'long'; });
@@ -1981,8 +2030,8 @@ window.__bootT = setTimeout(function () {
       var head = deepHead('فيه <b>' + ar(hits) + '</b> فصل فيه «' + esc(query) + '» في المكتبة كلها' +
         (missed ? ' · <b>' + ar(missed) + '</b> عمل ماجاش، جرّب تاني' : ''));
       box.innerHTML = head +
-        sec('روايات', ar(nLong) + ' رواية', longs) +
-        sec('قصص', ar(nShort) + ' قصة', shorts);
+        sec('روايات', ar(nLong) + ' رواية', longs, 'long') +
+        sec('قصص', ar(nShort) + ' قصة', shorts, 'short');
       deepWire(box);
       var shb = document.createElement('button');
       shb.type = 'button';
@@ -2056,7 +2105,7 @@ window.__bootT = setTimeout(function () {
         pump();
       };
       if (shortBundle) { byBundle(); return; }
-      msg('بنجيب نص القصص مرة واحدة…');
+      busy('بنجيب نص القصص مرة واحدة… (أول بحث بس، وبعدها فوري)');
       loadShortBundle().then(byBundle).catch(function () {
         if (sindex) { byFiles(); return; }
         loadShort(true);
