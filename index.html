@@ -466,6 +466,7 @@
   .pmine button b{color:var(--accent);font-weight:700}
   .pmine button i{display:block;color:var(--hint);font-size:11.5px;font-style:normal;margin-top:2px}
   .pmine .pmall{background:transparent;color:var(--accent);border-style:dashed;text-align:center}
+  .pmine .undoDone{color:var(--ok);font-weight:700;text-decoration:underline;text-underline-offset:2px}
   /* «قراءتي»: شريط آخر ٣٠ يوم — كل مربع يوم، بيتنوّر لو الزائر قرأ فيه */
   .mewrap{grid-column:1 / -1;width:100%;box-sizing:border-box;margin:0 0 16px}
   .hstrip{display:flex;gap:4px;direction:rtl;margin:0 auto 8px;max-width:520px}
@@ -2686,10 +2687,52 @@ window.__bootT = setTimeout(function () {
     html += '<div class="mewrap"><div class="hstrip" role="img" aria-label="آخر ٣٠ يوم: الأيام اللي قريت فيها">' +
       strip + '</div><div class="hsum">' + line +
       '<br>قريت في <b>' + arGroup(Object.keys(days).length) + '</b> يوم من أصل ٣٠</div></div>';
+    /* الأعمال اللي علّم إنه خلصها — وكل واحد جنبه ↺ يشيل العلامة من غير ما يفتح آخر فصل */
+    var doneKeys = Object.keys(state.done || {});
+    if (doneKeys.length) {
+      var titleOf = function (k0) {
+        var i0 = k0.indexOf(':');
+        if (i0 < 1) return null;
+        var kd = k0.slice(0, i0), id0 = k0.slice(i0 + 1);
+        var list0 = (kd === 'short' ? sindex : index) || [];
+        for (var j0 = 0; j0 < list0.length; j0++) {
+          if (String(list0[j0].id) === String(id0)) return { t: list0[j0].title, k: kd, id: id0 };
+        }
+        return null;
+      };
+      var rows = [];
+      doneKeys.forEach(function (k0) {
+        var it = titleOf(k0);
+        if (it) rows.push(it);
+      });
+      if (rows.length) {
+        html += '<div class="asec">أعمال خلصتها</div><div class="pmine">' +
+          rows.slice(0, 12).map(function (it) {
+            return '<button type="button" class="pmjump" data-open-k="' + esc(it.k) + '" data-open-id="' + esc(String(it.id)) + '">' +
+              '<b>' + esc(it.t || '') + '</b>' +
+              '<i><span class="undoDone" data-k="' + esc(it.k) + '" data-id="' + esc(String(it.id)) + '">↺ شيل علامة «خلصتها»</span></i></button>';
+          }).join('') + '</div>';
+      }
+    }
     html += '<div class="asec">أرقام المكتبة</div><div class="astats" id="astats">' + statsHTML() + '</div>';
     html += '<div class="afoot">الأرقام دي محفوظة على جهازك بس — مفيش حساب ولا حاجة بتتبعت لحد.</div>';
     $main.innerHTML = html;
     $main.scrollTop = 0;
+    [].forEach.call($main.querySelectorAll('.undoDone'), function (b) {
+      b.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        setDone(b.getAttribute('data-k'), b.getAttribute('data-id'), false);
+        toast('شيلنا علامة «خلصتها»');
+        renderMe();
+      });
+    });
+    [].forEach.call($main.querySelectorAll('.pmjump[data-open-k]'), function (b) {
+      b.addEventListener('click', function () {
+        pushNext = true;
+        openItem(b.getAttribute('data-open-k'), b.getAttribute('data-open-id'), 0);
+      });
+    });
     if (!smeta) {
       fetch('data/short/meta.json').then(function (r) { return r.json(); }).then(function (m) {
         smeta = m;
