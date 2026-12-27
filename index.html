@@ -546,6 +546,10 @@
   .mhero-cta:hover,.mhero-cta:focus-visible{filter:brightness(1.06);outline:none}
   .mhero-cta:active{transform:translateY(1px)}
   .mhero-sub{margin:-6px auto 14px;text-align:center;font-size:12px;color:var(--hint);line-height:1.6}
+  .mhero-alt{display:block;margin:-4px auto 14px;padding:6px 14px;border:0;background:transparent;
+    color:var(--hint);font:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;
+    text-underline-offset:3px;cursor:pointer;min-height:36px}
+  .mhero-alt:hover{color:var(--accent)}
   .hstrip{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;direction:rtl;margin:2px auto 10px;max-width:420px}
   .hstrip i{width:16px;height:16px;border-radius:5px;border:1px solid var(--line);background:transparent}
   .hstrip i.on{background:var(--accent);border-color:var(--accent)}
@@ -796,6 +800,13 @@ window.__bootT = setTimeout(function () {
   /* «ابدأ بقصة قصيرة»: بنختار القصة وقت الرسم عشان نقول وقته الحقيقي في السطر */
   var heroPick = null;
   function makeHeroPick() {
+    /* الزائر الراجع: أول حاجة يشوفها تبقى «كمّل» مش قصة جديدة */
+    var rl = (typeof readingList === 'function') ? readingList() : [];
+    if (rl.length) {
+      var r0 = rl[0];
+      return { mode: 'resume', kind: r0.kind, id: r0.id, ch: r0.ch,
+        title: r0.title || '', mins: 0, ct: r0.ct || '' };
+    }
     var all = sindex || [];
     if (!all.length) return null;
     var fresh = all.filter(function (x) {
@@ -811,7 +822,7 @@ window.__bootT = setTimeout(function () {
       if (w0 >= 300) mins = Math.round(w0 / 200);
     }
     if (!mins) { var mm = +pick.m || 0, nn = +pick.n || 1; mins = Math.round(mm / nn) || 7; }
-    return { id: pick.id, mins: mins };
+    return { mode: 'new', id: pick.id, mins: mins };
   }
   function dkey(kind, id) { return String(kind || 'long') + ':' + id; }
   function isDone(kind, id) { return !!(state.done && state.done[dkey(kind, id)]); }
@@ -1353,9 +1364,17 @@ window.__bootT = setTimeout(function () {
       '<span class="num">' + ar(shortN) + '</span> <span class="lbl">قصة قصيرة تقراها دلوقتي</span>' +
       '<br><span class="sm">ومعاهم ' + ar(longN) + ' رواية طويلة</span></div>' +
       '<div class="mh2">اقرا من غير حساب — والموقع بيفتكر مكانك وآخر فصل وقفت عنده</div></div>' +
-      '<button type="button" class="mhero-cta" id="heroStart">ابدأ بقصة قصيرة ←</button>' +
-      '<div class="mhero-sub">' + (heroPick ? 'فصل واحد في حوالي ' + ar(heroPick.mins) + ' دقايق — والباقي لما تحب'
-        : 'فصل واحد بس — والباقي لما تحب') + '</div>' +
+      '<button type="button" class="mhero-cta" id="heroStart">' +
+        (heroPick && heroPick.mode === 'resume' ? 'كمّل «' + esc(heroPick.title) + '» ←' : 'ابدأ بقصة قصيرة ←') +
+      '</button>' +
+      '<div class="mhero-sub">' +
+        (heroPick && heroPick.mode === 'resume'
+          ? 'وقفت عند ' + esc(heroPick.ct || ('الفصل ' + ar(heroPick.ch + 1)))
+          : (heroPick ? 'فصل واحد في حوالي ' + ar(heroPick.mins) + ' دقايق — والباقي لما تحب'
+            : 'فصل واحد بس — والباقي لما تحب')) +
+      '</div>' +
+      (heroPick && heroPick.mode === 'resume'
+        ? '<button type="button" class="mhero-alt" id="heroNew">أو ابدأ قصة جديدة ←</button>' : '') +
       '<div class="tabs">' +
       '<button class="tab' + (tab === 'long' ? ' on' : '') + '" data-tab="long">الروايات الطويلة <b>' + ar(longN) + '</b></button>' +
       '<button class="tab' + (tab === 'short' ? ' on' : '') + '" data-tab="short">القصص القصيرة <b>' + ar(shortN) + '</b></button>' +
@@ -1537,7 +1556,18 @@ window.__bootT = setTimeout(function () {
         return;
       }
       pushNext = true;
-      openItem('short', heroPick.id, 0);
+      if (heroPick.mode === 'resume') openItem(heroPick.kind, heroPick.id, heroPick.ch);
+      else openItem('short', heroPick.id, 0);
+    });
+    var heroNew = document.getElementById('heroNew');
+    if (heroNew) heroNew.addEventListener('click', function () {
+      /* «قصة جديدة» بتتخطى «كمّل» وتفتح قصة مش مقروءة */
+      heroPick = null;
+      var prev = state.prog;
+      try { state.prog = {}; var pickN = makeHeroPick(); } finally { state.prog = prev; }
+      if (!pickN) { toast('ثانية… بنجيب القصص'); loadShort(true); return; }
+      pushNext = true;
+      openItem('short', pickN.id, 0);
     });
     [].forEach.call($main.querySelectorAll('.starter .st'), function (b) {
       b.addEventListener('click', function () {
