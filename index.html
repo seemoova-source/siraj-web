@@ -1938,9 +1938,13 @@ window.__bootT = setTimeout(function () {
       if (tx0 && !/إهداء|مقدمة|المقدمة/.test(ttl)) { tIdx = ti; break; }
     }
     if (tIdx >= 0) {
-      var tTxt = String(n.list[tIdx].x || '').trim();
-      var firstP = tTxt.split(/\n{2,}/)[0] || tTxt;
-      firstP = firstP.replace(/\s+/g, ' ').trim();
+      /* بنشيل سطور الزخارف وناخد أول فقرة فيها كلام حقيقي */
+      var tParas = String(n.list[tIdx].x || '').split(/\n{2,}/).filter(function (pp) {
+        var cl = pp.replace(/[\u2500-\u257f\u2726\u2756\u2736✦❖]/g, '').replace(/\s+/g, ' ').trim();
+        return cl.replace(/[^\u0621-\u064A]/g, '').length > 20;
+      });
+      var firstP = tParas[0] || String(n.list[tIdx].x || '');
+      firstP = firstP.replace(/[\u2500-\u257f\u2726\u2756\u2736✦❖]/g, ' ').replace(/\s+/g, ' ').trim();
       if (firstP.length > 320) firstP = firstP.slice(0, 320).replace(/\s+\S*$/, '') + '…';
       if (firstP.length > 40) {
         html += '<div class="teaser"><div class="th">من أول العمل</div>' +
