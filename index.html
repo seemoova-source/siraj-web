@@ -2551,15 +2551,24 @@ window.__bootT = setTimeout(function () {
       var pr = c[0].k === 'short' ? 'data/short/' + c[0].i + '.json' : 'data/n/' + pad(c[0].i) + '.json';
       if (pr !== afterPrefetched) {
         afterPrefetched = pr;
-        setTimeout(function () {
+        var firePrefetch = function () {
           try {
             if (navigator.serviceWorker && navigator.serviceWorker.controller) {
               navigator.serviceWorker.controller.postMessage({ type: 'prefetch', url: pr });
-            } else {
-              fetch(pr, { cache: 'default' });
+              return true;
             }
           } catch (e) {}
+          return false;
+        };
+        setTimeout(function () {
+          if (!firePrefetch()) { try { fetch(pr, { cache: 'default' }); } catch (e) {} }
         }, 800);
+        /* أول زيارة بعد تحديث: الـsw ممكن مايكونش مسيطر لسه — بنعيد المحاولة لما يبقى جاهز */
+        try {
+          if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+            navigator.serviceWorker.ready.then(function () { setTimeout(firePrefetch, 400); });
+          }
+        } catch (e) {}
       }
     } catch (e) {}
   }

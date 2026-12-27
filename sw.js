@@ -1,7 +1,7 @@
 /* مكتبة السراج — service worker
    يخلي الموقع يفتح من غير نت بعد أول زيارة، ويخزّن صفحة القراءة (كل الفصول) والصور.
    لو غيّرت أي ملف في الموقع، غيّر رقم VERSION عشان الكاش يتجدد. */
-const VERSION = 'v231';  /* v231: التجهيز بيتم عبر الـservice worker عشان يتخزن ويتقري من غير نت */
+const VERSION = 'v232';  /* v232: التجهيز بيتعاد لما الـsw يبقى جاهز */
 const CACHE = 'siraj-lib-' + VERSION;
 const OLD_PREFIX = 'siraj-lib-';
 
