@@ -530,6 +530,11 @@
   @media (max-width:559px){
     header button, .lsort button, .wtime button, .qtop button, .deepres button,
     .pmine button, .dlalt, .abc button, .tgo, .donebtn, .dqa button, .qres button, .qacts button, .updbtn{min-height:40px}
+    /* أول شاشة الموبايل: سطر واحد يقول للزائر إيه اللي عنده بالظبط */
+    .mhero{padding:12px 14px 14px;margin:0 0 10px;text-align:center;
+      border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(216,178,92,.10),transparent)}
+    .mhero .mh1{font-size:19.5px;font-weight:800;line-height:1.5;color:var(--accent)}
+    .mhero .mh2{margin-top:5px;font-size:12.5px;line-height:1.75;color:var(--hint)}
     .dqall, .apps a, .aboutlink{display:inline-flex;align-items:center;min-height:40px}
     #backBtn, #themeBtn{min-width:40px}
   }
@@ -1273,7 +1278,9 @@ window.__bootT = setTimeout(function () {
     setBack();
     var longN = index ? index.length : 0;
     var shortN = smeta ? smeta.stories : (sindex ? sindex.length : 0);
-    var html = '<div class="tabs">' +
+    var html = '<div class="mhero"><div class="mh1">' + ar(longN) + ' رواية و' + ar(shortN) + ' قصة قصيرة</div>' +
+      '<div class="mh2">اقرا من غير حساب — والموقع بيفتكر مكانك وآخر فصل وقفت عنده</div></div>' +
+      '<div class="tabs">' +
       '<button class="tab' + (tab === 'long' ? ' on' : '') + '" data-tab="long">الروايات الطويلة <b>' + ar(longN) + '</b></button>' +
       '<button class="tab' + (tab === 'short' ? ' on' : '') + '" data-tab="short">القصص القصيرة <b>' + ar(shortN) + '</b></button>' +
       '</div>' +
