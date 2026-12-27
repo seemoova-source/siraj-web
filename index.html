@@ -2551,17 +2551,29 @@ window.__bootT = setTimeout(function () {
       var pr = c[0].k === 'short' ? 'data/short/' + c[0].i + '.json' : 'data/n/' + pad(c[0].i) + '.json';
       if (pr !== afterPrefetched) {
         afterPrefetched = pr;
+        /* بنجيب الملف وبنحطه في كاش الـservice worker بنفسنا:
+           مش محتاجين الـsw يفهم رسالة جديدة — بنسأله عن اسم الكاش وبنسجّل الملف فيه،
+           فالعمل المقترح بيفتح من غير نت كمان. */
         var firePrefetch = function () {
-          var done = false;
-          try {
-            if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-              navigator.serviceWorker.controller.postMessage({ type: 'prefetch', url: pr });
-              done = true;
-            }
-          } catch (e) {}
-          /* كمان بنجيبها من الصفحة نفسها: لو الـsw القديم مش فاهم الرسالة، الكاش العادي بيحميها */
           try { fetch(pr, { cache: 'default' }); } catch (e) {}
-          return done;
+          try {
+            if (!navigator.serviceWorker || !window.caches) return false;
+            navigator.serviceWorker.ready.then(function (reg) {
+              var sw = reg.active;
+              if (!sw) return;
+              var ch = new MessageChannel();
+              ch.port1.onmessage = function (ev) {
+                var cacheName = ev.data && ev.data.cache;
+                if (!cacheName) return;
+                fetch(pr, { cache: 'no-cache' }).then(function (r) {
+                  if (!r || !r.ok) return;
+                  return caches.open(cacheName).then(function (c) { return c.put(pr, r.clone()); });
+                }).catch(function () {});
+              };
+              sw.postMessage({ type: 'version' }, [ch.port2]);
+            }).catch(function () {});
+          } catch (e) {}
+          return true;
         };
         setTimeout(function () {
           if (!firePrefetch()) { try { fetch(pr, { cache: 'default' }); } catch (e) {} }
