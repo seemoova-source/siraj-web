@@ -1161,7 +1161,7 @@ window.__bootT = setTimeout(function () {
        فبنخلي الموضع شغال شوية بدل مرة واحدة عشان الرسم التاني مايرجّعش لفوق */
     if (restoreLib) {
       clearTimeout(libRestoreT);
-      libRestoreT = setTimeout(function () { restoreLib = false; }, 1200);
+      libRestoreT = setTimeout(function () { restoreLib = false; }, 3200);
     }
     [].forEach.call($main.querySelectorAll('.abc button'), function (b) {
       b.addEventListener('click', function () {
@@ -3498,7 +3498,7 @@ window.__bootT = setTimeout(function () {
       restoreLib = true;
       renderHome();
       /* الرسم ممكن يتكرر بعد ما فهرس القصص يوصل، فبنرجّع الموضع كذا مرة في أول ثانية */
-      [0, 200, 600, 1200].forEach(function (d) {
+      [0, 200, 600, 1500, 3000].forEach(function (d) {
         setTimeout(function () { if (view === 'home' && libScroll) $main.scrollTop = libScroll; }, d);
       });
       return;
