@@ -1156,7 +1156,8 @@ window.__bootT = setTimeout(function () {
       (canInstall() ? ' · <button type="button" class="aboutlink" id="installBtn">ثبّت المكتبة على شاشتك</button>' : '') +
       ' · <button type="button" class="aboutlink" id="shareSite">↗ شارك المكتبة</button></div>';
     $main.innerHTML = html;
-    $main.scrollTop = 0;
+    $main.scrollTop = restoreLib ? libScroll : 0;
+    restoreLib = false;
     [].forEach.call($main.querySelectorAll('.abc button'), function (b) {
       b.addEventListener('click', function () {
         var id0 = b.getAttribute('data-abc');
@@ -3386,6 +3387,8 @@ window.__bootT = setTimeout(function () {
   }
 
   var lastY = 0;
+  /* موضع الزائر في ليستة المكتبة: لما يفتح عمل ويرجع، بيرجع لنفس المكان مش لأول الصفحة */
+  var libScroll = 0, restoreLib = false;
   function setFocus(on) {
     var app = document.getElementById('app');
     if (!app) return;
@@ -3420,6 +3423,7 @@ window.__bootT = setTimeout(function () {
   });
   $main.addEventListener('scroll', function () {
     var y = $main.scrollTop;
+    if (view === 'home') libScroll = y;
     if (view === 'reader') {
       updateProg();
       if (y > 90 && y > lastY + 6) setFocus(true);
@@ -3485,7 +3489,7 @@ window.__bootT = setTimeout(function () {
     stopSpeak();
     hideSelBar();
     if (view === 'reader') { rememberScroll(); save(state); renderNovel(novel); setHash('#/n/' + novel.id); return; }
-    if (view === 'novel' || view === 'quotes' || view === 'marks' || view === 'allquotes' || view === 'about' || view === 'me') { renderHome(); return; }
+    if (view === 'novel' || view === 'quotes' || view === 'marks' || view === 'allquotes' || view === 'about' || view === 'me') { restoreLib = true; renderHome(); return; }
   }
   $back.addEventListener('click', back);
   /* سحب بالإصبع في القارئ: يسار = الفصل التالي، يمين = السابق (اتجاه القراءة العربي) */
