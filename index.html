@@ -4404,7 +4404,8 @@ window.__bootT = setTimeout(function () {
       navigator.serviceWorker.addEventListener('controllerchange', function () {
         if (hadController) showUpdateBtn();
       });
-      navigator.serviceWorker.register('./sw.js').then(function (reg) {
+      /* updateViaCache:'none' — المتصفح يسأل على sw.js من غير كاش، فالتحديث يوصل أول ما ينزل */
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
         /* لو نزلت نسخة جديدة والزائر لسه فاتح الصفحة القديمة، بنقوله بدل ما يفضل على نسخة قديمة */
         var offer = function (w) {
           if (!w) return;
