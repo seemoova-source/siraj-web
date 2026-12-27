@@ -515,6 +515,17 @@
   .mhero .mh1 .lbl{font-size:20px;color:var(--fg)}
   .mhero .mh1 .sm{display:inline-block;margin-top:2px;font-size:14px;font-weight:700;color:var(--hint)}
   .mhero .mh2{margin-top:8px;font-size:13px;line-height:1.75;color:var(--hint)}
+  /* آخر الفصل: الزائر اللي خلص يلاقي حاجة يروح لها على طول */
+  .afterbox{margin:18px 0 6px;padding:16px 14px;border:1px solid rgba(216,178,92,.4);border-radius:16px;
+    text-align:center;background:radial-gradient(120% 150% at 50% 0%,rgba(216,178,92,.14),rgba(0,0,0,0) 70%),var(--gold-2)}
+  .afterbox .after-h{font-size:13.5px;font-weight:700;color:var(--hint);margin-bottom:11px}
+  .aftergo{display:block;width:100%;max-width:420px;margin:0 auto 9px;padding:12px 18px;border:0;border-radius:999px;
+    background:linear-gradient(180deg,var(--accent),#c9a24a);color:#171310;font:inherit;font-size:15px;
+    font-weight:800;cursor:pointer;min-height:46px;box-shadow:0 6px 20px rgba(216,178,92,.24)}
+  .aftergo b{display:block;font-size:12.5px;font-weight:700;opacity:.72;margin-top:3px}
+  .afteralt{display:block;margin:0 auto;padding:9px 16px;border:1px solid var(--line);border-radius:999px;
+    background:transparent;color:var(--hint);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;min-height:40px}
+  .aftergo:hover,.afteralt:hover{filter:brightness(1.08)}
   /* زرار واحد واضح: يفتح قصة قصيرة مش مقروءة على طول من غير ما الزائر يختار */
   .mhero-cta{display:block;margin:0 auto 14px;padding:12px 26px;border:0;border-radius:999px;
     background:linear-gradient(180deg,var(--accent),#c9a24a);color:#171310;font:inherit;
@@ -553,6 +564,7 @@
     .mhero .mh1 .lbl{font-size:17px}
     .mhero .mh1 .sm{font-size:12.5px}
     .mhero .mh2{font-size:12px;margin-top:6px}
+    .mhero-cta{width:100%;max-width:560px;margin:0 auto 12px;font-size:15.5px}
     /* تحميل التطبيق على الموبايل: سطر رفيع هادي مش زرار كبير بياخد صف */
     .dlbar{padding:7px 12px;margin:0 0 8px;border-radius:9px;font-size:12px;font-weight:600;
       background:transparent;border-color:var(--line)}
@@ -1474,10 +1486,14 @@ window.__bootT = setTimeout(function () {
     var heroStart = document.getElementById('heroStart');
     if (heroStart) heroStart.addEventListener('click', function () {
       var all = sindex || [];
+      /* «ابدأ دلوقتي» = حاجة تخلص في جلسة: بين ٥ و١٥ دقيقة */
+      var quick = function (x) { var m = +x.m || 0; return m >= 5 && m <= 15; };
       var fresh = all.filter(function (x) {
-        return !isDone('short', x.id) && !(state.prog && state.prog[dkey('short', x.id)]);
+        return quick(x) && !isDone('short', x.id) && !(state.prog && state.prog[dkey('short', x.id)]);
       });
-      var pool = fresh.length ? fresh : all.filter(function (x) { return !isDone('short', x.id); });
+      var pool = fresh.length ? fresh : all.filter(function (x) { return quick(x) && !isDone('short', x.id); });
+      if (!pool.length) pool = all.filter(quick);
+      if (!pool.length) pool = all.filter(function (x) { return !isDone('short', x.id); });
       if (!pool.length) pool = all;
       if (!pool.length) {
         toast('ثانية… بنجيب القصص');
@@ -3754,6 +3770,26 @@ window.__bootT = setTimeout(function () {
       nxt = '<button type="button" class="nextch" id="nextCh"><span>الفصل اللي بعده ←</span><b>' +
         esc((novel.list[ci + 1] || {}).t || '') + '</b></button>';
     }
+    /* آخر فصل: مفيش «اللي بعده» — فبنديله حاجة يروح لها على طول بدل صفحة فاضية */
+    var afterBox = '';
+    if (ci >= novel.list.length - 1) {
+      var kAfter = novel.kind || 'long';
+      var sug = null;
+      if (simMap) {
+        var cand = (simMap[kAfter + ':' + novel.id] || []).filter(function (x) {
+          return !isDone(x.k, String(x.i)) && !(String(x.k) === kAfter && String(x.i) === String(novel.id));
+        });
+        if (cand.length) sug = cand[0];
+      }
+      var sugLabel = sug ? esc(sug.t || '') : '';
+      afterBox = '<div class="afterbox"><div class="after-h">' +
+        (kAfter === 'short' ? 'خلصت القصة؟' : 'خلصت الرواية؟') + ' خد حاجة تانية على طول</div>' +
+        '<button type="button" class="aftergo" id="afterGo">' +
+        (sug ? (kAfter === 'short' ? 'قصة تانية زيها ←' : 'رواية تانية زيها ←') : 'قصة تانية على طول ←') +
+        (sugLabel ? '<b>' + sugLabel + '</b>' : '') + '</button>' +
+        '<button type="button" class="afteralt" id="afterAlt">' +
+        (kAfter === 'short' ? 'قصة عشوائية تانية' : 'رواية عشوائية تانية') + '</button></div>';
+    }
     var endNav = '<div class="chendnav">' +
       (ci > 0 ? '<button type="button" id="prevCh2">→ الفصل اللي فات</button>' : '') +
       '<button type="button" id="tocCh2">☰ كل الفصول · <b>' + ar(ci + 1) + ' / ' + ar(novel.list.length) + '</b></button>' +
@@ -3775,7 +3811,7 @@ window.__bootT = setTimeout(function () {
       '<button type="button" id="shareChap">↗ شارك الفصل</button>' +
       '<button type="button" id="pdfChap" aria-label="حفظ الفصل PDF">⤓ PDF</button>' +
       '<button type="button" id="findBtn" aria-label="دوّر جوه الفصل">⌕ دوّر</button>' +
-      '</div>' + chMeta + body + tail + nxt + endNav + '</div>';
+      '</div>' + chMeta + body + tail + nxt + afterBox + endNav + '</div>';
     applyFS();
     wireFS();
     wireFind();
@@ -3783,6 +3819,34 @@ window.__bootT = setTimeout(function () {
     if (pv2) pv2.addEventListener('click', function () { if (ci > 0) openChapter(ci - 1); });
     var tc2 = document.getElementById('tocCh2');
     if (tc2) tc2.addEventListener('click', function () { openTOC(); });
+    var ag = document.getElementById('afterGo'), aa = document.getElementById('afterAlt');
+    var afterPick = function (useSim) {
+      var kA = novel.kind || 'long';
+      if (useSim && simMap) {
+        var c2 = (simMap[kA + ':' + novel.id] || []).filter(function (x) {
+          return !isDone(x.k, String(x.i)) && !(String(x.k) === kA && String(x.i) === String(novel.id));
+        });
+        if (c2.length) { pushNext = true; openItem(c2[0].k, c2[0].i); return; }
+      }
+      if (kA === 'short') {
+        var allS = sindex || [];
+        var quickS = allS.filter(function (x) { var m = +x.m || 0; return m >= 5 && m <= 15; });
+        var fr = quickS.filter(function (x) {
+          return String(x.id) !== String(novel.id) && !isDone('short', x.id) &&
+            !(state.prog && state.prog[dkey('short', x.id)]);
+        });
+        var poolS = fr.length ? fr : quickS.filter(function (x) { return String(x.id) !== String(novel.id); });
+        if (!poolS.length) poolS = allS.filter(function (x) { return String(x.id) !== String(novel.id); });
+        if (poolS.length) { pushNext = true; openItem('short', poolS[Math.floor(Math.random() * poolS.length)].id); return; }
+        setHash('#/'); renderHome(); return;
+      }
+      var allL = (index || []).filter(function (x) { return String(x.id) !== String(novel.id); });
+      if (allL.length) { pushNext = true; openItem('long', allL[Math.floor(Math.random() * allL.length)].id); return; }
+      setHash('#/'); renderHome();
+    };
+    if (ag) ag.addEventListener('click', function () { afterPick(true); });
+    if (aa) aa.addEventListener('click', function () { afterPick(false); });
+    if (afterBox) loadSimilar();
     var nxb = document.getElementById('nextCh');
     if (nxb) nxb.addEventListener('click', function () { if (ci < novel.list.length - 1) openChapter(ci + 1); });
     var sb = document.getElementById('speakBtn');
