@@ -1960,13 +1960,20 @@ window.__bootT = setTimeout(function () {
       var cleanP = function (pp) {
         return String(pp || '').replace(/[\u2500-\u257f\u2726\u2756\u2736✦❖]/g, ' ').replace(/\s+/g, ' ').trim();
       };
-      var firstP = cleanP(tParas[0]);
+      /* بنجمع فقرات من الأول لحد ما نوصل حد المطلع، عشان الأعمال اللي بتبدأ بسطر حوار قصير */
+      var headAcc = '', headUsed = 0;
+      for (var hi = 0; hi < tParas.length && headAcc.length < 320; hi++) {
+        headAcc += (headAcc ? ' ' : '') + cleanP(tParas[hi]);
+        headUsed = hi + 1;
+      }
       /* بنقطع عند آخر جملة كاملة قبل ٣٢٠ حرف، مش في نص الجملة */
-      var cutP = cutAtSentence(firstP, 320);
-      var moreParas = tParas.slice(1, 3).map(cleanP).filter(function (x) { return x.length > 20; });
-      /* لو المطلع هو نفسه الاقتباس أو الإهداء اللي ظاهرين في نفس الصفحة، مانكررهوش */
+      var cutP = cutAtSentence(headAcc, 320);
+      var moreParas = tParas.slice(headUsed, headUsed + 2).map(cleanP).filter(function (x) { return x.length > 20; });
+      /* لو المطلع هو نفسه الاقتباس أو الإهداء أو المقدمة اللي ظاهرين في نفس الصفحة، مانكررهوش */
       var flat = function (x) { return String(x || '').replace(/[\s«»"'\-.,،؛:!؟?…]/g, ''); };
-      var sideTxt = flat((n.quote || '') + ' ' + ((n.dedication || []).join(' ')));
+      var introTxt = (n.list || []).filter(function (c) { return /إهداء|مقدمة|المقدمة/.test(String((c || {}).t || '')); })
+        .map(function (c) { return String((c || {}).x || ''); }).join(' ');
+      var sideTxt = flat((n.quote || '') + ' ' + ((n.dedication || []).join(' ')) + ' ' + introTxt);
       var head = flat(cutP.text).slice(0, 50);
       var dupTeaser = head.length > 20 && sideTxt.indexOf(head) >= 0;
       var restP = String(cutP.rest || '');
@@ -2099,7 +2106,7 @@ window.__bootT = setTimeout(function () {
       if (more) more.hidden = false;
       var dots = document.getElementById('teaserDots');
       if (dots) dots.style.display = 'none';
-      tmb.hidden = true;
+      tmb.style.display = 'none';
     });
     var tg2 = document.getElementById('teaserGo');
     if (tg2) tg2.addEventListener('click', function () { pushNext = true; openChapter(tIdx); });
