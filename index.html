@@ -3395,7 +3395,7 @@ window.__bootT = setTimeout(function () {
     if (!restoreLib || !e.target || !e.target.closest) return;
     var t = e.target.closest('.tabs button, .lsort button, .wtime button, .abc button, .dice, .sitem, .starter .st, #lgenre');
     if (t) restoreLib = false;
-  });
+  }, true);   /* في مرحلة الالتقاط: قبل ما معالج التاب يرسم الصفحة من جديد */
   function setFocus(on) {
     var app = document.getElementById('app');
     if (!app) return;
