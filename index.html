@@ -373,6 +373,13 @@
   .ncover{display:flex;justify-content:center;margin:0 0 14px}
   .ncover img{width:124px;height:186px;border-radius:10px;object-fit:cover;border:1px solid var(--line);
     box-shadow:0 8px 22px rgba(0,0,0,.45);background:var(--coverbg)}
+  /* «من أول العمل»: مطلع قصير من نص العمل نفسه عشان الزائر يقرر — النص زي ما هو */
+  .teaser{margin:14px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--gold-2)}
+  .teaser .th{display:flex;align-items:center;gap:8px;color:var(--accent);font-size:13px;font-weight:700;margin:0 0 8px}
+  .teaser .th:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold-4),transparent)}
+  .teaser p{margin:0 0 8px;font-size:14px;line-height:2.05;color:var(--fg)}
+  .teaser .tgo{display:block;width:100%;margin-top:4px;padding:9px 12px;border-radius:10px;border:1px dashed var(--accent);
+    background:transparent;color:var(--accent);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
   .quote{font-size:12.5px;line-height:1.95;color:var(--hint);border-inline-start:2px solid var(--line);
     padding-inline-start:10px;margin:0 2px 14px}
   .seven-series{display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -1923,6 +1930,24 @@ window.__bootT = setTimeout(function () {
       html += '<div class="rdline">علّمت إنك خلصت العمل ده ✓' +
         '<button type="button" class="undone" id="undoneNovel">شيل العلامة</button></div>';
     }
+    /* مطلع العمل: أول فقرة من أول فصل حكاية (بنتخطى الإهداء والمقدمة) */
+    var tIdx = -1;
+    for (var ti = 0; ti < (n.list || []).length; ti++) {
+      var ttl = String((n.list[ti] || {}).t || '');
+      var tx0 = String((n.list[ti] || {}).x || '');
+      if (tx0 && !/إهداء|مقدمة|المقدمة/.test(ttl)) { tIdx = ti; break; }
+    }
+    if (tIdx >= 0) {
+      var tTxt = String(n.list[tIdx].x || '').trim();
+      var firstP = tTxt.split(/\n{2,}/)[0] || tTxt;
+      firstP = firstP.replace(/\s+/g, ' ').trim();
+      if (firstP.length > 320) firstP = firstP.slice(0, 320).replace(/\s+\S*$/, '') + '…';
+      if (firstP.length > 40) {
+        html += '<div class="teaser"><div class="th">من أول العمل</div>' +
+          '<p>' + esc(firstP) + '</p>' +
+          '<button type="button" class="tgo" id="teaserGo">اقرأ من هنا ← ' + esc((n.list[tIdx] || {}).t || '') + '</button></div>';
+      }
+    }
     if (n.quote) html += '<div class="quote">' + esc(n.quote) + '</div>';
     if (n.dedication && n.dedication.length) html += '<div class="quote">' + esc(n.dedication.join(' ')) + '</div>';
     html += '<div class="nshare"><button type="button" id="shareNovel">↗ شارك الرواية</button>' +
@@ -2035,6 +2060,8 @@ window.__bootT = setTimeout(function () {
         });
       });
     });
+    var tg2 = document.getElementById('teaserGo');
+    if (tg2) tg2.addEventListener('click', function () { pushNext = true; openChapter(tIdx); });
     var und = document.getElementById('undoneNovel');
     if (und) und.addEventListener('click', function () {
       setDone(pk, n.id, false);
