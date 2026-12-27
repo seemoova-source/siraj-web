@@ -3659,7 +3659,8 @@ window.__bootT = setTimeout(function () {
       '</div>';
     var parts = String(ch.x || '').split(/\n{2,}/);
     var body = parts.map(function (p) {
-      var long = String(p).replace(/\s+/g, ' ').trim().length > 180;
+      /* justify للفقرات النثرية الطويلة بس — النص اللي فيه سطور شعرية (\n) بيفضل على اليمين زي ما الكاتب كاتبه */
+      var long = String(p).indexOf('\n') < 0 && String(p).replace(/\s+/g, ' ').trim().length > 180;
       return '<p' + (long ? ' class="jl"' : '') + '>' + esc(p).replace(/\n/g, '<br>') + '</p>';
     }).join('');
     var restMin = 0, restCh = 0;
