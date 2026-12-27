@@ -2552,13 +2552,16 @@ window.__bootT = setTimeout(function () {
       if (pr !== afterPrefetched) {
         afterPrefetched = pr;
         var firePrefetch = function () {
+          var done = false;
           try {
             if (navigator.serviceWorker && navigator.serviceWorker.controller) {
               navigator.serviceWorker.controller.postMessage({ type: 'prefetch', url: pr });
-              return true;
+              done = true;
             }
           } catch (e) {}
-          return false;
+          /* كمان بنجيبها من الصفحة نفسها: لو الـsw القديم مش فاهم الرسالة، الكاش العادي بيحميها */
+          try { fetch(pr, { cache: 'default' }); } catch (e) {}
+          return done;
         };
         setTimeout(function () {
           if (!firePrefetch()) { try { fetch(pr, { cache: 'default' }); } catch (e) {} }
