@@ -886,7 +886,10 @@ window.__bootT = setTimeout(function () {
       var chs = (rtData.long || {})[String(n.id)] || [];
       var start = (state.prog && state.prog[dkey('long', n.id)]) || 0;
       var pick0 = null;
-      for (var i = start; i < chs.length; i++) { if (chs[i].w >= 300) { pick0 = chs[i]; break; } }
+      for (var i = start; i < chs.length; i++) {
+        if (/إهداء|مقدمة/.test(String(chs[i].t || ''))) continue;   /* المقدمة والإهداء مش بداية حكاية */
+        if (chs[i].w >= 300) { pick0 = chs[i]; break; }
+      }
       if (!pick0 || isDone('long', n.id)) return;
       var m = minsOf(pick0.w);
       if (!m || m > budget) return;
