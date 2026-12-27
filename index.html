@@ -804,8 +804,11 @@ window.__bootT = setTimeout(function () {
     var rl = (typeof readingList === 'function') ? readingList().filter(function (x) { return x.ch > 0; }) : [];
     if (rl.length) {
       var r0 = rl[0];
+      /* قد إيه فاضل: تقدير من وقت العمل الكلي على نسبة الفصول الباقية */
+      var leftCh = Math.max(0, (r0.total || 0) - r0.ch);
+      var leftMin = (r0.mins && r0.total) ? Math.round(r0.mins * leftCh / r0.total) : 0;
       return { mode: 'resume', kind: r0.kind, id: r0.id, ch: r0.ch,
-        title: r0.title || '', mins: 0, ct: r0.ct || '' };
+        title: r0.title || '', mins: 0, ct: r0.ct || '', leftCh: leftCh, leftMin: leftMin };
     }
     var all = sindex || [];
     if (!all.length) return null;
@@ -1371,7 +1374,11 @@ window.__bootT = setTimeout(function () {
       '</button>' +
       '<div class="mhero-sub">' +
         (heroPick && heroPick.mode === 'resume'
-          ? (heroPick.ch > 0 ? 'وقفت عند ' + esc(heroPick.ct || ('الفصل ' + ar(heroPick.ch + 1))) : 'من أول العمل — مكمّلتهاش لسه')
+          ? (heroPick.ch > 0
+              ? 'وقفت عند ' + esc(heroPick.ct || ('الفصل ' + ar(heroPick.ch + 1))) +
+                (heroPick.leftCh ? ' · فاضل ' + ar(heroPick.leftCh) + ' فصل' +
+                  (heroPick.leftMin ? ' (~' + fmtMin(heroPick.leftMin, 1) + ')' : '') : '')
+              : 'من أول العمل — مكمّلتهاش لسه')
           : (heroPick ? 'فصل واحد في حوالي ' + ar(heroPick.mins) + ' دقايق — والباقي لما تحب'
             : 'فصل واحد بس — والباقي لما تحب')) +
       '</div>' +
