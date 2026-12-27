@@ -505,9 +505,10 @@
   .pmine .undoDone{color:var(--ok);font-weight:700;text-decoration:underline;text-underline-offset:2px}
   /* «قراءتي»: شريط آخر ٣٠ يوم — كل مربع يوم، بيتنوّر لو الزائر قرأ فيه */
   .mewrap{grid-column:1 / -1;width:100%;box-sizing:border-box;margin:0 0 16px}
-  .hstrip{display:flex;gap:4px;direction:rtl;margin:0 auto 8px;max-width:520px}
-  .hstrip i{flex:1 1 0;height:26px;border-radius:5px;border:1px solid var(--line);background:var(--gold-2)}
+  .hstrip{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;direction:rtl;margin:2px auto 10px;max-width:420px}
+  .hstrip i{width:16px;height:16px;border-radius:5px;border:1px solid var(--line);background:transparent}
   .hstrip i.on{background:var(--accent);border-color:var(--accent)}
+  .hstrip i.now{outline:1.5px solid var(--accent);outline-offset:2px}
   .hsum{text-align:center;color:var(--hint);font-size:12.5px;line-height:1.8}
   .hsum b{color:var(--accent)}
   .arow{display:flex;align-items:center;gap:10px;padding:12px 14px;margin:0 0 8px;border:1px solid var(--line);
@@ -3063,7 +3064,9 @@ window.__bootT = setTimeout(function () {
     for (var k = 29; k >= 0; k--) {
       var dd = new Date();
       dd.setDate(dd.getDate() - k);
-      strip += '<i' + (days[dayKey(dd)] ? ' class="on"' : '') + ' title="' + ar(dayKey(dd)) + '"></i>';
+      var cls = (days[dayKey(dd)] ? 'on' : '') + (k === 0 ? ' now' : '');
+      strip += '<i' + (cls ? ' class="' + cls.trim() + '"' : '') +
+        ' title="' + ar(dayKey(dd)) + (days[dayKey(dd)] ? ' — قريت فيه' : ' — مافيش قراية') + '"></i>';
     }
     var todayOn = !!days[dayKey()];
     var line = streak >= 2
