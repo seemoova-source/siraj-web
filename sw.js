@@ -1,7 +1,7 @@
 /* مكتبة السراج — service worker
    يخلي الموقع يفتح من غير نت بعد أول زيارة، ويخزّن صفحة القراءة (كل الفصول) والصور.
    لو غيّرت أي ملف في الموقع، غيّر رقم VERSION عشان الكاش يتجدد. */
-const VERSION = 'v162';  /* v162: زرار «فيه نسخة جديدة» */
+const VERSION = 'v163';  /* v163: بنسيب كاش النسخة اللي قبلنا بس كخطة بديلة */
 const CACHE = 'siraj-lib-' + VERSION;
 const OLD_PREFIX = 'siraj-lib-';
 
@@ -93,9 +93,15 @@ self.addEventListener('install', (event) => {
 /* ---------- activate ---------- */
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    /* مش بنمسح كاش النسخة القديمة على طول: لو النت بطيء أو لسه بيحمّل، الزائر
-       يفضل عنده حاجة يفتحها. بنمسحها بعدين في trim لما الكاش الجديد يتملى. */
     await self.clients.claim();
+    /* بنسيب كاش النسخة اللي قبلنا كخطة بديلة لو النت بطيء أو لسه بيحمّل،
+       ونمسح الأقدم منه بس. */
+    try {
+      const all = await caches.keys();
+      const others = all.filter((k) => k.startsWith(OLD_PREFIX) && k !== CACHE).sort();
+      const keep = others[others.length - 1];
+      await Promise.all(others.filter((k) => k !== keep).map((k) => caches.delete(k)));
+    } catch (e) {}
     await trim();
   })());
 });
@@ -146,12 +152,7 @@ async function trim() {
     if (keys.length > MAX) {
       for (const req of keys.slice(0, keys.length - MAX)) await cache.delete(req);
     }
-    /* الكاش الجديد بقى فيه حاجات كفاية؟ نمسح كاشات النسخ القديمة */
-    if (keys.length >= 20) {
-      const all = await caches.keys();
-      await Promise.all(all.filter((k) => k.startsWith(OLD_PREFIX) && k !== CACHE)
-        .map((k) => caches.delete(k)));
-    }
+
   } catch (e) {}
 }
 
