@@ -524,6 +524,12 @@
   .apps{text-align:center;padding:16px 0 4px}
   .apps a{font-size:12px;color:var(--hint);text-decoration:none;border-bottom:1px dotted var(--line);padding-bottom:1px}
   /* شاشات اللابتوب: حاوية متوسّطة بعرض ٩٦٠px، والكروت عمودين عشان الغلاف يفضل جنب عنوانه ومايبقاش فيه فراغ */
+  /* على الموبايل: مساحة الدوس مش أقل من ٤٠px عشان الصباع تلاقيها */
+  @media (max-width:559px){
+    header button, .lsort button, .wtime button, .qtop button, .deepres button,
+    .pmine button, .dlalt, .abc button, .tgo, .donebtn{min-height:40px}
+    #backBtn, #themeBtn{min-width:40px}
+  }
   /* على الموبايل: صفوف الفلاتر وأوقات القراية بتتزحلق أفقي بدل ما تتكدّس في ٣–٤ سطور */
   @media (max-width:559px){
     .lsort, .wtime{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
