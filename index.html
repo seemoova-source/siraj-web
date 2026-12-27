@@ -865,11 +865,18 @@ window.__bootT = setTimeout(function () {
   /* «اللي يخلص في وقتك»: الوقت من عدد الكلمات الفعلي (٢٠٠ كلمة/دقيقة)، والفصول أقل من ٣٠٠ كلمة مش محسوبة */
   var READ_WPM = 200, rtData = null, rtLoading = false;
   function minsOf(w) { return w ? Math.max(1, Math.round(w / READ_WPM)) : 0; }
+  function ensureShortIndex(cb) {
+    if (sindex) { cb(); return; }
+    fetch('data/short/index.json').then(function (r) { return r.json(); })
+      .then(function (l) { sindex = l; cb(); })
+      .catch(function () { cb(); });
+  }
   function loadReadTime(cb) {
-    if (rtData) { cb(); return; }
+    var go = function () { ensureShortIndex(cb); };
+    if (rtData) { go(); return; }
     if (rtLoading) return;
     rtLoading = true;
-    getJSON('data/readtime.json', 1, 15000).then(function (d) { rtData = d; rtLoading = false; cb(); })
+    getJSON('data/readtime.json', 1, 15000).then(function (d) { rtData = d; rtLoading = false; go(); })
       .catch(function () { rtLoading = false; toast('مش قادر أجيب أوقات القراية دلوقتي — جرّب تاني.'); });
   }
   function fitItems(budget) {
@@ -877,10 +884,12 @@ window.__bootT = setTimeout(function () {
     var out = [];
     (sindex || []).forEach(function (x) {
       var chs = (rtData.short || {})[String(x.id)] || [];
-      var w = chs.reduce(function (a, c) { return a + (c.w >= 300 ? c.w : 0); }, 0);
-      var m = minsOf(w);
-      if (!m || m > budget || isDone('short', x.id)) return;
-      out.push({ kind: 'short', id: x.id, title: x.title || '', ch: 0, m: m, label: 'قصة قصيرة' });
+      var f0 = null;
+      for (var j = 0; j < chs.length; j++) { if (chs[j].w >= 300) { f0 = chs[j]; break; } }
+      if (!f0 || isDone('short', x.id)) return;
+      var ms = minsOf(f0.w);
+      if (!ms || ms > budget) return;
+      out.push({ kind: 'short', id: x.id, title: x.title || '', ch: f0.c, m: ms, label: 'أول فصل من قصة' });
     });
     (index || []).forEach(function (n) {
       var chs = (rtData.long || {})[String(n.id)] || [];
