@@ -555,7 +555,7 @@ window.__bootT = setTimeout(function () {
 <body>
 <div id="app">
   <header>
-    <button class="back" id="backBtn" hidden>→</button>
+    <button class="back" id="backBtn" aria-label="ارجع" hidden>→</button>
     <div style="flex:1;min-width:0">
       <h1 id="title">مكتبة السراج</h1>
       <div class="sub" id="subtitle">روايات حمدي خالد</div>
@@ -639,7 +639,13 @@ window.__bootT = setTimeout(function () {
   var index = null, sindex = null, smeta = null, novel = null, view = 'home', ci = 0, daily = null;
   var toastEl = null, toastT = 0;
   function toast(msg) {
-    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'toast'; document.body.appendChild(toastEl); }
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'toast';
+      toastEl.setAttribute('role', 'status');
+      toastEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toastEl);
+    }
     toastEl.textContent = msg;
     if ($bar && !$bar.hidden) toastEl.classList.add('overbar'); else toastEl.classList.remove('overbar');
     toastEl.classList.add('on');
@@ -2162,7 +2168,8 @@ window.__bootT = setTimeout(function () {
     /* «خلصتها ✓» و«★ المفضلة» من صفحة العمل نفسها — من غير رجوع للمكتبة */
     html += '<div class="rdline">' +
       (isDone(pk, n.id) ? '' : '<button type="button" class="donebtn" id="doneNovel">خلصتها ✓</button>') +
-      '<button type="button" class="donebtn favbtn' + (isFav(pk, n.id) ? ' on' : '') + '" id="favNovel">' +
+      '<button type="button" class="donebtn favbtn' + (isFav(pk, n.id) ? ' on' : '') + '" id="favNovel" aria-pressed="' +
+        (isFav(pk, n.id) ? 'true' : 'false') + '">' +
         (isFav(pk, n.id) ? '★ في المفضلة' : '☆ ضيف للمفضلة') + '</button></div>';
     if (n.quote) html += '<div class="quote">' + esc(n.quote) + '</div>';
     if (n.dedication && n.dedication.length) html += '<div class="quote">' + esc(n.dedication.join(' ')) + '</div>';
@@ -2197,7 +2204,8 @@ window.__bootT = setTimeout(function () {
     html += '<ol class="chapters">';
     n.chapters.forEach(function (c, i) {
       var m = readMin(c.x);
-      html += '<li' + (i === curCh && curCh > 0 ? ' class="cur"' : '') + '><button data-i="' + i + '"><em>' + numCell(nums[i]) + '</em><span>' + esc(c.t) + '</span>' +
+      html += '<li' + (i === curCh && curCh > 0 ? ' class="cur"' : '') + '><button data-i="' + i + '"' +
+        (i === curCh && curCh > 0 ? ' aria-current="true"' : '') + '><em>' + numCell(nums[i]) + '</em><span>' + esc(c.t) + '</span>' +
         (mkChN[i] ? '<i class="mkm" aria-label="فيه علامة">✦</i>' : '') +
         (qtChN[i] ? '<i class="mkm" aria-label="فيه اقتباس">❝</i>' : '') +
         (isReadCh(pk, n.id, i) ? '<i class="rdm" aria-label="قريته">✓</i>' : '') +
@@ -3618,7 +3626,7 @@ window.__bootT = setTimeout(function () {
     var pdfb = document.getElementById('pdfChap');
     if (pdfb) pdfb.addEventListener('click', function () {
       /* طباعة الصفحة = حفظ PDF من المتصفح؛ تنسيق الطباعة موجود في @media print */
-      toast('اختار «حفظ كـ PDF» من نافذة الطباعة');
+      toast('من نافذة الطباعة اختار الوجهة: حفظ كـ PDF');
       setTimeout(function () { try { window.print(); } catch (e) {} }, 250);
     });
     var sc = document.getElementById('shareChap');
@@ -3922,7 +3930,7 @@ window.__bootT = setTimeout(function () {
       '<div class="toclist">';
     novel.list.forEach(function (c, i) {
       var isAfter = i >= (novel.chapters || []).length;
-      h += '<button type="button" data-i="' + i + '"' + (i === ci ? ' class="cur"' : (isAfter ? ' class="af"' : '')) +
+      h += '<button type="button" data-i="' + i + '"' + (i === ci ? ' class="cur" aria-current="true"' : (isAfter ? ' class="af"' : '')) +
         '><em>' + (isAfter ? '✦' : numCell(nums[i])) + '</em><span>' + esc(c.t) + '</span>' +
         (mkCh[i] ? '<i class="mkm" aria-label="فيه علامة">✦</i>' : '') +
         (qtCh[i] ? '<i class="mkm" aria-label="فيه اقتباس">❝</i>' : '') +
