@@ -533,6 +533,7 @@
     min-height:46px;max-width:100%}
   .mhero-cta:hover,.mhero-cta:focus-visible{filter:brightness(1.06);outline:none}
   .mhero-cta:active{transform:translateY(1px)}
+  .mhero-sub{margin:-6px auto 14px;text-align:center;font-size:12px;color:var(--hint);line-height:1.6}
   .hstrip{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;direction:rtl;margin:2px auto 10px;max-width:420px}
   .hstrip i{width:16px;height:16px;border-radius:5px;border:1px solid var(--line);background:transparent}
   .hstrip i.on{background:var(--accent);border-color:var(--accent)}
@@ -1320,6 +1321,7 @@ window.__bootT = setTimeout(function () {
       '<br><span class="sm">ومعاهم ' + ar(longN) + ' رواية طويلة</span></div>' +
       '<div class="mh2">اقرا من غير حساب — والموقع بيفتكر مكانك وآخر فصل وقفت عنده</div></div>' +
       '<button type="button" class="mhero-cta" id="heroStart">ابدأ بقصة قصيرة ←</button>' +
+      '<div class="mhero-sub">فصل واحد في حوالي ٧ دقايق — والباقي لما تحب</div>' +
       '<div class="tabs">' +
       '<button class="tab' + (tab === 'long' ? ' on' : '') + '" data-tab="long">الروايات الطويلة <b>' + ar(longN) + '</b></button>' +
       '<button class="tab' + (tab === 'short' ? ' on' : '') + '" data-tab="short">القصص القصيرة <b>' + ar(shortN) + '</b></button>' +
@@ -1347,13 +1349,22 @@ window.__bootT = setTimeout(function () {
       '<button type="button" class="dice" id="dice"><span aria-hidden="true">❖</span>' +
         (tab === 'short' ? 'قصة عشوائية' : 'رواية عشوائية') + '</button>' +
       '<div class="wtime" role="group" aria-label="عندك كام دقيقة؟"><span>وقتك قصير؟</span>' +
-        [[5, '٥ د'], [10, '١٠ د'], [15, '١٥ د']].map(function (b) {
+        [[5, 'فصل في ٥ دقايق'], [10, 'فصل في ١٠ دقايق'], [15, 'فصل في ١٥ دقايق']].map(function (b) {
           return '<button type="button" data-budget="' + b[0] + '" data-mode="start">' + b[1] + '</button>';
         }).join('') + '</div>' +
-      '<div class="wtime" role="group" aria-label="قصة كاملة في وقتك"><span>قصة كاملة:</span>' +
-        [[30, '٣٠ د'], [45, '٤٥ د'], [60, 'ساعة'], [120, 'ساعتين'], [180, '٣ ساعات']].map(function (b) {
-          return '<button type="button" data-budget="' + b[0] + '" data-mode="full">' + b[1] + '</button>';
-        }).join('') + '</div>' +
+      (function () {
+        /* شريحة مالهاش ولا نتيجة واحدة = موقع مكسور في نظر الزائر، فبنشيلها */
+        var base = (tab === 'short' ? sindex : index) || [];
+        var all = [[30, '٣٠ د'], [45, '٤٥ د'], [60, 'ساعة'], [120, 'ساعتين'], [180, '٣ ساعات']];
+        var ok = base.length ? all.filter(function (b) {
+          return base.some(function (x) { var m = +x.m || 0; return m > 0 && m <= b[0]; });
+        }) : all;
+        if (!ok.length) ok = all;
+        return '<div class="wtime" role="group" aria-label="قصة كاملة في وقتك"><span>قصة كاملة:</span>' +
+          ok.map(function (b) {
+            return '<button type="button" data-budget="' + b[0] + '" data-mode="full">' + b[1] + '</button>';
+          }).join('') + '</div>';
+      })() +
       '<div class="fitres" id="fitres" hidden></div>';
     var base = tab === 'long' ? index : sindex;
     var genres = [];
@@ -1505,7 +1516,7 @@ window.__bootT = setTimeout(function () {
       }
       var pick0 = pool[Math.floor(Math.random() * pool.length)];
       pushNext = true;
-      openItem('short', pick0.id);
+      openItem('short', pick0.id, 0);
     });
     [].forEach.call($main.querySelectorAll('.starter .st'), function (b) {
       b.addEventListener('click', function () {
