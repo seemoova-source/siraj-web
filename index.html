@@ -805,6 +805,15 @@ window.__bootT = setTimeout(function () {
     var label = paint ? 'كتاب لوحات' : (kind === 'short' ? 'قصة' : 'رواية');
     return '<span class="kbadge' + (paint ? ' paint' : '') + '">' + label + '</span>';
   }
+  /* النوع اللي بيظهر في سطر التفاصيل — بنشيله لو هو نفسه اللي في الشارة (رواية/قصة) عشان مايتكررش */
+  function genreExtra(x, kind) {
+    var g = (x.genre || '').trim();
+    if (!g) return '';
+    var badge = isPaintBook(x, kind) ? 'كتاب لوحات' : (kind === 'short' ? 'قصة' : 'رواية');
+    var norm = function (t) { return String(t || '').replace(/^ال/, '').trim(); };
+    if (norm(g) === norm(badge) || /^(روايات|قصص|قصص قصيرة|رواية|قصة)$/.test(norm(g))) return '';
+    return g;
+  }
   function cardHTML(x, kind) {
     var n = (x.chapters && x.chapters.length) || x.n || 0;
     hayMap[kind + ':' + x.id] = [x.title, x.sub, x.genre].concat(x.chapters || []).join(' ');
@@ -816,7 +825,7 @@ window.__bootT = setTimeout(function () {
       '<div>' + kindBadge(x, kind) + '<div class="t">' + esc(x.title) + '</div>' +
       '<div class="s">' + esc(x.sub) + '</div>' +
       '<div class="n">' + ar(n) + ' فصلًا' + extra + (x.m ? ' · ' + ar(x.m) + ' د' : '') +
-        (x.genre ? ' · ' + esc(x.genre) : '') + '</div>' +
+        (genreExtra(x, kind) ? ' · ' + esc(genreExtra(x, kind)) : '') + '</div>' +
       pbarHTML(kind, x.id, n) +
       (isDone(kind, x.id) ? '<button type="button" class="dn" data-undone="' + esc(dkey(kind, x.id)) + '" title="شيل علامة خلصتها">✓ خلصتها <i>↺</i></button>' : pgHTML(kind, x.id, n)) + '</div></div>';
   }
@@ -1021,7 +1030,7 @@ window.__bootT = setTimeout(function () {
       h += '<button type="button" class="sitem" data-kind="' + esc(x.kind) + '" data-id="' + esc(x.id) +
         '" data-ch="' + x.ch + '">' +
         (x.cover ? '<img src="' + esc(x.cover) + '" alt="" loading="lazy">' : '') +
-        '<span class="si"><b>' + esc(x.title) + '</b>' +
+        '<span class="si">' + kindBadge(x, x.kind) + '<b>' + esc(x.title) + '</b>' +
         '<span class="sct">' + where + '</span>' +
         '<span class="sbar"><i style="width:' + pct + '%"></i></span>' +
         '<span class="snum"><em>' + ar(pct) + '٪</em>' +
@@ -2938,7 +2947,7 @@ window.__bootT = setTimeout(function () {
         var kd = k0.slice(0, i0), id0 = k0.slice(i0 + 1);
         var list0 = (kd === 'short' ? sindex : index) || [];
         for (var j0 = 0; j0 < list0.length; j0++) {
-          if (String(list0[j0].id) === String(id0)) return { t: list0[j0].title, k: kd, id: id0 };
+          if (String(list0[j0].id) === String(id0)) return { t: list0[j0].title, k: kd, id: id0, x: list0[j0] };
         }
         return null;
       };
@@ -2951,7 +2960,7 @@ window.__bootT = setTimeout(function () {
         html += '<div class="asec">أعمال خلصتها</div><div class="pmine">' +
           rows.slice(0, 12).map(function (it) {
             return '<button type="button" class="pmjump" data-open-k="' + esc(it.k) + '" data-open-id="' + esc(String(it.id)) + '">' +
-              '<b>' + esc(it.t || '') + '</b>' +
+              kindBadge(it.x || {}, it.k) + '<b>' + esc(it.t || '') + '</b>' +
               '<i><span class="undoDone" data-k="' + esc(it.k) + '" data-id="' + esc(String(it.id)) + '">↺ شيل علامة «خلصتها»</span></i></button>';
           }).join('') + '</div>';
       }
