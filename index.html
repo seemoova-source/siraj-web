@@ -3494,7 +3494,15 @@ window.__bootT = setTimeout(function () {
     stopSpeak();
     hideSelBar();
     if (view === 'reader') { rememberScroll(); save(state); renderNovel(novel); setHash('#/n/' + novel.id); return; }
-    if (view === 'novel' || view === 'quotes' || view === 'marks' || view === 'allquotes' || view === 'about' || view === 'me') { restoreLib = true; renderHome(); return; }
+    if (view === 'novel' || view === 'quotes' || view === 'marks' || view === 'allquotes' || view === 'about' || view === 'me') {
+      restoreLib = true;
+      renderHome();
+      /* الرسم ممكن يتكرر بعد ما فهرس القصص يوصل، فبنرجّع الموضع كذا مرة في أول ثانية */
+      [0, 200, 600, 1200].forEach(function (d) {
+        setTimeout(function () { if (view === 'home' && libScroll) $main.scrollTop = libScroll; }, d);
+      });
+      return;
+    }
   }
   $back.addEventListener('click', back);
   /* سحب بالإصبع في القارئ: يسار = الفصل التالي، يمين = السابق (اتجاه القراءة العربي) */
