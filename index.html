@@ -77,6 +77,10 @@
   .card .fav:active{background:var(--gold-2)}
   .card img{width:62px;height:93px;border-radius:8px;object-fit:cover;background:var(--coverbg);flex:0 0 auto}
   .card .t{font-size:15.5px;font-weight:700;margin:2px 0 3px}
+  /* شارة نوع صغيرة: رواية / قصة / كتاب لوحات — تمييز النوع مش العنوان */
+  .kbadge{display:inline-block;margin:0 0 4px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);
+    color:var(--hint);font-size:10.5px;font-weight:700;line-height:1.7}
+  .kbadge.paint{color:var(--accent);border-color:var(--accent)}
   .card .s{font-size:12px;color:var(--hint);line-height:1.6}
   .card .n{font-size:11.5px;color:var(--accent);margin-top:6px}
   .dq{border:1px solid var(--line);border-radius:16px;background:var(--bg2);padding:14px 16px 12px;margin:0 0 12px}
@@ -791,6 +795,16 @@ window.__bootT = setTimeout(function () {
   /* فهرس البحث: اسم الرواية + عنوانها الفرعي + عناوين الفصول، عشان البحث يلاقي
      الرواية باسم فصل جواها كمان، مش بالاسم بس. */
   var hayMap = {}, libQuery = '';
+  /* نوع العمل على الكارت: رواية / قصة / كتاب لوحات (الأخير للأعمال اللي محتواها لوحات ووصف صور) */
+  function isPaintBook(x, kind) {
+    var list = (kind === 'short' ? SKIP_WORKS.short : SKIP_WORKS.long) || [];
+    return list.indexOf(String(x.id)) >= 0;
+  }
+  function kindBadge(x, kind) {
+    var paint = isPaintBook(x, kind);
+    var label = paint ? 'كتاب لوحات' : (kind === 'short' ? 'قصة' : 'رواية');
+    return '<span class="kbadge' + (paint ? ' paint' : '') + '">' + label + '</span>';
+  }
   function cardHTML(x, kind) {
     var n = (x.chapters && x.chapters.length) || x.n || 0;
     hayMap[kind + ':' + x.id] = [x.title, x.sub, x.genre].concat(x.chapters || []).join(' ');
@@ -799,7 +813,7 @@ window.__bootT = setTimeout(function () {
       '<button type="button" class="fav' + (isFav(kind, x.id) ? ' on' : '') + '" data-fav="' + esc(dkey(kind, x.id)) +
       '" aria-pressed="' + (isFav(kind, x.id) ? 'true' : 'false') + '" aria-label="ضيف للمفضلة">★</button>' +
       '<img loading="lazy" src="' + esc(x.cover) + '" alt="">' +
-      '<div><div class="t">' + esc(x.title) + '</div>' +
+      '<div>' + kindBadge(x, kind) + '<div class="t">' + esc(x.title) + '</div>' +
       '<div class="s">' + esc(x.sub) + '</div>' +
       '<div class="n">' + ar(n) + ' فصلًا' + extra + (x.m ? ' · ' + ar(x.m) + ' د' : '') +
         (x.genre ? ' · ' + esc(x.genre) : '') + '</div>' +
