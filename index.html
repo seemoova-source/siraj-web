@@ -1157,12 +1157,6 @@ window.__bootT = setTimeout(function () {
       ' · <button type="button" class="aboutlink" id="shareSite">↗ شارك المكتبة</button></div>';
     $main.innerHTML = html;
     $main.scrollTop = restoreLib ? libScroll : 0;
-    /* الرجوع من عمل ممكن يتعمله رسم تاني بسرعة (تحميل فهرس القصص مثلًا)،
-       فبنخلي الموضع شغال شوية بدل مرة واحدة عشان الرسم التاني مايرجّعش لفوق */
-    if (restoreLib) {
-      clearTimeout(libRestoreT);
-      libRestoreT = setTimeout(function () { restoreLib = false; }, 3200);
-    }
     [].forEach.call($main.querySelectorAll('.abc button'), function (b) {
       b.addEventListener('click', function () {
         var id0 = b.getAttribute('data-abc');
@@ -3394,7 +3388,14 @@ window.__bootT = setTimeout(function () {
 
   var lastY = 0;
   /* موضع الزائر في ليستة المكتبة: لما يفتح عمل ويرجع، بيرجع لنفس المكان مش لأول الصفحة */
-  var libScroll = 0, restoreLib = false, libRestoreT = 0;
+  var libScroll = 0, restoreLib = false;
+  /* الرجوع للموضع بيفضل شغال لحد ما الزائر يغيّر الليستة بنفسه (تاب/فلتر/ترتيب/حرف)
+     أو يفتح عمل تاني — كده أي رسم تلقائي في النص مايضيّعش مكانه */
+  document.addEventListener('click', function (e) {
+    if (!restoreLib || !e.target || !e.target.closest) return;
+    var t = e.target.closest('.tabs button, .lsort button, .wtime button, .abc button, .dice, .sitem, .starter .st, #lgenre');
+    if (t) restoreLib = false;
+  });
   function setFocus(on) {
     var app = document.getElementById('app');
     if (!app) return;
@@ -3446,6 +3447,7 @@ window.__bootT = setTimeout(function () {
   });
 
   function openItem(kind, id, startCh) {
+    restoreLib = false;
     $main.innerHTML = '<div class="loading">لحظة…</div>';
     var k = kind + ':' + id;
     var url = kind === 'short' ? 'data/short/' + id + '.json' : 'data/n/' + pad(id) + '.json';
