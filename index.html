@@ -515,6 +515,13 @@
   .mhero .mh1 .lbl{font-size:20px;color:var(--fg)}
   .mhero .mh1 .sm{display:inline-block;margin-top:2px;font-size:14px;font-weight:700;color:var(--hint)}
   .mhero .mh2{margin-top:8px;font-size:13px;line-height:1.75;color:var(--hint)}
+  /* زرار واحد واضح: يفتح قصة قصيرة مش مقروءة على طول من غير ما الزائر يختار */
+  .mhero-cta{display:block;margin:0 auto 14px;padding:12px 26px;border:0;border-radius:999px;
+    background:linear-gradient(180deg,var(--accent),#c9a24a);color:#171310;font:inherit;
+    font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(216,178,92,.28);
+    min-height:46px;max-width:100%}
+  .mhero-cta:hover,.mhero-cta:focus-visible{filter:brightness(1.06);outline:none}
+  .mhero-cta:active{transform:translateY(1px)}
   .hstrip{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;direction:rtl;margin:2px auto 10px;max-width:420px}
   .hstrip i{width:16px;height:16px;border-radius:5px;border:1px solid var(--line);background:transparent}
   .hstrip i.on{background:var(--accent);border-color:var(--accent)}
@@ -1300,6 +1307,7 @@ window.__bootT = setTimeout(function () {
       '<span class="num">' + ar(shortN) + '</span> <span class="lbl">قصة قصيرة تقراها دلوقتي</span>' +
       '<br><span class="sm">ومعاهم ' + ar(longN) + ' رواية طويلة</span></div>' +
       '<div class="mh2">اقرا من غير حساب — والموقع بيفتكر مكانك وآخر فصل وقفت عنده</div></div>' +
+      '<button type="button" class="mhero-cta" id="heroStart">ابدأ بقصة قصيرة ←</button>' +
       '<div class="tabs">' +
       '<button class="tab' + (tab === 'long' ? ' on' : '') + '" data-tab="long">الروايات الطويلة <b>' + ar(longN) + '</b></button>' +
       '<button class="tab' + (tab === 'short' ? ' on' : '') + '" data-tab="short">القصص القصيرة <b>' + ar(shortN) + '</b></button>' +
@@ -1461,6 +1469,24 @@ window.__bootT = setTimeout(function () {
         toast('شيلنا علامة «خلصتها» — رجع للرف');
         renderHome();
       });
+    });
+    /* «ابدأ بقصة قصيرة»: قصة مش مقروءة، من غير ما الزائر يختار حاجة */
+    var heroStart = document.getElementById('heroStart');
+    if (heroStart) heroStart.addEventListener('click', function () {
+      var all = sindex || [];
+      var fresh = all.filter(function (x) {
+        return !isDone('short', x.id) && !(state.prog && state.prog[dkey('short', x.id)]);
+      });
+      var pool = fresh.length ? fresh : all.filter(function (x) { return !isDone('short', x.id); });
+      if (!pool.length) pool = all;
+      if (!pool.length) {
+        toast('ثانية… بنجيب القصص');
+        loadShort(true);
+        return;
+      }
+      var pick0 = pool[Math.floor(Math.random() * pool.length)];
+      pushNext = true;
+      openItem('short', pick0.id);
     });
     [].forEach.call($main.querySelectorAll('.starter .st'), function (b) {
       b.addEventListener('click', function () {
