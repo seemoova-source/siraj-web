@@ -524,6 +524,14 @@
   .apps{text-align:center;padding:16px 0 4px}
   .apps a{font-size:12px;color:var(--hint);text-decoration:none;border-bottom:1px dotted var(--line);padding-bottom:1px}
   /* شاشات اللابتوب: حاوية متوسّطة بعرض ٩٦٠px، والكروت عمودين عشان الغلاف يفضل جنب عنوانه ومايبقاش فيه فراغ */
+  /* على الموبايل: صفوف الفلاتر وأوقات القراية بتتزحلق أفقي بدل ما تتكدّس في ٣–٤ سطور */
+  @media (max-width:559px){
+    .lsort, .wtime{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+      -webkit-overflow-scrolling:touch;padding-bottom:2px}
+    .lsort::-webkit-scrollbar, .wtime::-webkit-scrollbar{display:none}
+    .lsort button, .wtime button{flex:0 0 auto}
+    .wtime>span{flex:0 0 auto}
+  }
   /* تابلت (٥٦٠–٨١٩px): عمود القراية ما ياخدش العرض كله — طول السطر يفضل مريح */
   @media (min-width:560px) and (max-width:819px){
     .reader{max-width:660px;margin-inline-start:0;margin-inline-end:auto;width:100%}
