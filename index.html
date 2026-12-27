@@ -931,15 +931,24 @@ window.__bootT = setTimeout(function () {
     }
     return mix.sort(function (a, b) { return b.m - a.m; });
   }
+  /* ليستة فاضية؟ مبنقولش «مفيش حاجة» — بنقترح أقرب ٣ حاجات فوق وقته */
+  function nearestItems(budget, mode) {
+    var big = fitItems(budget * 6 + 60, mode).filter(function (x) { return x.m > budget; });
+    big.sort(function (a, b) { return a.m - b.m; });
+    return big.slice(0, 3);
+  }
   function fitHTML(budget, mode) {
-    var items = fitItems(budget, mode);
+    var items = fitItems(budget, mode), near = false;
+    if (!items.length) { items = nearestItems(budget, mode); near = items.length > 0; }
     var h = '<div class="fith"><span>' + (mode === 'full'
       ? 'حوالي ' + fmtMin(budget, 1) + ' عندك؟ دي أعمال كاملة تخلص في الوقت ده'
       : 'حوالي ' + fmtMin(budget, 1) + ' عندك؟ دي حاجات تبدأها') + '</span>' +
       '<button type="button" id="fitClose" aria-label="اقفل">✕</button></div>';
+    if (near) {
+      h += '<div class="fitnone">مفيش حاجة تخلص في ' + fmtMin(budget, 1) + ' بالظبط — دي أقرب حاجة عندنا:</div>';
+    }
     if (!items.length) {
-      h += '<div class="fitnone">مفيش حاجة تخلص في الوقت ده. أقصر حاجة عندنا حوالي ' +
-        ar(shortestMin()) + ' دقيقة — جرّب وقت أطول شوية.</div>';
+      h += '<div class="fitnone">مش لاقي حاجة مناسبة دلوقتي — جرّب وقت أطول شوية.</div>';
     } else {
       h += items.map(function (it) {
         return '<button type="button" class="fitrow" data-kind="' + esc(it.kind) + '" data-id="' + esc(it.id) +
@@ -1197,7 +1206,7 @@ window.__bootT = setTimeout(function () {
           return '<button type="button" data-budget="' + b[0] + '" data-mode="start">' + b[1] + '</button>';
         }).join('') + '</div>' +
       '<div class="wtime" role="group" aria-label="قصة كاملة في وقتك"><span>قصة كاملة:</span>' +
-        [[45, '٤٥ د'], [60, 'ساعة'], [120, 'ساعتين'], [180, '٣ ساعات']].map(function (b) {
+        [[30, '٣٠ د'], [45, '٤٥ د'], [60, 'ساعة'], [120, 'ساعتين'], [180, '٣ ساعات']].map(function (b) {
           return '<button type="button" data-budget="' + b[0] + '" data-mode="full">' + b[1] + '</button>';
         }).join('') + '</div>' +
       '<div class="fitres" id="fitres" hidden></div>';
