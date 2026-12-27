@@ -185,7 +185,7 @@
     color:var(--hint);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
   .chendnav button:active{border-color:var(--accent);color:var(--accent)}
   .chendnav button b{color:var(--accent)}
-  .reader{font-size:calc(17px * var(--rfs,1));line-height:2.05}
+  .reader{font-size:calc(17px * var(--rfs,1));line-height:calc(2.05 * var(--rls,1))}
   /* سطر صغير فوق الفصل: وقت القراية التقريبي وعدد الكلمات — الزائر يعرف هو داخل على إيه */
   .chmeta{display:flex;justify-content:center;align-items:center;gap:9px;margin:-2px 0 16px;
     color:var(--hint);font-size:12px;font-weight:700}
@@ -795,16 +795,30 @@ window.__bootT = setTimeout(function () {
 
   /* حجم خط القارئ: ٤ درجات، بيتحفظ في المتصفح */
   var FS_STEPS = [0.9, 1, 1.15, 1.3];
+  /* تباعد الأسطر: مريح للنص العربي الطويل */
+  var LS_STEPS = [1, 1.16, 1.34];
+  var LS_NAMES = ['مضبوط', 'مريح', 'واسع'];
+  function lsIndex() {
+    var i = LS_STEPS.indexOf(state.ls);
+    return i < 0 ? 1 : i;
+  }
   function fsIndex() {
     var i = FS_STEPS.indexOf(state.fs);
     return i < 0 ? 1 : i;
   }
   function applyFS() {
     document.documentElement.style.setProperty('--rfs', String(FS_STEPS[fsIndex()]));
+    document.documentElement.style.setProperty('--rls', String(LS_STEPS[lsIndex()]));
   }
   function wireFS() {
     var row = $main.querySelector('.fsrow');
     if (!row) return;
+    var lsb = document.getElementById('lsBtn');
+    if (lsb) lsb.addEventListener('click', function () {
+      state.ls = LS_STEPS[(lsIndex() + 1) % LS_STEPS.length];
+      save(state); applyFS();
+      if (view === 'reader') renderChapter();
+    });
     [].forEach.call(row.querySelectorAll('button'), function (b) {
       b.addEventListener('click', function () {
         var d = b.getAttribute('data-fs') === '+' ? 1 : -1;
@@ -3675,6 +3689,7 @@ window.__bootT = setTimeout(function () {
       '<div class="fsrow" role="group" aria-label="حجم الخط">' +
       '<button type="button" data-fs="-">أ−</button>' +
       '<button type="button" data-fs="+">أ+</button>' +
+      '<button type="button" id="lsBtn" aria-label="تباعد الأسطر">↕ ' + LS_NAMES[lsIndex()] + '</button>' +
       (hasArabicVoice() ? '<button type="button" id="speakBtn">🔊 اسمع الفصل</button>' : '') +
       '<button type="button" id="shareChap">↗ شارك الفصل</button>' +
       '<button type="button" id="pdfChap" aria-label="حفظ الفصل PDF">⤓ PDF</button>' +
