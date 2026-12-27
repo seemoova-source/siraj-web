@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://seemoova-source.github.io/siraj-web/'
-OG_DIR = os.path.join(ROOT, 'og')
+OG_DIR = os.path.join(ROOT, 'share')
 N_DIR = os.path.join(ROOT, 'n')
 
 FONT_BOLD = '/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf'
@@ -113,15 +113,23 @@ def card(work, cover_path, out_path):
         d.text((tx2, ty + i * lh), ln, font=f, fill=GOLD, anchor='ra',
                direction='rtl', language='ar')
 
-    # سطر الوصف
+    # سطر الوصف + سطر الأرقام (فصول / وقت القراية)
+    fs = 34
+    fsub = font(FONT_REG, fs)
+    sy = ty + block_h + 26
+    rows = []
     sub = work.get('line') or ''
-    if sub:
-        fs = 34
-        fsub = font(FONT_REG, fs)
-        slines = wrap(d, sub, fsub, max_w)[:2]
-        sy = ty + block_h + 26
-        for i, ln in enumerate(slines):
-            d.text((tx2, sy + i * int(fs * 1.5)), ln, font=fsub, fill=HINT, anchor='ra',
+    if sub and sub not in ('رواية', 'قصة'):
+        rows.append(sub)
+    if work.get('meta'):
+        rows.append(work['meta'])
+    for i, row in enumerate(rows[:2]):
+        # الخط مافيهوش الرمز «·» فبيطلع مربع فاضي في الصورة، فبنكتب فاصلة عربية
+        row = row.replace(' · ', '، ')
+        for j, ln in enumerate(wrap(d, row, fsub, max_w)):
+            if i + j > 1:
+                break
+            d.text((tx2, sy + (i + j) * int(fs * 1.5)), ln, font=fsub, fill=HINT, anchor='ra',
                    direction='rtl', language='ar')
 
     # توقيع المكتبة
@@ -200,6 +208,9 @@ def main():
             'ch': len(n.get('chapters') or []),
             'm': n.get('m') or 0,
             'line': n.get('sub') or '',
+            'meta': ' · '.join([x for x in [
+                (ar(len(n.get('chapters') or [])) + ' فصل') if n.get('chapters') else '',
+                ('حوالي ' + ar(n['m']) + ' دقيقة قراية') if n.get('m') else ''] if x]),
         })
     for s in shorts:
         works.append({
@@ -209,12 +220,23 @@ def main():
             'cover': s['cover'],
             'ch': s.get('n') or 0,
             'm': s.get('m') or 0,
-            'line': s.get('sub') or s.get('genre') or '',
+            # «تأليف حمدي خالد» مكررة مع توقيع المكتبة تحت، فبنحط التصنيف بدالها
+            'line': (s.get('genre') or '') if (s.get('sub') or '').startswith('تأليف')
+                    else (s.get('sub') or s.get('genre') or ''),
+            'meta': ' · '.join([x for x in [
+                (ar(s['n']) + ' فصل') if s.get('n') else '',
+                ('حوالي ' + ar(s['m']) + ' دقيقة قراية') if s.get('m') else ''] if x]),
         })
 
     made = 0
     for w in works:
         cover_src = os.path.join(ROOT, w['cover'])
+        # أغلفة الروايات في الموقع صغيرة (168×252) للسرعة؛ النسخة الكبيرة (600×900)
+        # موجودة في sarab/data/covers، فالبطاقة بتتولد من الأكبر لو موجودة
+        if w['kind'] == 'long':
+            big = os.path.join(ROOT, 'sarab/data/covers/%02d.webp' % int(w['id']))
+            if os.path.exists(big):
+                cover_src = big
         if not os.path.exists(cover_src):
             print('skip (no cover):', w['id'], w['cover'])
             continue
@@ -238,7 +260,7 @@ def main():
             title=w['title'],
             desc=desc,
             page=page_url,
-            image=SITE + 'og/' + ogname,
+            image=SITE + 'share/' + ogname,
             cover=w['cover'],
             hash=hash_url,
             jsurl=json.dumps(hash_url, ensure_ascii=False),
