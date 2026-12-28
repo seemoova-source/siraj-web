@@ -3662,7 +3662,8 @@ window.__bootT = setTimeout(function () {
     var rdN = readChaptersN(), mins = readingMins();
     var doneN = state.done ? Object.keys(state.done).length : 0;
     /* زائر جديد: كل الأرقام صفر — بدل ما الصفحة تبقى شبكة أصفار، نديه بداية */
-    var isNewVisitor = !rdN && !doneN && !favCount() && !(state.quotes || []).length && !(state.marks || []).length;
+    var isNewVisitor = !rdN && !doneN && !favCount() && !(state.quotes || []).length && !(state.marks || []).length &&
+      !Object.keys(state.prog || {}).length;
     var sugg = [];
     if (isNewVisitor) {
       var dayN = Math.floor(Date.now() / 86400000);
