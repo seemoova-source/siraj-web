@@ -5252,7 +5252,9 @@ window.__bootWatch();
   }
 
   window.addEventListener('hashchange', function () {
-    if (/^#\/(n\/|q$|about$|me$|find\/)/.test(location.hash || '')) openFromHash();
+    /* كل راوت لازم يبقى في التاني كمان: #/continue كان ناقص هنا، فزر الرجوع
+       على لينك «كمّل» كان بيرجّع الزائر للرئيسية بدل ما يفتح مكانه */
+    if (/^#\/(n\/|q$|about$|me$|find\/|continue$)/.test(location.hash || '')) openFromHash();
     else if (view !== 'home') renderHome();
   });
 
