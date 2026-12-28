@@ -652,19 +652,24 @@
   @media (prefers-reduced-motion:no-preference){ .card:active,.resume:active{transform:scale(.995)} }
 </style>
 <script>
-/* لو الصفحة علّقت وهي بتفتح (نت بطيء أو مورد واقف): بعد ١٨ ثانية بنطلّع زرار تحديث
-   بدل ما الزائر يفضل قاعد على «لحظة…» مش عارف يعمل إيه. */
-window.__bootT = setTimeout(function () {
-  if (window.__booted) return;
-  var m = document.getElementById('main');
-  if (!m) return;
-  var t = (m.textContent || '').replace(/\s+/g, ' ').trim();
-  if (t && t.indexOf('لحظة') < 0) return;   /* فيه رسالة تانية، منلغبطهاش */
-  m.innerHTML = '<div class="loading">الموقع بياخد وقت أطول من المعتاد… ' +
-    '<button type="button" class="retrybtn" id="bootRetry">دوس للتحديث</button></div>';
-  var b = document.getElementById('bootRetry');
-  if (b) b.addEventListener('click', function () { location.reload(); });
-}, 18000);
+/* لو الصفحة علّقت وهي بتفتح (نت بطيء أو مورد واقف): بعد ١٠ ثواني بنطلّع زرار
+   «جرّب تاني» بيعيد المحاولة من غير ما الصفحة تتحمّل كلها من الأول. */
+window.__bootWatch = function () {
+  window.__bootT = setTimeout(function () {
+    if (window.__booted) return;
+    var m = document.getElementById('main');
+    if (!m) return;
+    var t = (m.textContent || '').replace(/\s+/g, ' ').trim();
+    if (t && t.indexOf('لحظة') < 0) return;   /* فيه رسالة تانية، منلغبطهاش */
+    m.innerHTML = '<div class="loading">الموقع بياخد وقت أطول من المعتاد… ' +
+      '<button type="button" class="retrybtn" id="bootRetry">جرّب تاني</button></div>';
+    var b = document.getElementById('bootRetry');
+    if (b) b.addEventListener('click', function () {
+      if (window.__bootRetry) window.__bootRetry(); else location.reload();
+    });
+  }, 10000);
+};
+window.__bootWatch();
 </script>
 </head>
 <body>
@@ -5016,28 +5021,39 @@ window.__bootT = setTimeout(function () {
     window.__booted = true;
     try { clearTimeout(window.__bootT); } catch (e) {}
   }
-  getJSON('data/index.json', 2).then(function (list) {
-    index = list;
-    return getJSON('data/short/meta.json', 2).catch(function () { return null; });
-  }).then(function (m) {
-    smeta = m;
-    bootDone();
-    /* الخطأ هنا بقى خطأ رسم مش خطأ نت، فمنقولش للزائر «مفيش نت» وهو عنده نت */
-    try {
-      if (/^#\/(n\/|q$|about$|me$|find\/|continue$)/.test(location.hash || '')) openFromHash();
-      else renderHome();
-    } catch (e) {
-      try { console.error('render failed', e); } catch (x) {}
-      $main.innerHTML = '<div class="loading">حصلت مشكلة والصفحة ما بانتش. حدّث الصفحة وهتشتغل.</div>';
-    }
-  }).catch(function (e) {
-    try { console.error('data failed', e); } catch (x) {}
-    bootDone();
-    $main.innerHTML = '<div class="loading">مش قادر أجيب المكتبة. افتحها مرة والنت شغال. ' +
-      '<button type="button" id="bootRetry2" class="retrybtn">دوس للتحديث</button></div>';
-    var br = document.getElementById('bootRetry2');
-    if (br) br.addEventListener('click', function () { location.reload(); });
-  });
+  function bootLoad() {
+    getJSON('data/index.json', 2).then(function (list) {
+      index = list;
+      return getJSON('data/short/meta.json', 2).catch(function () { return null; });
+    }).then(function (m) {
+      smeta = m;
+      bootDone();
+      /* الخطأ هنا بقى خطأ رسم مش خطأ نت، فمنقولش للزائر «مفيش نت» وهو عنده نت */
+      try {
+        if (/^#\/(n\/|q$|about$|me$|find\/|continue$)/.test(location.hash || '')) openFromHash();
+        else renderHome();
+      } catch (e) {
+        try { console.error('render failed', e); } catch (x) {}
+        $main.innerHTML = '<div class="loading">حصلت مشكلة والصفحة ما بانتش. حدّث الصفحة وهتشتغل.</div>';
+      }
+    }).catch(function (e) {
+      try { console.error('data failed', e); } catch (x) {}
+      bootDone();
+      $main.innerHTML = '<div class="loading">مش قادر أجيب المكتبة. اتأكد من النت وجرّب تاني. ' +
+        '<button type="button" id="bootRetry2" class="retrybtn">جرّب تاني</button></div>';
+      var br = document.getElementById('bootRetry2');
+      if (br) br.addEventListener('click', function () { window.__bootRetry(); });
+    });
+  }
+  /* «جرّب تاني»: إعادة المحاولة من غير تحميل الصفحة كلها، ومعاها عداد جديد */
+  window.__bootRetry = function () {
+    try { clearTimeout(window.__bootT); } catch (e) {}
+    window.__booted = false;
+    if ($main) $main.innerHTML = '<div class="loading">لحظة…</div>';
+    if (window.__bootWatch) window.__bootWatch();
+    bootLoad();
+  };
+  bootLoad();
 
   /* فتح لينك مباشر: #/n/<id> أو #/n/<id>/<رقم الفصل> */
   function openFromHash(h) {
