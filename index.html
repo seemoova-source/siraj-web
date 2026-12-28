@@ -3808,8 +3808,8 @@ window.__bootT = setTimeout(function () {
     }
     /* لو فيه أعمال قصيرة خلصها وفهرس القصص لسه مجاش، بنجيبه ونرسم تاني
        عشان أسماء الأعمال تبان مش سايبينها فاضية */
-    if (!sindex && Object.keys(state.done || {}).concat(Object.keys(state.prog || {}))
-        .some(function (k0) { return k0.indexOf('short:') === 0; })) {
+    if (!sindex && (isNewVisitor || Object.keys(state.done || {}).concat(Object.keys(state.prog || {}))
+        .some(function (k0) { return k0.indexOf('short:') === 0; }))) {
       fetch('data/short/index.json').then(function (r) { return r.json(); }).then(function (l0) {
         if (!sindex) { sindex = l0; renderMe(); }
       }).catch(function () {});
