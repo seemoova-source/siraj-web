@@ -3710,8 +3710,8 @@ window.__bootT = setTimeout(function () {
         if (it) rows.push(it);
       });
       if (rows.length) {
-        html += '<div class="asec">أعمال خلصتها</div><div class="pmine">' +
-          rows.slice(0, 12).map(function (it) {
+        html += '<div class="asec">أعمال خلصتها (' + ar(rows.length) + ')</div><div class="pmine">' +
+          rows.map(function (it) {
             return '<button type="button" class="pmjump" data-open-k="' + esc(it.k) + '" data-open-id="' + esc(String(it.id)) + '">' +
               kindBadge(it.x || {}, it.k) + '<b>' + esc(it.t || '') + '</b>' +
               '<i><span class="undoDone" data-k="' + esc(it.k) + '" data-id="' + esc(String(it.id)) + '">↺ شيل علامة «خلصتها»</span></i></button>';
