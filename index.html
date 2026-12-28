@@ -2748,6 +2748,7 @@ window.__bootT = setTimeout(function () {
 
   function renderNovel(n) {
     view = 'novel';
+    var flatStart = 0;
     /* رجعنا لصفحة العمل: وضع «العمل كله» بيقفل، وأي دوسة على فصل تفتحه لوحده */
     flatMode = false; flatFrom = 0; flatMarked = -1;
     updateProg();
@@ -2770,10 +2771,14 @@ window.__bootT = setTimeout(function () {
     }
     /* القصة كلها في صفحة واحدة: القصص بتتقرا ٥-١٠ فصول ورا بعض، فبنوفّر دوسة «التالي» لكل فصل */
     if (pk === 'short' && n.list.length > 1) {
-      var allMin = 0;
-      n.list.forEach(function (c) { allMin += readMin(c.x); });
+      /* لو الزائر بدأ القصة، الزرار بيكمّل من الفصل اللي وقف عنده بدل ما يبدأ من الأول */
+      flatStart = (pcur != null && pcur > 0 && pcur < n.list.length) ? pcur : 0;
+      var restMin = 0;
+      for (var li = flatStart; li < n.list.length; li++) restMin += readMin(n.list[li].x);
       html += '<button type="button" class="nallinone" id="nAllInOne">' +
-        'اقرأ القصة كلها في صفحة واحدة' + (allMin ? ' · حوالي ' + fmtMin(allMin, 1) : '') + '</button>';
+        (flatStart ? 'اقرأ الباقي كله في صفحة واحدة · فاضل ' + ar(n.list.length - flatStart) + ' فصل'
+                   : 'اقرأ القصة كلها في صفحة واحدة') +
+        (restMin ? ' · حوالي ' + fmtMin(restMin, 1) : '') + '</button>';
     }
     /* كام فصل خلص من إجمالي فصول العمل — بيتحسب من العلامات اللي على الفصول */
     var rdN = 0;
@@ -3031,9 +3036,9 @@ window.__bootT = setTimeout(function () {
     if (nai) nai.addEventListener('click', function () {
       pushNext = true;
       flatMode = true;
-      flatFrom = 0;
+      flatFrom = flatStart;
       flatMarked = -1;
-      ci = 0;
+      ci = flatStart;
       setHash('#/n/' + n.id + '/all');
       renderChapter();
     });
