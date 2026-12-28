@@ -3661,14 +3661,43 @@ window.__bootT = setTimeout(function () {
     };
     var rdN = readChaptersN(), mins = readingMins();
     var doneN = state.done ? Object.keys(state.done).length : 0;
-    var html = '<div class="orn">✦</div><div class="astats me">' +
-      cell(arGroup(rdN), 'فصل قريته') +
-      cell(mins ? '~' + fmtMin(mins, 1) : '—', 'وقت قراية تقريبي') +
-      cell(arGroup(doneN), doneN === 1 ? 'عمل خلصته' : 'أعمال خلصتها') +
-      cell(arGroup(favCount()), 'في المفضلة') +
-      cell(arGroup((state.quotes || []).length), 'اقتباس محفوظ') +
-      cell(arGroup((state.marks || []).length), 'علامة') +
-      '</div>';
+    /* زائر جديد: كل الأرقام صفر — بدل ما الصفحة تبقى شبكة أصفار، نديه بداية */
+    var isNewVisitor = !rdN && !doneN && !favCount() && !(state.quotes || []).length && !(state.marks || []).length;
+    var sugg = [];
+    if (isNewVisitor) {
+      var dayN = Math.floor(Date.now() / 86400000);
+      var pickSome = function (list0, kind0, n0) {
+        if (!list0 || !list0.length) return;
+        var st = dayN % list0.length;
+        for (var i0 = 0; i0 < n0 && i0 < list0.length; i0++) {
+          sugg.push({ k: kind0, x: list0[(st + i0) % list0.length] });
+        }
+      };
+      pickSome((sindex || []).filter(function (x) { return !isDone('short', x.id); }), 'short', 3);
+      pickSome((index || []).filter(function (x) { return !isDone('long', x.id); }), 'long', 1);
+    }
+    var html = '<div class="orn">✦</div>';
+    if (isNewVisitor) {
+      html += '<div class="mewrap"><div class="hsum">لسه ما بدأتش — اختار حاجة من دول وابدأ، ' +
+        'والموقع هيفتكر مكانك لوحده من غير حساب.</div></div>' +
+        '<div class="asec">ابدأ بحاجة صغيرة</div><div class="pmine">' +
+        sugg.map(function (s0) {
+          var m0 = +s0.x.m || 0;
+          return '<button type="button" class="pmjump" data-open-k="' + esc(s0.k) + '" data-open-id="' +
+            esc(String(s0.x.id)) + '">' + kindBadge(s0.x || {}, s0.k) + '<b>' + esc(s0.x.title || '') + '</b>' +
+            '<i>' + (s0.k === 'short' ? 'قصة قصيرة' : 'رواية') +
+            (m0 ? ' · حوالي ' + fmtMin(m0, 1) + ' قراية' : '') + '</i></button>';
+        }).join('') + '</div>';
+    } else {
+      html += '<div class="astats me">' +
+        cell(arGroup(rdN), 'فصل قريته') +
+        cell(mins ? '~' + fmtMin(mins, 1) : '—', 'وقت قراية تقريبي') +
+        cell(arGroup(doneN), doneN === 1 ? 'عمل خلصته' : 'أعمال خلصتها') +
+        cell(arGroup(favCount()), 'في المفضلة') +
+        cell(arGroup((state.quotes || []).length), 'اقتباس محفوظ') +
+        cell(arGroup((state.marks || []).length), 'علامة') +
+        '</div>';
+    }
     /* السلسلة: أيام ورا بعض فيها قراية. لو النهارده لسه ما قراش، بنعدّ لحد إمبارح
        عشان السلسلة ماتتحسبش مكسورة قبل ما اليوم يخلص. */
     var days = state.days || {};
@@ -3688,9 +3717,11 @@ window.__bootT = setTimeout(function () {
       ? '<b>' + dayWord(streak) + '</b> على التوالي' + (todayOn ? ' — واصل عليها النهارده' : ' — اقرا النهارده عشان ماتقطعش')
       : (todayOn ? 'قريت النهارده — رجّع بكرة وتبقى <b>يومين</b> على التوالي'
                  : 'لسه ما قريتش النهارده — أي فصل بيفتح سلسلة');
-    html += '<div class="mewrap"><div class="hstrip" role="img" aria-label="آخر ٣٠ يوم: الأيام اللي فيها قراية">' +
-      strip + '</div><div class="hsum">' + line +
-      '<br>قريت في <b>' + dayWord(Object.keys(days).length) + '</b> من أصل ٣٠</div></div>';
+    if (!isNewVisitor) {
+      html += '<div class="mewrap"><div class="hstrip" role="img" aria-label="آخر ٣٠ يوم: الأيام اللي فيها قراية">' +
+        strip + '</div><div class="hsum">' + line +
+        '<br>قريت في <b>' + dayWord(Object.keys(days).length) + '</b> من أصل ٣٠</div></div>';
+    }
     /* الأعمال اللي علّم إنه خلصها — وكل واحد جنبه ↺ يشيل العلامة من غير ما يفتح آخر فصل */
     var doneKeys = Object.keys(state.done || {});
     var titleOf = function (k0) {
