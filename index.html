@@ -5052,21 +5052,22 @@ window.__bootWatch();
       try { console.error('data failed', e); } catch (x) {}
       bootDone();
       window.__bootTries = (window.__bootTries || 0) + 1;
-      var left = 3 - window.__bootTries;
-      $main.innerHTML = '<div class="loading">مش قادر أجيب المكتبة. ' +
-        (left > 0 ? 'بنحاول تاني لوحدنا… (' + window.__bootTries + ' من ٣)' : 'اتأكد من النت.') +
-        ' <button type="button" id="bootRetry2" class="retrybtn">جرّب تاني</button></div>';
+      $main.innerHTML = '<div class="loading">مش قادر أجيب المكتبة. بنحاول تاني لوحدنا… ' +
+        '(محاولة ' + ar(window.__bootTries) + ') ' +
+        '<button type="button" id="bootRetry2" class="retrybtn">جرّب تاني</button></div>';
       var br = document.getElementById('bootRetry2');
       if (br) br.addEventListener('click', function () { window.__bootRetry(); });
       /* النت رجع لوحده؟ بنحاول من غير ما الزائر يدوس حاجة */
       if (!window.__bootOnline) {
         window.__bootOnline = true;
         window.addEventListener('online', function () { window.__bootRetry(); });
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible' && !window.__booted) window.__bootRetry();
+        });
       }
-      if (left > 0) {
-        try { clearTimeout(window.__bootAutoT); } catch (x) {}
-        window.__bootAutoT = setTimeout(function () { window.__bootRetry(); }, 8000);
-      }
+      /* ومحاولة كل ١٢ ثانية لحد ما تفتح — من غير ما نستسلم */
+      try { clearTimeout(window.__bootAutoT); } catch (x) {}
+      window.__bootAutoT = setTimeout(function () { window.__bootRetry(); }, 12000);
     });
   }
   /* «جرّب تاني»: إعادة المحاولة من غير تحميل الصفحة كلها، ومعاها عداد جديد */
