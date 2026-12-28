@@ -3017,7 +3017,10 @@ window.__bootT = setTimeout(function () {
       var nch = (n.list || n.chapters || []).length;
       var bits = [n.title];
       if (n.sub && n.sub !== 'رواية' && n.sub !== 'قصة') bits.push(n.sub);
-      var tail = [nch ? ar(nch) + ' فصل' : '', n.m ? 'حوالي ' + fmtMin(n.m, 1) + ' قراية' : '']
+      /* وقت القراية: ملف العمل نفسه مافيهوش m، فبنجمعه من الفصول زي صفحة العمل */
+      var mins = n.m || 0;
+      if (!mins && n.list) n.list.forEach(function (c) { mins += readMin(c.x); });
+      var tail = [nch ? ar(nch) + ' فصل' : '', mins ? 'حوالي ' + fmtMin(mins, 1) + ' قراية' : '']
         .filter(function (x) { return x; }).join(' · ');
       var msg = bits.join(' — ') + (tail ? ' · ' + tail : '') + ' · مكتبة السراج';
       if (navigator.share) {
