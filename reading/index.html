@@ -994,8 +994,10 @@ window.__portraitsDone=0;
    بينزل على حرف الصفحة ونحجز له مسافة تحت الورقة عشان النص مايتغطاش. */
 @media (max-width:640px){
   body:has(.ov) .libfab{display:none!important}
-  body:has(.ov) .srep-btn{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));right:10px;opacity:.95}
-  .ov{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  /* «نزّل EPUB» مكانه في شريط القارئ نفسه (صف «مطلع الفصل») — مفيش أي حاجة عايمة فوق النص */
+  body:has(.ov) .srep-btn{top:58px;bottom:auto;right:6px;height:40px;padding:0 10px;
+    font-size:12.5px;line-height:1;display:inline-flex;align-items:center;gap:4px}
+  .ov{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 }
 </style>
 <script id="siraj-charfaces-js">
