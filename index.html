@@ -3039,6 +3039,7 @@ window.__bootT = setTimeout(function () {
       flatFrom = flatStart;
       flatMarked = -1;
       ci = flatStart;
+      state[flatKey()] = 0;   /* نبدأ من الفصل المطلوب، مش من موضع قديم محفوظ */
       setHash('#/n/' + n.id + '/all');
       renderChapter();
     });
