@@ -5028,6 +5028,21 @@ window.__bootWatch();
     });
   }
 
+  /* هل فيه نسخة متخزنة على الجهاز نقدر نفتحها أوفلاين؟ (صفحة القراءة المحفوظة) */
+  function offlineSaved() {
+    if (!('caches' in window)) return Promise.resolve(false);
+    return caches.keys().then(function (ks) {
+      var mine = ks.filter(function (k) { return k.indexOf('siraj-lib-') === 0; });
+      return Promise.all(mine.map(function (k) { return caches.open(k); }));
+    }).then(function (cs) {
+      return Promise.all(cs.map(function (c) {
+        return c.match('reading/index.html').catch(function () { return null; });
+      }));
+    }).then(function (hits) {
+      return hits.some(function (h) { return !!h; });
+    }).catch(function () { return false; });
+  }
+
   function bootDone() {
     window.__booted = true;
     try { clearTimeout(window.__bootT); } catch (e) {}
@@ -5052,11 +5067,20 @@ window.__bootWatch();
       try { console.error('data failed', e); } catch (x) {}
       bootDone();
       window.__bootTries = (window.__bootTries || 0) + 1;
-      $main.innerHTML = '<div class="loading">مش قادر أجيب المكتبة. بنحاول تاني لوحدنا… ' +
-        '(محاولة ' + ar(window.__bootTries) + ') ' +
-        '<button type="button" id="bootRetry2" class="retrybtn">جرّب تاني</button></div>';
+      $main.innerHTML = '<div class="loading">مش قادر أوصل للمكتبة — يبان إن النت واقف. ' +
+        'المكتبة زي ما هي، بنحاول تاني لوحدنا… (محاولة ' + ar(window.__bootTries) + ')<br>' +
+        '<button type="button" id="bootRetry2" class="retrybtn">جرّب تاني</button>' +
+        '<span id="bootSaved"></span></div>';
       var br = document.getElementById('bootRetry2');
       if (br) br.addEventListener('click', function () { window.__bootRetry(); });
+      /* فيه حاجة متخزنة على الجهاز؟ نديله طريق يقرا بيه أوفلاين */
+      offlineSaved().then(function (ok) {
+        var box = document.getElementById('bootSaved');
+        if (!ok || !box) return;
+        box.innerHTML = ' <button type="button" id="bootOpenSaved" class="retrybtn">افتح اللي محفوظ عندك</button>';
+        var ob = document.getElementById('bootOpenSaved');
+        if (ob) ob.addEventListener('click', function () { location.href = 'reading/index.html'; });
+      });
       /* النت رجع لوحده؟ بنحاول من غير ما الزائر يدوس حاجة */
       if (!window.__bootOnline) {
         window.__bootOnline = true;
