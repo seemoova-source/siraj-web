@@ -1,7 +1,7 @@
 /* مكتبة السراج — service worker
    يخلي الموقع يفتح من غير نت بعد أول زيارة، ويخزّن صفحة القراءة (كل الفصول) والصور.
    لو غيّرت أي ملف في الموقع، غيّر رقم VERSION عشان الكاش يتجدد. */
-const VERSION = 'v269';  /* v269: «افتح اللي محفوظ عندك» بيشتغل على صفحة القراءة أو المكتبة المتخزنة */
+const VERSION = 'v270';  /* v270: صفحة القراءة بتتخزن مع التثبيت عشان القراءة أوفلاين تشتغل من أول زيارة */
 const CACHE = 'siraj-lib-' + VERSION;
 const OLD_PREFIX = 'siraj-lib-';
 
@@ -11,6 +11,7 @@ const SHELL = [
   './index.html',
   './manifest.json',
   './fonts/cairo-arabic.woff2',
+  './reading/index.html',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png'
