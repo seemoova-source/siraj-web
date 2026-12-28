@@ -795,6 +795,9 @@ window.__bootWatch();
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
   function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   var state = load();
+  /* الراوتس اللي بتتفتح من اللينك مباشرة — تعريف واحد بس.
+     (كانت متكررة في ٣ أماكن، وأي راوت جديد يتضاف في واحد بس كان بيضيّع الزائر) */
+  var ROUTE_RE = /^#\/(n\/|q$|about$|me$|find\/|continue$)/;
   /* الفلاتر (مفضلة/بتقرأها/خلصتها) بتفضل للجلسة بس — أول ما الزائر يرجع بكرة
      لازم يشوف المكتبة كلها، مش قايمة فاضية من فلتر قديم */
   state.only = '';
@@ -5070,7 +5073,7 @@ window.__bootWatch();
          (الرئيسية بتمسح الـhash، فكان ممكن اللينك يضيع على النت البطيء) */
       if (view === 'allquotes') renderAllQuotes();
       else if (view === 'about') return;
-      else if (view === 'home' && !/^#\/(n\/|q$|about$|me$|find\/|continue$)/.test(location.hash || '')) renderHome();
+      else if (view === 'home' && !ROUTE_RE.test(location.hash || '')) renderHome();
     })
     .catch(function () {});
 
@@ -5126,7 +5129,7 @@ window.__bootWatch();
       bootDone();
       /* الخطأ هنا بقى خطأ رسم مش خطأ نت، فمنقولش للزائر «مفيش نت» وهو عنده نت */
       try {
-        if (/^#\/(n\/|q$|about$|me$|find\/|continue$)/.test(location.hash || '')) openFromHash();
+        if (ROUTE_RE.test(location.hash || '')) openFromHash();
         else renderHome();
       } catch (e) {
         try { console.error('render failed', e); } catch (x) {}
@@ -5252,9 +5255,7 @@ window.__bootWatch();
   }
 
   window.addEventListener('hashchange', function () {
-    /* كل راوت لازم يبقى في التاني كمان: #/continue كان ناقص هنا، فزر الرجوع
-       على لينك «كمّل» كان بيرجّع الزائر للرئيسية بدل ما يفتح مكانه */
-    if (/^#\/(n\/|q$|about$|me$|find\/|continue$)/.test(location.hash || '')) openFromHash();
+    if (ROUTE_RE.test(location.hash || '')) openFromHash();
     else if (view !== 'home') renderHome();
   });
 
