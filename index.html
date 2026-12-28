@@ -302,6 +302,17 @@
   #app.focus header{display:none}
   #app.focus .bar{display:none}
   .loading{padding:40px 0;text-align:center;color:var(--hint);font-size:13px}
+  /* سبينر بسيط: بدل شاشة فاضية وانت مستني المكتبة */
+  .spin{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);
+    border-top-color:var(--accent);margin:0 auto 10px;animation:sp .9s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spin{animation:none;opacity:.55}}
+  .skshelf{max-width:560px;margin:18px auto 0;padding:0 16px}
+  .skshelf i{display:block;height:64px;border-radius:12px;margin:0 0 10px;
+    background:linear-gradient(90deg,var(--field),var(--gold-2),var(--field));background-size:200% 100%;
+    animation:sk 1.6s linear infinite}
+  @keyframes sk{to{background-position:-200% 0}}
+  @media (prefers-reduced-motion:reduce){.skshelf i{animation:none}}
   .loading .retrybtn{margin-inline-start:8px;padding:8px 14px;border-radius:10px;
     border:1px solid var(--accent);background:transparent;color:var(--accent);
     font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
@@ -683,7 +694,7 @@ window.__bootWatch();
     <button type="button" class="themebtn" id="themeBtn" aria-label="بدّل بين الوضع الليلي والنهاري">نهاري</button>
   </header>
   <div class="rprog" id="rprog" hidden><i></i></div>
-  <main id="main"><div class="loading">لحظة…</div></main>
+  <main id="main"><div class="loading"><div class="spin" aria-hidden="true"></div>لحظة…<div class="skshelf" aria-hidden="true"><i></i><i></i><i></i></div></div></main>
   <button type="button" class="totop" id="toTop" aria-label="ارجع لأول الفصل">↑</button>
   <div class="fhint" id="fhint" hidden></div>
   <div class="bar" id="bar" hidden>
@@ -4732,7 +4743,7 @@ window.__bootWatch();
   function openItem(kind, id, startCh) {
     restoreLib = false;
     flatMode = false; flatFrom = 0; flatMarked = -1;
-    $main.innerHTML = '<div class="loading" id="openLoad">لحظة…</div>';
+    $main.innerHTML = '<div class="loading" id="openLoad"><div class="spin" aria-hidden="true"></div>لحظة…</div>';
     /* على النت البطيء بنقوله إن الدنيا بتبطأ ونديله زرار «جرّب تاني» بدل ما يستنى في السكات */
     var slowT = setTimeout(function () {
       var el = document.getElementById('openLoad');
