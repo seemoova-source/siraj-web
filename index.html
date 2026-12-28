@@ -305,6 +305,10 @@
   .loading .retrybtn{margin-inline-start:8px;padding:8px 14px;border-radius:10px;
     border:1px solid var(--accent);background:transparent;color:var(--accent);
     font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  /* صفحة «مش لاقي الحاجة دي»: زرار واحد واضح يودّي للمكتبة والبحث */
+  .nfbtns{margin:0 0 14px;text-align:center}
+  .nfbtns .retrybtn{padding:10px 18px;border-radius:999px;border:1px solid var(--accent);
+    background:transparent;color:var(--accent);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
   .orn{color:var(--accent);text-align:center;font-size:12px;letter-spacing:6px;margin:6px 0 14px;opacity:.7}
   .tabs{display:flex;gap:8px;margin:2px 0 12px}
   .tab{flex:1;padding:9px 6px;border-radius:11px;border:1px solid var(--line);background:transparent;
@@ -5067,12 +5071,45 @@ window.__bootT = setTimeout(function () {
     openItem(kind, id, start);
   }
 
-  /* لينك غلط أو رواية مش موجودة: رسالة وزرار رجوع بدل ما الصفحة تفضل على «لحظة…» */
+  /* لينك غلط أو رواية مش موجودة: صفحة مخرجة — رسالة، بحث، واقتراحات بدل ما الصفحة تفضل على «لحظة…» */
   function notFound() {
-    $main.innerHTML = '<div class="loading">مش لاقي الحاجة دي. ' +
-      '<button type="button" id="goHome" class="retrybtn">ارجع للمكتبة</button></div>';
-    var b = document.getElementById('goHome');
-    if (b) b.addEventListener('click', function () { renderHome(); });
+    var shortest = function (list0, kind0, n0) {
+      return (list0 || []).slice().sort(function (a, b) { return (+a.m || 0) - (+b.m || 0); })
+        .slice(0, n0).map(function (x) { return { k: kind0, x: x }; });
+    };
+    var sugg = shortest(index, 'long', 1).concat(shortest(sindex, 'short', 3));
+    var html = '<div class="asec">مش لاقي الحاجة دي</div>' +
+      '<div class="mewrap"><div class="hsum">اللينك قديم أو فيه غلطة. المكتبة كلها موجودة — ' +
+      'دوّر بالاسم أو بجملة فاكرها، أو ابدأ من دول.</div></div>' +
+      '<div class="nfbtns"><button type="button" id="nfHome" class="retrybtn">المكتبة والبحث</button></div>';
+    if (sugg.length) {
+      html += '<div class="asec">ابدأ من هنا</div><div class="pmine">' + sugg.map(function (s0) {
+        var m0 = +s0.x.m || 0;
+        return '<button type="button" class="pmjump" data-open-k="' + esc(s0.k) + '" data-open-id="' +
+          esc(String(s0.x.id)) + '">' + kindBadge(s0.x || {}, s0.k) + '<b>' + esc(s0.x.title || '') + '</b>' +
+          '<i>' + (s0.k === 'short' ? 'قصة قصيرة' : 'رواية') +
+          (m0 ? ' · حوالي ' + fmtMin(m0, 1) + ' قراية' : '') + '</i></button>';
+      }).join('') + '</div>';
+    }
+    $main.innerHTML = html;
+    $main.scrollTop = 0;
+    var b = document.getElementById('nfHome');
+    if (b) b.addEventListener('click', function () {
+      renderHome();
+      var q = document.getElementById('lq');
+      if (q) { try { q.focus(); } catch (e) {} }
+    });
+    [].forEach.call($main.querySelectorAll('.pmjump[data-open-k]'), function (el) {
+      el.addEventListener('click', function () {
+        openItem(el.getAttribute('data-open-k'), el.getAttribute('data-open-id'));
+      });
+    });
+    /* فهرس القصص لسه مجاش؟ نجيبه ونرسم تاني عشان الاقتراحات تبان كاملة */
+    if (!sindex) {
+      fetch('data/short/index.json').then(function (r) { return r.json(); }).then(function (l0) {
+        if (!sindex) { sindex = l0; if (view !== 'reader') notFound(); }
+      }).catch(function () {});
+    }
   }
 
   window.addEventListener('hashchange', function () {
