@@ -3636,7 +3636,8 @@ window.__bootT = setTimeout(function () {
     updateProg();
     hideSelBar();
     $title.textContent = 'قراءتي';
-    $sub.textContent = 'اللي قريته على الجهاز ده';
+    /* «اللي» مكتوبة صح بس الخط بيرسم اللامين كخط واحد فبتتقري «الي» في ١٢ بكسل */
+    $sub.textContent = 'كل حاجة قريتها على الجهاز ده';
     $bar.hidden = true;
     setHash('#/me');
     setBack();
