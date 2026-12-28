@@ -4284,7 +4284,10 @@ window.__bootT = setTimeout(function () {
     if (flatMode && (novel.kind || 'long') !== 'short') flatMode = false;
     var ch = novel.list[ci];
     $title.textContent = novel.title;
-    $sub.textContent = flatMode ? ('العمل كله · ' + ar(novel.list.length) + ' فصل') : ch.t;
+    $sub.textContent = flatMode
+      ? (flatFrom === 0 ? ('العمل كله · ' + ar(novel.list.length) + ' فصل')
+        : ('من الفصل ' + ar(flatFrom + 1) + ' لآخر العمل · فاضل ' + ar(novel.list.length - flatFrom) + ' فصل'))
+      : ch.t;
     $bar.hidden = false;
     setBack();
     var chWords = String(ch.x || '').split(/\s+/).filter(function (x) { return x.length > 1; }).length;
@@ -4341,6 +4344,9 @@ window.__bootT = setTimeout(function () {
     }
     var endNav = '<div class="chendnav">' +
       (ci > 0 ? '<button type="button" id="prevCh2">→ الفصل اللي فات</button>' : '') +
+      /* القارئ اللي بدأ فصل فصل ويقدر يكمّل الباقي في صفحة واحدة من غير دوسات */
+      ((novel.kind || 'long') === 'short' && !flatMode && ci < novel.list.length - 1
+        ? '<button type="button" id="readRest">⌄ اقرأ الباقي كله من هنا</button>' : '') +
       '<button type="button" id="tocCh2">☰ كل الفصول · <b>' + ar(ci + 1) + ' / ' + ar(novel.list.length) + '</b></button>' +
       '</div>';
     $main.innerHTML = '<div class="reader">' +
@@ -4368,6 +4374,15 @@ window.__bootT = setTimeout(function () {
     if (pv2) pv2.addEventListener('click', function () { if (ci > 0) openChapter(ci - 1); });
     var tc2 = document.getElementById('tocCh2');
     if (tc2) tc2.addEventListener('click', function () { openTOC(); });
+    var rr2 = document.getElementById('readRest');
+    if (rr2) rr2.addEventListener('click', function () {
+      flatMode = true;
+      flatFrom = ci;
+      flatMarked = -1;
+      state[flatKey()] = 0;   /* البداية من الفصل ده، مش من موضع قديم */
+      renderChapter();
+      $main.scrollTop = 0;
+    });
     var ag = document.getElementById('afterGo'), aa = document.getElementById('afterAlt');
     var afterPick = function (useSim) {
       var kA = novel.kind || 'long';
