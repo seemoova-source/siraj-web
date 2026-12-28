@@ -1,7 +1,7 @@
 /* مكتبة السراج — service worker
    يخلي الموقع يفتح من غير نت بعد أول زيارة، ويخزّن صفحة القراءة (كل الفصول) والصور.
    لو غيّرت أي ملف في الموقع، غيّر رقم VERSION عشان الكاش يتجدد. */
-const VERSION = 'v275';  /* v275: هيرو أنحف + بلوك السلسلة تحت الليستة على الموبايل */
+const VERSION = 'v276';  /* v276: الخط والسكريبت المحلي بيتخدموا من الكاش أوفلاين + كاش النسخة القديمة بقى بيتقارن بالأرقام */
 const CACHE = 'siraj-lib-' + VERSION;
 const OLD_PREFIX = 'siraj-lib-';
 
@@ -10,6 +10,7 @@ const SHELL = [
   './',
   './index.html',
   './manifest.json',
+  './telegram-web-app.js',
   './fonts/cairo-arabic.woff2',
   './reading/index.html',
   './icon-192.png',
@@ -100,7 +101,11 @@ self.addEventListener('activate', (event) => {
        ونمسح الأقدم منه بس. */
     try {
       const all = await caches.keys();
-      const others = all.filter((k) => k.startsWith(OLD_PREFIX) && k !== CACHE).sort();
+      /* الترتيب بالأرقام مش بالحروف: v83 حروفها أكبر من v275، فكان بيحتفظ بأقدم كاش
+         ويمسح اللي قبله فعلاً — فنخلي «الاحتياطي» هو أعلى رقم نسخة */
+      const verNo = (k) => { const m = /-v(\d+)$/.exec(k); return m ? parseInt(m[1], 10) : -1; };
+      const others = all.filter((k) => k.startsWith(OLD_PREFIX) && k !== CACHE)
+                        .sort((a, b) => verNo(a) - verNo(b));
       const keep = others[others.length - 1];
       await Promise.all(others.filter((k) => k !== keep).map((k) => caches.delete(k)));
     } catch (e) {}
@@ -140,11 +145,12 @@ function cacheable(url) {
   const p = url.pathname;
   if (!p.startsWith(SCOPE)) return false;
   if (under(p, 'reading/')) return true;
+  if (under(p, 'fonts/')) return true;   /* خط الواجهة لازم يشتغل أوفلاين زي الصور */
   if (under(p, 'museum/')) return true;
   if (under(p, 'data/')) return true;
   if (under(p, 'covers/')) return true;
   if (p === SCOPE || p === SCOPE + 'index.html') return true;
-  return /\/(manifest\.json|sw\.js|icon-[a-z0-9-]*\.png)$/.test(p);
+  return /\/(manifest\.json|telegram-web-app\.js|sw\.js|icon-[a-z0-9-]*\.png)$/.test(p);
 }
 
 async function warmReading() {
