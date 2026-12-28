@@ -4370,6 +4370,13 @@ window.__bootT = setTimeout(function () {
     applyFS();
     wireFS();
     wireFind();
+    /* في وضع «القصة كلها» البحث بيدوّر في كل الفصول اللي في الصفحة، فالكلام لازم يقول كده */
+    if (flatMode) {
+      var sqf = document.getElementById('sq');
+      if (sqf) sqf.placeholder = 'دوّر في القصة…';
+      var sqa = document.getElementById('sqAll');
+      if (sqa) sqa.hidden = true;
+    }
     var pv2 = document.getElementById('prevCh2');
     if (pv2) pv2.addEventListener('click', function () { if (ci > 0) openChapter(ci - 1); });
     var tc2 = document.getElementById('tocCh2');
