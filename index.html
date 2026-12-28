@@ -3033,7 +3033,7 @@ window.__bootT = setTimeout(function () {
       flatFrom = 0;
       flatMarked = -1;
       ci = 0;
-      setHash('#/n/' + n.id);
+      setHash('#/n/' + n.id + '/all');
       renderChapter();
     });
     var sh = document.getElementById('shareNovel');
@@ -4628,8 +4628,12 @@ window.__bootT = setTimeout(function () {
       }
       n.list = n.chapters.concat(n.after || []);
       novel = n;
-      setHash('#/n/' + n.id + (Number.isInteger(startCh) ? '/' + startCh : ''));
-      if (Number.isInteger(startCh) && startCh >= 0 && startCh < n.list.length) {
+      var flatAsk = (startCh === 'all' && kind === 'short' && n.list.length > 1);
+      setHash('#/n/' + n.id + (flatAsk ? '/all' : (Number.isInteger(startCh) ? '/' + startCh : '')));
+      if (flatAsk) {
+        flatMode = true; flatFrom = 0; flatMarked = -1; ci = 0;
+        renderChapter();
+      } else if (Number.isInteger(startCh) && startCh >= 0 && startCh < n.list.length) {
         ci = startCh;
         renderChapter();
       } else {
@@ -4925,10 +4929,11 @@ window.__bootT = setTimeout(function () {
       if (fm[1] === 'all') { openDeepAll(decodeURIComponent(fm[2])); return; }
       openDeepLink(fm[1], decodeURIComponent(fm[2])); return;
     }
-    var m = /^#\/n\/([^\/]+)(?:\/(\d+))?$/.exec(hh);
+    var m = /^#\/n\/([^\/]+)(?:\/(\d+|all))?$/.exec(hh);
     if (!m) return;
     var id = decodeURIComponent(m[1]);
-    var start = m[2] != null ? parseInt(m[2], 10) : null;
+    /* /all = القصة كلها في صفحة واحدة */
+    var start = m[2] != null ? (m[2] === 'all' ? 'all' : parseInt(m[2], 10)) : null;
     var isLong = (index || []).some(function (x) { return String(x.id) === String(id); });
     var kind = isLong ? 'long' : 'short';
     if (!isLong && !(sindex || []).some(function (x) { return String(x.id) === String(id); }) && !sindex) {
