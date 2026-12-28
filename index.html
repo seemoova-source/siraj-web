@@ -220,6 +220,11 @@
   .fsrow button:active{border-color:var(--accent);color:var(--accent)}
   .fsrow button.on{border-color:var(--accent);color:var(--accent);background:var(--gold-2)}
   .fsrow button[disabled]{opacity:.45}
+  /* الموبايل الضيق: شريط أدوات القارئ في سطر واحد — خط Cairo أوسع فكان آخر زرار بينزل لوحده */
+  @media (max-width:430px){
+    .fsrow{gap:4px}
+    .fsrow button{padding:5px 8px;font-size:12px}
+  }
   /* «دوّر جوه الفصل»: صف بيلزق فوق وانت بتنزل بين النتايج */
   .findrow{position:sticky;top:0;z-index:9;display:flex;gap:6px;align-items:center;margin:0 0 12px;
     padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--bg);
