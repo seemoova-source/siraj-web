@@ -3669,17 +3669,41 @@ window.__bootT = setTimeout(function () {
       '<br>قريت في <b>' + arGroup(Object.keys(days).length) + '</b> يوم من أصل ٣٠</div></div>';
     /* الأعمال اللي علّم إنه خلصها — وكل واحد جنبه ↺ يشيل العلامة من غير ما يفتح آخر فصل */
     var doneKeys = Object.keys(state.done || {});
+    var titleOf = function (k0) {
+      var i0 = k0.indexOf(':');
+      if (i0 < 1) return null;
+      var kd = k0.slice(0, i0), id0 = k0.slice(i0 + 1);
+      var list0 = (kd === 'short' ? sindex : index) || [];
+      for (var j0 = 0; j0 < list0.length; j0++) {
+        if (String(list0[j0].id) === String(id0)) return { t: list0[j0].title, k: kd, id: id0, x: list0[j0] };
+      }
+      return null;
+    };
+    /* كل الأعمال اللي بدأها ولسه مخلصهاش — مش أول كام واحد زي الرئيسية */
+    var inprog = [];
+    Object.keys(state.prog || {}).forEach(function (k0) {
+      if (isDone(k0.slice(0, k0.indexOf(':')), k0.slice(k0.indexOf(':') + 1))) return;
+      var it = titleOf(k0);
+      if (!it) return;
+      var ch = state.prog[k0] || 0;
+      var tot = it.k === 'short' ? (it.x.n || 0) : ((it.x.chapters || []).length || 0);
+      if (!tot || ch >= tot) return;
+      var left = it.x.m ? Math.round((it.x.m * (tot - ch)) / tot) : 0;
+      inprog.push({ k: it.k, id: it.id, t: it.t, x: it.x, ch: ch, tot: tot, left: left,
+                    pct: Math.round((ch / tot) * 100) });
+    });
+    inprog.sort(function (a, b) { return b.pct - a.pct; });
+    if (inprog.length) {
+      html += '<div class="asec">بتقرأ دلوقتي (' + ar(inprog.length) + ')</div><div class="pmine">' +
+        inprog.map(function (p0) {
+          return '<button type="button" class="pmjump" data-cont-k="' + esc(p0.k) + '" data-cont-id="' +
+            esc(String(p0.id)) + '" data-cont-ch="' + p0.ch + '">' +
+            kindBadge(p0.x || {}, p0.k) + '<b>' + esc(p0.t || '') + '</b>' +
+            '<i>واقف عند الفصل ' + ar(p0.ch + 1) + ' من ' + ar(p0.tot) +
+            (p0.left ? ' · فاضل ~' + fmtMin(p0.left, 1) : '') + ' · ' + ar(p0.pct) + '٪</i></button>';
+        }).join('') + '</div>';
+    }
     if (doneKeys.length) {
-      var titleOf = function (k0) {
-        var i0 = k0.indexOf(':');
-        if (i0 < 1) return null;
-        var kd = k0.slice(0, i0), id0 = k0.slice(i0 + 1);
-        var list0 = (kd === 'short' ? sindex : index) || [];
-        for (var j0 = 0; j0 < list0.length; j0++) {
-          if (String(list0[j0].id) === String(id0)) return { t: list0[j0].title, k: kd, id: id0, x: list0[j0] };
-        }
-        return null;
-      };
       var rows = [];
       doneKeys.forEach(function (k0) {
         var it = titleOf(k0);
@@ -3713,6 +3737,13 @@ window.__bootT = setTimeout(function () {
         openItem(b.getAttribute('data-open-k'), b.getAttribute('data-open-id'), 0);
       });
     });
+    [].forEach.call($main.querySelectorAll('.pmjump[data-cont-k]'), function (b) {
+      b.addEventListener('click', function () {
+        pushNext = true;
+        openItem(b.getAttribute('data-cont-k'), b.getAttribute('data-cont-id'),
+                 +b.getAttribute('data-cont-ch') || 0);
+      });
+    });
     if (!smeta) {
       fetch('data/short/meta.json').then(function (r) { return r.json(); }).then(function (m) {
         smeta = m;
@@ -3722,7 +3753,8 @@ window.__bootT = setTimeout(function () {
     }
     /* لو فيه أعمال قصيرة خلصها وفهرس القصص لسه مجاش، بنجيبه ونرسم تاني
        عشان أسماء الأعمال تبان مش سايبينها فاضية */
-    if (!sindex && Object.keys(state.done || {}).some(function (k0) { return k0.indexOf('short:') === 0; })) {
+    if (!sindex && Object.keys(state.done || {}).concat(Object.keys(state.prog || {}))
+        .some(function (k0) { return k0.indexOf('short:') === 0; })) {
       fetch('data/short/index.json').then(function (r) { return r.json(); }).then(function (l0) {
         if (!sindex) { sindex = l0; renderMe(); }
       }).catch(function () {});
