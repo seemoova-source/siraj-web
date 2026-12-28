@@ -60,7 +60,8 @@
   .rprog i{display:block;height:100%;width:0;background:var(--accent);float:right;transition:width .15s linear}
   header h1{font-size:17px;margin:0;font-weight:700;color:var(--accent);flex:1;min-width:0;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  header .sub{font-size:11.5px;color:var(--hint);font-weight:400;margin-top:2px}
+  /* ١٢٫٥ مش ١١٫٥: في ١١٫٥ لام «اللي» التانية بتتقري كأنها مش موجودة */
+  header .sub{font-size:12.5px;color:var(--hint);font-weight:400;margin-top:2px}
   .back{
     border:1px solid var(--line);background:transparent;color:var(--fg);
     border-radius:10px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer
@@ -781,6 +782,13 @@ window.__bootT = setTimeout(function () {
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   function arGroup(n) { return ar(String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
+  /* عدّ الأيام بالعربي الصح: يوم واحد / يومين / ٣ أيام / ١١ يومًا */
+  function dayWord(n) {
+    if (n === 1) return 'يوم واحد';
+    if (n === 2) return 'يومين';
+    if (n >= 3 && n <= 10) return ar(n) + ' أيام';
+    return ar(n) + ' يومًا';
+  }
 
   function setBack() {
     var show = view !== 'home';
@@ -3661,12 +3669,12 @@ window.__bootT = setTimeout(function () {
     }
     var todayOn = !!days[dayKey()];
     var line = streak >= 2
-      ? '<b>' + ar(streak) + ' أيام</b> على التوالي' + (todayOn ? ' — كمّلها النهارده' : ' — اقرا النهارده عشان ماتقطعش')
+      ? '<b>' + dayWord(streak) + '</b> على التوالي' + (todayOn ? ' — واصل عليها النهارده' : ' — اقرا النهارده عشان ماتقطعش')
       : (todayOn ? 'قريت النهارده — رجّع بكرة وتبقى <b>يومين</b> على التوالي'
                  : 'لسه ما قريتش النهارده — أي فصل بيفتح سلسلة');
-    html += '<div class="mewrap"><div class="hstrip" role="img" aria-label="آخر ٣٠ يوم: الأيام اللي قريت فيها">' +
+    html += '<div class="mewrap"><div class="hstrip" role="img" aria-label="آخر ٣٠ يوم: الأيام اللي فيها قراية">' +
       strip + '</div><div class="hsum">' + line +
-      '<br>قريت في <b>' + arGroup(Object.keys(days).length) + '</b> يوم من أصل ٣٠</div></div>';
+      '<br>قريت في <b>' + dayWord(Object.keys(days).length) + '</b> من أصل ٣٠</div></div>';
     /* الأعمال اللي علّم إنه خلصها — وكل واحد جنبه ↺ يشيل العلامة من غير ما يفتح آخر فصل */
     var doneKeys = Object.keys(state.done || {});
     var titleOf = function (k0) {
