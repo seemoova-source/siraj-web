@@ -2050,6 +2050,38 @@ window.__bootWatch();
         chapters: (x.c || []).map(function (c) { return { t: c[0], x: c[1] }; }), after: [] };
     });
   }
+  /* متصفح قديم مابيفكّش gzip (Safari قبل ١٦.٤ مثلًا): بدل ما البحث يرجع فاضي
+     من غير ما يقول، بنقرا ملفات القصص العادية (data/short/<id>.json) — نفس النص. */
+  function fetchPlainShort(w) {
+    return fetch('data/short/' + w.id + '.json').then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      var map = function (c) { return { t: (c || {}).t, x: (c || {}).x }; };
+      return { id: w.id, title: d.title || w.title,
+        chapters: (d.chapters || []).map(map), after: (d.after || []).map(map) };
+    });
+  }
+  function loadShortPlain(onChunk) {
+    var run = function (list) {
+      var B = 12, i = 0, all = [];
+      var step = function () {
+        if (i >= list.length) return Promise.resolve(all);
+        var batch = list.slice(i, i + B); i += B;
+        return Promise.all(batch.map(function (w) {
+          return fetchPlainShort(w).catch(function () { return null; });
+        })).then(function (items) {
+          var ok = items.filter(Boolean);
+          all = all.concat(ok);
+          if (onChunk) { try { onChunk(ok, i); } catch (e) {} }
+          return step();
+        });
+      };
+      return step();
+    };
+    if (sindex) return run(sindex.slice());
+    return getJSON('data/short/index.json', 2).then(function (list) { sindex = list; return run(list.slice()); });
+  }
   function fetchChunk(k) {
     return fetch('data/short/t' + k + '.json.gz').then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -2064,6 +2096,13 @@ window.__bootWatch();
   function loadShortChunks(onChunk) {
     var N = 10;
     if (chunkPromise) return chunkPromise;
+    if (typeof DecompressionStream === 'undefined') {
+      chunkPromise = loadShortPlain(onChunk).then(function (all) {
+        shortBundle = all;
+        return all;
+      });
+      return chunkPromise;
+    }
     var jobs = [];
     for (var k = 1; k <= N; k++) {
       (function (kk) {
@@ -2104,6 +2143,8 @@ window.__bootWatch();
   var warmDone = false;
   function warmSearch() {
     if (warmDone || shortBundle || bundleLoading) return;
+    /* على متصفح مابيفكّش gzip الطريق الاحتياطي بيفتح ١٠٥ ملف — مانعملهوش في الخلفية */
+    if (typeof DecompressionStream === 'undefined') return;
     warmDone = true;
     try { loadShortChunks().catch(function () { warmDone = false; }); } catch (e) { warmDone = false; }
   }
