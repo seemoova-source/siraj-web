@@ -3012,13 +3012,21 @@ window.__bootT = setTimeout(function () {
     var sh = document.getElementById('shareNovel');
     if (sh) sh.addEventListener('click', function () {
       var url = novelLink(n.id);
-      var data = { title: n.title, text: n.title + ' — ' + (n.sub || '') + ' · مكتبة السراج', url: url };
+      /* رسالة المشاركة: الاسم + عدد الفصول + وقت القراية، عشان اللي بيستلم اللينك
+         يعرف هو بيفتح إيه قبل ما يدوس */
+      var nch = (n.list || n.chapters || []).length;
+      var bits = [n.title];
+      if (n.sub && n.sub !== 'رواية' && n.sub !== 'قصة') bits.push(n.sub);
+      var tail = [nch ? ar(nch) + ' فصل' : '', n.m ? 'حوالي ' + fmtMin(n.m, 1) + ' قراية' : '']
+        .filter(function (x) { return x; }).join(' · ');
+      var msg = bits.join(' — ') + (tail ? ' · ' + tail : '') + ' · مكتبة السراج';
       if (navigator.share) {
-        navigator.share(data).catch(function () {});
+        navigator.share({ title: n.title, text: msg, url: url }).catch(function () {});
         return;
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(function () { toast('اتنسخ لينك الرواية'); },
+        /* على الكمبيوتر بينسخ الرسالة كلها مش اللينك لوحده، عشان يلزقها في واتساب ويبان اسمها */
+        navigator.clipboard.writeText(msg + '\n' + url).then(function () { toast('الاسم واللينك اتنسخوا'); },
           function () { toast('مش قادر أنسخ، جرّب تاني'); });
       } else { toast('مش قادر أنسخ، جرّب تاني'); }
     });
@@ -4343,7 +4351,7 @@ window.__bootT = setTimeout(function () {
         navigator.share({ title: label, text: label + ' · مكتبة السراج', url: url }).catch(function () {});
         return;
       }
-      copyText(url, 'اتنسخ لينك الفصل');
+      copyText(label + ' · مكتبة السراج\n' + url, 'اسم الفصل واللينك اتنسخوا');
     });
     $prev.disabled = ci <= 0;
     $next.disabled = ci >= novel.list.length - 1;
