@@ -21,7 +21,16 @@
 <meta name="twitter:image" content="https://seemoova-source.github.io/siraj-web/og-cover.jpg">
 <!-- المانيفست بتاع الويب (مش بتاع نسخة تليجرام: ده كان بيدي أيقونة 404 واسم «تليجرام») -->
 <link rel="manifest" href="manifest.json">
+<!-- خط الواجهة: Cairo مستضاف عندنا (مش من جوجل) عشان اللامين في «اللي» يتقروا صح على كل الأجهزة -->
+<link rel="preload" href="fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face{
+    font-family:"CairoUI";
+    src:url("fonts/cairo-arabic.woff2") format("woff2");
+    font-weight:400 700;
+    font-style:normal;
+    font-display:swap;
+  }
   :root{
     --bg:#0a0908; --bg2:#12100c; --fg:#f2e8d5; --hint:#a2988a;
     --accent:#d8b25c; --accent-fg:#0a0908; --line:rgba(216,178,92,.22);
@@ -46,7 +55,7 @@
   html,body{margin:0;padding:0;height:100%}
   body{
     background:var(--bg);color:var(--fg);
-    font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+    font-family:"CairoUI","Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
     -webkit-text-size-adjust:100%;overscroll-behavior-y:contain;
   }
   #app{height:var(--vh);display:flex;flex-direction:column;overflow:hidden}
@@ -188,7 +197,8 @@
     color:var(--hint);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
   .chendnav button:active{border-color:var(--accent);color:var(--accent)}
   .chendnav button b{color:var(--accent)}
-  .reader{font-size:calc(17px * var(--rfs,1));line-height:calc(2.05 * var(--rls,1))}
+  /* نص الرواية بيفضل بخط النسخ زي ما هو — Cairo للواجهة بس */
+  .reader{font-size:calc(17px * var(--rfs,1));line-height:calc(2.05 * var(--rls,1));font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,sans-serif}
   /* سطر صغير فوق الفصل: وقت القراية التقريبي وعدد الكلمات — الزائر يعرف هو داخل على إيه */
   .chmeta{display:flex;justify-content:center;align-items:center;gap:9px;margin:-2px 0 16px;
     color:var(--hint);font-size:12px;font-weight:700}
@@ -3637,7 +3647,7 @@ window.__bootT = setTimeout(function () {
     hideSelBar();
     $title.textContent = 'قراءتي';
     /* «اللي» مكتوبة صح بس الخط بيرسم اللامين كخط واحد فبتتقري «الي» في ١٢ بكسل */
-    $sub.textContent = 'كل حاجة قريتها على الجهاز ده';
+    $sub.textContent = 'اللي قريته على الجهاز ده';
     $bar.hidden = true;
     setHash('#/me');
     setBack();
