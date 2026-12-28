@@ -3673,8 +3673,9 @@ window.__bootT = setTimeout(function () {
           sugg.push({ k: kind0, x: list0[(st + i0) % list0.length] });
         }
       };
-      pickSome((sindex || []).filter(function (x) { return !isDone('short', x.id); }), 'short', 3);
-      pickSome((index || []).filter(function (x) { return !isDone('long', x.id); }), 'long', 1);
+      var byShort = function (list0) { return list0.slice().sort(function (a, b) { return (+a.m || 0) - (+b.m || 0); }); };
+      pickSome(byShort((sindex || []).filter(function (x) { return !isDone('short', x.id); })).slice(0, 12), 'short', 3);
+      pickSome(byShort((index || []).filter(function (x) { return !isDone('long', x.id); })).slice(0, 4), 'long', 1);
     }
     var html = '<div class="orn">✦</div>';
     if (isNewVisitor) {
