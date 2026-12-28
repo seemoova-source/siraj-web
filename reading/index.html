@@ -988,6 +988,15 @@ window.__portraitsDone=0;
 <style id="siraj-charfaces">
 .hk-char em{overflow:hidden;border-radius:50%;width:46px;height:46px;line-height:46px;font-size:18px;}
 .hk-char em img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;}
+
+/* موبايل: زرار المساعد العايم كان بيقف على أول كلمة في السطر جوه القارئ.
+   بنخفيه وهو بقرا (شريط القارئ فوق فيه كل اللي محتاجه)، وزرار «نزّل EPUB»
+   بينزل على حرف الصفحة ونحجز له مسافة تحت الورقة عشان النص مايتغطاش. */
+@media (max-width:640px){
+  body:has(.ov) .libfab{display:none!important}
+  body:has(.ov) .srep-btn{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));right:10px;opacity:.95}
+  .ov{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+}
 </style>
 <script id="siraj-charfaces-js">
 (function(){
