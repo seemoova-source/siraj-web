@@ -5038,6 +5038,7 @@ window.__bootWatch();
       return getJSON('data/short/meta.json', 2).catch(function () { return null; });
     }).then(function (m) {
       smeta = m;
+      window.__bootTries = 0;
       bootDone();
       /* الخطأ هنا بقى خطأ رسم مش خطأ نت، فمنقولش للزائر «مفيش نت» وهو عنده نت */
       try {
@@ -5050,15 +5051,28 @@ window.__bootWatch();
     }).catch(function (e) {
       try { console.error('data failed', e); } catch (x) {}
       bootDone();
-      $main.innerHTML = '<div class="loading">مش قادر أجيب المكتبة. اتأكد من النت وجرّب تاني. ' +
-        '<button type="button" id="bootRetry2" class="retrybtn">جرّب تاني</button></div>';
+      window.__bootTries = (window.__bootTries || 0) + 1;
+      var left = 3 - window.__bootTries;
+      $main.innerHTML = '<div class="loading">مش قادر أجيب المكتبة. ' +
+        (left > 0 ? 'بنحاول تاني لوحدنا… (' + window.__bootTries + ' من ٣)' : 'اتأكد من النت.') +
+        ' <button type="button" id="bootRetry2" class="retrybtn">جرّب تاني</button></div>';
       var br = document.getElementById('bootRetry2');
       if (br) br.addEventListener('click', function () { window.__bootRetry(); });
+      /* النت رجع لوحده؟ بنحاول من غير ما الزائر يدوس حاجة */
+      if (!window.__bootOnline) {
+        window.__bootOnline = true;
+        window.addEventListener('online', function () { window.__bootRetry(); });
+      }
+      if (left > 0) {
+        try { clearTimeout(window.__bootAutoT); } catch (x) {}
+        window.__bootAutoT = setTimeout(function () { window.__bootRetry(); }, 8000);
+      }
     });
   }
   /* «جرّب تاني»: إعادة المحاولة من غير تحميل الصفحة كلها، ومعاها عداد جديد */
   window.__bootRetry = function () {
     try { clearTimeout(window.__bootT); } catch (e) {}
+    try { clearTimeout(window.__bootAutoT); } catch (e) {}
     window.__booted = false;
     if ($main) $main.innerHTML = '<div class="loading">لحظة…</div>';
     if (window.__bootWatch) window.__bootWatch();
