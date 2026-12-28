@@ -587,6 +587,8 @@
   .mhero-cta:hover,.mhero-cta:focus-visible{filter:brightness(1.06);outline:none}
   .mhero-cta:active{transform:translateY(1px)}
   .mhero-sub{margin:-6px auto 14px;text-align:center;font-size:12px;color:var(--hint);line-height:1.6}
+  /* طلعة سريعة للليستة من غير ما الزائر ينزل فوق كل الأقسام */
+  .herojump{font-size:12.5px;text-decoration:underline;text-underline-offset:3px;opacity:.85}
   .mhero-alt{display:block;margin:-4px auto 14px;padding:6px 14px;border:0;background:transparent;
     color:var(--hint);font:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;
     text-underline-offset:3px;cursor:pointer;min-height:36px}
@@ -1445,6 +1447,7 @@ window.__bootWatch();
       '</div>' +
       (heroPick && heroPick.mode === 'resume'
         ? '<button type="button" class="mhero-alt" id="heroNew">أو ابدأ قصة جديدة ←</button>' : '') +
+      '<button type="button" class="mhero-alt herojump" id="heroJump">شوف كل الأعمال ↓</button>' +
       '<div class="tabs">' +
       '<button class="tab' + (tab === 'long' ? ' on' : '') + '" data-tab="long">الروايات الطويلة <b>' + ar(longN) + '</b></button>' +
       '<button class="tab' + (tab === 'short' ? ' on' : '') + '" data-tab="short">القصص القصيرة <b>' + ar(shortN) + '</b></button>' +
@@ -1632,6 +1635,14 @@ window.__bootWatch();
       pushNext = true;
       if (heroPick.mode === 'resume') openItem(heroPick.kind, heroPick.id, heroPick.ch);
       else openItem('short', heroPick.id, 0);
+    });
+    /* «شوف كل الأعمال»: ينزّل على أول كارت في الليستة بدل ما الزائر يعدّي كل الأقسام */
+    var heroJump = document.getElementById('heroJump');
+    if (heroJump) heroJump.addEventListener('click', function () {
+      var first = $main.querySelector('.card') || $main.querySelector('.shelf');
+      if (!first) return;
+      try { first.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      catch (e) { $main.scrollTop = first.offsetTop - 12; }
     });
     var heroNew = document.getElementById('heroNew');
     if (heroNew) heroNew.addEventListener('click', function () {
