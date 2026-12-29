@@ -423,6 +423,7 @@
   /* وقت كل فصل في قائمة الفصول: الزائر يختار حاجة على قد وقته */
   .toclist .tocmin{font-style:normal;font-size:11px;color:var(--hint);flex:0 0 auto;margin-inline-start:6px}
   .toclist .tocaudio{color:var(--accent);font-size:12px}
+  .chmeta .audiohint{color:var(--accent)}
   .toclist .rdm{margin-right:0;margin-inline-start:6px}
   /* شيت «فيه غلطة في النص؟» */
   .tywrap{padding:12px 14px 16px;display:flex;flex-direction:column;gap:10px}
@@ -5862,6 +5863,7 @@ window.__bootWatch();
         (chMin ? '<span>⏱ حوالي <b>' + fmtMin(chMin, 1) + '</b> قراية</span>' : '') +
         (chWords ? '<i>·</i><span><b>' + arGroup(chWords) + '</b> كلمة</span>' : '') +
         (chRead ? '<i>·</i><span class="reread">✓ قريت الفصل ده قبل كده</span>' : '') +
+        (recChapterSet(novel)[ci] ? '<i>·</i><span class="audiohint">🎧 متسجّل بصوت الراوي</span>' : '') +
         (chMin && !flatMode ? '<i>·</i><span id="leftMin">فاضل ~' + fmtMin(chMin, 1) + ' في الفصل</span>' : '') +
         (goalMin() ? '<i>·</i><span id="goalNow">🎯 <b>' + ar(dayMinNow()) + '</b> من ' + ar(goalMin()) +
           ' دقيقة النهارده</span>' : '') +
