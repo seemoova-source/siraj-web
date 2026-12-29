@@ -3627,7 +3627,8 @@ window.__bootWatch();
       if (f == null) { toast('الصوت لسه مش جاهز للعمل ده'); return; }
       pushNext = true;
       openChapter(f);
-      setTimeout(function () { if (view === 'reader') openAudio(); }, 450);
+      /* من غير تأخير: التشغيل لازم يبقى جوّه نفس الدوسة عشان المتصفح مايرفضش الصوت */
+      if (view === 'reader' && ci === f) openAudio();
     });
     var nr = document.getElementById('nresume');
     if (nr) nr.addEventListener('click', function () { pushNext = true; openChapter(pcur); });
@@ -5197,7 +5198,7 @@ window.__bootWatch();
     return ar(m) + ':' + (sec < 10 ? '0' : '') + ar(sec);
   }
   function auBar() { return document.getElementById('auBar'); }
-  var auEl = null;
+  var auEl = null, auResume = null;
   function onAuEnded() {
     if (!auRec) return;
     auSavePos();
@@ -5217,7 +5218,15 @@ window.__bootWatch();
     auEl = new Audio();
     auEl.preload = 'metadata';
     auEl.addEventListener('timeupdate', function () { auPaint(); });
-    auEl.addEventListener('loadedmetadata', function () { auPaint(); });
+    auEl.addEventListener('loadedmetadata', function () {
+      /* لو المكان المحفوظ قريب من آخر الملف، نبدأ من الأول بدل ما الفصل يخلص فورًا */
+      if (auResume != null) {
+        var d0 = auEl.duration;
+        if (isFinite(d0) && d0 > 0 && auResume < d0 - 5) { try { auEl.currentTime = auResume; } catch (e) {} }
+        auResume = null;
+      }
+      auPaint();
+    });
     auEl.addEventListener('play', function () {
       auPaint();
       var b = document.getElementById('speakBtn');
@@ -5289,7 +5298,7 @@ window.__bootWatch();
       au.src = rec.url;
       try { au.load(); } catch (e) {}
       var resume = (state.au || {})[auKey] || 0;
-      if (resume > 5) { try { au.currentTime = resume; } catch (e) {} }
+      auResume = resume > 5 ? resume : null;
       var pr = au.play();
       if (pr && pr.catch) pr.catch(function () { toast('دوس ▶ عشان تسمع'); auPaint(); });
       auPaint();
