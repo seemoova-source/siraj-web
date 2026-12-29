@@ -4202,6 +4202,11 @@ window.__bootWatch();
       $main.innerHTML = '<div class="lnone">مفيش اقتباسات محمّلة. جرّب والنت شغال.</div>';
       return;
     }
+    /* لينك الاقتباس بيفتح الفصل اللي فيه الجملة، مش أول العمل — نفس اللينك في الطباعة والنسخ والفتح */
+    var qUrl = function (q0) {
+      return location.origin + location.pathname + '#/n/' + (q0.id || '') +
+        (q0.ch != null ? '/' + q0.ch : '');
+    };
     $main.innerHTML = '<div class="qtop">' +
       '<button type="button" id="qShare">↗ شارك الصفحة</button>' +
       '<span>' + ar(qs.length) + ' جملة</span></div>' +
@@ -4210,8 +4215,7 @@ window.__bootWatch();
       return '<div class="qitem"><div class="qtext">«' + esc(q.q) + '»</div>' +
         '<div class="qsrc">' + esc(q.t || '') + (q.g ? ' · ' + esc(q.g) : '') + '</div>' +
         /* اللينك بيبان في الطباعة بس (تحت الاقتباس) — على الشاشة مخفي */
-        '<div class="qlink">' + esc(location.origin + location.pathname + '#/n/' + (q.id || '') +
-          (q.ch != null ? '/' + q.ch : '')) + '</div>' +
+        '<div class="qlink">' + esc(qUrl(q)) + '</div>' +
         '<div class="qacts">' +
         '<button type="button" data-a="open" data-i="' + i + '">افتح القصة</button>' +
         '<button type="button" data-a="save" data-i="' + i + '">✎ احفظه</button>' +
@@ -4270,11 +4274,15 @@ window.__bootWatch();
         var q = qs[+b.getAttribute('data-i')];
         if (!q) return;
         var act = b.getAttribute('data-a');
-        if (act === 'open') { pushNext = true; openItem('short', q.id); return; }
+        if (act === 'open') {
+          pushNext = true;
+          openItem('short', q.id, Math.max(0, +q.ch || 0));
+          return;
+        }
         if (act === 'save') { saveDailyQuote(q); return; }
         if (act === 'img') { shareQuoteImage({ q: q.q, t: q.t, ct: q.g || '' }); return; }
         copyText('«' + q.q + '»\n' + (q.t || '') + (q.g ? ' · ' + q.g : '') + '\n' +
-          novelLink(q.id), 'الاقتباس اتنسخ مع اللينك');
+          qUrl(q), 'الاقتباس اتنسخ مع اللينك');
       });
     });
   }
