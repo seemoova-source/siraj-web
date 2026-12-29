@@ -5796,16 +5796,30 @@ window.__bootWatch();
     updateProg();
     var k = flatMode ? flatKey() : ('y-' + novel.id + '-' + ci);
     var y = state[k] || 0;
-    /* لينك «شارك المكان»: بنفتح على النسبة اللي اتبعتت مرة واحدة بس */
-    if (pendingPct != null && !flatMode) {
-      var maxY = Math.max(0, $main.scrollHeight - $main.clientHeight);
-      var wantY = Math.round(maxY * (pendingPct / 100));
-      var pc = pendingPct;
-      pendingPct = null;
-      $main.scrollTop = wantY;
-      lastY = $main.scrollTop;
-      setTimeout(function () { toast('فتحنا على المكان اللي اتبعت — ' + ar(pc) + '٪ من الفصل'); }, 250);
-      y = wantY;
+    /* لينك «شارك المكان»: بنفتح على نفس الفقرة اللي اتبعتت (أو النسبة القديمة) مرة واحدة بس */
+    if ((pendingPara != null || pendingPct != null) && !flatMode) {
+      var pg = pendingPara, pc = pendingPct;
+      pendingPara = null; pendingPct = null;
+      var wantY = null;
+      if (pg != null) {
+        var ps0 = [].slice.call($main.querySelectorAll('.reader p'));
+        var el0 = ps0[Math.max(0, Math.min(ps0.length - 1, pg))];
+        if (el0) {
+          wantY = $main.scrollTop + (el0.getBoundingClientRect().top - $main.getBoundingClientRect().top) - 14;
+          if (wantY < 0) wantY = 0;
+        }
+      }
+      if (wantY == null && pc != null) {
+        var maxY = Math.max(0, $main.scrollHeight - $main.clientHeight);
+        wantY = Math.round(maxY * (pc / 100));
+      }
+      if (wantY == null) { $main.scrollTop = y; }
+      else {
+        $main.scrollTop = wantY;
+        lastY = $main.scrollTop;
+        y = wantY;
+        setTimeout(function () { toast('فتحنا على المكان اللي اتبعت'); }, 250);
+      }
     } else {
       $main.scrollTop = y;
     }
@@ -6224,16 +6238,24 @@ window.__bootWatch();
      بنجهّز الرسالة كاملة: العمل، الفصل، المكان بالنسبة المئوية، والنص المحدد
      (أو أول سطر باين في الشاشة لو مفيش تحديد) — عشان التصحيح يبقى سهل. */
   /* «شارك المكان»: لينك بيفتح الفصل على نفس النسبة اللي الزائر واقف عندها */
-  var pendingPct = null;
+  var pendingPct = null, pendingPara = null;
+  /* أول فقرة باينة في الشاشة — أدق من نسبة التمرير بكتير */
+  function firstVisiblePara() {
+    var ps = [].slice.call($main.querySelectorAll('.reader p'));
+    for (var i = 0; i < ps.length; i++) {
+      var r = ps[i].getBoundingClientRect();
+      if (r.bottom > 130 && r.top < window.innerHeight - 60) return i;
+    }
+    return 0;
+  }
   function sharePlaceUrl() {
-    var pct = typoPct();
-    return siteRoot() + '#/n/' + novel.id + '/' + ci + '/p' + pct;
+    return siteRoot() + '#/n/' + novel.id + '/' + ci + '/g' + firstVisiblePara();
   }
   function sharePlace() {
     if (!novel || view !== 'reader') return;
     var pct = typoPct();
     var ch = (novel.list || [])[ci] || {};
-    var msg = novel.title + ' — ' + (ch.t || '') + ' · من ' + ar(pct) + '٪ في الفصل\n' + sharePlaceUrl();
+    var msg = novel.title + ' — ' + (ch.t || '') + ' · من حوالي ' + ar(pct) + '٪ في الفصل\n' + sharePlaceUrl();
     copyText(msg, 'لينك المكان اتنسخ — اللي يفتحه يكمّل من نفس النقطة');
   }
   function typoPct() {
@@ -6581,10 +6603,14 @@ window.__bootWatch();
       if (fm[1] === 'all') { openDeepAll(decodeURIComponent(fm[2])); return; }
       openDeepLink(fm[1], decodeURIComponent(fm[2])); return;
     }
-    var m = /^#\/n\/([^\/]+)(?:\/(\d+|all))?(?:\/p(\d{1,3}))?$/.exec(hh);
+    var m = /^#\/n\/([^\/]+)(?:\/(\d+|all))?(?:\/(p|g)(\d{1,4}))?$/.exec(hh);
     if (!m) return;
-    /* /pNN = مكان محدّد في الفصل (لينك «شارك المكان») */
-    if (m[3] != null) pendingPct = Math.max(0, Math.min(100, parseInt(m[3], 10) || 0));
+    /* لينك «شارك المكان»: /gNN = رقم الفقرة (مضبوط)، و/pNN = نسبة قديمة بنسبة التمرير */
+    if (m[3]) {
+      var pv0 = parseInt(m[4], 10) || 0;
+      if (m[3] === 'g') pendingPara = Math.max(0, pv0);
+      else pendingPct = Math.max(0, Math.min(100, pv0));
+    }
     var id = decodeURIComponent(m[1]);
     /* /all = القصة كلها في صفحة واحدة */
     var start = m[2] != null ? (m[2] === 'all' ? 'all' : parseInt(m[2], 10)) : null;
