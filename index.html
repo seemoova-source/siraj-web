@@ -698,6 +698,7 @@
      كان الزائر لو طبع فصل بيطلع ورقة سودة فيها أزرار وشريط تنقّل وأربع سطور بس،
      لأن main كان سكرول بارتفاع الشاشة. هنا بنحوّله لصفحة عادية: أبيض وأسود، النص كله. */
   .qlink{display:none}
+  .nshare button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
   @media print{
     html,body,#app{background:#fff!important;color:#000!important;height:auto!important;
       overflow:visible!important;display:block!important}
@@ -3063,8 +3064,9 @@ window.__bootWatch();
         (isFav(pk, n.id) ? '★ في المفضلة' : '☆ ضيف للمفضلة') + '</button></div>';
     if (n.quote) html += '<div class="quote">' + esc(n.quote) + '</div>';
     if (n.dedication && n.dedication.length) html += '<div class="quote">' + esc(n.dedication.join(' ')) + '</div>';
-    html += '<div class="nshare"><button type="button" id="shareNovel">↗ شارك الرواية</button>' +
-      '<button type="button" id="dlNovel">⤓ نزّل الرواية ملف</button></div>' +
+    html += '<div class="nshare"><button type="button" id="shareNovel">↗ شارك ' + (pk === 'short' ? 'القصة' : 'الرواية') + '</button>' +
+      '<button type="button" id="dlNovel">⤓ نزّل ' + (pk === 'short' ? 'القصة' : 'الرواية') + ' ملف</button>' +
+      '<button type="button" id="offNovel" aria-live="polite">⤓ نزّلها أوفلاين</button></div>' +
       '<div class="nsearch"><input id="nq" type="search" autocomplete="off" ' +
       'placeholder="دوّر جوه الرواية: اسم، مكان، أو جملة…" aria-label="ابحث جوه الرواية"></div>' +
       '<div id="nres" hidden></div>';
@@ -3248,6 +3250,53 @@ window.__bootWatch();
     });
     var dln = document.getElementById('dlNovel');
     if (dln) dln.addEventListener('click', function () { downloadNovelFile(n); });
+    /* «نزّلها أوفلاين»: بنجيب ملف نص العمل والغلاف، والـservice worker بيخزنهم.
+       الحالة بتتقرا من الكاش نفسه، مش من متغيّر في الصفحة. */
+    var offB = document.getElementById('offNovel');
+    if (offB) {
+      var offUrl = function () {
+        return location.origin + location.pathname + (pk === 'short'
+          ? 'data/short/' + n.id + '.json' : 'data/n/' + pad(n.id) + '.json');
+      };
+      var paintOff = function (has) {
+        offB.textContent = has ? '✓ متخزنة على جهازك — امسحها' : '⤓ نزّلها أوفلاين';
+        offB.classList.toggle('on', !!has);
+      };
+      var libCaches = function () {
+        if (!('caches' in window)) return Promise.resolve([]);
+        return caches.keys().then(function (ks) {
+          return Promise.all(ks.filter(function (k) { return k.indexOf('siraj-lib-') === 0; })
+            .map(function (k) { return caches.open(k); }));
+        });
+      };
+      var hasOffline = function () {
+        return libCaches().then(function (cs) {
+          return Promise.all(cs.map(function (c) { return c.match(offUrl()).catch(function () { return null; }); }))
+            .then(function (hits) { return hits.some(Boolean); });
+        }).catch(function () { return false; });
+      };
+      hasOffline().then(paintOff);
+      offB.addEventListener('click', function () {
+        offB.disabled = true;
+        hasOffline().then(function (has) {
+          if (has) {
+            return libCaches().then(function (cs) {
+              return Promise.all(cs.map(function (c) { return c.delete(offUrl()).catch(function () {}); }));
+            }).then(function () { paintOff(false); toast('اتمسحت من الجهاز'); });
+          }
+          offB.textContent = 'بنزّل…';
+          return fetch(offUrl(), { cache: 'no-cache' }).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            if (n.cover) { fetch(n.cover).catch(function () {}); }
+            paintOff(true);
+            toast('العمل بقى على جهازك — هيفتح من غير نت');
+          }).catch(function () {
+            paintOff(false);
+            toast('مش قادر أنزّلها دلوقتي — جرّب والنت شغال');
+          });
+        }).then(function () { offB.disabled = false; }, function () { offB.disabled = false; });
+      });
+    }
     var nai = document.getElementById('nAllInOne');
     if (nai) nai.addEventListener('click', function () {
       pushNext = true;
