@@ -3405,7 +3405,7 @@ window.__bootWatch();
       renderChapter();
     });
     var pb = document.getElementById('posterNovel');
-    if (pb) pb.addEventListener('click', function () { shareNovelPoster(n, pk); });
+    if (pb) pb.addEventListener('click', function () { shareNovelPoster(n, pk, totalMin); });
     var sh = document.getElementById('shareNovel');
     if (sh) sh.addEventListener('click', function () {
       var url = novelLink(n.id);
@@ -3715,7 +3715,7 @@ window.__bootWatch();
     return cv;
   }
   /* كارت العمل: غلاف + اسم + عدد الفصول ووقت القراية + اللينك — بيتنشر زي كارت الاقتباس */
-  function novelPosterCanvas(n, kind, cb) {
+  function novelPosterCanvas(n, kind, cb, mins) {
     var W = 1080, H = 1350, pad = 96;
     var cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
@@ -3749,11 +3749,17 @@ window.__bootWatch();
       if (tl.length > 2) { tl = tl.slice(0, 2); tl[1] += '…'; }
       var ty = 900;
       tl.forEach(function (l, i) { c.fillText(l, W / 2, ty + i * 66); });
+      var minutes = mins || n.m || 0;
       var meta = (kind === 'short' ? 'قصة قصيرة' : 'رواية') +
         (n.chapters ? ' · ' + ar((n.chapters.length || n.n || 0)) + ' فصل' : '') +
-        (n.m ? ' · ~' + fmtMin(n.m, 1) + ' قراية' : '');
+        (minutes ? ' · ~' + fmtMin(minutes, 1) + ' قراية' : '');
       c.fillStyle = GOLD; c.font = 'bold 30px ' + FAM;
-      c.fillText(meta, W / 2, ty + (tl.length - 1) * 66 + 70);
+      var my = ty + (tl.length - 1) * 66 + 70;
+      c.fillText(meta, W / 2, my);
+      if (n.sub && n.sub !== 'رواية' && n.sub !== 'قصة') {
+        c.fillStyle = DIM; c.font = '28px ' + FAM;
+        c.fillText(n.sub, W / 2, my + 56);
+      }
       c.fillStyle = DIM; c.font = '26px ' + FAM;
       c.fillText('مكتبة السراج · حمدي خالد', W / 2, H - 175);
       c.direction = 'ltr';
@@ -3772,7 +3778,7 @@ window.__bootWatch();
       setTimeout(function () { if (!im.complete) draw(null); }, 3000);
     } else draw(null);
   }
-  function shareNovelPoster(n, kind) {
+  function shareNovelPoster(n, kind, mins) {
     novelPosterCanvas(n, kind, function (cv) {
       var name = 'siraj-' + (n.id || 'work') + '.png';
       var finish = function (blob) {
