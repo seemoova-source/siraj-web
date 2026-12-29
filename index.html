@@ -6334,6 +6334,7 @@ window.__bootWatch();
     var b = document.getElementById('moreBtn'), m = document.getElementById('moreMenu');
     if (!b || !m) return;
     var setOpen = function (on) {
+      if (on) fsLabel();
       m.hidden = !on;
       b.setAttribute('aria-expanded', on ? 'true' : 'false');
       if (on) b.classList.add('on'); else b.classList.remove('on');
@@ -6361,6 +6362,13 @@ window.__bootWatch();
       if (pr && pr.catch) pr.catch(function () { toast('مش قادر أفتح ملء الشاشة هنا'); });
     } catch (e) { toast('المتصفح ده مايدعمش ملء الشاشة'); }
   }
+  function fsLabel() {
+    var b = document.getElementById('fsBtn');
+    if (!b) return;
+    b.textContent = document.fullscreenElement ? '⛶ خروج من ملء الشاشة' : '⛶ ملء الشاشة';
+  }
+  document.addEventListener('fullscreenchange', fsLabel);
+  document.addEventListener('webkitfullscreenchange', fsLabel);
   var autoScr = 0, autoScrAt = 0;
   function stopAutoScroll(quiet) {
     if (!autoScr) return;
