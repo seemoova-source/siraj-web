@@ -927,6 +927,42 @@ window.__bootWatch();
   /* لينك المشاركة: صفحة ثابتة فيها اسم العمل وصورته، عشان البطاقة على واتساب
      تطلع باسم الرواية مش باسم المكتبة. الصفحة نفسها بتحوّل على #/n/<id> */
   function novelLink(id) { return siteRoot() + 'n/' + encodeURIComponent(id) + '/'; }
+  /* تنزيل المكتبة كلها للقراءة من غير نت (كاش مستقل عن نسخة الـSW) */
+  var BULK_CACHE = 'siraj-lib-bulk';
+  function bulkOffline(btn) {
+    if (!('caches' in window)) { toast('المتصفح ده مايدعمش الحفظ أوفلاين'); return; }
+    var list = (index || []).map(function (n0) { return 'data/n/' + pad(n0.id) + '.json'; })
+      .concat((sindex || []).map(function (x0) { return 'data/short/' + x0.id + '.json'; }));
+    if (!list.length) { toast('لسه بجيب قايمة المكتبة… جرّب بعد لحظة'); return; }
+    var i = 0, ok = 0, bad = 0, cacheObj = null;
+    btn.disabled = true;
+    var done = function () {
+      btn.disabled = false;
+      if (bad) {
+        btn.textContent = '⤓ كمّل تنزيل المكتبة';
+        toast('نزّلنا ' + ar(ok) + ' من ' + ar(list.length) + ' — دوس تاني لتكملة الباقي');
+      } else {
+        state.bulk = 1; save(state);
+        btn.textContent = '✓ المكتبة كلها على جهازك';
+        toast('المكتبة كلها بقت على جهازك — اقرا من غير نت');
+      }
+    };
+    var step = function () {
+      if (i >= list.length) { done(); return; }
+      var batch = [];
+      for (var k = 0; k < 6 && i < list.length; k++, i++) batch.push(list[i]);
+      btn.textContent = 'بنزّل… ' + ar(i) + ' من ' + ar(list.length);
+      Promise.all(batch.map(function (u) {
+        return fetch(u, { cache: 'no-cache' }).then(function (r) {
+          if (!r.ok) { bad++; return; }
+          ok++;
+          return cacheObj.put(new Request(new URL(u, location.href).href), r.clone()).catch(function () {});
+        }).catch(function () { bad++; });
+      })).then(function () { setTimeout(step, 40); });
+    };
+    caches.open(BULK_CACHE).then(function (c) { cacheObj = c; step(); })
+      .catch(function () { btn.disabled = false; toast('مش قادر أحفظ على الجهاز ده'); });
+  }
   var cache = {};
 
   var $title = document.getElementById('title'), $sub = document.getElementById('subtitle'),
@@ -1708,6 +1744,9 @@ window.__bootWatch();
       ' · <a class="aboutlink" id="aboutLink" href="#/about">حول التطبيق</a>' +
       ' · <a href="#/me">قراءتي</a>' +
       (canInstall() ? ' · <button type="button" class="aboutlink" id="installBtn">ثبّت المكتبة على شاشتك</button>' : '') +
+      ' · <button type="button" class="aboutlink" id="bulkDl">' +
+        (state.bulk ? '✓ المكتبة كلها على جهازك' : '⤓ نزّل المكتبة كلها للقراءة من غير نت · ~٣ ميجا') +
+      '</button>' +
       ' · <button type="button" class="aboutlink" id="shareSite">↗ شارك المكتبة</button></div>';
     $main.innerHTML = html;
     $main.scrollTop = restoreLib ? libReturnY : 0;
@@ -1931,6 +1970,11 @@ window.__bootWatch();
         if (state.only === 'reading' && !readingCount(tab)) toast('مفيش حاجة مفتوحة دلوقتي. افتح أي رواية وابدأ.');
       });
     });
+    /* «نزّل المكتبة كلها»: بنجيب نص كل الأعمال مرة واحدة ونحطّه في كاش مستقل
+       (siraj-lib-bulk) عشان يفضل بعد تحديثات الموقع — يعني الزائر ينزّل مرة واحدة
+       ويقرا المكتبة كلها من غير نت، بدل ما يفتح ١١٩ عمل واحد ورا التاني. */
+    var bd = document.getElementById('bulkDl');
+    if (bd) bd.addEventListener('click', function () { bulkOffline(bd); });
     var ss = document.getElementById('shareSite');
     if (ss) ss.addEventListener('click', function () {
       var url = location.origin + location.pathname;
@@ -3645,14 +3689,17 @@ window.__bootWatch();
       c.font = 'bold 24px ' + FAM;
       c.fillText('بالمعنى', W / 2, Math.min(sy + sl.length * 46 + 26, H - 236));
     }
+    /* لو الشارة نزلت سطر لوحدها، بنوسّع المسافة بينها وبين اسم المكتبة */
+    var authY = ownBadge ? H - 176 : H - 205;
+    var linkY = ownBadge ? H - 83 : H - 112;
     c.fillStyle = DIM;
     c.font = '26px ' + FAM;
-    c.fillText('مكتبة السراج · حمدي خالد', W / 2, H - 205);
+    c.fillText('مكتبة السراج · حمدي خالد', W / 2, authY);
     c.direction = 'ltr';
     c.fillStyle = '#9c8858';
     c.font = '23px ' + FAM;
     try { c.letterSpacing = '2px'; } catch (e) {}
-    c.fillText('is.gd/sirajweb', W / 2, H - 112);
+    c.fillText('is.gd/sirajweb', W / 2, linkY);
     try { c.letterSpacing = '0px'; } catch (e) {}
     return cv;
   }

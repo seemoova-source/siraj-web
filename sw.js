@@ -1,7 +1,7 @@
 /* مكتبة السراج — service worker
    يخلي الموقع يفتح من غير نت بعد أول زيارة، ويخزّن صفحة القراءة (كل الفصول) والصور.
    لو غيّرت أي ملف في الموقع، غيّر رقم VERSION عشان الكاش يتجدد. */
-const VERSION = 'v306';  /* v306: سطر المصدر في الصورة بيتقطع بنقط بدل ما يتقطع في نص كلمة */
+const VERSION = 'v307';  /* v307: «نزّل المكتبة كلها للقراءة من غير نت» + مسافة شارة «بالمعنى» */
 const CACHE = 'siraj-lib-' + VERSION;
 const OLD_PREFIX = 'siraj-lib-';
 
@@ -56,7 +56,8 @@ self.addEventListener('activate', (event) => {
       /* الترتيب بالأرقام مش بالحروف: v83 حروفها أكبر من v275، فكان بيحتفظ بأقدم كاش
          ويمسح اللي قبله فعلاً — فنخلي «الاحتياطي» هو أعلى رقم نسخة */
       const verNo = (k) => { const m = /-v(\d+)$/.exec(k); return m ? parseInt(m[1], 10) : -1; };
-      const others = all.filter((k) => k.startsWith(OLD_PREFIX) && k !== CACHE)
+      /* كاش «نزّل المكتبة كلها» بيفضل زي ما هو عبر تحديثات الموقع */
+      const others = all.filter((k) => k.startsWith(OLD_PREFIX) && k !== CACHE && k !== 'siraj-lib-bulk')
                         .sort((a, b) => verNo(a) - verNo(b));
       const keep = others[others.length - 1];
       await Promise.all(others.filter((k) => k !== keep).map((k) => caches.delete(k)));
