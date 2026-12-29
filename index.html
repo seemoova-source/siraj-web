@@ -4654,7 +4654,9 @@ window.__bootWatch();
 
     setFocus(false);
     /* الوضع ده للقصص بس؛ لو اتفتح على رواية بيرجع لوضع الفصل العادي */
-    if (flatMode && (novel.kind || 'long') !== 'short') flatMode = false;
+    /* «اقرأ الباقي كله» بقى متاح للروايات كمان (من الفصل الحالي لآخرها)،
+       فبنسمح بوضع الصفحة الواحدة للروايات لو الزائر بدأه من فصل مش من /all */
+    if (flatMode && (novel.kind || 'long') !== 'short' && !(flatFrom > 0)) flatMode = false;
     var ch = novel.list[ci];
     $title.textContent = novel.title;
     $sub.textContent = flatMode
@@ -4715,11 +4717,16 @@ window.__bootWatch();
         '<button type="button" class="afteralt" id="afterAlt">' +
         (kAfter === 'short' ? 'قصة عشوائية تانية' : 'رواية عشوائية تانية') + '</button></div>';
     }
+    /* الفصول اللي فاضلة بعد الفصل ده: بنحسب حجمها قبل ما نعرض «اقرأ الباقي كله»
+       عشان مانحمّلش صفحة تقيلة على موبايل قديم */
+    var restChars = 0;
+    for (var rc0 = ci + 1; rc0 < novel.list.length; rc0++) restChars += String((novel.list[rc0] || {}).x || '').length;
+    var canReadRest = !flatMode && ci < novel.list.length - 1 &&
+      ((novel.kind || 'long') === 'short' || restChars <= 200000);
     var endNav = '<div class="chendnav">' +
       (ci > 0 ? '<button type="button" id="prevCh2">→ الفصل اللي فات</button>' : '') +
       /* القارئ اللي بدأ فصل فصل ويقدر يكمّل الباقي في صفحة واحدة من غير دوسات */
-      ((novel.kind || 'long') === 'short' && !flatMode && ci < novel.list.length - 1
-        ? '<button type="button" id="readRest">⌄ اقرأ الباقي كله من هنا</button>' : '') +
+      (canReadRest ? '<button type="button" id="readRest">⌄ اقرأ الباقي كله من هنا</button>' : '') +
       '<button type="button" id="tocCh2">☰ كل الفصول · <b>' + ar(ci + 1) + ' / ' + ar(novel.list.length) + '</b></button>' +
       '</div>';
     $main.innerHTML = '<div class="reader">' +
