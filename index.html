@@ -6117,7 +6117,7 @@ window.__bootWatch();
         '<button type="button" id="slowRetry" class="retrybtn">جرّب تاني</button>';
       var rb0 = document.getElementById('slowRetry');
       if (rb0) rb0.addEventListener('click', function () { openItem(kind, id, startCh); });
-    }, 6000);
+    }, 10000);
     var k = kind + ':' + id;
     var url = kind === 'short' ? 'data/short/' + id + '.json' : 'data/n/' + pad(id) + '.json';
     var go = function (n) {
