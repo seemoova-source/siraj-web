@@ -3627,11 +3627,22 @@ window.__bootWatch();
     for (var i = 0; i < lines.length; i++) c.fillText(lines[i], W / 2, startY + i * lh);
     c.fillStyle = GOLD;
     c.font = 'bold 34px ' + FAM;
-    /* الاقتباس «بالمعنى» بيبان كده على الصورة كمان، مش على الموقع بس */
-    var src = (q.t || '') + (q.ct ? ' · ' + q.ct : '') + (q.p ? ' · بالمعنى' : '');
+    /* الاقتباس «بالمعنى» بيبان على الصورة كمان. ولو اسم العمل طويل والسطر
+       مش داخل في سطرين، بنشيل الشارة من السطر وننزّلها سطر لوحدها تحته. */
+    var baseSrc = (q.t || '') + (q.ct ? ' · ' + q.ct : '');
+    var src = baseSrc + (q.p ? ' · بالمعنى' : '');
     var sl = wrapLines(c, src, maxW);
-    var sy = H - 290;
+    var sy = H - 290, ownBadge = false;
+    if (q.p && sl.length > 2) {
+      sl = wrapLines(c, baseSrc, maxW);
+      ownBadge = true;
+      sy = H - 350;
+    }
     for (var j = 0; j < Math.min(sl.length, 2); j++) c.fillText(sl[j], W / 2, sy + j * 46);
+    if (ownBadge) {
+      c.font = 'bold 24px ' + FAM;
+      c.fillText('بالمعنى', W / 2, Math.min(sy + Math.min(sl.length, 2) * 46 + 26, H - 236));
+    }
     c.fillStyle = DIM;
     c.font = '26px ' + FAM;
     c.fillText('مكتبة السراج · حمدي خالد', W / 2, H - 205);
