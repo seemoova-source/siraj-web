@@ -532,6 +532,8 @@
   .qitem .qtext{font-size:14px;line-height:1.95;border-inline-start:2px solid var(--accent);
     padding-inline-start:10px;margin:0 0 8px}
   .qitem .qsrc{font-size:11.5px;color:var(--hint);margin:0 0 10px}
+  .qpara{display:inline-block;margin-inline-start:8px;padding:1px 7px;border:1px solid var(--line);
+    border-radius:999px;font-size:10.5px;color:var(--accent);vertical-align:middle}
   .qitem .qacts{display:flex;gap:6px;flex-wrap:wrap}
   .qitem .qacts button{border:1px solid var(--line);background:transparent;color:var(--hint);border-radius:9px;
     padding:7px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
@@ -4213,7 +4215,8 @@ window.__bootWatch();
       '<div class="lsearch"><input id="qs" type="search" placeholder="دوّر في الاقتباسات بكلمة…" aria-label="ابحث في الاقتباسات" autocomplete="off"></div>' +
       qs.map(function (q, i) {
       return '<div class="qitem"><div class="qtext">«' + esc(q.q) + '»</div>' +
-        '<div class="qsrc">' + esc(q.t || '') + (q.g ? ' · ' + esc(q.g) : '') + '</div>' +
+        '<div class="qsrc">' + esc(q.t || '') + (q.g ? ' · ' + esc(q.g) : '') +
+          (q.p ? '<span class="qpara">بالمعنى</span>' : '') + '</div>' +
         /* اللينك بيبان في الطباعة بس (تحت الاقتباس) — على الشاشة مخفي */
         '<div class="qlink">' + esc(qUrl(q)) + '</div>' +
         '<div class="qacts">' +
@@ -4276,8 +4279,10 @@ window.__bootWatch();
         var act = b.getAttribute('data-a');
         if (act === 'open') {
           pushNext = true;
-          pendingQuoteText = q.q || null;   /* نعلّم الجملة نفسها جوه الفصل */
+          /* الاقتباس «بالمعنى» مالوش جملة حرفية في النص، فبنفتح القصة من غير تعليم وبنقول للزائر */
+          pendingQuoteText = q.p ? null : (q.q || null);
           openItem('short', q.id, Math.max(0, +q.ch || 0));
+          if (q.p) setTimeout(function () { toast('الاقتباس ده بالمعنى — الفصل مفتوح من أوله'); }, 500);
           return;
         }
         if (act === 'save') { saveDailyQuote(q); return; }
@@ -4474,6 +4479,7 @@ window.__bootWatch();
       var inp = document.getElementById('sq');
       if (inp) inp.value = qt;
       runFind();
+      if (inp) inp.value = '';   /* النص ميفضلش عالق في خانة البحث */
     } catch (e) { return; }
     setTimeout(function () { toast('الجملة معلّمة تحت في الفصل'); }, 300);
   }
@@ -4577,7 +4583,7 @@ window.__bootWatch();
       row.hidden = false;
       btn.classList.add('on');
       inp.focus();
-      if (inp.value) runFind();
+      if (inp.value) runFind(); else clearHits();
     }
     function close() {
       row.hidden = true;
