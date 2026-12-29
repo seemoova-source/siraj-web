@@ -577,6 +577,12 @@
   /* فواصل الفصول في وضع «العمل كله» */
   .reader h2.flatch{margin:30px 0 12px;padding-top:24px;border-top:1px solid var(--line)}
   .reader h2.flatch.first{margin-top:0;padding-top:0;border-top:0}
+  /* 🎧 صوت الراوي: علامة على الكروت اللي ليها تسجيل + زرار استماع في صفحة العمل */
+  .audiob{margin-inline-start:6px;color:var(--accent);font-size:11px;font-weight:700;white-space:nowrap}
+  .nlisten{display:block;width:100%;margin:0 0 14px;padding:11px 14px;border-radius:14px;
+    border:1px solid var(--line);background:transparent;color:var(--accent);font:inherit;
+    font-size:14px;font-weight:700;cursor:pointer}
+  .nlisten:active{background:var(--gold-2)}
   .nresume{display:block;width:100%;margin:0 0 14px;padding:12px 14px;border-radius:14px;
     border:1px solid var(--accent);background:var(--gold-2);color:var(--fg);font:inherit;
     font-size:13.5px;font-weight:700;text-align:right;cursor:pointer}
@@ -1982,6 +1988,7 @@ window.__bootWatch();
       ' · <button type="button" class="aboutlink" id="shareSite">↗ شارك المكتبة</button></div>';
     $main.innerHTML = html;
     $main.scrollTop = restoreLib ? libReturnY : 0;
+    if (narrData) markAudioCards(); else warmNarration();   /* 🎧 على الأعمال اللي ليها تسجيل */
     paintDoneSugg();   /* «زي اللي خلصته» — بتتحسب بعد ما الصفحة اترسمت */
     /* عدّاد «لسه ما فتحتهوش»: حركة صغيرة لما الرقم يتغيّر */
     (function () {
@@ -3301,6 +3308,12 @@ window.__bootWatch();
          وبيتخطى الإهداء/المقدمة عشان الزائر الجديد يبدأ في الحكاية نفسها. */
       html += '<button type="button" class="nresume" id="nstart">ابدأ القراءة ←</button>';
     }
+    /* العمل ليه تسجيل راوي؟ زرار استماع واضح فوق */
+    var recFirst = firstRecorded(n);
+    if (recFirst != null && recFirst < n.list.length) {
+      html += '<button type="button" class="nlisten" id="nlisten">🎧 اسمع «' +
+        esc((n.list[recFirst] || {}).t || 'الفصل الأول') + '» بصوت الراوي</button>';
+    }
     /* القصة كلها في صفحة واحدة: القصص بتتقرا ٥-١٠ فصول ورا بعض، فبنوفّر دوسة «التالي» لكل فصل */
     if (pk === 'short' && n.list.length > 1) {
       /* لو الزائر بدأ القصة، الزرار بيكمّل من الفصل اللي وقف عنده بدل ما يبدأ من الأول */
@@ -3607,6 +3620,14 @@ window.__bootWatch();
         runNovelSearch(lastSearch.q);
       }
     }
+    var nl = document.getElementById('nlisten');
+    if (nl) nl.addEventListener('click', function () {
+      var f = firstRecorded(n);
+      if (f == null) { toast('الصوت لسه مش جاهز للعمل ده'); return; }
+      pushNext = true;
+      openChapter(f);
+      setTimeout(function () { if (view === 'reader') openAudio(); }, 450);
+    });
     var nr = document.getElementById('nresume');
     if (nr) nr.addEventListener('click', function () { pushNext = true; openChapter(pcur); });
     var ns0 = document.getElementById('nstart');
@@ -5121,6 +5142,39 @@ window.__bootWatch();
   }
   function auKeyNow() { return (novel.kind || 'long') + ':' + novel.id + ':' + ci; }
   /* أقرب فصل بعده ليه تسجيل — عشان الاستماع يكمّل لوحده */
+  /* هل العمل ده ليه تسجيل؟ (بالمقارنة باسم العمل بعد التنظيف) */
+  function narrHas(title) {
+    if (!narrData) return false;
+    var t = nrmT(title);
+    return (narrData.novels || []).some(function (nv) { return nrmT(nv.title) === t; });
+  }
+  /* أول فصل مسجّل في العمل — بنبدأ منه لو الزائر دوس «اسمع» */
+  function firstRecorded(n) {
+    if (!narrData || !n) return null;
+    var t = nrmT(n.title);
+    for (var i = 0; i < (narrData.novels || []).length; i++) {
+      var nv = narrData.novels[i];
+      if (nrmT(nv.title) !== t) continue;
+      var chs = (nv.chapters || []).slice().sort(function (a, b) { return (+a.chapter) - (+b.chapter); });
+      return chs.length ? +chs[0].chapter : null;
+    }
+    return null;
+  }
+  /* بعد ما قايمة التسجيلات توصل: نعلّم الكروت اللي ليها صوت */
+  function markAudioCards() {
+    if (!narrData) return;
+    [].forEach.call(document.querySelectorAll('.card[data-id]'), function (c) {
+      if (c.querySelector('.audiob')) return;
+      var tEl = c.querySelector('.t');
+      if (!tEl || !narrHas(tEl.textContent)) return;
+      var nEl = c.querySelector('.n');
+      if (!nEl) return;
+      var b = document.createElement('span');
+      b.className = 'audiob';
+      b.textContent = '🎧 صوت الراوي';
+      nEl.appendChild(b);
+    });
+  }
   function nextRecorded(from) {
     if (!narrData || !novel) return null;
     var wantT = nrmT(novel.title), best = null;
@@ -5244,6 +5298,13 @@ window.__bootWatch();
     if (cl) cl.addEventListener('click', function () { auSavePos(); save(state); stopAudio(true); });
   }
   wireAudioBar();
+  /* بنجيب قايمة التسجيلات بدري عشان علامة 🎧 تبان على الكروت وزرار الاستماع يظهر */
+  function warmNarration() {
+    loadNarration().then(function () {
+      markAudioCards();
+      if (view === 'novel' && novel) renderNovel(novel);
+    }).catch(function () {});
+  }
   window.addEventListener('pagehide', function () { auSavePos(); save(state); });
 
   /* ---------- القراءة ---------- */
