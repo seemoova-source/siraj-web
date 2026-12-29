@@ -3756,7 +3756,9 @@ window.__bootWatch();
       }
       var meta = (kind === 'short' ? 'قصة قصيرة' : 'رواية') +
         (n.chapters ? ' · ' + ar((n.chapters.length || n.n || 0)) + ' فصل' : '') +
-        (minutes ? ' · ~' + fmtMin(minutes, 1) + ' قراية' : '');
+        (minutes ? ' · ' + (minutes >= 90
+          ? '~' + ar(Math.round(minutes / 60)) + ' ساعات قراية'
+          : '~' + ar(minutes) + ' دقيقة قراية') : '');
       c.fillStyle = GOLD; c.font = 'bold 30px ' + FAM;
       var my = ty + (tl.length - 1) * 66 + 70;
       c.fillText(meta, W / 2, my);
