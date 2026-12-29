@@ -422,6 +422,7 @@
   .toclist .rdm,.chapters .rdm{margin-right:auto;color:var(--ok);font-style:normal;font-size:12px;font-weight:700}
   /* وقت كل فصل في قائمة الفصول: الزائر يختار حاجة على قد وقته */
   .toclist .tocmin{font-style:normal;font-size:11px;color:var(--hint);flex:0 0 auto;margin-inline-start:6px}
+  .toclist .tocaudio{color:var(--accent);font-size:12px}
   .toclist .rdm{margin-right:0;margin-inline-start:6px}
   /* شيت «فيه غلطة في النص؟» */
   .tywrap{padding:12px 14px 16px;display:flex;flex-direction:column;gap:10px}
@@ -5152,6 +5153,19 @@ window.__bootWatch();
     return (narrData.novels || []).some(function (nv) { return nrmT(nv.title) === t; });
   }
   /* أول فصل مسجّل في العمل — بنبدأ منه لو الزائر دوس «اسمع» */
+  /* أرقام الفصول اللي ليها تسجيل في العمل الحالي */
+  function recChapterSet(n) {
+    var out = {};
+    if (!narrData || !n) return out;
+    var t = nrmT(n.title);
+    for (var i = 0; i < (narrData.novels || []).length; i++) {
+      var nv = narrData.novels[i];
+      if (nrmT(nv.title) !== t) continue;
+      (nv.chapters || []).forEach(function (c) { out[+c.chapter] = 1; });
+      break;
+    }
+    return out;
+  }
   function firstRecorded(n) {
     if (!narrData || !n) return null;
     var t = nrmT(n.title);
@@ -5199,7 +5213,7 @@ window.__bootWatch();
     return ar(m) + ':' + (sec < 10 ? '0' : '') + ar(sec);
   }
   function auBar() { return document.getElementById('auBar'); }
-  var auEl = null, auResume = null;
+  var auEl = null, auResume = null, auBuffering = false;
   function onAuEnded() {
     /* حماية من «ended» الكاذب: لما بنغيّر src على عنصر مستخدم، كروم ساعات بيبعت ended
        للملف القديم. بنتأكد إن العنصر فعلًا خلص وإن اللي شغال هو نفس التسجيل الحالي. */
@@ -5222,7 +5236,10 @@ window.__bootWatch();
     if (auEl) return auEl;
     auEl = new Audio();
     auEl.preload = 'metadata';
-    auEl.addEventListener('timeupdate', function () { auPaint(); });
+    auEl.addEventListener('timeupdate', function () { auBuffering = false; auPaint(); });
+    auEl.addEventListener('waiting', function () { auBuffering = true; auPaint(); });
+    auEl.addEventListener('playing', function () { auBuffering = false; auPaint(); });
+    auEl.addEventListener('canplay', function () { auBuffering = false; auPaint(); });
     auEl.addEventListener('loadedmetadata', function () {
       /* لو المكان المحفوظ قريب من آخر الملف، نبدأ من الأول بدل ما الفصل يخلص فورًا */
       if (auResume != null) {
@@ -5260,7 +5277,11 @@ window.__bootWatch();
     var dur = au ? ((isFinite(au.duration) && au.duration > 0) ? au.duration : ((auRec && auRec.duration_sec) || 0)) : 0;
     if (play) play.textContent = (au && !au.paused) ? '⏸' : '▶';
     if (ttl) ttl.textContent = auRec ? (auRec.library_title || auRec.title || '') : '';
-    if (time) time.textContent = au ? (auFmt(au.currentTime) + ' من ' + auFmt(dur)) : '';
+    if (time) {
+      if (!au) time.textContent = '';
+      else if (auBuffering && !au.paused) time.textContent = 'بيحمّل… ' + auFmt(au.currentTime);
+      else time.textContent = auFmt(au.currentTime) + ' من ' + auFmt(dur);
+    }
     if (seek && dur) { seek.max = String(Math.round(dur)); if (!seek._drag) seek.value = String(Math.round(au ? au.currentTime : 0)); }
   }
   function stopAudio(quiet) {
@@ -5299,6 +5320,7 @@ window.__bootWatch();
       /* عنصر صوت واحد بنعيد استخدامه: كده أول تشغيل بدوسة الزائر بيفتح الصوت
          والباقي (الفصل اللي بعده) بيلعب من غير ما المتصفح يرفض. */
       au = getAu();
+      auBuffering = true;
       try { au.pause(); } catch (e) {}
       au.src = rec.url;
       try { au.load(); } catch (e) {}
@@ -6630,6 +6652,7 @@ window.__bootWatch();
 
   function openTOC() {
     if (!novel || view !== 'reader') return;
+    if (!narrData) { warmNarration(); setTimeout(function () { if (tocEl && view === 'reader') { closeTOC(); openTOC(); } }, 900); }
     /* لو الفهرس القديم اتفصل من الصفحة بأي طريقة، منمسكش فيه ونتعامل كأنه مقفول */
     if (tocEl && !document.body.contains(tocEl)) { tocEl = null; document.removeEventListener('keydown', tocKey); }
     closeTOC();
@@ -6638,6 +6661,7 @@ window.__bootWatch();
     var readN = 0;
     for (var rc = 0; rc < n; rc++) if (isReadCh(novel.kind || 'long', novel.id, rc)) readN++;
     /* الفصول اللي فيها حاجة للزائر (علامة أو اقتباس) بتتعلم في القائمة، وفيه فلتر ليها */
+    var recSet = recChapterSet(novel);
     var mkCh = {}, qtCh = {}, mineN = 0;
     (state.marks || []).forEach(function (m) {
       if (String(m.n) === String(novel.id) && (m.k || 'long') === (novel.kind || 'long')) { mkCh[m.c] = 1; mineN++; }
@@ -6663,6 +6687,7 @@ window.__bootWatch();
       h += '<button type="button" data-i="' + i + '"' + (i === ci ? ' class="cur" aria-current="true"' : (isAfter ? ' class="af"' : '')) +
         '><em>' + (isAfter ? '✦' : numCell(nums[i])) + '</em><span>' + esc(c.t) + '</span>' +
         (readMin(c.x) ? '<i class="tocmin" aria-label="وقت القراية التقريبي">~' + ar(readMin(c.x)) + ' د</i>' : '') +
+        (recSet[i] ? '<i class="tocmin tocaudio" aria-label="الفصل ده متسجّل بصوت الراوي">🎧</i>' : '') +
         (mkCh[i] ? '<i class="mkm" aria-label="فيه علامة">✦</i>' : '') +
         (qtCh[i] ? '<i class="mkm" aria-label="فيه اقتباس">❝</i>' : '') +
         (isReadCh(novel.kind || 'long', novel.id, i) ? '<i class="rdm" aria-label="قريته">✓</i>' : '') + '</button>';
