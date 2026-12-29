@@ -315,6 +315,14 @@
   .fsrow button:active{border-color:var(--accent);color:var(--accent)}
   .fsrow button.on{border-color:var(--accent);color:var(--accent);background:var(--gold-2)}
   .fsrow button[disabled]{opacity:.45}
+  /* 📍 شارك مكانك: بيظهر في وضع التركيز (لما الشريط السفلي يختفي) عشان الزائر
+     يقدر يشارك نقطته وهو في نص الفصل */
+  .placefab{position:fixed;inset-inline-end:12px;bottom:calc(var(--safe-b) + 14px);z-index:36;
+    width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);
+    color:var(--accent);font-size:16px;line-height:1;display:none;align-items:center;justify-content:center;
+    box-shadow:0 8px 20px rgba(0,0,0,.28);cursor:pointer;padding:0}
+  #app.focus .placefab{display:flex}
+  .placefab:active{background:var(--gold-2)}
   /* «⋯» أدوات القارئ: شارك/PDF/دوّر/تبليغ في قايمة واحدة بدل ما الشريط يزنق */
   .morewrap{position:relative;display:inline-flex}
   .moremenu{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:45;min-width:196px;
@@ -940,6 +948,7 @@ window.__bootWatch();
     <button type="button" class="mid" id="tocBtn" aria-label="قائمة الفصول">الفصول · <span id="pos">—</span></button>
     <button id="nextBtn">التالي ←</button>
   </div>
+  <button type="button" class="placefab" id="placeFab" aria-label="شارك المكان اللي وقفت عنده" title="شارك مكانك">📍</button>
 </div>
 
 <script src="./telegram-web-app.js"></script>
@@ -6435,6 +6444,8 @@ window.__bootWatch();
   if ($markBtn) $markBtn.addEventListener('click', function () { if (view === 'reader') saveMark(); });
   var $sharePlaceBtn = document.getElementById('sharePlaceBtn');
   if ($sharePlaceBtn) $sharePlaceBtn.addEventListener('click', function () { if (view === 'reader') sharePlace(); });
+  var $placeFab = document.getElementById('placeFab');
+  if ($placeFab) $placeFab.addEventListener('click', function () { if (view === 'reader') sharePlace(); });
   $prev.addEventListener('click', function () { if (ci > 0) openChapter(ci - 1); });
   $next.addEventListener('click', function () { if (novel && ci < novel.list.length - 1) openChapter(ci + 1); });
 
