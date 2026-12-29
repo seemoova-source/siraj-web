@@ -423,7 +423,7 @@
   /* وقت كل فصل في قائمة الفصول: الزائر يختار حاجة على قد وقته */
   .toclist .tocmin{font-style:normal;font-size:11px;color:var(--hint);flex:0 0 auto;margin-inline-start:6px}
   .toclist .tocaudio{color:var(--accent);font-size:12px}
-  .toclist .rdm.heard{color:var(--accent);font-size:11px}
+  .toclist .rdm.heard{color:var(--accent);font-size:10px;font-weight:700;opacity:.85}
   .chmeta .audiohint{color:var(--accent)}
   .toclist .rdm{margin-right:0;margin-inline-start:6px}
   /* شيت «فيه غلطة في النص؟» */
@@ -6752,7 +6752,7 @@ window.__bootWatch();
         (mkCh[i] ? '<i class="mkm" aria-label="فيه علامة">✦</i>' : '') +
         (qtCh[i] ? '<i class="mkm" aria-label="فيه اقتباس">❝</i>' : '') +
         (isReadCh(novel.kind || 'long', novel.id, i) ? '<i class="rdm" aria-label="قريته">✓</i>' : '') +
-        (heardSet[(novel.kind || 'long') + ':' + novel.id + ':' + i] ? '<i class="rdm heard" aria-label="سمعته">♪✓</i>' : '') + '</button>';
+        (heardSet[(novel.kind || 'long') + ':' + novel.id + ':' + i] ? '<i class="rdm heard" aria-label="سمعته">سمعته</i>' : '') + '</button>';
     });
     h += '</div><div class="tocnone" hidden>مفيش فصل بالرقم أو الاسم ده</div></div></div>';
     var wrap = document.createElement('div');
