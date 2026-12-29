@@ -315,6 +315,15 @@
   .fsrow button:active{border-color:var(--accent);color:var(--accent)}
   .fsrow button.on{border-color:var(--accent);color:var(--accent);background:var(--gold-2)}
   .fsrow button[disabled]{opacity:.45}
+  /* «⋯» أدوات القارئ: شارك/PDF/دوّر/تبليغ في قايمة واحدة بدل ما الشريط يزنق */
+  .morewrap{position:relative;display:inline-flex}
+  .moremenu{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:45;min-width:196px;
+    background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:6px;
+    box-shadow:0 14px 34px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:2px}
+  .moremenu[hidden]{display:none}
+  .fsrow .moremenu button{padding:9px 12px;border:0;border-radius:9px;background:transparent;
+    color:inherit;font:inherit;font-size:13px;text-align:start;justify-content:flex-start;white-space:nowrap}
+  .fsrow .moremenu button:hover,.fsrow .moremenu button:focus-visible{background:var(--gold-2);color:var(--accent)}
   /* الموبايل الضيق: شريط أدوات القارئ في سطر واحد — خط Cairo أوسع فكان آخر زرار بينزل لوحده */
   @media (max-width:430px){
     .fsrow{gap:4px}
@@ -5671,13 +5680,20 @@ window.__bootWatch();
       '<button type="button" id="lsBtn" aria-label="تباعد الأسطر">↕ ' + LS_NAMES[lsIndex()] + '</button>' +
       '<button type="button" id="warmBtn" aria-label="وضع القراية الليلي">🌙 ' + WARM_NAMES[warmLevel()] + '</button>' +
       (hasArabicVoice() ? '<button type="button" id="speakBtn">🔊 اسمع الفصل</button>' : '') +
-      '<button type="button" id="shareChap">↗ شارك الفصل</button>' +
-      '<button type="button" id="pdfChap" aria-label="حفظ الفصل PDF">⤓ PDF</button>' +
-      '<button type="button" id="findBtn" aria-label="دوّر جوه الفصل">⌕ دوّر</button>' +
-      '<button type="button" id="typoBtn" aria-label="بلّغ عن غلطة في النص">⚑ غلطة</button>' +
+      '<span class="morewrap">' +
+      '<button type="button" id="moreBtn" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu" ' +
+        'aria-label="أدوات تانية: شارك الفصل، PDF، دوّر، تبليغ عن غلطة">⋯</button>' +
+      '<div class="moremenu" id="moreMenu" role="menu" hidden>' +
+      '<button type="button" id="shareChap" role="menuitem">↗ شارك الفصل</button>' +
+      '<button type="button" id="pdfChap" role="menuitem" aria-label="حفظ الفصل PDF">⤓ حفظ الفصل PDF</button>' +
+      '<button type="button" id="findBtn" role="menuitem" aria-label="دوّر جوه الفصل">⌕ دوّر جوه الفصل</button>' +
+      '<button type="button" id="typoBtn" role="menuitem" aria-label="بلّغ عن غلطة في النص">⚑ فيه غلطة في النص؟</button>' +
+      '</div>' +
+      '</span>' +
       '</div>' + chMeta + body + tail + nxt + afterBox + endNav + '</div>';
     applyFS();
     wireFS();
+    wireMore();
     wireFind();
     /* في وضع «القصة كلها» البحث بيدوّر في كل الفصول اللي في الصفحة، فالكلام لازم يقول كده */
     if (flatMode) {
@@ -6012,6 +6028,24 @@ window.__bootWatch();
     }, 2200);
   }
 
+  /* قايمة «⋯» بتقفل بأي دوسة بره الشريط أو بـEscape */
+  document.addEventListener('click', function (e) {
+    var m = document.getElementById('moreMenu');
+    if (!m || m.hidden) return;
+    if (e.target && e.target.closest && e.target.closest('.morewrap')) return;
+    m.hidden = true;
+    var b = document.getElementById('moreBtn');
+    if (b) { b.setAttribute('aria-expanded', 'false'); b.classList.remove('on'); }
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var m = document.getElementById('moreMenu');
+    if (!m || m.hidden) return;
+    m.hidden = true;
+    var b = document.getElementById('moreBtn');
+    if (b) { b.setAttribute('aria-expanded', 'false'); b.classList.remove('on'); }
+  });
+
   $main.addEventListener('scroll', function () {
     var y = $main.scrollTop;
     if (view === 'reader') {
@@ -6218,6 +6252,25 @@ window.__bootWatch();
       if (e.target.id === 'tyCopy') { copyText(msg, 'التبليغ اتنسخ — ابعته على تيليجرام'); return; }
     });
     document.addEventListener('keydown', tocKey);
+  }
+
+  /* «⋯»: بيفتح قايمة الأدوات، وبيقفل بالدوسة بره أو بـEscape أو بأي أداة تختارها */
+  function wireMore() {
+    var b = document.getElementById('moreBtn'), m = document.getElementById('moreMenu');
+    if (!b || !m) return;
+    var setOpen = function (on) {
+      m.hidden = !on;
+      b.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (on) b.classList.add('on'); else b.classList.remove('on');
+    };
+    b.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      setOpen(m.hidden);
+    });
+    m.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (t) setOpen(false);
+    });
   }
 
   function openTOC() {
