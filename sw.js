@@ -1,7 +1,7 @@
 /* مكتبة السراج — service worker
    يخلي الموقع يفتح من غير نت بعد أول زيارة، ويخزّن صفحة القراءة (كل الفصول) والصور.
    لو غيّرت أي ملف في الموقع، غيّر رقم VERSION عشان الكاش يتجدد. */
-const VERSION = 'v289';  /* v289: لينك الاقتباس بيفتح الفصل اللي فيه الاقتباس */
+const VERSION = 'v290';  /* v290: ملفات البيانات الأساسية بتتخزن مع التثبيت — أوفلاين من أول زيارة */
 const CACHE = 'siraj-lib-' + VERSION;
 const OLD_PREFIX = 'siraj-lib-';
 
@@ -15,7 +15,16 @@ const SHELL = [
   './reading/index.html',
   './icon-192.png',
   './icon-512.png',
-  './icon-maskable-512.png'
+  './icon-maskable-512.png',
+  /* ملفات البيانات الأساسية: أول زيارة مابتبقاش متحكّمة بالـSW، فكانت بتتحمّل
+     من غير ما تتخزن — يعني أوفلاين بعد أول زيارة كان يفشل رغم إن الواجهة متخزنة.
+     دي صغيرة (حوالي ٢١٥ كيلو) وبتخلي المكتبة تفتح من غير نت من أول مرة. */
+  './data/index.json',
+  './data/short/index.json',
+  './data/short/meta.json',
+  './data/daily.json',
+  './data/similar.json',
+  './data/readtime.json'
 ];
 const READ_PAGE = './reading/index.html';
 
