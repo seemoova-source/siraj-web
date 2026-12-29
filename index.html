@@ -704,10 +704,15 @@
     .chend,.chmeta,.tocsheet,.selbar,.libfab,.spin{display:none!important}
     main{overflow:visible!important;height:auto!important;max-height:none!important;
       flex:none!important;padding:0!important;display:block!important}
-    .reader{color:#000!important;background:#fff!important;max-width:none!important;
-      padding:0!important;margin:0!important;border:0!important}
-    .reader *{color:#000!important;background:transparent!important;border-color:#c9c9c9!important;
-      box-shadow:none!important;text-shadow:none!important}
+    /* كل الصفحات (الاقتباسات، المكتبة، عن المكتبة…) مش القارئ بس:
+       كانت بتطلع بلوكات سودة وحروف فاتحة على ورق أبيض */
+    #app,#app *{color:#000!important;background:transparent!important;
+      border-color:#c9c9c9!important;box-shadow:none!important;text-shadow:none!important}
+    #app button{display:none!important}
+    #app img{border:1px solid #ccc!important}
+    .reader{max-width:none!important;padding:0!important;margin:0!important;border:0!important}
+    .quote,.card,.qcard{page-break-inside:avoid;border:1px solid #ddd!important;
+      padding:8px 10px!important;margin:0 0 10px!important}
     .reader p{font-size:12.5pt;line-height:1.85;margin:0 0 .8em;text-align:justify;
       orphans:3;widows:3}
     .reader h1,.reader h2,.reader h3{page-break-after:avoid}
