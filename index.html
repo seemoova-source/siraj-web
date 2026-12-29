@@ -1921,6 +1921,13 @@ window.__bootWatch();
   }
 
   /* بحث في المكتبة: يفلتر الكروت اللي على الشاشة بالاسم، من غير أي تحميل زيادة */
+  /* حجم ملف بكلام عربي مختصر: ٥٠٠ كيلو / ١٫٢ ميجا */
+  function fmtBytes(b) {
+    b = +b || 0;
+    if (b >= 1048576) return ar((b / 1048576).toFixed(1).replace('.0', '').replace('.', '٫')) + ' ميجا';
+    if (b >= 1024) return ar(Math.round(b / 1024 / 10) * 10) + ' كيلو';
+    return ar(b) + ' بايت';
+  }
   function libNorm(s) {
     return String(s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '')
       .replace(/[أإآٱ]/g, 'ا').replace(/[ىئ]/g, 'ي').replace(/ؤ/g, 'و').replace(/ة/g, 'ه')
@@ -3258,9 +3265,20 @@ window.__bootWatch();
         return location.origin + location.pathname + (pk === 'short'
           ? 'data/short/' + n.id + '.json' : 'data/n/' + pad(n.id) + '.json');
       };
+      var offSize = '';   /* حجم الملف بالبايت، بنجيبه مرة وبيظهر على الزرار */
       var paintOff = function (has) {
-        offB.textContent = has ? '✓ متخزنة على جهازك — امسحها' : '⤓ نزّلها أوفلاين';
+        offB.textContent = has ? '✓ متخزنة على جهازك — امسحها'
+          : ('⤓ نزّلها أوفلاين' + (offSize ? ' · ' + fmtBytes(offSize) : ''));
         offB.classList.toggle('on', !!has);
+      };
+      /* الحجم: طلب HEAD صغير على نفس ملف العمل — لو فشل (أوفلاين مثلًا) الزرار بيفضل من غير رقم */
+      var sizeTried = false;
+      var askSize = function () {
+        if (sizeTried) return; sizeTried = true;
+        fetch(offUrl(), { method: 'HEAD' }).then(function (r) {
+          var n0 = parseInt(r.headers.get('content-length') || '0', 10);
+          if (n0 > 0) { offSize = n0; paintOff(false); }
+        }).catch(function () {});
       };
       var libCaches = function () {
         if (!('caches' in window)) return Promise.resolve([]);
@@ -3275,7 +3293,7 @@ window.__bootWatch();
             .then(function (hits) { return hits.some(Boolean); });
         }).catch(function () { return false; });
       };
-      hasOffline().then(paintOff);
+      hasOffline().then(function (has) { paintOff(has); if (!has) askSize(); });
       offB.addEventListener('click', function () {
         offB.disabled = true;
         hasOffline().then(function (has) {
