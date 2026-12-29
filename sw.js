@@ -1,7 +1,7 @@
 /* مكتبة السراج — service worker
    يخلي الموقع يفتح من غير نت بعد أول زيارة، ويخزّن صفحة القراءة (كل الفصول) والصور.
    لو غيّرت أي ملف في الموقع، غيّر رقم VERSION عشان الكاش يتجدد. */
-const VERSION = 'v285';  /* v285: طباعة/حفظ PDF للفصل بقى صفحة بيضا فيها النص كله */
+const VERSION = 'v286';  /* v286: التقليم مابقاش يمسح أصول الواجهة (كان ممكن يضيّع الأوفلاين) */
 const CACHE = 'siraj-lib-' + VERSION;
 const OLD_PREFIX = 'siraj-lib-';
 
@@ -105,15 +105,32 @@ async function warmReading() {
   } catch (e) { /* offline or aborted: try again on a later visit */ }
 }
 
+/* أصول الواجهة (SHELL + صفحة القراءة) مابتتمسحش في التقليم.
+   قبل كده كان التقليم بيمسح أقدم المدخلات، وأقدمها هي SHELL نفسها —
+   يعني زائر خزّن حاجات كتير (بحث شامل + صور) كان ممكن يفقد الأوفلاين. */
+function isPinned(req) {
+  try {
+    const p = new URL(req.url).pathname;
+    return SHELL.concat([READ_PAGE]).some((s) => {
+      const full = new URL(s, self.location.origin + SCOPE).pathname;
+      return p === full || (full.endsWith('/index.html') && p === full.slice(0, -'index.html'.length));
+    });
+  } catch (e) { return false; }
+}
+
 async function trim() {
   try {
     const cache = await caches.open(CACHE);
     const keys = await cache.keys();
     const MAX = 600;
-    if (keys.length > MAX) {
-      for (const req of keys.slice(0, keys.length - MAX)) await cache.delete(req);
+    if (keys.length <= MAX) return;
+    let excess = keys.length - MAX;
+    for (const req of keys) {
+      if (excess <= 0) break;
+      if (isPinned(req)) continue;
+      await cache.delete(req);
+      excess--;
     }
-
   } catch (e) {}
 }
 
