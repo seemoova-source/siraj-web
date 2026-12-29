@@ -392,6 +392,19 @@
   .toclist button.cur span:after{content:' · انت هنا';font-size:11.5px;font-weight:400;color:var(--hint)}
   .toclist button.af span{color:var(--accent);font-weight:700}
   .toclist .rdm,.chapters .rdm{margin-right:auto;color:var(--ok);font-style:normal;font-size:12px;font-weight:700}
+  /* وقت كل فصل في قائمة الفصول: الزائر يختار حاجة على قد وقته */
+  .toclist .tocmin{font-style:normal;font-size:11px;color:var(--hint);flex:0 0 auto;margin-inline-start:6px}
+  .toclist .rdm{margin-right:0;margin-inline-start:6px}
+  /* شيت «فيه غلطة في النص؟» */
+  .tywrap{padding:12px 14px 16px;display:flex;flex-direction:column;gap:10px}
+  .tyhint{margin:0;font-size:13px;color:var(--muted);line-height:1.7}
+  .tywrap textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;
+    background:var(--card,transparent);color:inherit;font:inherit;font-size:13px;line-height:1.7;padding:10px;resize:vertical}
+  .tyacts{display:flex;gap:8px;flex-wrap:wrap}
+  .tyacts button,.tyacts a{flex:1 1 auto;text-align:center;padding:10px 12px;border-radius:999px;
+    border:1px solid var(--line);background:transparent;color:var(--accent);font:inherit;font-size:13px;
+    font-weight:700;text-decoration:none;cursor:pointer}
+  .tyacts button{background:var(--gold-2)}
   .toclist .mkm{font-style:normal;font-size:11.5px;color:var(--accent);opacity:.9;flex:0 0 auto}
   /* وضع التركيز: وانت بتقرأ، الهيدر والشريط بيختفوا لما تنزل في الفصل، ودوسة واحدة بترجّعهم */
   #app.focus header{display:none}
@@ -5661,6 +5674,7 @@ window.__bootWatch();
       '<button type="button" id="shareChap">↗ شارك الفصل</button>' +
       '<button type="button" id="pdfChap" aria-label="حفظ الفصل PDF">⤓ PDF</button>' +
       '<button type="button" id="findBtn" aria-label="دوّر جوه الفصل">⌕ دوّر</button>' +
+      '<button type="button" id="typoBtn" aria-label="بلّغ عن غلطة في النص">⚑ غلطة</button>' +
       '</div>' + chMeta + body + tail + nxt + afterBox + endNav + '</div>';
     applyFS();
     wireFS();
@@ -5727,6 +5741,8 @@ window.__bootWatch();
       ab.textContent = '⇣ استمرار تلقائي: ' + (autoNextOn() ? 'مفتوح' : 'مقفول');
       toast(autoNextOn() ? 'الاستمرار التلقائي اتفعّل — الفصل اللي بعده هيفتح لوحده' : 'الاستمرار التلقائي اتقفل');
     });
+    var tb = document.getElementById('typoBtn');
+    if (tb) tb.addEventListener('click', openTypo);
     var sb = document.getElementById('speakBtn');
     if (sb) sb.addEventListener('click', speakChapter);
     var pdfb = document.getElementById('pdfChap');
@@ -6144,6 +6160,63 @@ window.__bootWatch();
     document.removeEventListener('keydown', tocKey);
   }
   function tocKey(e) { if (e.key === 'Escape') closeTOC(); }
+  /* ---------- «فيه غلطة في النص؟» ----------
+     مفيش سيرفر للمكتبة، فالتبليغ بيتبعت من الزائر نفسه على تيليجرام.
+     بنجهّز الرسالة كاملة: العمل، الفصل، المكان بالنسبة المئوية، والنص المحدد
+     (أو أول سطر باين في الشاشة لو مفيش تحديد) — عشان التصحيح يبقى سهل. */
+  function typoPct() {
+    var max = $main.scrollHeight - $main.clientHeight;
+    return max > 0 ? Math.max(0, Math.min(100, Math.round(($main.scrollTop / max) * 100))) : 0;
+  }
+  function typoSnip() {
+    var sel = '';
+    try { sel = String(window.getSelection ? window.getSelection().toString() : '').trim(); } catch (e) {}
+    if (sel) return sel.slice(0, 240);
+    var ps = [].slice.call($main.querySelectorAll('.reader p'));
+    for (var i = 0; i < ps.length; i++) {
+      var r = ps[i].getBoundingClientRect();
+      if (r.bottom > 120 && r.top < window.innerHeight - 80) {
+        return (ps[i].textContent || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+      }
+    }
+    return '';
+  }
+  function typoMessage() {
+    var ch = (novel.list || [])[ci] || {};
+    var snip = typoSnip();
+    return 'مكتبة السراج — تبليغ عن غلطة\n' +
+      'العمل: ' + (novel.title || '') + '\n' +
+      'الفصل: ' + (ch.t || '') + '\n' +
+      'المكان: ' + ar(typoPct()) + '٪ من الفصل\n' +
+      (snip ? 'النص: «' + snip + '»\n' : '') +
+      'الملاحظة: ';
+  }
+  function openTypo() {
+    if (!novel || view !== 'reader') return;
+    closeTOC();
+    var msg = typoMessage();
+    var h = '<div class="tocwrap"><div class="tocsheet" role="dialog" aria-label="بلّغ عن غلطة في النص">' +
+      '<div class="th"><b>فيه غلطة في النص؟</b><button type="button" id="tyClose">إغلاق</button></div>' +
+      '<div class="tywrap">' +
+        '<p class="tyhint">الرسالة جاهزة ومكتوب فيها الفصل ومكان الغلطة. انسخها وابعتها على تيليجرام — ' +
+        'أي غلطة مطبعية بتتصحح على طول.</p>' +
+        '<textarea id="tyMsg" readonly rows="7" aria-label="نص التبليغ">' + esc(msg) + '</textarea>' +
+        '<div class="tyacts">' +
+          '<button type="button" id="tyCopy">انسخ التبليغ</button>' +
+          '<a id="tyTg" href="https://t.me/seemoova_novels" target="_blank" rel="noopener">افتح تيليجرام ↗</a>' +
+        '</div>' +
+      '</div></div></div>';
+    var wrap = document.createElement('div');
+    wrap.innerHTML = h;
+    tocEl = wrap.firstChild;
+    document.body.appendChild(tocEl);
+    tocEl.addEventListener('click', function (e) {
+      if (e.target === tocEl || (e.target.id === 'tyClose')) { closeTOC(); return; }
+      if (e.target.id === 'tyCopy') { copyText(msg, 'التبليغ اتنسخ — ابعته على تيليجرام'); return; }
+    });
+    document.addEventListener('keydown', tocKey);
+  }
+
   function openTOC() {
     if (!novel || view !== 'reader') return;
     /* لو الفهرس القديم اتفصل من الصفحة بأي طريقة، منمسكش فيه ونتعامل كأنه مقفول */
@@ -6178,6 +6251,7 @@ window.__bootWatch();
       var isAfter = i >= (novel.chapters || []).length;
       h += '<button type="button" data-i="' + i + '"' + (i === ci ? ' class="cur" aria-current="true"' : (isAfter ? ' class="af"' : '')) +
         '><em>' + (isAfter ? '✦' : numCell(nums[i])) + '</em><span>' + esc(c.t) + '</span>' +
+        (readMin(c.x) ? '<i class="tocmin" aria-label="وقت القراية التقريبي">~' + ar(readMin(c.x)) + ' د</i>' : '') +
         (mkCh[i] ? '<i class="mkm" aria-label="فيه علامة">✦</i>' : '') +
         (qtCh[i] ? '<i class="mkm" aria-label="فيه اقتباس">❝</i>' : '') +
         (isReadCh(novel.kind || 'long', novel.id, i) ? '<i class="rdm" aria-label="قريته">✓</i>' : '') + '</button>';
