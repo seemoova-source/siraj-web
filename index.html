@@ -793,6 +793,15 @@
   .hstrip i{width:16px;height:16px;border-radius:5px;border:1px solid var(--line);background:transparent}
   .hstrip i.on{background:var(--accent);border-color:var(--accent)}
   .hstrip i.now{outline:1.5px solid var(--accent);outline-offset:2px}
+  /* آخر ٧ أيام: دقايق القراية كل يوم في أعمدة صغيرة */
+  .wchart{display:flex;align-items:flex-end;justify-content:center;gap:8px;direction:rtl;
+    margin:14px auto 6px;max-width:420px;height:74px}
+  .wchart .wb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;flex:1 1 0;height:100%}
+  .wchart .wbar{width:100%;max-width:26px;border-radius:6px 6px 3px 3px;background:var(--gold-2);
+    border:1px solid var(--line);min-height:3px}
+  .wchart .wb.today .wbar{background:var(--accent);border-color:var(--accent)}
+  .wchart .wl{font-size:10px;color:var(--hint);white-space:nowrap}
+  .wchart .wv{font-size:10px;color:var(--accent);font-weight:700;white-space:nowrap}
   .hsum{text-align:center;color:var(--hint);font-size:12.5px;line-height:1.8}
   .hsum b{color:var(--accent)}
   .arow{display:flex;align-items:center;gap:10px;padding:12px 14px;margin:0 0 8px;border:1px solid var(--line);
@@ -4827,6 +4836,30 @@ window.__bootWatch();
       html += '<div class="mewrap"><div class="hstrip" role="img" aria-label="آخر ٣٠ يوم: الأيام اللي فيها قراية">' +
         strip + '</div><div class="hsum">' + line +
         '<br>قريت في <b>' + dayWord(Object.keys(days).length) + '</b> من أصل ٣٠</div></div>';
+      /* آخر ٧ أيام بالدقايق: الزائر يشوف أسبوعه في نظرة */
+      var dm = state.dayMin || {}, wk = [], wkSum = 0, bestI = -1, bestV = 0;
+      for (var w0 = 6; w0 >= 0; w0--) {
+        var dd0 = new Date(); dd0.setDate(dd0.getDate() - w0);
+        var kk0 = dayKey(dd0), vv0 = Math.round(+dm[kk0] || 0);
+        wk.push({ k: kk0, v: vv0, d: dd0 });
+        wkSum += vv0;
+        if (vv0 > bestV) { bestV = vv0; bestI = wk.length - 1; }
+      }
+      var mx = Math.max.apply(null, wk.map(function (x) { return x.v; }).concat([1]));
+      var dayN2 = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+      var bars = wk.map(function (x, i0) {
+        var h = Math.max(3, Math.round((x.v / mx) * 52));
+        return '<div class="wb' + (i0 === wk.length - 1 ? ' today' : '') + '">' +
+          (x.v ? '<span class="wv">' + ar(x.v) + '</span>' : '') +
+          '<i class="wbar" style="height:' + h + 'px"></i>' +
+          '<span class="wl">' + dayN2[x.d.getDay()].slice(0, 4) + '</span></div>';
+      }).join('');
+      html += '<div class="mewrap"><div class="asec">الأسبوع ده</div>' +
+        '<div class="wchart" role="img" aria-label="دقايق القراية في آخر ٧ أيام">' + bars + '</div>' +
+        '<div class="hsum">' + (wkSum
+          ? 'قريت <b>' + ar(wkSum) + '</b> دقيقة في آخر ٧ أيام' +
+            (bestI >= 0 && bestV ? ' · أحسن يوم ' + dayN2[wk[bestI].d.getDay()] + ' بـ<b>' + ar(bestV) + '</b> دقيقة' : '')
+          : 'لسه مفيش دقايق متسجّلة الأسبوع ده — أي فصل بيفتح العدّاد') + '</div></div>';
     }
     /* الأعمال اللي علّم إنه خلصها — وكل واحد جنبه ↺ يشيل العلامة من غير ما يفتح آخر فصل */
     var doneKeys = Object.keys(state.done || {});
