@@ -697,6 +697,7 @@
   /* ---------- الطباعة / حفظ PDF ----------
      كان الزائر لو طبع فصل بيطلع ورقة سودة فيها أزرار وشريط تنقّل وأربع سطور بس،
      لأن main كان سكرول بارتفاع الشاشة. هنا بنحوّله لصفحة عادية: أبيض وأسود، النص كله. */
+  .qlink{display:none}
   @media print{
     html,body,#app{background:#fff!important;color:#000!important;height:auto!important;
       overflow:visible!important;display:block!important}
@@ -711,8 +712,10 @@
     #app button{display:none!important}
     #app img{border:1px solid #ccc!important}
     .reader{max-width:none!important;padding:0!important;margin:0!important;border:0!important}
-    .quote,.card,.qcard{page-break-inside:avoid;border:1px solid #ddd!important;
+    .quote,.card,.qcard,.qitem{page-break-inside:avoid;border:1px solid #ddd!important;
       padding:8px 10px!important;margin:0 0 10px!important}
+    #app .qlink{display:block!important;color:#555!important;font-size:9pt!important;
+      margin-top:5px;direction:ltr;text-align:left;word-break:break-all}
     .reader p{font-size:12.5pt;line-height:1.85;margin:0 0 .8em;text-align:justify;
       orphans:3;widows:3}
     .reader h1,.reader h2,.reader h3{page-break-after:avoid}
@@ -4096,6 +4099,8 @@ window.__bootWatch();
       qs.map(function (q, i) {
       return '<div class="qitem"><div class="qtext">«' + esc(q.q) + '»</div>' +
         '<div class="qsrc">' + esc(q.t || '') + (q.g ? ' · ' + esc(q.g) : '') + '</div>' +
+        /* اللينك بيبان في الطباعة بس (تحت الاقتباس) — على الشاشة مخفي */
+        '<div class="qlink">' + esc(location.origin + location.pathname + '#/n/' + (q.id || '')) + '</div>' +
         '<div class="qacts">' +
         '<button type="button" data-a="open" data-i="' + i + '">افتح القصة</button>' +
         '<button type="button" data-a="save" data-i="' + i + '">✎ احفظه</button>' +
