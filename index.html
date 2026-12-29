@@ -568,6 +568,15 @@
   .pmine button b{color:var(--accent);font-weight:700}
   .pmine button i{display:block;color:var(--hint);font-size:11.5px;font-style:normal;margin-top:2px}
   .pmine .pmall{background:transparent;color:var(--accent);border-style:dashed;text-align:center}
+  /* اقتباساتي في «قراءتي»: قايمة مقروءة + زرار نسخ الكل */
+  .qsec{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .qcopyall{background:transparent;border:1px solid var(--line);color:var(--accent);font:inherit;font-size:12px;
+    padding:5px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  .qcopyall:active{background:rgba(216,178,92,.12)}
+  .qmine{margin:10px 0 6px}
+  .qm{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:rgba(216,178,92,.035)}
+  .qm p{margin:0 0 6px;font-family:"Noto Naskh Arabic",Amiri,serif;font-size:15.5px;line-height:1.95;color:var(--fg)}
+  .qm i{display:block;font-style:normal;font-size:11.5px;color:var(--hint)}
   .pmine .undoDone{color:var(--ok);font-weight:700;text-decoration:underline;text-underline-offset:2px}
   /* «قراءتي»: شريط آخر ٣٠ يوم — كل مربع يوم، بيتنوّر لو الزائر قرأ فيه */
   .mewrap{grid-column:1 / -1;width:100%;box-sizing:border-box;margin:0 0 16px}
@@ -4049,6 +4058,17 @@ window.__bootWatch();
           }).join('') + '</div>';
       }
     }
+    /* اقتباسات حفظها من القارئ أو من «اقتباس النهارده»: قبل كده كانت بتتعدّ بس في الأرقام
+       وماكانش فيه مكان يقراها فيه كلها مرة واحدة */
+    var qsaved = state.quotes || [];
+    if (qsaved.length) {
+      html += '<div class="asec qsec"><span>اقتباسات حفظتها (' + ar(qsaved.length) + ')</span>' +
+        '<button type="button" class="qcopyall" id="qCopyAll">انسخهم كلهم</button></div>' +
+        '<div class="qmine">' + qsaved.map(function (q0) {
+          return '<div class="qm"><p>' + esc(q0.q) + '</p><i>' + esc(q0.t || '') +
+            (q0.ct ? ' · ' + esc(q0.ct) : '') + '</i></div>';
+        }).join('') + '</div>';
+    }
     html += '<div class="asec">أرقام المكتبة</div><div class="astats" id="astats">' + statsHTML() + '</div>';
     html += '<div class="afoot">الأرقام دي محفوظة على جهازك بس — مفيش حساب ولا حاجة بتتبعت لحد.</div>';
     $main.innerHTML = html;
@@ -4074,6 +4094,14 @@ window.__bootWatch();
         openItem(b.getAttribute('data-cont-k'), b.getAttribute('data-cont-id'),
                  +b.getAttribute('data-cont-ch') || 0);
       });
+    });
+    var qca = document.getElementById('qCopyAll');
+    if (qca) qca.addEventListener('click', function () {
+      var list0 = state.quotes || [];
+      var txt = list0.map(function (q0) {
+        return '«' + q0.q + '»\n— ' + (q0.t || '') + (q0.ct ? ' · ' + q0.ct : '') + '\n' + novelLink(q0.n);
+      }).join('\n\n');
+      copyText(txt, 'اتنسخوا — ' + ar(list0.length) + ' اقتباس');
     });
     if (!smeta) {
       fetch('data/short/meta.json').then(function (r) { return r.json(); }).then(function (m) {
