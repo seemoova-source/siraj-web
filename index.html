@@ -5120,6 +5120,22 @@ window.__bootWatch();
     return null;
   }
   function auKeyNow() { return (novel.kind || 'long') + ':' + novel.id + ':' + ci; }
+  /* أقرب فصل بعده ليه تسجيل — عشان الاستماع يكمّل لوحده */
+  function nextRecorded(from) {
+    if (!narrData || !novel) return null;
+    var wantT = nrmT(novel.title), best = null;
+    for (var i = 0; i < (narrData.novels || []).length; i++) {
+      var nv = narrData.novels[i];
+      if (nrmT(nv.title) !== wantT) continue;
+      var chs = nv.chapters || [];
+      for (var j = 0; j < chs.length; j++) {
+        var k = +chs[j].chapter;
+        if (k > from && (best === null || k < best)) best = k;
+      }
+      break;
+    }
+    return best;
+  }
   function auFmt(t) {
     t = Math.max(0, Math.floor(t || 0));
     var m = Math.floor(t / 60), sec = t % 60;
@@ -5181,6 +5197,14 @@ window.__bootWatch();
       au.addEventListener('pause', function () { auPaint(); var b = document.getElementById('speakBtn'); if (b) { b.classList.remove('on'); b.textContent = '🔊 اسمع الفصل'; } });
       au.addEventListener('ended', function () {
         auSavePos(); state.au[auKey] = 0; save(state); auPaint();
+        var from = ci;
+        var nxt = nextRecorded(from);
+        if (nxt != null && nxt === from + 1 && nxt < novel.list.length) {
+          toast('بنكمّل على الفصل اللي بعده');
+          openChapter(nxt);
+          setTimeout(function () { if (view === 'reader' && ci === nxt) openAudio(); }, 500);
+          return;
+        }
         toast('خلص الفصل — الصوت وقف');
       });
       au.addEventListener('error', function () {
