@@ -139,6 +139,30 @@
     font:inherit;font-size:12.5px;line-height:1.6;cursor:pointer}
   .starter .st b{color:var(--accent);font-size:13px}
   .starter .st span{color:var(--hint);font-size:11.5px}
+  /* «ساعدني أختار»: الزائر اللي واقف قدام المكتبة ومحتار يجاوب سؤالين وتطلعله ترشيح واحد */
+  .pickbar{margin:0 0 14px}
+  .pickgo{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;
+    border-radius:12px;border:1px dashed var(--line);background:transparent;color:var(--accent);
+    font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .pickgo:active{border-color:var(--accent);background:var(--gold-2)}
+  .pickq{margin:0 0 16px}
+  .pickq .qh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--accent);margin:0 0 8px}
+  .pickq .qh:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold-4),transparent)}
+  .pickchips{display:flex;gap:8px;flex-wrap:wrap}
+  .pickchips button{flex:1 1 120px;padding:10px 12px;border-radius:11px;border:1px solid var(--line);
+    background:transparent;color:var(--fg);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .pickchips button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+  .pickres{margin:2px 0 0;padding:14px;border-radius:16px;border:1px solid var(--accent);
+    background:var(--gold-2);display:flex;gap:12px;align-items:flex-start}
+  .pickres img{width:64px;height:96px;object-fit:cover;border-radius:9px;flex:0 0 auto;
+    border:1px solid var(--line);background:var(--line)}
+  .pickres .pt{flex:1;min-width:0}
+  .pickres .pt b{display:block;font-size:15px;color:var(--accent);margin:0 0 4px}
+  .pickres .pt span{display:block;font-size:12px;color:var(--hint);line-height:1.8}
+  .pickres .pacts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .pickres .pacts button{padding:9px 14px;border-radius:11px;border:1px solid var(--line);background:transparent;
+    color:var(--fg);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .pickres .pacts .pgo{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
   .shelf-rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;
     -webkit-overflow-scrolling:touch;padding:0 0 6px;margin:0}
   .shelf-rail::-webkit-scrollbar{height:3px}
@@ -1048,7 +1072,7 @@ window.__bootWatch();
   var state = load();
   /* الراوتس اللي بتتفتح من اللينك مباشرة — تعريف واحد بس.
      (كانت متكررة في ٣ أماكن، وأي راوت جديد يتضاف في واحد بس كان بيضيّع الزائر) */
-  var ROUTE_RE = /^#\/(n\/|q$|about$|me$|today$|find\/|continue$)/;
+  var ROUTE_RE = /^#\/(n\/|q$|about$|me$|today$|find\/|continue$|pick$)/;
   /* الفلاتر (مفضلة/بتقرأها/خلصتها) بتفضل للجلسة بس — أول ما الزائر يرجع بكرة
      لازم يشوف المكتبة كلها، مش قايمة فاضية من فلتر قديم */
   state.only = '';
@@ -1920,6 +1944,8 @@ window.__bootWatch();
         }).join('') + '</select></div>';
     }
     html += shelfHTML();
+    html += '<div class="pickbar"><button type="button" class="pickgo" id="pickGo">' +
+      'محتار تبدأ بإيه؟ سؤالين وأنا أرشحلك ←</button></div>';
     html += '<div class="suggwrap" id="donesugg"></div>';
     /* مفيش رف خالص (زائر جديد)؟ نعرض له بداية بدل الفراغ */
     if (!readingList().length && !(state.done && Object.keys(state.done).length)) {
@@ -2113,6 +2139,8 @@ window.__bootWatch();
         openItem(b.getAttribute('data-k'), b.getAttribute('data-id'), 0);
       });
     });
+    var pgo = document.getElementById('pickGo');
+    if (pgo) pgo.addEventListener('click', function () { pushNext = true; renderPick(); });
     [].forEach.call($main.querySelectorAll('.sitem'), function (b) {
       b.addEventListener('click', function () {
         pushNext = true;
@@ -4759,6 +4787,153 @@ window.__bootWatch();
     if (ts) ts.addEventListener('click', function () { renderHome(); });
   }
 
+  /* ---------- «ساعدني أختار»: صفحة ترشيح في سؤالين ----------
+     الزائر اللي واقف قدام المكتبة ومش عارف يبدأ بإيه بيختار شكل العمل (قصة/رواية)
+     وبعدها مزاجه أو وقته، والمكتبة ترشحله عمل واحد بسبب واضح وزرار يفتحه على طول. */
+  var PICK_GROUPS = [
+    { id: 'thrill', label: 'تشويق وغموض', keys: ['غموض', 'بوليسية', 'تشويقية', 'جريمة', 'رعب', 'كوارث', 'حرب'] },
+    { id: 'khayal', label: 'خيال ومغامرة', keys: ['فانتازيا', 'خيال علمي', 'ديستوبيا', 'واقعية سحرية', 'تاريخ بديل', 'ملحمية', 'مغامرة'] },
+    { id: 'drama', label: 'دراما وإحساس', keys: ['اجتماعية', 'عائلية', 'نفسية', 'درامية', 'رومانسية', 'إنسانية', 'واقعية', 'رسائلية', 'تكوين', 'سيرة', 'يوميات'] },
+    { id: 'funny', label: 'ضحك وخفيف', keys: ['ساخرة', 'كوميديا', 'مسرحية'] },
+    { id: 'ideas', label: 'أفكار وتاريخ', keys: ['فكرية', 'تاريخية', 'علمية', 'فنية', 'صناعية', 'قضائية', 'أكاديمية', 'طعام', 'رياضية', 'بحرية', 'صحراوية', 'ريفية', 'فولكلورية', 'رحلات'] }
+  ];
+  var PICK_LENS = [
+    { id: 's', label: 'ساعة تقريبًا', max: 70 },
+    { id: 'm', label: 'ساعتين', max: 150 },
+    { id: 'l', label: 'مش فارقة', max: 0 }
+  ];
+  var pickSel = { kind: 'short', mood: '', len: '', cur: '' };
+  var pickShortAsked = false;
+
+  function pickGroupOf(x) {
+    var g = String((x && x.genre) || '');
+    for (var i = 0; i < PICK_GROUPS.length; i++) {
+      var keys = PICK_GROUPS[i].keys;
+      for (var j = 0; j < keys.length; j++) if (g.indexOf(keys[j]) >= 0) return PICK_GROUPS[i].id;
+    }
+    return '';
+  }
+  function pickPool() {
+    var arr = ((pickSel.kind === 'short' ? sindex : index) || []).filter(function (x) { return x && x.m; });
+    if (pickSel.kind === 'short') {
+      if (pickSel.mood) arr = arr.filter(function (x) { return pickGroupOf(x) === pickSel.mood; });
+    } else {
+      var lim = 0, i;
+      for (i = 0; i < PICK_LENS.length; i++) if (PICK_LENS[i].id === pickSel.len) lim = PICK_LENS[i].max;
+      if (lim) arr = arr.filter(function (x) { return x.m <= lim; });
+    }
+    var unread = arr.filter(function (x) { return !isDone(pickSel.kind, x.id); });
+    return unread.length ? unread : arr;
+  }
+  function pickNext() {
+    var pool = pickPool();
+    if (!pool.length) return null;
+    var others = pool.filter(function (x) { return String(x.id) !== String(pickSel.cur); });
+    if (others.length) pool = others;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function pickFirstUnread(kind, id) {
+    var it = idxEntry(kind, id);
+    var n = it ? (it.chapters && it.chapters.length ? it.chapters.length : (+it.n || 0)) : 0;
+    for (var i = 0; i < n; i++) if (!isReadCh(kind, id, i)) return i;
+    return 0;
+  }
+  function pickWhy(x) {
+    if (pickSel.kind === 'short') {
+      var g = String(x.genre || '');
+      return (g ? 'قصة ' + g : 'قصة قصيرة') + ' — حوالي ' + fmtMin(x.m, 1) +
+        ' بس، تخلصها في جلسة واحدة.';
+    }
+    var ch = x.chapters && x.chapters.length ? x.chapters.length : (+x.n || 0);
+    return 'رواية كاملة في حوالي ' + fmtMin(x.m, 1) + (ch ? ' · ' + ar(ch) + ' فصل' : '') + '.';
+  }
+  function renderPick() {
+    view = 'pick';
+    updateProg();
+    hideSelBar();
+    $title.textContent = 'ساعدني أختار';
+    $sub.textContent = 'سؤالين وأنا أرشحلك حاجة';
+    $bar.hidden = true;
+    setHash('#/pick');
+    setBack();
+    if (pickSel.kind === 'short' && !sindex) {
+      if (!pickShortAsked) {
+        pickShortAsked = true;
+        getJSON('data/short/index.json', 2).then(function (list) {
+          sindex = list;
+          if (view === 'pick') renderPick();
+        }).catch(function () { pickShortAsked = false; });
+      }
+      $main.innerHTML = '<div class="loading"><div class="spin" aria-hidden="true"></div>بجيب القصص…</div>';
+      $main.scrollTop = 0;
+      return;
+    }
+    var chips = function (q, items, sel) {
+      return '<div class="pickchips" role="group">' + items.map(function (it) {
+        return '<button type="button" data-q="' + q + '" data-v="' + esc(it.id) + '"' +
+          (String(sel) === String(it.id) ? ' class="on"' : '') + '>' + esc(it.label) + '</button>';
+      }).join('') + '</div>';
+    };
+    var html = '<div class="orn">✦</div>';
+    html += '<div class="pickq"><div class="qh">عايز إيه النهارده؟</div>' +
+      chips('kind', [{ id: 'short', label: 'قصة قصيرة' }, { id: 'long', label: 'رواية كاملة' }], pickSel.kind) +
+      '</div>';
+    if (pickSel.kind === 'short') {
+      html += '<div class="pickq"><div class="qh">إيه المزاج؟</div>' +
+        chips('mood', [{ id: '', label: 'مش فارقة' }].concat(PICK_GROUPS.map(function (g) {
+          return { id: g.id, label: g.label };
+        })), pickSel.mood) + '</div>';
+    } else {
+      html += '<div class="pickq"><div class="qh">معاك قد إيه؟</div>' +
+        chips('len', PICK_LENS.map(function (l) { return { id: l.id, label: l.label }; }), pickSel.len) + '</div>';
+    }
+    var pick = null;
+    if (!pickSel.cur) {
+      pick = pickNext();
+      pickSel.cur = pick ? String(pick.id) : '';
+    } else {
+      pick = ((pickSel.kind === 'short' ? sindex : index) || []).filter(function (x) {
+        return String(x.id) === pickSel.cur;
+      })[0] || null;
+      if (!pick) { pick = pickNext(); pickSel.cur = pick ? String(pick.id) : ''; }
+    }
+    if (pick) {
+      html += '<div class="pickres">' +
+        '<img src="' + esc(pick.cover || '') + '" alt="" loading="lazy">' +
+        '<div class="pt"><b>' + esc(pick.title || '') + '</b>' +
+        '<span>' + esc(pickWhy(pick)) + '</span>' +
+        '<div class="pacts">' +
+        '<button type="button" class="pgo" id="pickOpen">اقرأ من هنا ←</button>' +
+        '<button type="button" id="pickAgain">حاجة تانية ↻</button>' +
+        '</div></div></div>';
+    } else {
+      html += '<div class="mewrap"><div class="hsum">مفيش حاجة مناسبة للاختيار ده — جرّب «مش فارقة».</div></div>';
+    }
+    $main.innerHTML = html;
+    $main.scrollTop = 0;
+    [].forEach.call($main.querySelectorAll('.pickchips button'), function (b) {
+      b.addEventListener('click', function () {
+        var q = b.getAttribute('data-q'), v = b.getAttribute('data-v');
+        if (q === 'kind') { if (pickSel.kind !== v) { pickSel.kind = v; pickSel.cur = ''; } }
+        else if (q === 'mood') { if (pickSel.mood !== v) { pickSel.mood = v; pickSel.cur = ''; } }
+        else if (pickSel.len !== v) { pickSel.len = v; pickSel.cur = ''; }
+        renderPick();
+      });
+    });
+    var goB = document.getElementById('pickOpen');
+    if (goB) goB.addEventListener('click', function () {
+      if (!pickSel.cur) return;
+      pushNext = true;
+      openItem(pickSel.kind, pickSel.cur, pickFirstUnread(pickSel.kind, pickSel.cur));
+    });
+    var agB = document.getElementById('pickAgain');
+    if (agB) agB.addEventListener('click', function () {
+      var nx = pickNext();
+      pickSel.cur = nx ? String(nx.id) : '';
+      renderPick();
+    });
+  }
+
   function renderMe() {
     view = 'me';
     updateProg();
@@ -7013,6 +7188,7 @@ window.__bootWatch();
     if (hh === '#/me') { renderMe(); return; }
     if (hh === '#/today') { renderToday(); return; }
     if (hh === '#/continue') { openContinue(); return; }
+    if (hh === '#/pick') { renderPick(); return; }
     /* لينك نتايج بحث اتبعت لحد: #/find/قصص/الجملة — بنفتح الرئيسية وبنعيد البحث نفسه */
     var fm = /^#\/find\/(long|short|all)\/(.+)$/.exec(hh);
     if (fm) {
