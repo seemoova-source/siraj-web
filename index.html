@@ -969,6 +969,7 @@ window.__bootWatch();
   </div>
   <div class="aubar" id="auBar" hidden>
     <button type="button" id="auPlay" aria-label="تشغيل أو إيقاف الصوت">▶</button>
+    <button type="button" id="auNext" aria-label="الفصل اللي بعده">⏭</button>
     <div class="auinfo"><b id="auTtl">—</b><span id="auTime">—</span></div>
     <input id="auSeek" type="range" min="0" max="100" value="0" step="1" aria-label="مكان الصوت">
     <button type="button" id="auSpd" aria-label="سرعة الصوت">١×</button>
@@ -5367,6 +5368,13 @@ window.__bootWatch();
       spd.textContent = (next === 1 ? '١×' : (next === 0.85 ? '٠٫٨٥×' : (next === 1.25 ? '١٫٢٥×' : '١٫٥×')));
     });
     if (cl) cl.addEventListener('click', function () { auSavePos(); save(state); stopAudio(true); });
+    var nx = document.getElementById('auNext');
+    if (nx) nx.addEventListener('click', function () {
+      var nxt = nextRecorded(ci);
+      if (nxt == null || !novel || nxt >= novel.list.length) { toast('مفيش تسجيل للفصل اللي بعده'); return; }
+      openChapter(nxt);
+      if (view === 'reader' && ci === nxt) openAudio();   /* جوّه نفس الدوسة عشان المتصفح مايرفضش الصوت */
+    });
   }
   wireAudioBar();
   /* بنجيب قايمة التسجيلات بدري عشان علامة 🎧 تبان على الكروت وزرار الاستماع يظهر */
