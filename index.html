@@ -3749,7 +3749,9 @@ window.__bootWatch();
       if (tl.length > 2) { tl = tl.slice(0, 2); tl[1] += '…'; }
       var ty = 900;
       tl.forEach(function (l, i) { c.fillText(l, W / 2, ty + i * 66); });
-      var minutes = mins || n.m || 0;
+      /* n.m هو وقت العمل الكامل من الفهرس؛ mins بتيجي من الصفحة وممكن تكون ناقصة
+         لو الفصول لسه بتتحمّل، فبنقدّم n.m */
+      var minutes = n.m || mins || 0;
       if (!minutes && n.list && n.list.length) {
         minutes = 0;
         n.list.forEach(function (c0) { minutes += readMin(c0.x || ''); });
