@@ -5197,6 +5197,45 @@ window.__bootWatch();
     return ar(m) + ':' + (sec < 10 ? '0' : '') + ar(sec);
   }
   function auBar() { return document.getElementById('auBar'); }
+  var auEl = null;
+  function onAuEnded() {
+    if (!auRec) return;
+    auSavePos();
+    if (auKey) { state.au = state.au || {}; state.au[auKey] = 0; save(state); }
+    var from = ci, nxt = nextRecorded(from);
+    if (nxt != null && nxt === from + 1 && novel && nxt < novel.list.length) {
+      toast('بنكمّل على الفصل اللي بعده');
+      openChapter(nxt);
+      setTimeout(function () { if (view === 'reader' && ci === nxt) openAudio(); }, 600);
+      return;
+    }
+    auPaint();
+    toast('خلص الفصل — الصوت وقف');
+  }
+  function getAu() {
+    if (auEl) return auEl;
+    auEl = new Audio();
+    auEl.preload = 'metadata';
+    auEl.addEventListener('timeupdate', function () { auPaint(); });
+    auEl.addEventListener('loadedmetadata', function () { auPaint(); });
+    auEl.addEventListener('play', function () {
+      auPaint();
+      var b = document.getElementById('speakBtn');
+      if (b) { b.classList.add('on'); b.textContent = '⏸ وقف الصوت'; }
+    });
+    auEl.addEventListener('pause', function () {
+      auPaint();
+      var b = document.getElementById('speakBtn');
+      if (b) { b.classList.remove('on'); b.textContent = '🔊 اسمع الفصل'; }
+    });
+    auEl.addEventListener('ended', onAuEnded);
+    auEl.addEventListener('error', function () {
+      var bar = auBar();
+      if (bar) bar.hidden = true;
+      toast('الصوت مش جاي دلوقتي — جرّب تاني بعد شوية');
+    });
+    return auEl;
+  }
   function auPaint() {
     var bar = auBar();
     if (!bar) return;
@@ -5204,7 +5243,7 @@ window.__bootWatch();
     var seek = document.getElementById('auSeek');
     var time = document.getElementById('auTime');
     var ttl = document.getElementById('auTtl');
-    var dur = au ? (au.duration || (auRec && auRec.duration_sec) || 0) : 0;
+    var dur = au ? ((isFinite(au.duration) && au.duration > 0) ? au.duration : ((auRec && auRec.duration_sec) || 0)) : 0;
     if (play) play.textContent = (au && !au.paused) ? '⏸' : '▶';
     if (ttl) ttl.textContent = auRec ? (auRec.library_title || auRec.title || '') : '';
     if (time) time.textContent = au ? (auFmt(au.currentTime) + ' من ' + auFmt(dur)) : '';
@@ -5243,29 +5282,12 @@ window.__bootWatch();
         return;
       }
       auRec = rec; auKey = auKeyNow();
-      au = new Audio();
-      au.preload = 'metadata';
+      /* عنصر صوت واحد بنعيد استخدامه: كده أول تشغيل بدوسة الزائر بيفتح الصوت
+         والباقي (الفصل اللي بعده) بيلعب من غير ما المتصفح يرفض. */
+      au = getAu();
+      try { au.pause(); } catch (e) {}
       au.src = rec.url;
-      au.addEventListener('timeupdate', function () { auPaint(); });
-      au.addEventListener('loadedmetadata', function () { auPaint(); });
-      au.addEventListener('play', function () { auPaint(); var b = document.getElementById('speakBtn'); if (b) { b.classList.add('on'); b.textContent = '⏸ وقف الصوت'; } });
-      au.addEventListener('pause', function () { auPaint(); var b = document.getElementById('speakBtn'); if (b) { b.classList.remove('on'); b.textContent = '🔊 اسمع الفصل'; } });
-      au.addEventListener('ended', function () {
-        auSavePos(); state.au[auKey] = 0; save(state); auPaint();
-        var from = ci;
-        var nxt = nextRecorded(from);
-        if (nxt != null && nxt === from + 1 && nxt < novel.list.length) {
-          toast('بنكمّل على الفصل اللي بعده');
-          openChapter(nxt);
-          setTimeout(function () { if (view === 'reader' && ci === nxt) openAudio(); }, 500);
-          return;
-        }
-        toast('خلص الفصل — الصوت وقف');
-      });
-      au.addEventListener('error', function () {
-        if (bar) bar.hidden = true;
-        toast('الصوت مش جاي دلوقتي — جرّب تاني بعد شوية');
-      });
+      try { au.load(); } catch (e) {}
       var resume = (state.au || {})[auKey] || 0;
       if (resume > 5) { try { au.currentTime = resume; } catch (e) {} }
       var pr = au.play();
