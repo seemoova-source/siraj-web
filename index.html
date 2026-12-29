@@ -4765,6 +4765,8 @@ window.__bootWatch();
     if (rr2) rr2.addEventListener('click', function () {
       flatMode = true;
       flatFrom = ci;
+      state.flatFrom = { k: (novel.kind || 'long'), id: String(novel.id), from: ci };
+      save(state);
       flatMarked = -1;
       state[flatKey()] = 0;   /* البداية من الفصل ده، مش من موضع قديم */
       renderChapter();
@@ -5031,6 +5033,12 @@ window.__bootWatch();
       }
       n.list = n.chapters.concat(n.after || []);
       novel = n;
+      /* كان قافل على «اقرأ الباقي كله» في العمل ده؟ نرجّعه زي ما كان */
+      var sf = state.flatFrom;
+      var sameFlat = sf && Number.isInteger(startCh) && sf.from === startCh &&
+        String(sf.id) === String(n.id) && sf.k === (n.kind || 'long');
+      if (sameFlat) { flatMode = true; flatFrom = startCh; }
+      else if (sf) { delete state.flatFrom; save(state); }
       var flatAsk = (startCh === 'all' && kind === 'short' && n.list.length > 1);
       setHash('#/n/' + n.id + (flatAsk ? '/all' : (Number.isInteger(startCh) ? '/' + startCh : '')));
       if (flatAsk) {
