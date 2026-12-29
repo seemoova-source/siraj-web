@@ -3627,8 +3627,9 @@ window.__bootWatch();
       if (f == null) { toast('الصوت لسه مش جاهز للعمل ده'); return; }
       pushNext = true;
       openChapter(f);
-      /* من غير تأخير: التشغيل لازم يبقى جوّه نفس الدوسة عشان المتصفح مايرفضش الصوت */
-      if (view === 'reader' && ci === f) openAudio();
+      /* بنفتح الفصل وبعدين بنقول للزائر يدوس 🔊 — المتصفح بيرفض التشغيل التلقائي
+         لو جاي بعد خطوة غير مباشرة، فبنخلي التشغيل بدوسة واحدة منه */
+      setTimeout(function () { toast('دوس 🔊 اسمع الفصل — وبعدها بيكمّل لوحده'); }, 500);
     });
     var nr = document.getElementById('nresume');
     if (nr) nr.addEventListener('click', function () { pushNext = true; openChapter(pcur); });
