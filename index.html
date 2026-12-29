@@ -5126,7 +5126,8 @@ window.__bootWatch();
       var chAll = readMin(novel.list[ci].x);
       if (chAll) {
         var leftM = Math.max(0, Math.round(chAll * (1 - pct / 100)));
-        lm.textContent = leftM > 0 ? 'فاضل ~' + fmtMin(leftM, 1) + ' في الفصل' : 'خلصت الفصل ✓';
+        lm.textContent = leftM <= 0 ? 'خلصت الفصل ✓'
+          : (leftM === 1 ? 'فاضل أقل من دقيقة في الفصل' : 'فاضل ~' + fmtMin(leftM, 1) + ' في الفصل');
       }
     }
     /* وصل لآخر الفصل؟ بنعلّمه مقروء في الفهرس وليستة الفصول */
