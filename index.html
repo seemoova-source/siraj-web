@@ -6175,9 +6175,12 @@ window.__bootWatch();
     var ps = [].slice.call($main.querySelectorAll('.reader p'));
     for (var i = 0; i < ps.length; i++) {
       var r = ps[i].getBoundingClientRect();
-      if (r.bottom > 120 && r.top < window.innerHeight - 80) {
-        return (ps[i].textContent || '').replace(/\s+/g, ' ').trim().slice(0, 200);
-      }
+      if (r.bottom <= 120 || r.top >= window.innerHeight - 80) continue;
+      /* بنشيل الزخارف (❖ ✦ ─── •) ونطنّش السطور اللي مفيهاش كلام حقيقي */
+      var tx = (ps[i].textContent || '').replace(/[\u2500-\u27BF\uFE0F•·*_—–]+/g, ' ')
+        .replace(/\s+/g, ' ').trim();
+      if (tx.replace(/[^\u0621-\u064A\s]/g, '').trim().length < 40) continue;
+      return tx.slice(0, 200);
     }
     return '';
   }
