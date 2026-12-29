@@ -3750,6 +3750,10 @@ window.__bootWatch();
       var ty = 900;
       tl.forEach(function (l, i) { c.fillText(l, W / 2, ty + i * 66); });
       var minutes = mins || n.m || 0;
+      if (!minutes && n.list && n.list.length) {
+        minutes = 0;
+        n.list.forEach(function (c0) { minutes += readMin(c0.x || ''); });
+      }
       var meta = (kind === 'short' ? 'قصة قصيرة' : 'رواية') +
         (n.chapters ? ' · ' + ar((n.chapters.length || n.n || 0)) + ' فصل' : '') +
         (minutes ? ' · ~' + fmtMin(minutes, 1) + ' قراية' : '');
