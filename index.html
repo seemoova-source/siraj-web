@@ -142,6 +142,13 @@
   /* «ساعدني أختار»: الزائر اللي واقف قدام المكتبة ومحتار يجاوب سؤالين وتطلعله ترشيح واحد */
   /* main بقى grid عمودين على الشاشات الكبيرة — كل بلوك هنا لازم ياخد العرض كله */
   .pickbar,.pickq,.pickres{grid-column:1 / -1;width:100%;box-sizing:border-box}
+  /* الصفحة كلها في عمود واحد متمركز رأسياً عشان مايبقاش فيه فراغ كبير تحت الكارت على الشاشات الكبيرة */
+  .pickwrap{grid-column:1 / -1;display:flex;flex-direction:column;justify-content:center;
+    min-height:calc(var(--vh,100vh) - 190px)}
+  .pickfoot{display:flex;justify-content:center;margin:16px 0 0}
+  .pickfoot button{padding:9px 16px;border-radius:11px;border:1px solid var(--line);background:transparent;
+    color:var(--hint);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .pickfoot button:active{border-color:var(--accent);color:var(--accent)}
   .pickbar{margin:0 0 14px}
   .pickgo{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;
     border-radius:12px;border:1px dashed var(--line);background:transparent;color:var(--accent);
@@ -4801,7 +4808,7 @@ window.__bootWatch();
   ];
   var PICK_LENS = [
     { id: 's', label: 'ساعة تقريبًا', max: 70 },
-    { id: 'm', label: 'ساعتين', max: 150 },
+    { id: 'm', label: 'لحد ساعتين', max: 150 },
     { id: 'l', label: 'مش فارقة', max: 0 }
   ];
   var pickSel = { kind: 'short', mood: '', len: '', cur: '' };
@@ -4876,7 +4883,7 @@ window.__bootWatch();
           (String(sel) === String(it.id) ? ' class="on"' : '') + '>' + esc(it.label) + '</button>';
       }).join('') + '</div>';
     };
-    var html = '<div class="orn">✦</div>';
+    var html = '<div class="pickwrap"><div class="orn">✦</div>';
     html += '<div class="pickq"><div class="qh">عايز إيه النهارده؟</div>' +
       chips('kind', [{ id: 'short', label: 'قصة قصيرة' }, { id: 'long', label: 'رواية كاملة' }], pickSel.kind) +
       '</div>';
@@ -4911,6 +4918,7 @@ window.__bootWatch();
     } else {
       html += '<div class="mewrap"><div class="hsum">مفيش حاجة مناسبة للاختيار ده — جرّب «مش فارقة».</div></div>';
     }
+    html += '<div class="pickfoot"><button type="button" id="pickAll">أو شوف المكتبة كلها ←</button></div></div>';
     $main.innerHTML = html;
     $main.scrollTop = 0;
     [].forEach.call($main.querySelectorAll('.pickchips button'), function (b) {
@@ -4928,6 +4936,8 @@ window.__bootWatch();
       pushNext = true;
       openItem(pickSel.kind, pickSel.cur, pickFirstUnread(pickSel.kind, pickSel.cur));
     });
+    var allB = document.getElementById('pickAll');
+    if (allB) allB.addEventListener('click', function () { pushNext = true; renderHome(); });
     var agB = document.getElementById('pickAgain');
     if (agB) agB.addEventListener('click', function () {
       var nx = pickNext();
