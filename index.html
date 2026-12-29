@@ -935,6 +935,7 @@ window.__bootWatch();
   <div class="fhint" id="fhint" hidden></div>
   <div class="bar" id="bar" hidden>
     <button type="button" class="mk" id="markBtn" aria-label="علّم على مكانك في الفصل" title="علّم على مكانك">✦</button>
+    <button type="button" class="mk" id="sharePlaceBtn" aria-label="شارك المكان اللي وقفت عنده" title="شارك مكانك">📍</button>
     <button id="prevBtn">→ السابق</button>
     <button type="button" class="mid" id="tocBtn" aria-label="قائمة الفصول">الفصول · <span id="pos">—</span></button>
     <button id="nextBtn">التالي ←</button>
@@ -6432,6 +6433,8 @@ window.__bootWatch();
   });
   var $markBtn = document.getElementById('markBtn');
   if ($markBtn) $markBtn.addEventListener('click', function () { if (view === 'reader') saveMark(); });
+  var $sharePlaceBtn = document.getElementById('sharePlaceBtn');
+  if ($sharePlaceBtn) $sharePlaceBtn.addEventListener('click', function () { if (view === 'reader') sharePlace(); });
   $prev.addEventListener('click', function () { if (ci > 0) openChapter(ci - 1); });
   $next.addEventListener('click', function () { if (novel && ci < novel.list.length - 1) openChapter(ci + 1); });
 
