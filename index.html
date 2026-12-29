@@ -5373,8 +5373,14 @@ window.__bootWatch();
           var sep = document.createElement('i');
           sep.textContent = '·';
           var left = mEl.querySelector('#leftMin');
-          if (left && left.parentNode === mEl) { mEl.insertBefore(sep, left); mEl.insertBefore(hint, left); }
-          else { mEl.appendChild(sep); mEl.appendChild(hint); }
+          var anchor = left && left.parentNode === mEl ? left : null;
+          /* نروح قبل الفاصل اللي قبل «فاضل» عشان مايبقاش فيه نقطتين ورا بعض */
+          if (anchor) {
+            var prev = anchor.previousElementSibling;
+            if (prev && prev.tagName === 'I') anchor = prev;
+            mEl.insertBefore(sep, anchor);
+            mEl.insertBefore(hint, anchor);
+          } else { mEl.appendChild(sep); mEl.appendChild(hint); }
         }
       }
     }).catch(function () {});
