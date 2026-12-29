@@ -1196,7 +1196,7 @@ window.__bootWatch();
       var parts = String(k).split(':'), kind = parts[0], id = parts[1];
       var it = idxEntry(kind, id);
       if (!it) return;
-      var total = +(it.chapters || it.n || 0);
+      var total = Array.isArray(it.chapters) ? it.chapters.length : +(it.chapters || it.n || 0);
       if (!total) return;
       var pt = planToday(p, total);
       var behind = planBehind(kind, id, pt);
@@ -1811,12 +1811,6 @@ window.__bootWatch();
     html += planHomeHTML();
     var qn = (state.quotes || []).length;
     if (qn) html += '<button type="button" class="quoteslink" id="quotesLink">✎ اقتباساتي <b>' + ar(qn) + '</b></button>';
-    [].forEach.call($main.querySelectorAll('.planhome'), function (b) {
-      b.addEventListener('click', function () {
-        pushNext = true;
-        openItem(b.getAttribute('data-pkind'), b.getAttribute('data-pid'), +b.getAttribute('data-pch'));
-      });
-    });
     var mn = marksList().length;
     if (mn) html += '<button type="button" class="quoteslink" id="marksLink">✦ علاماتي <b>' + ar(mn) + '</b></button>';
     html += '<a class="seven-series" href="https://seemoova-source.github.io/seven-chapters/">' +
@@ -2004,6 +1998,12 @@ window.__bootWatch();
       var dqa = document.getElementById('dqAll');
       if (dqa) dqa.addEventListener('click', function () { pushNext = true; renderAllQuotes(); });
     }
+    [].forEach.call($main.querySelectorAll('.planhome'), function (b) {
+      b.addEventListener('click', function () {
+        pushNext = true;
+        openItem(b.getAttribute('data-pkind'), b.getAttribute('data-pid'), +b.getAttribute('data-pch'));
+      });
+    });
     var ql = document.getElementById('quotesLink');
     if (ql) ql.addEventListener('click', function () { pushNext = true; renderQuotes(); });
     var ml = document.getElementById('marksLink');
