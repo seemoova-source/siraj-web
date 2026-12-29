@@ -197,7 +197,7 @@
     font-size:13px;font-weight:700;background:transparent;color:var(--accent);border:1px solid var(--line)}
   .planb .pgo{background:var(--accent);color:#1a1206;border-color:var(--accent)}
   .planw{font-size:12.5px;font-weight:700;color:#e0b352;margin:0 0 9px}
-  .planhome{display:block;width:100%;text-align:right;margin:10px 0;padding:12px 14px;border-radius:14px;
+  .planhome{display:block;width:100%;text-align:right;box-sizing:border-box;margin:10px 0;padding:12px 14px;border-radius:14px;
     cursor:pointer;font:inherit;border:1px solid var(--accent);background:linear-gradient(180deg,rgba(200,164,90,.10),transparent)}
   .planhome .ph-t{display:block;font-size:14px;font-weight:700;color:var(--accent);margin-bottom:3px}
   .planhome .ph-s{display:block;font-size:12px;color:var(--hint)}
@@ -740,7 +740,7 @@
   @media (min-width:820px){
     .astats{grid-template-columns:repeat(4,minmax(0,1fr))}
     .astats.me{grid-template-columns:repeat(3,minmax(0,1fr))}
-    .chfilter, .pmine{grid-column:1 / -1}
+    .chfilter, .pmine, .planhome{grid-column:1 / -1}
     header{padding-left:max(16px,calc((100% - 960px) / 2));padding-right:max(16px,calc((100% - 960px) / 2))}
     main{
       display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;
