@@ -4090,6 +4090,18 @@ window.__bootWatch();
       c.fillStyle = DIM; c.font = '28px ' + FAM;
       c.fillText('خلصتها في ' + dateTxt, W / 2, ty + (tl.length - 1) * 78 + 170);
     }
+    /* ختم دائري في وسط الشهادة بدل الفراغ */
+    var sy = 860;
+    c.save();
+    c.strokeStyle = GOLD; c.globalAlpha = 0.5; c.lineWidth = 2;
+    c.beginPath(); c.arc(W / 2, sy, 132, 0, Math.PI * 2); c.stroke();
+    c.globalAlpha = 0.28;
+    c.beginPath(); c.arc(W / 2, sy, 116, 0, Math.PI * 2); c.stroke();
+    c.restore();
+    c.fillStyle = GOLD; c.font = 'bold 92px ' + FAM;
+    c.fillText('✦', W / 2, sy - 14);
+    c.fillStyle = GOLD; c.font = 'bold 26px ' + FAM;
+    c.fillText('تمّت القراءة', W / 2, sy + 58);
     c.fillStyle = DIM; c.font = '28px ' + FAM;
     c.fillText('مكتبة السراج · حمدي خالد', W / 2, H - 200);
     c.direction = 'ltr'; c.fillStyle = '#9c8858'; c.font = '23px ' + FAM;
