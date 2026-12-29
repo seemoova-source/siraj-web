@@ -281,6 +281,12 @@
   .chend b{color:var(--accent);font-weight:700}
   /* آخر الفصل: تنقّل من غير ما ترجع للشريط (مفيد في وضع التركيز اللي الشريط فيه مخفي) */
   .chendnav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+  /* «الاستمرار التلقائي»: سطر صغير تحت زرار الفصل اللي بعده */
+  .autoline{text-align:center;margin:6px 0 2px}
+  .autoline button{padding:5px 12px;border-radius:999px;border:1px solid var(--line);
+    background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
+  .autoline button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--gold-2)}
+  .autoline button[aria-pressed="false"]{opacity:.75}
   .chendnav button{flex:1 1 140px;display:flex;align-items:center;justify-content:center;gap:7px;
     padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:transparent;
     color:var(--hint);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
@@ -5601,7 +5607,9 @@ window.__bootWatch();
     if (flatMode) { tail = ''; }
     if (!flatMode && ci < novel.list.length - 1) {
       nxt = '<button type="button" class="nextch" id="nextCh"><span>الفصل اللي بعده ←</span><b>' +
-        esc((novel.list[ci + 1] || {}).t || '') + '</b></button>';
+        esc((novel.list[ci + 1] || {}).t || '') + '</b></button>' +
+        '<div class="autoline"><button type="button" id="autoBtn" aria-pressed="' + (autoNextOn() ? 'true' : 'false') + '">' +
+        '⇣ استمرار تلقائي: ' + (autoNextOn() ? 'مفتوح' : 'مقفول') + '</button></div>';
     }
     /* آخر فصل: مفيش «اللي بعده» — فبنديله حاجة يروح لها على طول بدل صفحة فاضية */
     var afterBox = '';
@@ -5710,6 +5718,15 @@ window.__bootWatch();
     if (afterBox) loadSimilar();
     var nxb = document.getElementById('nextCh');
     if (nxb) nxb.addEventListener('click', function () { if (ci < novel.list.length - 1) openChapter(ci + 1); });
+    var ab = document.getElementById('autoBtn');
+    if (ab) ab.addEventListener('click', function () {
+      state.autoNext = autoNextOn() ? 0 : 1;
+      save(state);
+      autoNextDisarm();
+      ab.setAttribute('aria-pressed', autoNextOn() ? 'true' : 'false');
+      ab.textContent = '⇣ استمرار تلقائي: ' + (autoNextOn() ? 'مفتوح' : 'مقفول');
+      toast(autoNextOn() ? 'الاستمرار التلقائي اتفعّل — الفصل اللي بعده هيفتح لوحده' : 'الاستمرار التلقائي اتقفل');
+    });
     var sb = document.getElementById('speakBtn');
     if (sb) sb.addEventListener('click', speakChapter);
     var pdfb = document.getElementById('pdfChap');
@@ -5952,12 +5969,40 @@ window.__bootWatch();
     catch (e) { $main.scrollTop = 0; }
     if ($toTop) $toTop.classList.remove('on');
   });
+  /* ---------- القراءة المتواصلة ----------
+     لو الزائر نزل لآخر الفصل وسِبه واقف ثانيتين، بنفتح الفصل اللي بعده لوحده
+     عشان مايتقطعش في نص الحكاية. الاستمرار بيقف لوحده لو شريط البحث مفتوح أو
+     فيه اقتباس بيتحفظ أو قايمة الفصول مفتوحة، والزائر يقدر يقفله من سطر تحت الفصل. */
+  var autoNextT = 0;
+  function autoNextOn() { return state.autoNext !== 0; }
+  function autoNextDisarm() { if (autoNextT) { clearTimeout(autoNextT); autoNextT = 0; } }
+  function autoNextOnScroll(y) {
+    if (view !== 'reader' || flatMode || !novel || ci >= novel.list.length - 1 || !autoNextOn()) {
+      autoNextDisarm(); return;
+    }
+    var srow = document.getElementById('srow');
+    if ((srow && !srow.hidden) || selBar || tocEl) { autoNextDisarm(); return; }
+    var rem = $main.scrollHeight - y - $main.clientHeight;
+    if (rem > 48) { autoNextDisarm(); return; }
+    if (autoNextT) return;
+    var wantCh = ci;
+    autoNextT = setTimeout(function () {
+      autoNextT = 0;
+      if (view !== 'reader' || flatMode || ci !== wantCh) return;
+      if ($main.scrollHeight - $main.scrollTop - $main.clientHeight > 48) return;
+      var nx = (novel.list[wantCh + 1] || {}).t || '';
+      toast('بنكمّل على «' + nx + '» — لو مش عايز، اقفل الاستمرار تحت الفصل');
+      openChapter(wantCh + 1);
+    }, 2200);
+  }
+
   $main.addEventListener('scroll', function () {
     var y = $main.scrollTop;
     if (view === 'reader') {
       updateProg();
       if (y > 90 && y > lastY + 6) setFocus(true);
       else if (y < lastY - 10 || y < 40) setFocus(false);
+      autoNextOnScroll(y);
     }
     syncToTop();
     lastY = y;
