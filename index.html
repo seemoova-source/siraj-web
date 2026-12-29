@@ -197,6 +197,22 @@
     font-size:13px;font-weight:700;background:transparent;color:var(--accent);border:1px solid var(--line)}
   .planb .pgo{background:var(--accent);color:#1a1206;border-color:var(--accent)}
   .planw{font-size:12.5px;font-weight:700;color:#e0b352;margin:0 0 9px}
+  /* صفحة النهارده */
+  .tringwrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px 0 14px}
+  .tring{width:172px;height:172px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .tringin{width:136px;height:136px;border-radius:50%;background:var(--bg,#0a0908);display:flex;
+    flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--line)}
+  .tringin b{font-size:34px;color:var(--accent);line-height:1.1}
+  .tringin span{font-size:12px;color:var(--hint);margin-top:2px}
+  .tmeta{font-size:13px;color:var(--hint);text-align:center}
+  .tgopts{justify-content:center;margin-bottom:6px}
+  .tgopts button.on{background:var(--accent);color:#1a1206;border-color:var(--accent)}
+  .tplan{display:block;width:100%;text-align:right;margin:0 0 8px;padding:12px 14px;border-radius:14px;
+    cursor:pointer;font:inherit;border:1px solid var(--accent);background:rgba(200,164,90,.07)}
+  .tplan b{display:block;font-size:14px;color:var(--accent);margin-bottom:3px}
+  .tplan i{display:block;font-size:12px;color:var(--hint);font-style:normal}
+  .tstart{display:block;width:100%;margin-top:10px;min-height:44px;border-radius:12px;cursor:pointer;
+    font:inherit;font-weight:700;background:var(--accent);color:#1a1206;border:1px solid var(--accent)}
   /* الهدف اليومي */
   .goalbox{margin:10px 0 4px}
   .gbar{display:block;height:7px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0 2px}
@@ -204,7 +220,8 @@
   .gopts{margin-top:6px}
   .gopts button.on{background:var(--accent);color:#1a1206;border-color:var(--accent)}
   .goalhome{grid-column:1 / -1;display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:11px 14px;
-    border-radius:14px;border:1px solid var(--line);background:rgba(200,164,90,.06)}
+    border-radius:14px;border:1px solid var(--line);background:rgba(200,164,90,.06);
+    font:inherit;text-align:right;cursor:pointer;color:inherit}
   .goalhome .gh-t{display:block;font-size:13.5px;font-weight:700;color:var(--accent)}
   .goalhome .gh-s{display:block;font-size:12px;color:var(--hint);margin-top:2px}
   .goalhome.hit{border-color:var(--accent)}
@@ -950,7 +967,7 @@ window.__bootWatch();
   var state = load();
   /* الراوتس اللي بتتفتح من اللينك مباشرة — تعريف واحد بس.
      (كانت متكررة في ٣ أماكن، وأي راوت جديد يتضاف في واحد بس كان بيضيّع الزائر) */
-  var ROUTE_RE = /^#\/(n\/|q$|about$|me$|find\/|continue$)/;
+  var ROUTE_RE = /^#\/(n\/|q$|about$|me$|today$|find\/|continue$)/;
   /* الفلاتر (مفضلة/بتقرأها/خلصتها) بتفضل للجلسة بس — أول ما الزائر يرجع بكرة
      لازم يشوف المكتبة كلها، مش قايمة فاضية من فلتر قديم */
   state.only = '';
@@ -1841,10 +1858,10 @@ window.__bootWatch();
     html += planHomeHTML();
     if (goalMin()) {
       var gN = goalMin(), dN = dayMinNow();
-      html += '<div class="goalhome' + (dN >= gN ? ' hit' : '') + '">' +
+      html += '<button type="button" class="goalhome" id="goalHomeBtn"' + (dN >= gN ? ' data-hit="1"' : '') + '>' +
         '<span class="gh-t">' + (dN >= gN ? '✓ خلصت هدف النهارده' : '🎯 هدف النهارده') + '</span>' +
         '<span class="gh-s">' + ar(dN) + ' من ' + ar(gN) + ' دقيقة قراية</span>' +
-        '<span class="gbar"><i style="width:' + Math.min(100, Math.round((dN / gN) * 100)) + '%"></i></span></div>';
+        '<span class="gbar"><i style="width:' + Math.min(100, Math.round((dN / gN) * 100)) + '%"></i></span></button>';
     }
     var qn = (state.quotes || []).length;
     if (qn) html += '<button type="button" class="quoteslink" id="quotesLink">✎ اقتباساتي <b>' + ar(qn) + '</b></button>';
@@ -2041,6 +2058,8 @@ window.__bootWatch();
         openItem(b.getAttribute('data-pkind'), b.getAttribute('data-pid'), +b.getAttribute('data-pch'));
       });
     });
+    var ghb = document.getElementById('goalHomeBtn');
+    if (ghb) ghb.addEventListener('click', function () { pushNext = false; renderToday(); });
     var ql = document.getElementById('quotesLink');
     if (ql) ql.addEventListener('click', function () { pushNext = true; renderQuotes(); });
     var ml = document.getElementById('marksLink');
@@ -4542,6 +4561,97 @@ window.__bootWatch();
     });
   }
 
+  /* ---------- «النهارده»: صفحة واحدة تجاوب «أقرا إيه دلوقتي؟» ----------
+     الهدف اليومي + سلسلة الأيام + فصول خطط القراية + اللي وقفت عنده. */
+  function renderToday() {
+    view = 'today';
+    updateProg();
+    hideSelBar();
+    $title.textContent = 'النهارده';
+    var now = new Date();
+    var dateTxt = '';
+    try { dateTxt = now.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) {}
+    $sub.textContent = dateTxt || 'خطتك للقراية';
+    $bar.hidden = true;
+    setBack();
+    setHash('#/today');
+    var g = goalMin(), done = dayMinNow();
+    var pct = g ? Math.min(100, Math.round((done / g) * 100)) : 0;
+    var html = '<div class="orn">✦</div>';
+    html += '<div class="tringwrap">' +
+      '<div class="tring" style="background:conic-gradient(var(--accent) ' + (pct * 3.6).toFixed(1) +
+        'deg, rgba(255,255,255,.07) 0)"><div class="tringin"><b>' + ar(done) + '</b>' +
+        '<span>' + (g ? 'من ' + ar(g) + ' دقيقة' : 'دقيقة النهارده') + '</span></div></div>' +
+      '<div class="tmeta">' + (g
+        ? (done >= g ? 'خلصت هدف النهارده ✓ — تقدر تزود لو حابب' : 'فاضل ' + ar(g - done) + ' دقيقة على هدفك')
+        : 'مفيش هدف محدد — اختار هدف صغير وابدأ') + '</div></div>';
+    html += '<div class="xbtns tgopts">' + [10, 20, 30, 60].map(function (m) {
+      return '<button type="button" data-goal="' + m + '"' + (g === m ? ' class="on"' : '') + '>' + ar(m) + ' دقيقة</button>';
+    }).join('') + (g ? '<button type="button" data-goal="0">من غير هدف</button>' : '') + '</div>';
+    /* سلسلة الأيام */
+    var days = state.days || {}, streak = 0, d = new Date();
+    if (!days[dayKey(d)]) d.setDate(d.getDate() - 1);
+    while (days[dayKey(d)] && streak < 400) { streak++; d.setDate(d.getDate() - 1); }
+    if (streak) {
+      html += '<div class="asec">سلسلتك</div><div class="mewrap"><div class="hsum">' +
+        '<b>' + dayWord(streak) + '</b> على التوالي' +
+        (days[dayKey()] ? ' — النهارده محسوب ✓' : ' — اقرا شوية النهارده وكمّلها') + '</div></div>';
+    }
+    /* خطط القراية */
+    var plans = Object.keys(state.plans || {});
+    var planHTML = '';
+    plans.forEach(function (k) {
+      var p0 = state.plans[k];
+      if (!p0 || !p0.days) return;
+      var parts = String(k).split(':'), kind = parts[0], id = parts[1];
+      var it = idxEntry(kind, id);
+      if (!it) return;
+      var total = Array.isArray(it.chapters) ? it.chapters.length : +(it.chapters || it.n || 0);
+      if (!total) return;
+      var pt = planToday(p0, total);
+      var behind = planBehind(kind, id, pt);
+      planHTML += '<button type="button" class="tplan" data-open-k="' + esc(kind) + '" data-open-id="' + esc(String(id)) +
+        '" data-open-ch="' + pt.from + '"><b>' + esc(it.title || '') + '</b>' +
+        '<i>يوم ' + ar(pt.day + 1) + ' من ' + ar(p0.days) + ' · ' +
+        (pt.from === pt.to ? 'الفصل ' + ar(pt.from + 1) : 'الفصول ' + ar(pt.from + 1) + ' → ' + ar(pt.to + 1)) +
+        (behind ? ' · فاتك ' + ar(behind) + ' فصل' : '') + '</i></button>';
+    });
+    if (planHTML) html += '<div class="asec">خطة النهارده</div><div class="pmine">' + planHTML + '</div>';
+    /* اللي وقفت عنده */
+    var rl = (typeof readingList === 'function' ? readingList() : []).filter(function (x) { return x.ch > 0; });
+    if (rl.length) {
+      html += '<div class="asec">كمّل اللي بدأته</div><div class="pmine">' + rl.slice(0, 3).map(function (r0) {
+        return '<button type="button" class="pmjump" data-cont-k="' + esc(r0.kind) + '" data-cont-id="' + esc(String(r0.id)) +
+          '" data-cont-ch="' + r0.ch + '"><b>' + esc(r0.title || '') + '</b>' +
+          '<i>واقف عند الفصل ' + ar(r0.ch + 1) + '</i></button>';
+      }).join('') + '</div>';
+    }
+    if (!planHTML && !rl.length) {
+      html += '<div class="mewrap"><div class="hsum">لسه مفيش حاجة مفتوحة. اختار قصة قصيرة تبدأ بيها النهارده — ' +
+        'أغلبهم أقل من ربع ساعة.</div><button type="button" class="tstart" id="tStart">ابدأ من المكتبة ←</button></div>';
+    }
+    html += '<div class="afoot">الأرقام دي على جهازك بس — من غير حساب.</div>';
+    $main.innerHTML = html;
+    $main.scrollTop = 0;
+    [].forEach.call($main.querySelectorAll('[data-goal]'), function (b) {
+      b.addEventListener('click', function () { setGoal(b.getAttribute('data-goal')); renderToday(); });
+    });
+    [].forEach.call($main.querySelectorAll('.tplan'), function (b) {
+      b.addEventListener('click', function () {
+        pushNext = true;
+        openItem(b.getAttribute('data-open-k'), b.getAttribute('data-open-id'), +b.getAttribute('data-open-ch'));
+      });
+    });
+    [].forEach.call($main.querySelectorAll('.pmjump[data-cont-k]'), function (b) {
+      b.addEventListener('click', function () {
+        pushNext = true;
+        openItem(b.getAttribute('data-cont-k'), b.getAttribute('data-cont-id'), +b.getAttribute('data-cont-ch'));
+      });
+    });
+    var ts = document.getElementById('tStart');
+    if (ts) ts.addEventListener('click', function () { renderHome(); });
+  }
+
   function renderMe() {
     view = 'me';
     updateProg();
@@ -5882,7 +5992,8 @@ window.__bootWatch();
     stopSpeak();
     hideSelBar();
     if (view === 'reader') { rememberScroll(); save(state); renderNovel(novel); setHash('#/n/' + novel.id); return; }
-    if (view === 'novel' || view === 'quotes' || view === 'marks' || view === 'allquotes' || view === 'about' || view === 'me') {
+    if (view === 'novel' || view === 'quotes' || view === 'marks' || view === 'allquotes' ||
+        view === 'about' || view === 'me' || view === 'today') {
       restoreLib = true;
       renderHome();
       /* الرسم ممكن يتكرر بعد ما فهرس القصص يوصل، فبنرجّع الموضع كذا مرة في أول ثانية */
@@ -6177,6 +6288,7 @@ window.__bootWatch();
     if (hh === '#/q') { renderAllQuotes(); return; }
     if (hh === '#/about') { renderAbout(); return; }
     if (hh === '#/me') { renderMe(); return; }
+    if (hh === '#/today') { renderToday(); return; }
     if (hh === '#/continue') { openContinue(); return; }
     /* لينك نتايج بحث اتبعت لحد: #/find/قصص/الجملة — بنفتح الرئيسية وبنعيد البحث نفسه */
     var fm = /^#\/find\/(long|short|all)\/(.+)$/.exec(hh);
