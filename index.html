@@ -209,6 +209,14 @@
     cursor:pointer;font:inherit;border:1px solid var(--accent);background:linear-gradient(180deg,rgba(200,164,90,.10),transparent)}
   .planhome .ph-t{display:block;font-size:14px;font-weight:700;color:var(--accent);margin-bottom:3px}
   .planhome .ph-s{display:block;font-size:12px;color:var(--hint)}
+  /* ختم الإنجاز على صفحة العمل */
+  .stamp{margin:12px 0;padding:14px;border:1px solid var(--accent);border-radius:16px;text-align:center;
+    background:linear-gradient(180deg,rgba(200,164,90,.12),transparent)}
+  .stampseal{font-size:26px;color:var(--accent);line-height:1}
+  .stampt{font-size:15px;font-weight:700;color:var(--accent);margin:4px 0 3px}
+  .stamps{font-size:12px;color:var(--hint);margin-bottom:10px}
+  .stamp button{min-height:42px;padding:9px 14px;border-radius:12px;cursor:pointer;font:inherit;
+    font-size:13px;font-weight:700;background:var(--accent);color:#1a1206;border:1px solid var(--accent)}
   /* معاينة كارت المشاركة */
   .pov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.86);display:flex;align-items:center;
     justify-content:center;padding:16px;overflow:auto}
@@ -1097,7 +1105,10 @@ window.__bootWatch();
   function isDone(kind, id) { return !!(state.done && state.done[dkey(kind, id)]); }
   function setDone(kind, id, v) {
     state.done = state.done || {};
-    if (v) state.done[dkey(kind, id)] = 1; else delete state.done[dkey(kind, id)];
+    /* بنحفظ وقت الختم كمان عشان شهادة الإنجاز تكتب تاريخه */
+    if (v) state.done[dkey(kind, id)] = (state.done[dkey(kind, id)] && state.done[dkey(kind, id)] > 1)
+      ? state.done[dkey(kind, id)] : Date.now();
+    else delete state.done[dkey(kind, id)];
     save(state);
   }
   /* المفضلة: نجمة على الكارت، محفوظة على جهاز الزائر */
@@ -3264,6 +3275,22 @@ window.__bootWatch();
       '<button type="button" class="donebtn favbtn' + (isFav(pk, n.id) ? ' on' : '') + '" id="favNovel" aria-pressed="' +
         (isFav(pk, n.id) ? 'true' : 'false') + '">' +
         (isFav(pk, n.id) ? '★ في المفضلة' : '☆ ضيف للمفضلة') + '</button></div>';
+    if (isDone(pk, n.id)) {
+      var whenDone = state.done && state.done[dkey(pk, n.id)];
+      var stampMin = workMin(pk, n.id);
+      var whenTxt = '';
+      try {
+        if (whenDone && whenDone > 1) {
+          whenTxt = new Date(whenDone).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+      } catch (e) {}
+      html += '<div class="stamp"><div class="stampseal">✦</div>' +
+        '<div class="stampt">ختمت «' + esc(n.title || '') + '»</div>' +
+        '<div class="stamps">' + ar((n.list || []).length) + ' فصل' +
+          (stampMin ? ' · حوالي ' + fmtMin(stampMin, 1) + ' قراية' : '') +
+          (whenTxt ? ' · ' + esc(whenTxt) : '') + '</div>' +
+        '<button type="button" id="stampImg">🖼 حمّل ختمك صورة</button></div>';
+    }
     if (n.quote) html += '<div class="quote">' + esc(n.quote) + '</div>';
     if (n.dedication && n.dedication.length) html += '<div class="quote">' + esc(n.dedication.join(' ')) + '</div>';
     html += '<div class="nshare"><button type="button" id="shareNovel">↗ شارك ' + (pk === 'short' ? 'القصة' : 'الرواية') + '</button>' +
@@ -3565,6 +3592,10 @@ window.__bootWatch();
       state[flatKey()] = 0;   /* نبدأ من الفصل المطلوب، مش من موضع قديم محفوظ */
       setHash('#/n/' + n.id + '/all');
       renderChapter();
+    });
+    var stb = document.getElementById('stampImg');
+    if (stb) stb.addEventListener('click', function () {
+      shareStamp(n, pk, workMin(pk, n.id), state.done && state.done[dkey(pk, n.id)]);
     });
     var pb = document.getElementById('posterNovel');
     if (pb) pb.addEventListener('click', function () { shareNovelPoster(n, pk, totalMin); });
@@ -3947,82 +3978,125 @@ window.__bootWatch();
       setTimeout(function () { if (!im.complete) draw(null); }, 3000);
     } else draw(null);
   }
+  /* نافذة معاينة لأي صورة متولدة: البوستر أو شهادة الختم */
+  function showCanvasOverlay(cv, name, altTitle) {
+    var dataUrl = '';
+    try { dataUrl = cv.toDataURL('image/png'); } catch (e) {}
+    if (!dataUrl) { toast('مش قادر أعمل الصورة'); return; }
+    var canCopyImg = !!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem);
+    var ov = document.createElement('div');
+    ov.className = 'pov';
+    ov.innerHTML = '<div class="pbox" role="dialog" aria-modal="true" aria-label="معاينة الصورة">' +
+      '<img src="' + dataUrl + '" alt="' + esc((altTitle && altTitle.title) || 'صورة') + '">' +
+      '<div class="pacts">' +
+      '<button type="button" class="pdl">⤓ حمّل الصورة</button>' +
+      (canCopyImg ? '<button type="button" class="pcp">⧉ انسخ الصورة</button>' : '') +
+      '<button type="button" class="plk">🔗 انسخ اللينك</button>' +
+      '<button type="button" class="psh">↗ شارك</button>' +
+      '<button type="button" class="px" aria-label="إغلاق">✕</button>' +
+      '</div></div>';
+    var close = function () {
+      ov.remove();
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', onKey);
+    };
+    var onKey = function (e) { if (e.key === 'Escape') close(); };
+    var save = function () {
+      cv.toBlob(function (blob) {
+        if (!blob) { toast('مش قادر أعمل الصورة'); return; }
+        var file = null;
+        try { file = new File([blob], name, { type: 'image/png' }); } catch (e) {}
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: (altTitle && altTitle.title) || 'مكتبة السراج' }).catch(function () {});
+          return;
+        }
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+        toast('نزّلنا الصورة — ابعتها زي ما تحب');
+      }, 'image/png');
+    };
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    ov.querySelector('.px').addEventListener('click', close);
+    ov.querySelector('.pdl').addEventListener('click', save);
+    ov.querySelector('.psh').addEventListener('click', save);
+    var lk = ov.querySelector('.plk');
+    if (lk) lk.addEventListener('click', function () {
+      var url = (altTitle && altTitle.url) ? altTitle.url : location.href.split('#')[0];
+      var done = function () { toast('اللينك اتنسخ — ابعته لأي حد'); };
+      var fail = function () { toast('مش قادر أنسخ — اللينك: ' + url); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fail);
+      else fail();
+    });
+    var cp = ov.querySelector('.pcp');
+    if (cp) cp.addEventListener('click', function () {
+      cv.toBlob(function (blob) {
+        if (!blob || !navigator.clipboard || !navigator.clipboard.write) {
+          toast('المتصفح ده مش بيسمح بنسخ الصور — نزّلها');
+          return;
+        }
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () {
+          toast('الصورة اتنسخت — الصقها في أي مكان');
+        }, function () { toast('مش قادر أنسخ الصورة — نزّلها بدل كده'); });
+      }, 'image/png');
+    });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(ov);
+    document.body.style.overflow = 'hidden';
+  }
   function shareNovelPoster(n, kind, mins) {
     novelPosterCanvas(n, kind, function (cv) {
-      var name = 'siraj-' + (n.id || 'work') + '.png';
-      /* معاينة قبل التنزيل: الزائر يشوف الكارت الأول، وبعدين يقرر ينزّله ولا يشاركه */
-      var dataUrl = '';
-      try { dataUrl = cv.toDataURL('image/png'); } catch (e) {}
-      if (!dataUrl) { toast('مش قادر أعمل الصورة'); return; }
-      var canCopyImg = !!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem);
-      var ov = document.createElement('div');
-      ov.className = 'pov';
-      ov.innerHTML = '<div class="pbox" role="dialog" aria-modal="true" aria-label="معاينة كارت المشاركة">' +
-        '<img src="' + dataUrl + '" alt="كارت مشاركة ' + esc(n.title || 'الرواية') + '">' +
-        '<div class="pacts">' +
-        '<button type="button" class="pdl">⤓ حمّل الصورة</button>' +
-        (canCopyImg ? '<button type="button" class="pcp">⧉ انسخ الصورة</button>' : '') +
-        '<button type="button" class="plk">🔗 انسخ اللينك</button>' +
-        '<button type="button" class="psh">↗ شارك</button>' +
-        '<button type="button" class="px" aria-label="إغلاق">✕</button>' +
-        '</div></div>';
-      var close = function () {
-        ov.remove();
-        document.body.style.overflow = '';
-        document.removeEventListener('keydown', onKey);
-      };
-      var onKey = function (e) { if (e.key === 'Escape') close(); };
-      var save = function () {
-        cv.toBlob(function (blob) {
-          if (!blob) { toast('مش قادر أعمل الصورة'); return; }
-          var file = null;
-          try { file = new File([blob], name, { type: 'image/png' }); } catch (e) {}
-          if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-            navigator.share({ files: [file], title: n.title || 'مكتبة السراج' }).catch(function () {});
-            return;
-          }
-          var a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = name;
-          document.body.appendChild(a);
-          a.click();
-          setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-          toast('نزّلنا الكارت — ابعته زي ما تحب');
-        }, 'image/png');
-      };
-      ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
-      ov.querySelector('.px').addEventListener('click', close);
-      ov.querySelector('.pdl').addEventListener('click', save);
-      var lk = ov.querySelector('.plk');
-      if (lk) lk.addEventListener('click', function () {
-        var u = novelLink(n.id);
-        var done = function () { toast('اللينك اتنسخ — ابعته لأي حد'); };
-        var fail = function () { toast('مش قادر أنسخ — اللينك: ' + u); };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(u).then(done, fail);
-        } else { fail(); }
-      });
-      var cp = ov.querySelector('.pcp');
-      if (cp) cp.addEventListener('click', function () {
-        /* نسخ الصورة نفسها للحافظة — أسرع من التنزيل لمين بيشارك على واتساب ويب */
-        cv.toBlob(function (blob) {
-          if (!blob || !navigator.clipboard || !navigator.clipboard.write) {
-            toast('المتصفح ده مش بيسمح بنسخ الصور — نزّلها');
-            return;
-          }
-          navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () {
-            toast('الصورة اتنسخت — الصقها في أي مكان');
-          }, function () { toast('مش قادر أنسخ الصورة — نزّلها بدل كده'); });
-        }, 'image/png');
-      });
-      ov.querySelector('.psh').addEventListener('click', function () {
-        if (navigator.share) { save(); return; }
-        save();
-      });
-      document.addEventListener('keydown', onKey);
-      document.body.appendChild(ov);
-      document.body.style.overflow = 'hidden';
-    });
+      showCanvasOverlay(cv, 'siraj-' + (n.id || 'work') + '.png',
+        { id: n.id, url: novelLink(n.id), title: n.title });
+    }, mins);
+  }
+  /* شهادة الختم: صفحة واحدة ذهبية على أسود، من غير غلاف — الشكل بيقول «خلصتها» */
+  function shareStamp(n, kind, mins, when) {
+    var W = 1080, H = 1350, pad = 96;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var c = cv.getContext('2d');
+    var BG = '#0a0908', GOLD = '#d8b25c', INK = '#f2e8d5', DIM = '#a2988a';
+    var FAM = '"Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif';
+    c.fillStyle = BG; c.fillRect(0, 0, W, H);
+    c.strokeStyle = GOLD; c.lineWidth = 4;
+    c.strokeRect(pad / 2, pad / 2, W - pad, H - pad);
+    c.globalAlpha = 0.4; c.lineWidth = 1;
+    c.strokeRect(pad / 2 + 14, pad / 2 + 14, W - pad - 28, H - pad - 28);
+    c.globalAlpha = 1;
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
+    c.fillStyle = GOLD; c.font = 'bold 84px ' + FAM;
+    c.fillText('✦', W / 2, 250);
+    c.font = 'bold 40px ' + FAM;
+    c.fillText('شهادة ختم', W / 2, 360);
+    c.fillStyle = INK; c.font = 'bold 62px ' + FAM;
+    var tl = wrapLines(c, n.title || '', W - pad * 4);
+    if (tl.length > 2) { tl = tl.slice(0, 2); tl[1] += '…'; }
+    var ty = 520;
+    tl.forEach(function (l, i) { c.fillText(l, W / 2, ty + i * 78); });
+    c.fillStyle = GOLD; c.font = 'bold 32px ' + FAM;
+    var meta = (kind === 'short' ? 'قصة قصيرة' : 'رواية') + ' · ' + ar((n.list || n.chapters || []).length) + ' فصل' +
+      (mins ? ' · حوالي ' + fmtMin(mins, 1) + ' قراية' : '');
+    c.fillText(meta, W / 2, ty + (tl.length - 1) * 78 + 96);
+    var dateTxt = '';
+    try {
+      var ts = when && when > 1 ? when : Date.now();
+      dateTxt = new Date(ts).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+    } catch (e) {}
+    if (dateTxt) {
+      c.fillStyle = DIM; c.font = '28px ' + FAM;
+      c.fillText('خلصتها في ' + dateTxt, W / 2, ty + (tl.length - 1) * 78 + 170);
+    }
+    c.fillStyle = DIM; c.font = '28px ' + FAM;
+    c.fillText('مكتبة السراج · حمدي خالد', W / 2, H - 200);
+    c.direction = 'ltr'; c.fillStyle = '#9c8858'; c.font = '23px ' + FAM;
+    try { c.letterSpacing = '2px'; } catch (e) {}
+    c.fillText('is.gd/sirajweb', W / 2, H - 140);
+    showCanvasOverlay(cv, 'siraj-stamp-' + (n.id || 'work') + '.png',
+      { id: n.id, url: novelLink(n.id), title: n.title });
   }
   function shareQuoteImage(q, note) {
     var cv = quoteCanvas(q);
