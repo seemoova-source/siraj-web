@@ -423,6 +423,7 @@
   /* وقت كل فصل في قائمة الفصول: الزائر يختار حاجة على قد وقته */
   .toclist .tocmin{font-style:normal;font-size:11px;color:var(--hint);flex:0 0 auto;margin-inline-start:6px}
   .toclist .tocaudio{color:var(--accent);font-size:12px}
+  .toclist .rdm.heard{color:var(--accent);font-size:11px}
   .chmeta .audiohint{color:var(--accent)}
   .toclist .rdm{margin-right:0;margin-inline-start:6px}
   /* شيت «فيه غلطة في النص؟» */
@@ -1863,8 +1864,9 @@ window.__bootWatch();
         (readingCount(tab) ? ' (' + ar(readingCount(tab)) + ')' : '') + '</button>' +
       '<button type="button" data-only="done"' + (state.only === 'done' ? ' class="on"' : '') + '>✓ خلصتها' +
         (doneCount(tab) ? ' (' + ar(doneCount(tab)) + ')' : '') + '</button>' +
-      '<button type="button" data-only="audio"' + (state.only === 'audio' ? ' class="on"' : '') + '>🎧 فيها صوت' +
-        (narrCount(tab) ? ' (' + ar(narrCount(tab)) + ')' : '') + '</button>' +
+      (narrCount(tab) || state.only === 'audio'
+        ? '<button type="button" data-only="audio"' + (state.only === 'audio' ? ' class="on"' : '') + '>🎧 فيها صوت' +
+          (narrCount(tab) ? ' (' + ar(narrCount(tab)) + ')' : '') + '</button>' : '') +
       '<button type="button" data-only="new"' + (state.only === 'new' ? ' class="on"' : '') + '>✦ لسه ما فتحتهوش' +
         (newCount(tab) ? ' (' + ar(newCount(tab)) + ')' : '') + '</button>' +
       '<button type="button" data-sort="def"' + ((state.sort || 'def') === 'def' && !state.only ? ' class="on"' : '') + '>زي ما هي</button>' +
@@ -5234,7 +5236,13 @@ window.__bootWatch();
     if (!auEl.ended) return;
     if (auEl.currentSrc && auRec.url && auEl.currentSrc.indexOf(auRec.url) !== 0 && auRec.url.indexOf(auEl.currentSrc) !== 0) return;
     auSavePos();
-    if (auKey) { state.au = state.au || {}; state.au[auKey] = 0; save(state); }
+    if (auKey) {
+      state.au = state.au || {}; state.au[auKey] = 0;
+      /* علّمنا إن الزائر سمع الفصل ده للآخر — بيبان في قايمة الفصول */
+      state.heard = state.heard || {};
+      state.heard[auKey] = 1;
+      save(state);
+    }
     var from = ci, nxt = nextRecorded(from);
     if (nxt != null && nxt === from + 1 && novel && nxt < novel.list.length) {
       toast('بنكمّل على الفصل اللي بعده');
@@ -5289,6 +5297,13 @@ window.__bootWatch();
     var ttl = document.getElementById('auTtl');
     var dur = au ? ((isFinite(au.duration) && au.duration > 0) ? au.duration : ((auRec && auRec.duration_sec) || 0)) : 0;
     if (play) play.textContent = (au && !au.paused) ? '⏸' : '▶';
+    var nxB = document.getElementById('auNext');
+    if (nxB && novel) {
+      var canNx = nextRecorded(ci) != null;
+      nxB.disabled = !canNx;
+      nxB.style.opacity = canNx ? '' : '.35';
+      nxB.setAttribute('aria-disabled', canNx ? 'false' : 'true');
+    }
     if (ttl) ttl.textContent = auRec ? (auRec.library_title || auRec.title || '') : '';
     if (time) {
       if (!au) time.textContent = '';
@@ -6707,6 +6722,7 @@ window.__bootWatch();
     for (var rc = 0; rc < n; rc++) if (isReadCh(novel.kind || 'long', novel.id, rc)) readN++;
     /* الفصول اللي فيها حاجة للزائر (علامة أو اقتباس) بتتعلم في القائمة، وفيه فلتر ليها */
     var recSet = recChapterSet(novel);
+    var heardSet = state.heard || {};
     var mkCh = {}, qtCh = {}, mineN = 0;
     (state.marks || []).forEach(function (m) {
       if (String(m.n) === String(novel.id) && (m.k || 'long') === (novel.kind || 'long')) { mkCh[m.c] = 1; mineN++; }
@@ -6735,7 +6751,8 @@ window.__bootWatch();
         (recSet[i] ? '<i class="tocmin tocaudio" aria-label="الفصل ده متسجّل بصوت الراوي">🎧</i>' : '') +
         (mkCh[i] ? '<i class="mkm" aria-label="فيه علامة">✦</i>' : '') +
         (qtCh[i] ? '<i class="mkm" aria-label="فيه اقتباس">❝</i>' : '') +
-        (isReadCh(novel.kind || 'long', novel.id, i) ? '<i class="rdm" aria-label="قريته">✓</i>' : '') + '</button>';
+        (isReadCh(novel.kind || 'long', novel.id, i) ? '<i class="rdm" aria-label="قريته">✓</i>' : '') +
+        (heardSet[(novel.kind || 'long') + ':' + novel.id + ':' + i] ? '<i class="rdm heard" aria-label="سمعته">♪✓</i>' : '') + '</button>';
     });
     h += '</div><div class="tocnone" hidden>مفيش فصل بالرقم أو الاسم ده</div></div></div>';
     var wrap = document.createElement('div');
