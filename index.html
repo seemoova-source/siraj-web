@@ -3270,6 +3270,7 @@ window.__bootWatch();
         offB.textContent = has ? '✓ متخزنة على جهازك — امسحها'
           : ('⤓ نزّلها أوفلاين' + (offSize ? ' · ' + fmtBytes(offSize) : ''));
         offB.classList.toggle('on', !!has);
+        if (!has) askSize();   /* نجيب الحجم أول ما الزرار يبقى «نزّلها» */
       };
       /* الحجم: طلب HEAD صغير على نفس ملف العمل — لو فشل (أوفلاين مثلًا) الزرار بيفضل من غير رقم */
       var sizeTried = false;
@@ -3300,7 +3301,7 @@ window.__bootWatch();
           if (has) {
             return libCaches().then(function (cs) {
               return Promise.all(cs.map(function (c) { return c.delete(offUrl()).catch(function () {}); }));
-            }).then(function () { paintOff(false); toast('اتمسحت من الجهاز'); });
+            }).then(function () { sizeTried = false; offSize = ''; paintOff(false); toast('اتمسحت من الجهاز'); });
           }
           offB.textContent = 'بنزّل…';
           return fetch(offUrl(), { cache: 'no-cache' }).then(function (r) {
