@@ -479,6 +479,12 @@
   .dlalt:hover{color:var(--accent)}
   @media (min-width:900px){ .dlaltrow{grid-column:1 / -1} }
   .nshare{display:flex;justify-content:flex-start;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+  /* على الموبايل التلات أزرار بتترتب: اتنين في صف، وزرار الأوفلاين بعرض الصف */
+  @media (max-width:640px){
+    .nshare{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .nshare #offNovel{grid-column:1/-1}
+    .nshare button{width:100%}
+  }
   .nshare button{border:1px solid var(--accent);background:var(--gold-2);color:var(--fg);
     border-radius:11px;padding:9px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .nshare button:active{transform:scale(.99)}
