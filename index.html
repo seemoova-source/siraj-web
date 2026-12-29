@@ -4276,6 +4276,7 @@ window.__bootWatch();
         var act = b.getAttribute('data-a');
         if (act === 'open') {
           pushNext = true;
+          pendingQuoteText = q.q || null;   /* نعلّم الجملة نفسها جوه الفصل */
           openItem('short', q.id, Math.max(0, +q.ch || 0));
           return;
         }
@@ -4460,6 +4461,22 @@ window.__bootWatch();
   }
 
   var findMatches = [], findI = 0;
+  /* جملة جاي من صفحة الاقتباسات: بنفتح الفصل ونعلّمها وننزل عليها */
+  var pendingQuoteText = null;
+  function markPendingQuote() {
+    var qt = pendingQuoteText; pendingQuoteText = null;
+    if (!qt || !novel || !novel.list[ci]) return;
+    var body = String(novel.list[ci].x || '');
+    var a = normMap(body).s, b = normMap(String(qt)).s;
+    if (!b || a.indexOf(b) < 0) return;   /* مش موجودة بالنص، منزعجش الزائر بشريط بحث فاضي */
+    /* بنعلّمها من غير ما نفتح شريط البحث — الشريط بيبان بس لو الزائر دوس على 🔍 */
+    try {
+      var inp = document.getElementById('sq');
+      if (inp) inp.value = qt;
+      runFind();
+    } catch (e) { return; }
+    setTimeout(function () { toast('الجملة معلّمة تحت في الفصل'); }, 300);
+  }
 
   function clearHits() {
     var r = $main.querySelector('.reader');
@@ -4866,6 +4883,7 @@ window.__bootWatch();
     var y = state[k] || 0;
     $main.scrollTop = y;
     lastY = $main.scrollTop;   /* عشان إرجاع الموضع ميتحسبش «نزول» ويخفي الشريط على طول */
+    if (pendingQuoteText) setTimeout(markPendingQuote, 80);
     state.prog = state.prog || {};
     state.prog[dkey(novel.kind || 'long', novel.id)] = ci;
     touchSeen(novel.kind || 'long', novel.id);
