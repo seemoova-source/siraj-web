@@ -4100,7 +4100,8 @@ window.__bootWatch();
       return '<div class="qitem"><div class="qtext">«' + esc(q.q) + '»</div>' +
         '<div class="qsrc">' + esc(q.t || '') + (q.g ? ' · ' + esc(q.g) : '') + '</div>' +
         /* اللينك بيبان في الطباعة بس (تحت الاقتباس) — على الشاشة مخفي */
-        '<div class="qlink">' + esc(location.origin + location.pathname + '#/n/' + (q.id || '')) + '</div>' +
+        '<div class="qlink">' + esc(location.origin + location.pathname + '#/n/' + (q.id || '') +
+          (q.ch != null ? '/' + q.ch : '')) + '</div>' +
         '<div class="qacts">' +
         '<button type="button" data-a="open" data-i="' + i + '">افتح القصة</button>' +
         '<button type="button" data-a="save" data-i="' + i + '">✎ احفظه</button>' +
