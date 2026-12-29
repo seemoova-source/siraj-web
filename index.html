@@ -196,6 +196,11 @@
   .planb button{min-height:40px;padding:8px 12px;border-radius:11px;cursor:pointer;font:inherit;
     font-size:13px;font-weight:700;background:transparent;color:var(--accent);border:1px solid var(--line)}
   .planb .pgo{background:var(--accent);color:#1a1206;border-color:var(--accent)}
+  .planw{font-size:12.5px;font-weight:700;color:#e0b352;margin:0 0 9px}
+  .planhome{display:block;width:100%;text-align:right;margin:10px 0;padding:12px 14px;border-radius:14px;
+    cursor:pointer;font:inherit;border:1px solid var(--accent);background:linear-gradient(180deg,rgba(200,164,90,.10),transparent)}
+  .planhome .ph-t{display:block;font-size:14px;font-weight:700;color:var(--accent);margin-bottom:3px}
+  .planhome .ph-s{display:block;font-size:12px;color:var(--hint)}
   /* معاينة كارت المشاركة */
   .pov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.86);display:flex;align-items:center;
     justify-content:center;padding:16px;overflow:auto}
@@ -1172,6 +1177,39 @@ window.__bootWatch();
   function clearPlan(kind, id) {
     if (state.plans) { delete state.plans[planKey(kind, id)]; save(state); }
   }
+  /* كام فصل المفروض يكون خلصهم قبل النهارده — عشان ننبّه اللي فاته أيام */
+  function planBehind(kind, id, pt) {
+    var expect = pt.cpd * pt.day;
+    if (!expect) return 0;
+    var done = 0;
+    for (var i = 0; i < expect; i++) if (isReadCh(kind, id, i)) done++;
+    return Math.max(0, expect - done);
+  }
+  /* شريط «خطة النهارده» في الصفحة الرئيسية */
+  function planHomeHTML() {
+    var keys = Object.keys(state.plans || {});
+    if (!keys.length) return '';
+    var out = '';
+    keys.forEach(function (k) {
+      var p = state.plans[k];
+      if (!p || !p.days) return;
+      var parts = String(k).split(':'), kind = parts[0], id = parts[1];
+      var it = idxEntry(kind, id);
+      if (!it) return;
+      var total = +(it.chapters || it.n || 0);
+      if (!total) return;
+      var pt = planToday(p, total);
+      var behind = planBehind(kind, id, pt);
+      out += '<button type="button" class="planhome" data-pkind="' + kind + '" data-pid="' + esc(String(id)) +
+        '" data-pch="' + (behind ? pt.from : pt.from) + '">' +
+        '<span class="ph-t">📅 خطة النهارده: ' + esc(it.title || '') + '</span>' +
+        '<span class="ph-s">يوم ' + ar(pt.day + 1) + ' من ' + ar(p.days) + ' · ' +
+          (pt.from === pt.to ? 'الفصل ' + ar(pt.from + 1) : 'الفصول ' + ar(pt.from + 1) + ' → ' + ar(pt.to + 1)) +
+          (behind ? ' · فاتك ' + ar(behind) + ' فصل' : '') + '</span></button>';
+    });
+    return out;
+  }
+
   function planToday(p, total) {
     var cpd = Math.max(1, Math.ceil(total / p.days));
     var day = Math.floor((Date.now() - (p.start || Date.now())) / 86400000);
@@ -1770,8 +1808,15 @@ window.__bootWatch();
         '<button type="button" id="dqNext">⟳ اقتباس تاني</button></div>' +
         '<button type="button" class="dqall" id="dqAll">كل الاقتباسات (' + ar((daily || []).length) + ') ←</button></div>';
     }
+    html += planHomeHTML();
     var qn = (state.quotes || []).length;
     if (qn) html += '<button type="button" class="quoteslink" id="quotesLink">✎ اقتباساتي <b>' + ar(qn) + '</b></button>';
+    [].forEach.call($main.querySelectorAll('.planhome'), function (b) {
+      b.addEventListener('click', function () {
+        pushNext = true;
+        openItem(b.getAttribute('data-pkind'), b.getAttribute('data-pid'), +b.getAttribute('data-pch'));
+      });
+    });
     var mn = marksList().length;
     if (mn) html += '<button type="button" class="quoteslink" id="marksLink">✦ علاماتي <b>' + ar(mn) + '</b></button>';
     html += '<a class="seven-series" href="https://seemoova-source.github.io/seven-chapters/">' +
@@ -3235,11 +3280,14 @@ window.__bootWatch();
           }).join('') + '</div>';
       } else {
         var pt = planToday(pl, nchp);
+        var behindN = planBehind(pk, n.id, pt);
         html += '<div class="planh">📅 خطة القراية — يوم <b>' + ar(pt.day + 1) + '</b> من ' + ar(pl.days) + '</div>' +
           '<div class="plann">النهارده: ' +
             (pt.from === pt.to ? 'الفصل ' + ar(pt.from + 1) : 'الفصول ' + ar(pt.from + 1) + ' → ' + ar(pt.to + 1)) +
             ' <span>(' + ar(pt.cpd) + ' فصل في اليوم)</span></div>' +
+          (behindN ? '<div class="planw">⚠ فاتك ' + ar(behindN) + ' فصل — تقدر تلحق بيهم النهارده</div>' : '') +
           '<div class="planb"><button type="button" class="pgo" id="planGo" data-ch="' + pt.from + '">افتح فصل النهارده ←</button>' +
+          (planBehind(pk, n.id, pt) ? '<button type="button" id="planCatch">الحق اللي فاتك ←</button>' : '') +
           '<button type="button" data-pd="">شيل الخطة</button></div>';
       }
       html += '</div>';
@@ -3377,6 +3425,15 @@ window.__bootWatch();
         else { clearPlan(pk, n.id); toast('شيلنا خطة القراية'); }
         renderNovel(n);
       });
+    });
+    var pc = document.getElementById('planCatch');
+    if (pc) pc.addEventListener('click', function () {
+      var firstUnread = 0;
+      for (var i2 = 0; i2 < (n.list || []).length; i2++) {
+        if (!isReadCh(pk, n.id, i2)) { firstUnread = i2; break; }
+      }
+      pushNext = true;
+      openChapter(firstUnread);
     });
     var pg = document.getElementById('planGo');
     if (pg) pg.addEventListener('click', function () { pushNext = true; openChapter(+pg.getAttribute('data-ch')); });
