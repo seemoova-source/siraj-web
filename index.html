@@ -140,6 +140,8 @@
   .starter .st b{color:var(--accent);font-size:13px}
   .starter .st span{color:var(--hint);font-size:11.5px}
   /* «ساعدني أختار»: الزائر اللي واقف قدام المكتبة ومحتار يجاوب سؤالين وتطلعله ترشيح واحد */
+  /* main بقى grid عمودين على الشاشات الكبيرة — كل بلوك هنا لازم ياخد العرض كله */
+  .pickbar,.pickq,.pickres{grid-column:1 / -1;width:100%;box-sizing:border-box}
   .pickbar{margin:0 0 14px}
   .pickgo{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;
     border-radius:12px;border:1px dashed var(--line);background:transparent;color:var(--accent);
