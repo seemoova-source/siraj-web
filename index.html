@@ -4420,7 +4420,7 @@ window.__bootWatch();
   /* ---------- نقل المكتبة بين الأجهزة بكود ----------
      القراية والاقتباسات والعلامات محفوظة في المتصفح بس، فلو الزائر غيّر جهاز أو
      مسح بيانات المتصفح بيروح كل حاجة. الكود بياخد نسخة مقروءة ويعيدها على أي جهاز. */
-  var XFER_KEYS = ['rd', 'prog', 'done', 'fav', 'quotes', 'marks', 'plans', 'days', 'dayMin', 'goal', 'last'];
+  var XFER_KEYS = ['rd', 'prog', 'done', 'fav', 'quotes', 'marks', 'plans', 'days', 'dayMin', 'daySec', 'goal', 'last'];
   function xferPack() {
     var o = {};
     XFER_KEYS.forEach(function (k) { if (state[k] != null) o[k] = state[k]; });
@@ -4473,6 +4473,12 @@ window.__bootWatch();
       state.plans = state.plans || {};
       Object.keys(st.plans).forEach(function (key) {
         if (!state.plans[key]) { state.plans[key] = st.plans[key]; touched++; }
+      });
+    }
+    if (st.daySec && typeof st.daySec === 'object') {
+      state.daySec = state.daySec || {};
+      Object.keys(st.daySec).forEach(function (key) {
+        if (!state.daySec[key]) { state.daySec[key] = st.daySec[key]; touched++; }
       });
     }
     if (st.dayMin && typeof st.dayMin === 'object') {
@@ -5020,7 +5026,55 @@ window.__bootWatch();
   }
   /* هدف القراية اليومي: دقايق، محفوظة على الجهاز، وبتتحسب من الفصول اللي خلصها النهارده */
   function goalMin() { return +state.goal || 0; }
-  function dayMinNow() { return +((state.dayMin || {})[dayKey()]) || 0; }
+  /* ---------- وقت القراية الحقيقي ----------
+     عدّاد بيشتغل طول ما القارئ فاتح الفصل والشاشة شغالة، وبيقف أول ما يخرج أو يسيب
+     الصفحة في الخلفية أو يسيبها من غير لمس ٣ دقايق. الدقايق اللي بتتحسب للهدف هي
+     الأكبر بين تقدير الفصول والوقت الحقيقي، فمفيش عدّ مزدوج. */
+  var rtSec = 0, rtTimer = null, rtAct = 0, rtLastTick = 0;
+  function rtTouch() { rtAct = Date.now(); }
+  function rtActive() {
+    return view === 'reader' && document.visibilityState === 'visible' && (Date.now() - rtAct < 180000);
+  }
+  function rtFlush() {
+    if (rtSec < 1) { return; }
+    state.daySec = state.daySec || {};
+    var k = dayKey();
+    state.daySec[k] = (+state.daySec[k] || 0) + rtSec;
+    rtSec = 0;
+    var g = goalMin();
+    if (g && dayMinNow() >= g && state.goalHit !== k) {
+      state.goalHit = k;
+      toast('وصلت هدف النهارده — ' + ar(g) + ' دقيقة قراية ✓');
+    }
+    save(state);
+  }
+  function rtTick() {
+    var now = Date.now();
+    if (rtActive()) {
+      var d = Math.round((now - (rtLastTick || now)) / 1000);
+      if (d > 0 && d < 30) rtSec += d;
+    }
+    rtLastTick = now;
+    if (view !== 'reader') {
+      rtFlush();
+      if (rtTimer) { clearInterval(rtTimer); rtTimer = null; }
+      return;
+    }
+    var gn = document.getElementById('goalNow');
+    if (gn && goalMin()) {
+      gn.innerHTML = '🎯 <b>' + ar(dayMinNow()) + '</b> من ' + ar(goalMin()) + ' دقيقة النهارده';
+    }
+    if (rtSec >= 60) rtFlush();
+  }
+  function rtStart() {
+    rtTouch(); rtLastTick = Date.now();
+    if (!rtTimer) rtTimer = setInterval(rtTick, 5000);
+  }
+  function dayMinNow() {
+    var est = +((state.dayMin || {})[dayKey()]) || 0;
+    var real = Math.floor(((+((state.daySec || {})[dayKey()]) || 0) + rtSec) / 60);
+    return Math.max(est, real);
+  }
   function addDayMin(m) {
     m = +m || 0;
     if (!m) return;
@@ -5369,6 +5423,7 @@ window.__bootWatch();
 
   function renderChapter() {
     view = 'reader';
+    rtStart();
     noteDay();          /* أي فصل بيتفتح = يوم قراية، سواء من الليستة أو من الرف أو من لينك */
 
     setFocus(false);
@@ -5393,6 +5448,8 @@ window.__bootWatch();
         (chMin ? '<span>⏱ حوالي <b>' + fmtMin(chMin, 1) + '</b> قراية</span>' : '') +
         (chWords ? '<i>·</i><span><b>' + arGroup(chWords) + '</b> كلمة</span>' : '') +
         (chRead ? '<i>·</i><span class="reread">✓ قريت الفصل ده قبل كده</span>' : '') +
+        (goalMin() ? '<i>·</i><span id="goalNow">🎯 <b>' + ar(dayMinNow()) + '</b> من ' + ar(goalMin()) +
+          ' دقيقة النهارده</span>' : '') +
         '</div>');
     var parts = String(ch.x || '').split(/\n{2,}/);
     var body = flatMode ? flatBody() : parts.map(function (p) {
@@ -5695,6 +5752,14 @@ window.__bootWatch();
       }
     }
   }
+  /* نشاط الزائر جوه القارئ: أي لمس/تمرير/كيبورد بيسيب العدّاد شغال */
+  ['scroll', 'click', 'keydown', 'touchstart'].forEach(function (ev) {
+    document.addEventListener(ev, function () { if (view === 'reader') rtTouch(); }, { passive: true });
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') rtFlush(); else { rtTouch(); rtLastTick = Date.now(); }
+  });
+  window.addEventListener('pagehide', rtFlush);
   var $toTop = document.getElementById('toTop');
   function syncToTop() {
     if (!$toTop) return;
