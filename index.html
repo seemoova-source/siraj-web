@@ -5867,21 +5867,50 @@ window.__bootWatch();
   }, true);   /* في مرحلة الالتقاط: قبل ما معالج التاب يرسم الصفحة من جديد */
   /* وضع القراية الليلي: ٣ درجات دفء/خفوت على نص الفصل بس، محفوظة على الجهاز */
   var WARM_NAMES = ['نهاري', 'دافئ', 'دافئ+', 'ليلي'];
-  function warmLevel() { return Math.max(0, Math.min(3, +state.warm || 0)); }
+  /* التبديل التلقائي بالوقت: من ٩ بالليل لـ٦ الصبح «دافئ+» لوحده.
+     أي دوسة يدوية على الزرار تكسب على التلقائي لحد ما تبدأ الفترة الجديدة */
+  var NIGHT_LEVEL = 2;
+  function nightPeriodStart(t) {
+    var s = new Date(t), h = s.getHours();
+    if (h >= 21) { s.setHours(21, 0, 0, 0); return s.getTime(); }
+    if (h < 6) { s.setDate(s.getDate() - 1); s.setHours(21, 0, 0, 0); return s.getTime(); }
+    s.setHours(6, 0, 0, 0); return s.getTime();
+  }
+  function autoWarm() {
+    var h = new Date().getHours();
+    return (h >= 21 || h < 6) ? NIGHT_LEVEL : 0;
+  }
+  function warmLevel() {
+    if (state.warmManual && state.warmManual >= nightPeriodStart(Date.now())) {
+      return Math.max(0, Math.min(3, +state.warm || 0));
+    }
+    return autoWarm();
+  }
   function applyWarm() {
     var w = warmLevel();
     var app = document.getElementById('app');
     if (!app) return;
     for (var i = 1; i <= 3; i++) app.classList.toggle('warm' + i, w === i);
+    var b = document.getElementById('warmBtn');
+    if (b) b.textContent = '🌙 ' + WARM_NAMES[w];
   }
   function setWarm(w) {
     state.warm = w % 4;
+    state.warmManual = Date.now();
     save(state);
     applyWarm();
     toast('وضع القراية: ' + WARM_NAMES[warmLevel()]);
-    var b = document.getElementById('warmBtn');
-    if (b) b.textContent = '🌙 ' + WARM_NAMES[warmLevel()];
   }
+  /* كل دقيقة: لو دخلنا وقت الليل أو خرجنا منه والزائر ماختارش بنفسه، نطبّق لوحدنا */
+  setInterval(function () {
+    var app = document.getElementById('app');
+    if (!app) return;
+    var w = warmLevel(), cur = 0;
+    for (var i = 1; i <= 3; i++) { if (app.classList.contains('warm' + i)) cur = i; }
+    if (cur === w) return;
+    applyWarm();
+    if (w > 0) toast('الوضع الليلي اشتغل لوحده (بعد ٩ بالليل) — دوس 🌙 لو تحب ترجّعه');
+  }, 60000);
 
   function setFocus(on) {
     var app = document.getElementById('app');
