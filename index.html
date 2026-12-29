@@ -197,6 +197,12 @@
     font-size:13px;font-weight:700;background:transparent;color:var(--accent);border:1px solid var(--line)}
   .planb .pgo{background:var(--accent);color:#1a1206;border-color:var(--accent)}
   .planw{font-size:12.5px;font-weight:700;color:#e0b352;margin:0 0 9px}
+  /* وضع القراية الليلي: دفء وخفوت على نص الفصل */
+  #app.warm1 main{filter:sepia(.18) brightness(.94)}
+  #app.warm2 main{filter:sepia(.32) brightness(.86) saturate(.95)}
+  #app.warm3 main{filter:sepia(.45) brightness(.74) saturate(.85)}
+  #app.warm1 header,#app.warm2 header,#app.warm3 header,
+  #app.warm1 #bar,#app.warm2 #bar,#app.warm3 #bar{filter:brightness(.85)}
   /* صفحة النهارده */
   .tringwrap{grid-column:1 / -1;display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px 0 14px}
   .tring{width:172px;height:172px;border-radius:50%;display:flex;align-items:center;justify-content:center}
@@ -1301,6 +1307,9 @@ window.__bootWatch();
     document.documentElement.style.setProperty('--rls', String(LS_STEPS[lsIndex()]));
   }
   function wireFS() {
+    var wb = document.getElementById('warmBtn');
+    if (wb) wb.addEventListener('click', function () { setWarm(warmLevel() + 1); });
+    applyWarm();
     var row = $main.querySelector('.fsrow');
     if (!row) return;
     var lsb = document.getElementById('lsBtn');
@@ -5111,6 +5120,15 @@ window.__bootWatch();
       if (max > 60 && $main.scrollTop / max >= 0.95) markRead(novel.kind || 'long', novel.id, novel.list.length - 1);
       return;
     }
+    /* «فاضل كام دقيقة في الفصل» بيتحدّث مع التمرير */
+    var lm = document.getElementById('leftMin');
+    if (lm && !flatMode && novel && novel.list && novel.list[ci]) {
+      var chAll = readMin(novel.list[ci].x);
+      if (chAll) {
+        var leftM = Math.max(0, Math.round(chAll * (1 - pct / 100)));
+        lm.textContent = leftM > 0 ? 'فاضل ~' + fmtMin(leftM, 1) + ' في الفصل' : 'خلصت الفصل ✓';
+      }
+    }
     /* وصل لآخر الفصل؟ بنعلّمه مقروء في الفهرس وليستة الفصول */
     if (novel && max > 60 && $main.scrollTop / max >= 0.95) markRead(novel.kind || 'long', novel.id, ci);
   }
@@ -5558,6 +5576,7 @@ window.__bootWatch();
         (chMin ? '<span>⏱ حوالي <b>' + fmtMin(chMin, 1) + '</b> قراية</span>' : '') +
         (chWords ? '<i>·</i><span><b>' + arGroup(chWords) + '</b> كلمة</span>' : '') +
         (chRead ? '<i>·</i><span class="reread">✓ قريت الفصل ده قبل كده</span>' : '') +
+        (chMin && !flatMode ? '<i>·</i><span id="leftMin">فاضل ~' + fmtMin(chMin, 1) + ' في الفصل</span>' : '') +
         (goalMin() ? '<i>·</i><span id="goalNow">🎯 <b>' + ar(dayMinNow()) + '</b> من ' + ar(goalMin()) +
           ' دقيقة النهارده</span>' : '') +
         '</div>');
@@ -5628,6 +5647,7 @@ window.__bootWatch();
       '<button type="button" data-fs="-">أ−</button>' +
       '<button type="button" data-fs="+">أ+</button>' +
       '<button type="button" id="lsBtn" aria-label="تباعد الأسطر">↕ ' + LS_NAMES[lsIndex()] + '</button>' +
+      '<button type="button" id="warmBtn" aria-label="وضع القراية الليلي">🌙 ' + WARM_NAMES[warmLevel()] + '</button>' +
       (hasArabicVoice() ? '<button type="button" id="speakBtn">🔊 اسمع الفصل</button>' : '') +
       '<button type="button" id="shareChap">↗ شارك الفصل</button>' +
       '<button type="button" id="pdfChap" aria-label="حفظ الفصل PDF">⤓ PDF</button>' +
@@ -5844,6 +5864,24 @@ window.__bootWatch();
     var t = e.target.closest('.tabs button, .lsort button, .wtime button, .abc button, .dice, .sitem, .starter .st, #lgenre');
     if (t) restoreLib = false;
   }, true);   /* في مرحلة الالتقاط: قبل ما معالج التاب يرسم الصفحة من جديد */
+  /* وضع القراية الليلي: ٣ درجات دفء/خفوت على نص الفصل بس، محفوظة على الجهاز */
+  var WARM_NAMES = ['نهاري', 'دافئ', 'دافئ+', 'ليلي'];
+  function warmLevel() { return Math.max(0, Math.min(3, +state.warm || 0)); }
+  function applyWarm() {
+    var w = warmLevel();
+    var app = document.getElementById('app');
+    if (!app) return;
+    for (var i = 1; i <= 3; i++) app.classList.toggle('warm' + i, w === i);
+  }
+  function setWarm(w) {
+    state.warm = w % 4;
+    save(state);
+    applyWarm();
+    toast('وضع القراية: ' + WARM_NAMES[warmLevel()]);
+    var b = document.getElementById('warmBtn');
+    if (b) b.textContent = '🌙 ' + WARM_NAMES[warmLevel()];
+  }
+
   function setFocus(on) {
     var app = document.getElementById('app');
     if (!app) return;
