@@ -693,6 +693,28 @@
     .bar{padding-left:max(14px,calc((100% - 960px) / 2));padding-right:max(14px,calc((100% - 960px) / 2))}
   }
   @media (prefers-reduced-motion:no-preference){ .card:active,.resume:active{transform:scale(.995)} }
+
+  /* ---------- الطباعة / حفظ PDF ----------
+     كان الزائر لو طبع فصل بيطلع ورقة سودة فيها أزرار وشريط تنقّل وأربع سطور بس،
+     لأن main كان سكرول بارتفاع الشاشة. هنا بنحوّله لصفحة عادية: أبيض وأسود، النص كله. */
+  @media print{
+    html,body,#app{background:#fff!important;color:#000!important;height:auto!important;
+      overflow:visible!important;display:block!important}
+    header,#bar,#toTop,.fhint,.rprog,.toast,.findrow,.fsrow,.nextch,.afterbox,.chendnav,
+    .chend,.chmeta,.tocsheet,.selbar,.libfab,.spin{display:none!important}
+    main{overflow:visible!important;height:auto!important;max-height:none!important;
+      flex:none!important;padding:0!important;display:block!important}
+    .reader{color:#000!important;background:#fff!important;max-width:none!important;
+      padding:0!important;margin:0!important;border:0!important}
+    .reader *{color:#000!important;background:transparent!important;border-color:#c9c9c9!important;
+      box-shadow:none!important;text-shadow:none!important}
+    .reader p{font-size:12.5pt;line-height:1.85;margin:0 0 .8em;text-align:justify;
+      orphans:3;widows:3}
+    .reader h1,.reader h2,.reader h3{page-break-after:avoid}
+    .reader mark{background:#eee!important;color:#000!important}
+    a{color:#000!important;text-decoration:none}
+    @page{margin:16mm 14mm}
+  }
 </style>
 <script>
 /* لو الصفحة علّقت وهي بتفتح (نت بطيء أو مورد واقف): بعد ١٠ ثواني بنطلّع زرار
