@@ -3309,6 +3309,7 @@ window.__bootWatch();
       html += '<button type="button" class="nresume" id="nstart">ابدأ القراءة ←</button>';
     }
     /* العمل ليه تسجيل راوي؟ زرار استماع واضح فوق */
+    if (!narrData) warmNarration();          /* عشان زرار الاستماع يظهر أول ما القايمة توصل */
     var recFirst = firstRecorded(n);
     if (recFirst != null && recFirst < n.list.length) {
       html += '<button type="button" class="nlisten" id="nlisten">🎧 اسمع «' +
@@ -6793,6 +6794,7 @@ window.__bootWatch();
       smeta = m;
       window.__bootTries = 0;
       bootDone();
+      warmNarration();   /* قايمة صوت الراوي بدري عشان العلامات والزرار */
       /* الخطأ هنا بقى خطأ رسم مش خطأ نت، فمنقولش للزائر «مفيش نت» وهو عنده نت */
       try {
         if (ROUTE_RE.test(location.hash || '')) openFromHash();
