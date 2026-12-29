@@ -5363,6 +5363,20 @@ window.__bootWatch();
     loadNarration().then(function () {
       markAudioCards();
       if (view === 'novel' && novel) renderNovel(novel);
+      /* في القارئ: بنضيف سطر «🎧 متسجّل» من غير ما نعيد رسم الصفحة (عشان مكان الزائر مايتغيّرش) */
+      if (view === 'reader' && novel) {
+        var mEl = document.querySelector('.chmeta');
+        if (mEl && !mEl.querySelector('.audiohint') && recChapterSet(novel)[ci]) {
+          var hint = document.createElement('span');
+          hint.className = 'audiohint';
+          hint.textContent = '🎧 متسجّل بصوت الراوي';
+          var sep = document.createElement('i');
+          sep.textContent = '·';
+          var left = mEl.querySelector('#leftMin');
+          if (left && left.parentNode === mEl) { mEl.insertBefore(sep, left); mEl.insertBefore(hint, left); }
+          else { mEl.appendChild(sep); mEl.appendChild(hint); }
+        }
+      }
     }).catch(function () {});
   }
   window.addEventListener('pagehide', function () { auSavePos(); save(state); });
