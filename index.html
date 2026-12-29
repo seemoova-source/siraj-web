@@ -197,6 +197,14 @@
     font-size:13px;font-weight:700;background:transparent;color:var(--accent);border:1px solid var(--line)}
   .planb .pgo{background:var(--accent);color:#1a1206;border-color:var(--accent)}
   .planw{font-size:12.5px;font-weight:700;color:#e0b352;margin:0 0 9px}
+  .xfer{margin:10px 0 4px}
+  .xbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+  .xbtns button{min-height:42px;padding:9px 13px;border-radius:12px;cursor:pointer;font:inherit;
+    font-size:13px;font-weight:700;background:transparent;color:var(--accent);border:1px solid var(--line)}
+  .xbtns .xon{background:var(--accent);color:#1a1206;border-color:var(--accent)}
+  #xferTa{width:100%;box-sizing:border-box;margin-top:9px;padding:10px;border-radius:11px;font:inherit;
+    font-size:12px;line-height:1.6;color:var(--text,#f2e6c8);background:rgba(255,255,255,.03);
+    border:1px solid var(--line);resize:vertical;direction:ltr;text-align:left;word-break:break-all}
   .planhome{display:block;width:100%;text-align:right;box-sizing:border-box;margin:10px 0;padding:12px 14px;border-radius:14px;
     cursor:pointer;font:inherit;border:1px solid var(--accent);background:linear-gradient(180deg,rgba(200,164,90,.10),transparent)}
   .planhome .ph-t{display:block;font-size:14px;font-weight:700;color:var(--accent);margin-bottom:3px}
@@ -4305,6 +4313,118 @@ window.__bootWatch();
     ]
   };
   /* «قراءتي»: صفحة شخصية بأرقام الزائر هو — كلها محسوبة من اللي محفوظ على جهازه */
+  /* ---------- نقل المكتبة بين الأجهزة بكود ----------
+     القراية والاقتباسات والعلامات محفوظة في المتصفح بس، فلو الزائر غيّر جهاز أو
+     مسح بيانات المتصفح بيروح كل حاجة. الكود بياخد نسخة مقروءة ويعيدها على أي جهاز. */
+  var XFER_KEYS = ['rd', 'prog', 'done', 'fav', 'quotes', 'marks', 'plans', 'days', 'last'];
+  function xferPack() {
+    var o = {};
+    XFER_KEYS.forEach(function (k) { if (state[k] != null) o[k] = state[k]; });
+    var s = JSON.stringify({ v: 1, app: 'siraj', st: o });
+    try { return 'SIRAJ1.' + btoa(unescape(encodeURIComponent(s))); } catch (e) { return ''; }
+  }
+  function xferUnpack(code) {
+    var c = String(code || '').replace(/\s+/g, '');
+    if (c.indexOf('SIRAJ1.') !== 0) return null;
+    try {
+      var o = JSON.parse(decodeURIComponent(escape(atob(c.slice(7)))));
+      return (o && o.app === 'siraj' && o.st) ? o.st : null;
+    } catch (e) { return null; }
+  }
+  /* الدمج مش الاستبدال: مكتبة الجهاز الحالي ماتضيعش لو الكود أقدم */
+  function xferMerge(st) {
+    if (!st || typeof st !== 'object') return 0;
+    var touched = 0;
+    ['rd', 'done', 'fav'].forEach(function (k) {
+      if (!st[k] || typeof st[k] !== 'object') return;
+      state[k] = state[k] || {};
+      Object.keys(st[k]).forEach(function (key) {
+        if (state[k][key] == null) { state[k][key] = st[k][key]; touched++; }
+        else if (Array.isArray(st[k][key]) && Array.isArray(state[k][key])) {
+          var set = {};
+          state[k][key].concat(st[k][key]).forEach(function (v) { set[v] = 1; });
+          var merged = Object.keys(set).map(function (v) { return +v; }).sort(function (a, b) { return a - b; });
+          if (merged.length !== state[k][key].length) { state[k][key] = merged; touched++; }
+        }
+      });
+    });
+    if (st.prog && typeof st.prog === 'object') {
+      state.prog = state.prog || {};
+      Object.keys(st.prog).forEach(function (key) {
+        var v = +st.prog[key] || 0;
+        if (v > (+state.prog[key] || 0)) { state.prog[key] = v; touched++; }
+      });
+    }
+    ['quotes', 'marks'].forEach(function (k) {
+      if (!Array.isArray(st[k])) return;
+      state[k] = state[k] || [];
+      var seen = {};
+      state[k].forEach(function (x) { seen[x.id || (x.q + '|' + x.ch)] = 1; });
+      st[k].forEach(function (x) {
+        var id = x && (x.id || (x.q + '|' + x.ch));
+        if (id && !seen[id]) { state[k].push(x); seen[id] = 1; touched++; }
+      });
+    });
+    if (st.plans && typeof st.plans === 'object') {
+      state.plans = state.plans || {};
+      Object.keys(st.plans).forEach(function (key) {
+        if (!state.plans[key]) { state.plans[key] = st.plans[key]; touched++; }
+      });
+    }
+    if (st.days && typeof st.days === 'object') {
+      state.days = state.days || {};
+      Object.keys(st.days).forEach(function (key) {
+        if (!state.days[key]) { state.days[key] = st.days[key]; touched++; }
+      });
+    }
+    if (st.last && typeof st.last === 'object' && (!state.last || (st.last.ch || 0) > (state.last.ch || 0))) {
+      state.last = st.last; touched++;
+    }
+    if (touched) save(state);
+    return touched;
+  }
+  function xferHTML() {
+    return '<div class="asec">مكتبتك على الجهاز ده</div><div class="mewrap xfer">' +
+      '<div class="hsum">القراية والاقتباسات والعلامات وخطط القراية محفوظة في المتصفح ده لوحده. ' +
+      'انسخ الكود واحفظه، وارجع بيه على أي جهاز تاني — من غير حساب.</div>' +
+      '<div class="xbtns"><button type="button" id="xferCopy">⧉ انسخ كود مكتبتي</button>' +
+      '<button type="button" id="xferPaste">⤓ رجّع مكتبة بكود</button></div>' +
+      '<div id="xferBox" hidden><textarea id="xferTa" rows="3" spellcheck="false" ' +
+      'placeholder="الصق الكود هنا…" aria-label="كود المكتبة"></textarea>' +
+      '<div class="xbtns"><button type="button" class="xon" id="xferGo">رجّع المكتبة</button>' +
+      '<button type="button" id="xferCancel">إلغاء</button></div></div></div>';
+  }
+  function wireXfer() {
+    var cp = document.getElementById('xferCopy');
+    if (cp) cp.addEventListener('click', function () {
+      var code = xferPack();
+      if (!code) { toast('مش قادر أعمل الكود'); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(function () {
+          toast('كود المكتبة اتنسخ — احفظه في مكان آمن');
+        }, function () { toast('مش قادر أنسخ — جرّب من متصفح تاني'); });
+      } else { toast('المتصفح ده مش بيسمح بالنسخ'); }
+    });
+    var ps = document.getElementById('xferPaste');
+    if (ps) ps.addEventListener('click', function () {
+      var box = document.getElementById('xferBox');
+      if (box) { box.hidden = !box.hidden; if (!box.hidden) { var ta = document.getElementById('xferTa'); if (ta) ta.focus(); } }
+    });
+    var cn = document.getElementById('xferCancel');
+    if (cn) cn.addEventListener('click', function () {
+      var box = document.getElementById('xferBox'); if (box) box.hidden = true;
+    });
+    var go = document.getElementById('xferGo');
+    if (go) go.addEventListener('click', function () {
+      var ta = document.getElementById('xferTa');
+      var st = xferUnpack(ta ? ta.value : '');
+      if (!st) { toast('الكود مش مقروء — اتأكد إنك نسخته كله'); return; }
+      var n = xferMerge(st);
+      toast(n ? 'رجّعنا ' + ar(n) + ' حاجة لمكتبتك' : 'مفيش حاجة جديدة في الكود — مكتبتك زي ما هي');
+      renderMe();
+    });
+  }
+
   function renderMe() {
     view = 'me';
     updateProg();
@@ -4446,9 +4566,11 @@ window.__bootWatch();
         }).join('') + '</div>';
     }
     html += '<div class="asec">أرقام المكتبة</div><div class="astats" id="astats">' + statsHTML() + '</div>';
+    html += xferHTML();
     html += '<div class="afoot">الأرقام دي محفوظة على جهازك بس — مفيش حساب ولا حاجة بتتبعت لحد.</div>';
     $main.innerHTML = html;
     $main.scrollTop = 0;
+    wireXfer();
     [].forEach.call($main.querySelectorAll('.undoDone'), function (b) {
       b.addEventListener('click', function (e) {
         e.preventDefault();
