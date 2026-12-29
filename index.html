@@ -185,6 +185,18 @@
   .rdline b{color:var(--accent);font-weight:700}
   .rdline i{flex:1;height:4px;border-radius:999px;background:var(--line);overflow:hidden;display:block}
   .rdline i>s{display:block;height:100%;background:var(--accent);text-decoration:none}
+  /* معاينة كارت المشاركة */
+  .pov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.86);display:flex;align-items:center;
+    justify-content:center;padding:16px;overflow:auto}
+  .pbox{max-width:min(94vw,430px);width:100%;display:flex;flex-direction:column;gap:10px}
+  .pbox img{width:100%;height:auto;border-radius:16px;border:1px solid var(--accent);
+    box-shadow:0 18px 50px rgba(0,0,0,.6);display:block}
+  .pacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .pacts button{flex:1 1 auto;min-height:44px;padding:10px 14px;border-radius:12px;cursor:pointer;
+    font:inherit;font-weight:700;background:var(--accent);color:#1a1206;border:1px solid var(--accent)}
+  .pacts .psh{background:transparent;color:var(--accent)}
+  .pacts .px{flex:0 0 44px;background:transparent;color:var(--hint);border-color:var(--line)}
+  @media (max-width:420px){ .pbox{max-width:100%} }
   .rtotal{color:var(--hint);font-size:12px;margin:0 2px 10px}
   .rtotal b{color:var(--accent);font-weight:700}
   /* زرار «الفصل اللي بعده» في آخر نص الفصل: الشريط بيختفي وانت بتقرا، فده بديله */
@@ -1114,6 +1126,19 @@ window.__bootWatch();
     var h = Math.floor(m / 60), r = m % 60;
     var hs = h === 1 ? 'ساعة' : (h === 2 ? 'ساعتين' : (h <= 10 ? ar(h) + ' ساعات' : ar(h) + ' ساعة'));
     return hs + (r ? ' و' + (long ? (r === 1 ? 'دقيقة' : (r === 2 ? 'دقيقتين' : (r <= 10 ? ar(r) + ' دقايق' : ar(r) + ' دقيقة'))) : ar(r) + ' د') : '');
+  }
+
+  /* مصدر واحد لوقت العمل: فهرس المكتبة (data/index.json و data/short/index.json).
+     الكارت وصفحة العمل والبوستر والمشاركة كلهم بياخدوا نفس الرقم من هنا،
+     فمستحيل رقمين يختلفوا على الزائر */
+  function idxEntry(kind, id) {
+    var arr = (kind === 'short' ? sindex : index) || [];
+    for (var i = 0; i < arr.length; i++) if (String(arr[i].id) === String(id)) return arr[i];
+    return null;
+  }
+  function workMin(kind, id) {
+    var it = idxEntry(kind, id);
+    return (it && it.m) || 0;
   }
 
   /* شريط التقدم على الكارت: بيبان بس لو الزائر بدأ العمل، وبيكتمل لو خلصه */
@@ -3154,8 +3179,8 @@ window.__bootWatch();
       '<div class="nsearch"><input id="nq" type="search" autocomplete="off" ' +
       'placeholder="دوّر جوه الرواية: اسم، مكان، أو جملة…" aria-label="ابحث جوه الرواية"></div>' +
       '<div id="nres" hidden></div>';
-    var totalMin = 0;
-    n.list.forEach(function (c) { totalMin += readMin(c.x); });
+    var totalMin = workMin(pk, n.id);
+    if (!totalMin) n.list.forEach(function (c) { totalMin += readMin(c.x); });
     if (totalMin) html += '<div class="rtotal">الرواية كلها حوالي <b>' + fmtMin(totalMin, 1) + '</b></div>';
     var nums = chapNums(n.chapters);
     var curCh = (state.prog && state.prog[dkey(pk, n.id)]) || 0;
@@ -3415,7 +3440,7 @@ window.__bootWatch();
       var bits = [n.title];
       if (n.sub && n.sub !== 'رواية' && n.sub !== 'قصة') bits.push(n.sub);
       /* وقت القراية: ملف العمل نفسه مافيهوش m، فبنجمعه من الفصول زي صفحة العمل */
-      var mins = n.m || 0;
+      var mins = workMin(pk, n.id) || n.m || 0;
       if (!mins && n.list) n.list.forEach(function (c) { mins += readMin(c.x); });
       var tail = [nch ? ar(nch) + ' فصل' : '', mins ? 'حوالي ' + fmtMin(mins, 1) + ' قراية' : '']
         .filter(function (x) { return x; }).join(' · ');
@@ -3749,9 +3774,8 @@ window.__bootWatch();
       if (tl.length > 2) { tl = tl.slice(0, 2); tl[1] += '…'; }
       var ty = 900;
       tl.forEach(function (l, i) { c.fillText(l, W / 2, ty + i * 66); });
-      /* n.m هو وقت العمل الكامل من الفهرس؛ mins بتيجي من الصفحة وممكن تكون ناقصة
-         لو الفصول لسه بتتحمّل، فبنقدّم n.m */
-      var minutes = n.m || mins || 0;
+      /* الفهرس هو المصدر الوحيد لوقت العمل؛ mins احتياطي لو الفهرس لسه ماوصلش */
+      var minutes = workMin(kind, n.id) || mins || 0;
       if (!minutes && n.list && n.list.length) {
         minutes = 0;
         n.list.forEach(function (c0) { minutes += readMin(c0.x || ''); });
@@ -3789,24 +3813,53 @@ window.__bootWatch();
   function shareNovelPoster(n, kind, mins) {
     novelPosterCanvas(n, kind, function (cv) {
       var name = 'siraj-' + (n.id || 'work') + '.png';
-      var finish = function (blob) {
-        if (!blob) { toast('مش قادر أعمل الصورة'); return; }
-        var file = null;
-        try { file = new File([blob], name, { type: 'image/png' }); } catch (e) {}
-        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-          navigator.share({ files: [file], title: n.title || 'مكتبة السراج' }).catch(function () {});
-          return;
-        }
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = name;
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-        toast('نزّلنا الكارت — ابعته زي ما تحب');
+      /* معاينة قبل التنزيل: الزائر يشوف الكارت الأول، وبعدين يقرر ينزّله ولا يشاركه */
+      var dataUrl = '';
+      try { dataUrl = cv.toDataURL('image/png'); } catch (e) {}
+      if (!dataUrl) { toast('مش قادر أعمل الصورة'); return; }
+      var ov = document.createElement('div');
+      ov.className = 'pov';
+      ov.innerHTML = '<div class="pbox" role="dialog" aria-modal="true" aria-label="معاينة كارت المشاركة">' +
+        '<img src="' + dataUrl + '" alt="كارت مشاركة ' + esc(n.title || 'الرواية') + '">' +
+        '<div class="pacts">' +
+        '<button type="button" class="pdl">⤓ حمّل الصورة</button>' +
+        '<button type="button" class="psh">↗ شارك</button>' +
+        '<button type="button" class="px" aria-label="إغلاق">✕</button>' +
+        '</div></div>';
+      var close = function () {
+        ov.remove();
+        document.body.style.overflow = '';
+        document.removeEventListener('keydown', onKey);
       };
-      if (cv.toBlob) cv.toBlob(finish, 'image/png');
-      else finish(null);
+      var onKey = function (e) { if (e.key === 'Escape') close(); };
+      var save = function () {
+        cv.toBlob(function (blob) {
+          if (!blob) { toast('مش قادر أعمل الصورة'); return; }
+          var file = null;
+          try { file = new File([blob], name, { type: 'image/png' }); } catch (e) {}
+          if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], title: n.title || 'مكتبة السراج' }).catch(function () {});
+            return;
+          }
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+          toast('نزّلنا الكارت — ابعته زي ما تحب');
+        }, 'image/png');
+      };
+      ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+      ov.querySelector('.px').addEventListener('click', close);
+      ov.querySelector('.pdl').addEventListener('click', save);
+      ov.querySelector('.psh').addEventListener('click', function () {
+        if (navigator.share) { save(); return; }
+        save();
+      });
+      document.addEventListener('keydown', onKey);
+      document.body.appendChild(ov);
+      document.body.style.overflow = 'hidden';
     });
   }
   function shareQuoteImage(q, note) {
