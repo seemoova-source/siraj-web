@@ -5201,7 +5201,11 @@ window.__bootWatch();
   function auBar() { return document.getElementById('auBar'); }
   var auEl = null, auResume = null;
   function onAuEnded() {
-    if (!auRec) return;
+    /* حماية من «ended» الكاذب: لما بنغيّر src على عنصر مستخدم، كروم ساعات بيبعت ended
+       للملف القديم. بنتأكد إن العنصر فعلًا خلص وإن اللي شغال هو نفس التسجيل الحالي. */
+    if (!auRec || !auEl) return;
+    if (!auEl.ended) return;
+    if (auEl.currentSrc && auRec.url && auEl.currentSrc.indexOf(auRec.url) !== 0 && auRec.url.indexOf(auEl.currentSrc) !== 0) return;
     auSavePos();
     if (auKey) { state.au = state.au || {}; state.au[auKey] = 0; save(state); }
     var from = ci, nxt = nextRecorded(from);
