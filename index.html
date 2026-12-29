@@ -330,10 +330,10 @@
   .aubar[hidden]{display:none}
   .aubar button{border:1px solid var(--line);background:transparent;color:var(--accent);
     border-radius:999px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;flex:0 0 auto}
-  .aubar .auinfo{display:flex;flex-direction:column;min-width:104px;flex:1 1 124px;text-align:end}
+  .aubar .auinfo{display:flex;flex-direction:column;min-width:96px;flex:0 1 auto}
   .aubar .auinfo b{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .aubar .auinfo span{font-size:11px;color:var(--hint);white-space:nowrap;font-variant-numeric:tabular-nums}
-  .aubar input[type=range]{flex:1 1 70px;min-width:56px;accent-color:var(--accent)}
+  .aubar input[type=range]{flex:1 1 auto;min-width:56px;accent-color:var(--accent)}
   /* «⋯» أدوات القارئ: شارك/PDF/دوّر/تبليغ في قايمة واحدة بدل ما الشريط يزنق */
   .morewrap{position:relative;display:inline-flex}
   .moremenu{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:45;min-width:196px;
@@ -5136,7 +5136,7 @@ window.__bootWatch();
     var dur = au ? (au.duration || (auRec && auRec.duration_sec) || 0) : 0;
     if (play) play.textContent = (au && !au.paused) ? '⏸' : '▶';
     if (ttl) ttl.textContent = auRec ? (auRec.library_title || auRec.title || '') : '';
-    if (time) time.textContent = au ? (auFmt(au.currentTime) + ' / ' + auFmt(dur)) : '';
+    if (time) time.textContent = au ? (auFmt(au.currentTime) + ' من ' + auFmt(dur)) : '';
     if (seek && dur) { seek.max = String(Math.round(dur)); if (!seek._drag) seek.value = String(Math.round(au ? au.currentTime : 0)); }
   }
   function stopAudio(quiet) {
