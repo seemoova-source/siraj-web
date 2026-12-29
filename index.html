@@ -3627,7 +3627,8 @@ window.__bootWatch();
     for (var i = 0; i < lines.length; i++) c.fillText(lines[i], W / 2, startY + i * lh);
     c.fillStyle = GOLD;
     c.font = 'bold 34px ' + FAM;
-    var src = (q.t || '') + (q.ct ? ' · ' + q.ct : '');
+    /* الاقتباس «بالمعنى» بيبان كده على الصورة كمان، مش على الموقع بس */
+    var src = (q.t || '') + (q.ct ? ' · ' + q.ct : '') + (q.p ? ' · بالمعنى' : '');
     var sl = wrapLines(c, src, maxW);
     var sy = H - 290;
     for (var j = 0; j < Math.min(sl.length, 2); j++) c.fillText(sl[j], W / 2, sy + j * 46);
@@ -4286,7 +4287,7 @@ window.__bootWatch();
           return;
         }
         if (act === 'save') { saveDailyQuote(q); return; }
-        if (act === 'img') { shareQuoteImage({ q: q.q, t: q.t, ct: q.g || '' }); return; }
+        if (act === 'img') { shareQuoteImage({ q: q.q, t: q.t, ct: q.g || '', p: !!q.p }); return; }
         copyText('«' + q.q + '»\n' + (q.t || '') + (q.g ? ' · ' + q.g : '') + '\n' +
           qUrl(q), 'الاقتباس اتنسخ مع اللينك');
       });
