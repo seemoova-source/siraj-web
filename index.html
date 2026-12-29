@@ -482,6 +482,10 @@
   .dlbar small{font-weight:400;color:var(--hint);font-size:11.5px}
   @media (min-width:900px){ .dlbar{width:100%;max-width:520px;margin:0 auto 6px;justify-self:center} }
   .dlaltrow{text-align:center;margin:0 0 12px}
+  /* «نزّل المكتبة كلها»: شريط تاني تحت شريط التطبيق، بشكل أهدى */
+  .dlbar.bulk{background:transparent;border-color:var(--line);color:var(--accent)}
+  .dlbar.bulk:hover,.dlbar.bulk:focus-visible{background:var(--gold-4);border-color:var(--accent);outline:none}
+  .dlbar.bulk[disabled]{opacity:.75}
   .dlalt{color:var(--hint);font-size:12px;text-decoration:none;border-bottom:1px dotted var(--line);padding-bottom:1px}
   .dlalt:hover{color:var(--accent)}
   @media (min-width:900px){ .dlaltrow{grid-column:1 / -1} }
@@ -939,11 +943,11 @@ window.__bootWatch();
     var done = function () {
       btn.disabled = false;
       if (bad) {
-        btn.textContent = '⤓ كمّل تنزيل المكتبة';
+        btn.textContent = '⤓ كمّل تنزيل المكتبة (' + ar(ok) + ' من ' + ar(list.length) + ')';
         toast('نزّلنا ' + ar(ok) + ' من ' + ar(list.length) + ' — دوس تاني لتكملة الباقي');
       } else {
         state.bulk = 1; save(state);
-        btn.textContent = '✓ المكتبة كلها على جهازك';
+        btn.innerHTML = bulkBarInner();
         toast('المكتبة كلها بقت على جهازك — اقرا من غير نت');
       }
     };
@@ -1207,6 +1211,11 @@ window.__bootWatch();
      (لأن ملف APK مش هيفتح على اللابتوب)، والبديل دايمًا مكتوب تحته. */
   var DL_APK = 'https://github.com/seemoova-source/siraj-reading/releases/download/v3.8.0/siraj-reading-3.8.0.apk';
   var DL_WIN = 'https://github.com/seemoova-source/siraj-reading/releases/download/v3.8.0/Siraj-Reading-win-x64.zip';
+  function bulkBarInner() {
+    return state.bulk
+      ? '<span class="ico" aria-hidden="true">✓</span><span>المكتبة كلها على جهازك <small>اقرا من غير نت</small></span>'
+      : '<span class="ico" aria-hidden="true">⤓</span><span>نزّل المكتبة كلها <small>~٣ ميجا · تقرا من غير نت</small></span>';
+  }
   function dlBarHTML() {
     var ua = navigator.userAgent || '';
     var phone = /android|iphone|ipad|ipod|mobile/i.test(ua);
@@ -1216,7 +1225,8 @@ window.__bootWatch();
     var altTxt = phone ? 'نسخة ويندوز' : 'نسخة أندرويد';
     return '<a class="dlbar" id="dlApp" href="' + href + '" rel="noopener">' +
       '<span class="ico" aria-hidden="true">⬇</span><span>حمّل التطبيق <small>' + main + '</small></span></a>' +
-      '<div class="dlaltrow"><a class="dlalt" href="' + alt + '" rel="noopener">' + altTxt + ' ←</a></div>';
+      '<div class="dlaltrow"><a class="dlalt" href="' + alt + '" rel="noopener">' + altTxt + ' ←</a></div>' +
+      '<button type="button" class="dlbar bulk" id="bulkDl">' + bulkBarInner() + '</button>';
   }
 
   /* «بتقرأ دلوقتي»: بنفتكر آخر مرة فتح كل عمل، والرف بيرتّب بالأحدث.
@@ -1744,9 +1754,7 @@ window.__bootWatch();
       ' · <a class="aboutlink" id="aboutLink" href="#/about">حول التطبيق</a>' +
       ' · <a href="#/me">قراءتي</a>' +
       (canInstall() ? ' · <button type="button" class="aboutlink" id="installBtn">ثبّت المكتبة على شاشتك</button>' : '') +
-      ' · <button type="button" class="aboutlink" id="bulkDl">' +
-        (state.bulk ? '✓ المكتبة كلها على جهازك' : '⤓ نزّل المكتبة كلها للقراءة من غير نت · ~٣ ميجا') +
-      '</button>' +
+
       ' · <button type="button" class="aboutlink" id="shareSite">↗ شارك المكتبة</button></div>';
     $main.innerHTML = html;
     $main.scrollTop = restoreLib ? libReturnY : 0;
