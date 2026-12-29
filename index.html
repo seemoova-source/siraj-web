@@ -197,6 +197,17 @@
     font-size:13px;font-weight:700;background:transparent;color:var(--accent);border:1px solid var(--line)}
   .planb .pgo{background:var(--accent);color:#1a1206;border-color:var(--accent)}
   .planw{font-size:12.5px;font-weight:700;color:#e0b352;margin:0 0 9px}
+  /* الهدف اليومي */
+  .goalbox{margin:10px 0 4px}
+  .gbar{display:block;height:7px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0 2px}
+  .gbar i{display:block;height:100%;background:var(--accent);border-radius:5px;transition:width .3s}
+  .gopts{margin-top:6px}
+  .gopts button.on{background:var(--accent);color:#1a1206;border-color:var(--accent)}
+  .goalhome{grid-column:1 / -1;display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:11px 14px;
+    border-radius:14px;border:1px solid var(--line);background:rgba(200,164,90,.06)}
+  .goalhome .gh-t{display:block;font-size:13.5px;font-weight:700;color:var(--accent)}
+  .goalhome .gh-s{display:block;font-size:12px;color:var(--hint);margin-top:2px}
+  .goalhome.hit{border-color:var(--accent)}
   .xfer{margin:10px 0 4px}
   .xbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
   .xbtns button{min-height:42px;padding:9px 13px;border-radius:12px;cursor:pointer;font:inherit;
@@ -1828,6 +1839,13 @@ window.__bootWatch();
         '<button type="button" class="dqall" id="dqAll">كل الاقتباسات (' + ar((daily || []).length) + ') ←</button></div>';
     }
     html += planHomeHTML();
+    if (goalMin()) {
+      var gN = goalMin(), dN = dayMinNow();
+      html += '<div class="goalhome' + (dN >= gN ? ' hit' : '') + '">' +
+        '<span class="gh-t">' + (dN >= gN ? '✓ خلصت هدف النهارده' : '🎯 هدف النهارده') + '</span>' +
+        '<span class="gh-s">' + ar(dN) + ' من ' + ar(gN) + ' دقيقة قراية</span>' +
+        '<span class="gbar"><i style="width:' + Math.min(100, Math.round((dN / gN) * 100)) + '%"></i></span></div>';
+    }
     var qn = (state.quotes || []).length;
     if (qn) html += '<button type="button" class="quoteslink" id="quotesLink">✎ اقتباساتي <b>' + ar(qn) + '</b></button>';
     var mn = marksList().length;
@@ -4402,7 +4420,7 @@ window.__bootWatch();
   /* ---------- نقل المكتبة بين الأجهزة بكود ----------
      القراية والاقتباسات والعلامات محفوظة في المتصفح بس، فلو الزائر غيّر جهاز أو
      مسح بيانات المتصفح بيروح كل حاجة. الكود بياخد نسخة مقروءة ويعيدها على أي جهاز. */
-  var XFER_KEYS = ['rd', 'prog', 'done', 'fav', 'quotes', 'marks', 'plans', 'days', 'last'];
+  var XFER_KEYS = ['rd', 'prog', 'done', 'fav', 'quotes', 'marks', 'plans', 'days', 'dayMin', 'goal', 'last'];
   function xferPack() {
     var o = {};
     XFER_KEYS.forEach(function (k) { if (state[k] != null) o[k] = state[k]; });
@@ -4457,6 +4475,13 @@ window.__bootWatch();
         if (!state.plans[key]) { state.plans[key] = st.plans[key]; touched++; }
       });
     }
+    if (st.dayMin && typeof st.dayMin === 'object') {
+      state.dayMin = state.dayMin || {};
+      Object.keys(st.dayMin).forEach(function (key) {
+        if (!state.dayMin[key]) { state.dayMin[key] = st.dayMin[key]; touched++; }
+      });
+    }
+    if (st.goal && !state.goal) { state.goal = st.goal; touched++; }
     if (st.days && typeof st.days === 'object') {
       state.days = state.days || {};
       Object.keys(st.days).forEach(function (key) {
@@ -4652,11 +4677,15 @@ window.__bootWatch();
         }).join('') + '</div>';
     }
     html += '<div class="asec">أرقام المكتبة</div><div class="astats" id="astats">' + statsHTML() + '</div>';
+    html += goalHTML();
     html += xferHTML();
     html += '<div class="afoot">الأرقام دي محفوظة على جهازك بس — مفيش حساب ولا حاجة بتتبعت لحد.</div>';
     $main.innerHTML = html;
     $main.scrollTop = 0;
     wireXfer();
+    [].forEach.call($main.querySelectorAll('[data-goal]'), function (b) {
+      b.addEventListener('click', function () { setGoal(b.getAttribute('data-goal')); renderMe(); });
+    });
     [].forEach.call($main.querySelectorAll('.undoDone'), function (b) {
       b.addEventListener('click', function (e) {
         e.preventDefault();
@@ -4981,7 +5010,55 @@ window.__bootWatch();
     var a = readSet(kind, id);
     if (a.indexOf(i) >= 0) return;
     a.push(i);
+    /* دقايق النهارده: كل فصل بيخلصه بيتحسب بوقته المقدر، والهدف اليومي بيمشي عليها */
+    try {
+      if (novel && String(novel.id) === String(id) && novel.list && novel.list[i]) {
+        addDayMin(readMin(novel.list[i].x));
+      }
+    } catch (e) {}
     save(state);
+  }
+  /* هدف القراية اليومي: دقايق، محفوظة على الجهاز، وبتتحسب من الفصول اللي خلصها النهارده */
+  function goalMin() { return +state.goal || 0; }
+  function dayMinNow() { return +((state.dayMin || {})[dayKey()]) || 0; }
+  function addDayMin(m) {
+    m = +m || 0;
+    if (!m) return;
+    state.dayMin = state.dayMin || {};
+    var k = dayKey();
+    state.dayMin[k] = (+state.dayMin[k] || 0) + m;
+    var g = goalMin();
+    if (g && state.dayMin[k] >= g && state.goalHit !== k) {
+      state.goalHit = k;
+      toast('وصلت هدف النهارده — ' + ar(g) + ' دقيقة قراية ✓');
+    }
+    var ks = Object.keys(state.dayMin);
+    if (ks.length > 400) { ks.sort(); state.dayMin = {}; ks.slice(-400).forEach(function (x) { state.dayMin[x] = state.dayMin[x]; }); }
+    save(state);
+  }
+  function setGoal(m) {
+    state.goal = +m || 0;
+    if (!state.goal) delete state.goal;
+    state.goalHit = null;
+    save(state);
+    if (state.goal) toast('هدفك اليومي بقى ' + ar(state.goal) + ' دقيقة قراية');
+    else toast('شيلنا الهدف اليومي');
+  }
+  function goalHTML() {
+    var g = goalMin(), done = dayMinNow();
+    var opts = [10, 20, 30, 60];
+    var html = '<div class="asec">هدفك اليومي</div><div class="mewrap goalbox">' +
+      '<div class="hsum">' + (g
+        ? 'النهارده <b>' + ar(done) + '</b> من <b>' + ar(g) + '</b> دقيقة' +
+          (done >= g ? ' — خلصت هدفك ✓' : ' — فاضل ' + ar(g - done) + ' دقيقة')
+        : 'حدد هدف صغير كل يوم، والسلسلة بتكبر لوحدها.') + '</div>' +
+      (g ? '<div class="gbar" role="img" aria-label="تقدّم هدف النهارده"><i style="width:' +
+        Math.min(100, Math.round((done / g) * 100)) + '%"></i></div>' : '') +
+      '<div class="xbtns gopts">' + opts.map(function (m) {
+        return '<button type="button" data-goal="' + m + '"' + (g === m ? ' class="on"' : '') + '>' +
+          ar(m) + ' دقيقة</button>';
+      }).join('') + (g ? '<button type="button" data-goal="0">من غير هدف</button>' : '') + '</div></div>';
+    return html;
   }
 
   /* «قراءتي»: بنسجّل اليوم اللي الزائر قرأ فيه على الجهاز ده، عشان السلسلة
