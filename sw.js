@@ -1,7 +1,7 @@
 /* مكتبة السراج — service worker
    يخلي الموقع يفتح من غير نت بعد أول زيارة، ويخزّن صفحة القراءة (كل الفصول) والصور.
    لو غيّرت أي ملف في الموقع، غيّر رقم VERSION عشان الكاش يتجدد. */
-const VERSION = 'v308';  /* v308: شريط «نزّل المكتبة كلها» في سطر لوحده تحت شريط التطبيق */
+const VERSION = 'v309';  /* v309: الصفحة بتفتح من الكاش فورًا وبتتحدّث في الخلفية (أسرع بكتير على نت ضعيف) */
 const CACHE = 'siraj-lib-' + VERSION;
 const OLD_PREFIX = 'siraj-lib-';
 
@@ -167,14 +167,19 @@ async function matchAnywhere(req) {
 async function networkFirstNav(req) {
   const cache = await caches.open(CACHE);
   const path = new URL(req.url).pathname;
+  /* الصفحة نفسها (٢٨٣ كيلو) كانت بتستنى النت كل مرة: على نت ضعيف ده ٤–٧ ثواني
+     شاشة فاضية قبل أي حاجة. دلوقتي بنسلّم النسخة المتخزنة فورًا وبنحدّثها في
+     الخلفية (نفس فكرة ملفات الـshell) — الزائر يشوف المكتبة على طول. */
+  const key0 = path.startsWith(SCOPE + 'reading') ? READ_PAGE : req;
+  const cached = (await matchAnywhere(req)) || (await cache.match(req.url, { ignoreSearch: true }));
+  const network = fetch(req, { cache: 'no-cache' }).then((res) => {
+    if (res && res.ok) cache.put(key0, res.clone()).catch(() => {});
+    return res;
+  }).catch(() => null);
+  if (cached) { network; return cached; }
   try {
-    /* cache:'no-cache' = راجع السيرفر كل مرة (Last-Modified/ETag) بدل ما تاخد نسخة
-       من كاش المتصفح عايشة ١٠ دقايق — عشان الزائر الراجع يشوف آخر نسخة */
-    const res = await fetch(req, { cache: 'no-cache' });
-    if (res && res.ok) {
-      const key = path.startsWith(SCOPE + 'reading') ? READ_PAGE : req;
-      cache.put(key, res.clone()).catch(() => {});
-    }
+    const res = await network;
+    if (!res) throw new Error('offline');
     return res;
   } catch (e) {
     const hit = (await matchAnywhere(req)) ||
@@ -198,14 +203,16 @@ async function networkFirstNav(req) {
 /* ملفات data/ صغيرة وبتتغير مع كل تحسين: نت-أول عشان الأرقام ماتبقاش قديمة */
 async function networkFirstData(req) {
   const cache = await caches.open(CACHE);
-  try {
-    const res = await fetch(req, { cache: 'no-cache' });
+  /* نفس فكرة الصفحة: المتخزّن يتسلّم فورًا والتحديث يمشي في الخلفية.
+     الكاش مربوط بنسخة الـSW، فأي نشر جديد بيجيب الملفات الجديدة. */
+  const cached = await matchAnywhere(req);
+  const network = fetch(req, { cache: 'no-cache' }).then((res) => {
     if (res && res.ok && res.type === 'basic') cache.put(req, res.clone()).catch(() => {});
     return res;
-  } catch (e) {
-    const hit = await matchAnywhere(req);
-    return hit || new Response('', { status: 504, statusText: 'Offline' });
-  }
+  }).catch(() => null);
+  if (cached) { network; return cached; }
+  const res = await network;
+  return res || new Response('', { status: 504, statusText: 'Offline' });
 }
 
 async function staleWhileRevalidate(req) {
