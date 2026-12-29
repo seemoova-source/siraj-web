@@ -4099,7 +4099,8 @@ window.__bootWatch();
     if (qca) qca.addEventListener('click', function () {
       var list0 = state.quotes || [];
       var txt = list0.map(function (q0) {
-        return '«' + q0.q + '»\n— ' + (q0.t || '') + (q0.ct ? ' · ' + q0.ct : '') + '\n' + novelLink(q0.n);
+        return '«' + q0.q + '»\n— ' + (q0.t || '') + (q0.ct ? ' · ' + q0.ct : '') + '\n' +
+          novelLink(q0.n) + '#/n/' + encodeURIComponent(q0.n) + '/' + (q0.c || 0);
       }).join('\n\n');
       copyText(txt, 'اتنسخوا — ' + ar(list0.length) + ' اقتباس');
     });
