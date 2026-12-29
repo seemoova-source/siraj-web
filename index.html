@@ -5698,6 +5698,8 @@ window.__bootWatch();
       '<button type="button" id="sharePlace" role="menuitem">📍 شارك المكان اللي وقفت عنده</button>' +
       '<button type="button" id="pdfChap" role="menuitem" aria-label="حفظ الفصل PDF">⤓ حفظ الفصل PDF</button>' +
       '<button type="button" id="findBtn" role="menuitem" aria-label="دوّر جوه الفصل">⌕ دوّر جوه الفصل</button>' +
+      '<button type="button" id="fsBtn" role="menuitem">⛶ ملء الشاشة</button>' +
+      '<button type="button" id="autoScrollBtn" role="menuitem">⤓ تمرير تلقائي</button>' +
       '<button type="button" id="typoBtn" role="menuitem" aria-label="بلّغ عن غلطة في النص">⚑ فيه غلطة في النص؟</button>' +
       '</div>' +
       '</span>' +
@@ -5770,6 +5772,10 @@ window.__bootWatch();
     });
     var tb = document.getElementById('typoBtn');
     if (tb) tb.addEventListener('click', openTypo);
+    var fsb = document.getElementById('fsBtn');
+    if (fsb) fsb.addEventListener('click', toggleFull);
+    var asb = document.getElementById('autoScrollBtn');
+    if (asb) asb.addEventListener('click', toggleAutoScroll);
     var spb = document.getElementById('sharePlace');
     if (spb) spb.addEventListener('click', sharePlace);
     var sb = document.getElementById('speakBtn');
@@ -6341,6 +6347,53 @@ window.__bootWatch();
       if (t) setOpen(false);
     });
   }
+
+  /* ---------- راحة القراية: ملء الشاشة + تمرير تلقائي ----------
+     «ملء الشاشة» بيشيل شريط المتصفح عشان الصفحة تبقى كتاب.
+     «التمرير التلقائي» بيمشي بالصفحة بهدوء لحد آخر الفصل، وأي لمسة من الزائر توقفه. */
+  function toggleFull() {
+    try {
+      if (document.fullscreenElement) { document.exitFullscreen(); return; }
+      var el = document.documentElement;
+      var req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!req) { toast('المتصفح ده مايدعمش ملء الشاشة'); return; }
+      var pr = req.call(el);
+      if (pr && pr.catch) pr.catch(function () { toast('مش قادر أفتح ملء الشاشة هنا'); });
+    } catch (e) { toast('المتصفح ده مايدعمش ملء الشاشة'); }
+  }
+  var autoScr = 0, autoScrAt = 0;
+  function stopAutoScroll(quiet) {
+    if (!autoScr) return;
+    cancelAnimationFrame(autoScr);
+    autoScr = 0;
+    var b = document.getElementById('autoScrollBtn');
+    if (b) b.textContent = '⤓ تمرير تلقائي';
+    if (!quiet) toast('التمرير التلقائي وقف');
+  }
+  function toggleAutoScroll() {
+    if (autoScr) { stopAutoScroll(); return; }
+    autoScrAt = Date.now();
+    var b = document.getElementById('autoScrollBtn');
+    if (b) b.textContent = '⏸ وقف التمرير';
+    toast('بيمشي لوحده — أي لمسة أو سكرول توقفه');
+    var step = function () {
+      if (!autoScr) return;
+      var max = $main.scrollHeight - $main.clientHeight;
+      var y = $main.scrollTop;
+      if (y >= max - 2) { stopAutoScroll(); toast('وصلنا آخر الفصل'); return; }
+      $main.scrollTop = y + 0.7;
+      autoScr = requestAnimationFrame(step);
+    };
+    autoScr = requestAnimationFrame(step);
+  }
+  /* أي تفاعل من الزائر يوقف التمرير (ماعدا الدوسة اللي شغّلته) */
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) {
+    document.addEventListener(t, function () {
+      if (!autoScr) return;
+      if (Date.now() - autoScrAt < 500) return;
+      stopAutoScroll();
+    }, { passive: true });
+  });
 
   function openTOC() {
     if (!novel || view !== 'reader') return;
