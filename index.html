@@ -4852,7 +4852,7 @@ window.__bootWatch();
         return '<div class="wb' + (i0 === wk.length - 1 ? ' today' : '') + '">' +
           (x.v ? '<span class="wv">' + ar(x.v) + '</span>' : '') +
           '<i class="wbar" style="height:' + h + 'px"></i>' +
-          '<span class="wl">' + dayN2[x.d.getDay()].slice(0, 4) + '</span></div>';
+          '<span class="wl">' + ['حد', 'اتن', 'تل', 'أرب', 'خم', 'جم', 'سب'][x.d.getDay()] + '</span></div>';
       }).join('');
       html += '<div class="mewrap"><div class="asec">الأسبوع ده</div>' +
         '<div class="wchart" role="img" aria-label="دقايق القراية في آخر ٧ أيام">' + bars + '</div>' +
