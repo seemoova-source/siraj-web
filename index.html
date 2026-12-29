@@ -323,6 +323,17 @@
     box-shadow:0 8px 20px rgba(0,0,0,.28);cursor:pointer;padding:0}
   #app.focus .placefab{display:flex}
   .placefab:active{background:var(--gold-2)}
+  /* شريط صوت الراوي: بيبان لما الزائر يشغّل الفصل */
+  .aubar{position:fixed;inset-inline:10px;bottom:calc(var(--safe-b) + 64px);z-index:38;
+    display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;
+    background:var(--bg2);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.32)}
+  .aubar[hidden]{display:none}
+  .aubar button{border:1px solid var(--line);background:transparent;color:var(--accent);
+    border-radius:999px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;flex:0 0 auto}
+  .aubar .auinfo{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+  .aubar .auinfo b{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .aubar .auinfo span{font-size:11px;color:var(--hint)}
+  .aubar input[type=range]{flex:1 1 90px;min-width:64px;accent-color:var(--accent)}
   /* «⋯» أدوات القارئ: شارك/PDF/دوّر/تبليغ في قايمة واحدة بدل ما الشريط يزنق */
   .morewrap{position:relative;display:inline-flex}
   .moremenu{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:45;min-width:196px;
@@ -947,6 +958,13 @@ window.__bootWatch();
     <button id="prevBtn">→ السابق</button>
     <button type="button" class="mid" id="tocBtn" aria-label="قائمة الفصول">الفصول · <span id="pos">—</span></button>
     <button id="nextBtn">التالي ←</button>
+  </div>
+  <div class="aubar" id="auBar" hidden>
+    <button type="button" id="auPlay" aria-label="تشغيل أو إيقاف الصوت">▶</button>
+    <div class="auinfo"><b id="auTtl">—</b><span id="auTime">—</span></div>
+    <input id="auSeek" type="range" min="0" max="100" value="0" step="1" aria-label="مكان الصوت">
+    <button type="button" id="auSpd" aria-label="سرعة الصوت">١×</button>
+    <button type="button" id="auClose" aria-label="اقفل الصوت">✕</button>
   </div>
   <button type="button" class="placefab" id="placeFab" aria-label="شارك المكان اللي وقفت عنده" title="شارك مكانك">📍</button>
 </div>
@@ -5067,57 +5085,142 @@ window.__bootWatch();
     });
   }
 
-  /* ---------- اسمع الفصل: صوت من متصفح الزائر نفسه (مفيش ملفات صوت ولا سيرفر) ---------- */
-  var sp = window.speechSynthesis || null;
-  var spChunks = [], spIdx = 0, spOn = false;
-  function arabicVoice() {
-    if (!sp || !sp.getVoices) return null;
-    try {
-      var v = sp.getVoices() || [];
-      for (var i = 0; i < v.length; i++) if (/^ar/i.test(v[i].lang || '')) return v[i];
-    } catch (e) {}
+  /* ---------- اسمع الفصل: صوت الراوي المسجّل ----------
+     مفيش أي TTS بتاع المتصفح: الصوت هو تسجيل الراوي (شارون) من غير ما نغيّر حاجة فيه.
+     الزرار بيظهر دايمًا، ولو الفصل لسه ملهوش تسجيل بنقول للزائر كده بوضوح. */
+  var narrData = null, narrLoad = null;
+  var au = null, auRec = null, auKey = '';
+  function loadNarration() {
+    if (narrData) return Promise.resolve(narrData);
+    if (narrLoad) return narrLoad;
+    narrLoad = fetch('data/narration.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) { narrData = d; return d; })
+      .catch(function (e) { narrLoad = null; throw e; });
+    return narrLoad;
+  }
+  function nrmT(s) {
+    return String(s || '').replace(/[\u0623\u0625\u0622\u0627]/g, 'ا').replace(/[\u0649\u064A]/g, 'ي')
+      .replace(/\u0629/g, 'ه').replace(/[\u064B-\u0652]/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function recForChapter() {
+    if (!narrData || !novel || !novel.list[ci]) return null;
+    var wantT = nrmT(novel.title);
+    var chT = nrmT((novel.list[ci] || {}).t);
+    for (var i = 0; i < (narrData.novels || []).length; i++) {
+      var nv = narrData.novels[i];
+      if (nrmT(nv.title) !== wantT) continue;
+      var chs = nv.chapters || [], fallback = null;
+      for (var j = 0; j < chs.length; j++) {
+        if (+chs[j].chapter === ci) return chs[j];
+        if (nrmT(chs[j].library_title || chs[j].title) === chT) fallback = chs[j];
+      }
+      return fallback;
+    }
     return null;
   }
-  function hasArabicVoice() { return !!arabicVoice(); }
-  function stopSpeak() {
-    spOn = false; spChunks = []; spIdx = 0;
-    if (sp) { try { sp.cancel(); } catch (e) {} }
+  function auKeyNow() { return (novel.kind || 'long') + ':' + novel.id + ':' + ci; }
+  function auFmt(t) {
+    t = Math.max(0, Math.floor(t || 0));
+    var m = Math.floor(t / 60), sec = t % 60;
+    return ar(m) + ':' + (sec < 10 ? '0' : '') + ar(sec);
+  }
+  function auBar() { return document.getElementById('auBar'); }
+  function auPaint() {
+    var bar = auBar();
+    if (!bar) return;
+    var play = document.getElementById('auPlay');
+    var seek = document.getElementById('auSeek');
+    var time = document.getElementById('auTime');
+    var ttl = document.getElementById('auTtl');
+    var dur = au ? (au.duration || (auRec && auRec.duration_sec) || 0) : 0;
+    if (play) play.textContent = (au && !au.paused) ? '⏸' : '▶';
+    if (ttl) ttl.textContent = auRec ? (auRec.library_title || auRec.title || '') : '';
+    if (time) time.textContent = au ? (auFmt(au.currentTime) + ' / ' + auFmt(dur)) : '';
+    if (seek && dur) { seek.max = String(Math.round(dur)); if (!seek._drag) seek.value = String(Math.round(au ? au.currentTime : 0)); }
+  }
+  function stopAudio(quiet) {
+    if (au) { try { au.pause(); } catch (e) {} }
+    var bar = auBar();
+    if (bar) bar.hidden = true;
+    au = null; auRec = null; auKey = '';
     var b = document.getElementById('speakBtn');
     if (b) { b.classList.remove('on'); b.textContent = '🔊 اسمع الفصل'; }
+    if (!quiet) { /* مفيش رسالة */ }
   }
-  function speakChapter() {
-    if (!sp || !novel || !novel.list[ci]) return;
-    var b = document.getElementById('speakBtn');
-    if (spOn) { stopSpeak(); return; }
-    /* بنشيل الزخارف والشرط والرموز قبل القراءة عشان الصوت ميقولهاش */
-    var txt = String(novel.list[ci].x || '')
-      .replace(/[─━═✦✧❖•·*_—–«»]+/g, ' ')
-      .replace(/\s+/g, ' ').trim();
-    if (!txt) { toast('الفصل ده مفيهوش كلام يتقري'); return; }
-    /* بنقسّم لكلام قصير: الجملة الطويلة بتتقطع في كروم وبعض المتصفحات */
-    spChunks = txt.match(/[^.!؟…]{1,200}([.!؟…]+|$)/g) || [txt];
-    spIdx = 0; spOn = true;
-    if (b) { b.classList.add('on'); b.textContent = '⏸ وقف'; }
-    speakNext();
+  function auSavePos() {
+    if (!au || !auKey) return;
+    state.au = state.au || {};
+    state.au[auKey] = Math.round(au.currentTime || 0);
   }
-  function speakNext() {
-    if (!spOn) return;
-    if (spIdx >= spChunks.length) { stopSpeak(); return; }
-    var part = spChunks[spIdx++];
-    if (!part || !part.trim()) return speakNext();
-    var u = new SpeechSynthesisUtterance(part);
-    u.lang = 'ar-SA'; u.rate = 0.95; u.pitch = 1;
-    var v = arabicVoice();
-    if (v) { try { u.voice = v; } catch (e) { /* صوت مش متوافق: نكمل بالصوت الافتراضي */ } }
-    u.onend = function () { if (spOn) speakNext(); };
-    u.onerror = function () { stopSpeak(); };
-    try { sp.speak(u); } catch (e) { stopSpeak(); }
+  function openAudio() {
+    if (!novel || view !== 'reader' || !novel.list[ci]) return;
+    var bar = auBar();
+    if (au && auKey === auKeyNow()) {           /* نفس الفصل: تشغيل/إيقاف */
+      if (au.paused) au.play().catch(function () { toast('مش قادر أشغّل الصوت دلوقتي'); });
+      else { au.pause(); auSavePos(); save(state); }
+      auPaint();
+      return;
+    }
+    stopAudio(true);
+    if (bar) bar.hidden = false;
+    loadNarration().then(function () {
+      var rec = recForChapter();
+      if (!rec || !rec.url) {
+        if (bar) bar.hidden = true;
+        toast('الصوت لسه مش جاهز للفصل ده — هيتسجل قريب');
+        return;
+      }
+      auRec = rec; auKey = auKeyNow();
+      au = new Audio();
+      au.preload = 'metadata';
+      au.src = rec.url;
+      au.addEventListener('timeupdate', function () { auPaint(); });
+      au.addEventListener('loadedmetadata', function () { auPaint(); });
+      au.addEventListener('play', function () { auPaint(); var b = document.getElementById('speakBtn'); if (b) { b.classList.add('on'); b.textContent = '⏸ وقف الصوت'; } });
+      au.addEventListener('pause', function () { auPaint(); var b = document.getElementById('speakBtn'); if (b) { b.classList.remove('on'); b.textContent = '🔊 اسمع الفصل'; } });
+      au.addEventListener('ended', function () {
+        auSavePos(); state.au[auKey] = 0; save(state); auPaint();
+        toast('خلص الفصل — الصوت وقف');
+      });
+      au.addEventListener('error', function () {
+        if (bar) bar.hidden = true;
+        toast('الصوت مش جاي دلوقتي — جرّب تاني بعد شوية');
+      });
+      var resume = (state.au || {})[auKey] || 0;
+      if (resume > 5) { try { au.currentTime = resume; } catch (e) {} }
+      var pr = au.play();
+      if (pr && pr.catch) pr.catch(function () { toast('دوس ▶ عشان تسمع'); auPaint(); });
+      auPaint();
+    }).catch(function () {
+      if (bar) bar.hidden = true;
+      toast('مش قادر أجيب قايمة الصوت دلوقتي');
+    });
   }
-  if (sp && sp.addEventListener) sp.addEventListener('voiceschanged', function () {
-    /* الأصوات بتوصل بعد ما الصفحة تفتح، فبنعيد رسم الفصل عشان الزرار يظهر */
-    if (view === 'reader' && !document.getElementById('speakBtn') && hasArabicVoice()) renderChapter();
-  });
-  window.addEventListener('pagehide', stopSpeak);
+  function wireAudioBar() {
+    var play = document.getElementById('auPlay');
+    var seek = document.getElementById('auSeek');
+    var spd = document.getElementById('auSpd');
+    var cl = document.getElementById('auClose');
+    if (play) play.addEventListener('click', function () { openAudio(); });
+    if (seek) {
+      seek.addEventListener('input', function () { seek._drag = 1; });
+      seek.addEventListener('change', function () {
+        if (au) { au.currentTime = +seek.value || 0; auSavePos(); }
+        seek._drag = 0; auPaint();
+      });
+    }
+    if (spd) spd.addEventListener('click', function () {
+      if (!au) return;
+      var steps = [1, 1.25, 1.5, 0.85], i = steps.indexOf(au.playbackRate);
+      var next = steps[(i + 1) % steps.length];
+      au.playbackRate = next;
+      spd.textContent = (next === 1 ? '١×' : (next === 0.85 ? '٠٫٨٥×' : (next === 1.25 ? '١٫٢٥×' : '١٫٥×')));
+    });
+    if (cl) cl.addEventListener('click', function () { auSavePos(); save(state); stopAudio(true); });
+  }
+  wireAudioBar();
+  window.addEventListener('pagehide', function () { auSavePos(); save(state); });
 
   /* ---------- القراءة ---------- */
   function updateProg() {
@@ -5689,7 +5792,7 @@ window.__bootWatch();
       '<button type="button" data-fs="+">أ+</button>' +
       '<button type="button" id="lsBtn" aria-label="تباعد الأسطر">↕ ' + LS_NAMES[lsIndex()] + '</button>' +
       '<button type="button" id="warmBtn" aria-label="وضع القراية الليلي">🌙 ' + WARM_NAMES[warmLevel()] + '</button>' +
-      (hasArabicVoice() ? '<button type="button" id="speakBtn">🔊 اسمع الفصل</button>' : '') +
+      '<button type="button" id="speakBtn">🔊 اسمع الفصل</button>' +
       '<span class="morewrap">' +
       '<button type="button" id="moreBtn" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu" ' +
         'aria-label="أدوات تانية: شارك الفصل، PDF، دوّر، تبليغ عن غلطة">⋯</button>' +
@@ -5779,7 +5882,7 @@ window.__bootWatch();
     var spb = document.getElementById('sharePlace');
     if (spb) spb.addEventListener('click', sharePlace);
     var sb = document.getElementById('speakBtn');
-    if (sb) sb.addEventListener('click', speakChapter);
+    if (sb) sb.addEventListener('click', openAudio);
     var pdfb = document.getElementById('pdfChap');
     if (pdfb) pdfb.addEventListener('click', function () {
       /* طباعة الصفحة = حفظ PDF من المتصفح؛ تنسيق الطباعة موجود في @media print */
@@ -6169,7 +6272,7 @@ window.__bootWatch();
 
   function openChapter(i) {
     if (!novel) return;
-    stopSpeak();
+    stopAudio(true);
     hideSelBar();
     /* في وضع «العمل كله» مفيش صفحات: التالي/السابق/الفصول بينطّوا لعنوان الفصل */
     if (flatMode) {
@@ -6199,7 +6302,7 @@ window.__bootWatch();
 
   function back() {
     closeTOC();
-    stopSpeak();
+    stopAudio(true);
     hideSelBar();
     if (view === 'reader') { rememberScroll(); save(state); renderNovel(novel); setHash('#/n/' + novel.id); return; }
     if (view === 'novel' || view === 'quotes' || view === 'marks' || view === 'allquotes' ||
