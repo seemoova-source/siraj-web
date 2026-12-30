@@ -2572,8 +2572,12 @@ window.__bootWatch();
         }).catch(function () { return []; }));
       })(k);
     }
-    chunkPromise = Promise.all(jobs).then(function (all) {
-      shortBundle = [].concat.apply([], all);   /* نكمل نستخدمه في البحث القديم */
+    chunkPromise = Promise.all(jobs).then(function () {
+      /* بنلم الباندة من الأجزاء كلها، مش من اللي اتجاب دلوقتي بس —
+         عشان الجزء اللي اتسخّن قبل كده مايغيبش من البحث القديم */
+      var all = [];
+      for (var z = 0; z < N; z++) if (shortChunks[z]) all.push(shortChunks[z]);
+      shortBundle = [].concat.apply([], all);
       return shortBundle;
     });
     return chunkPromise;
