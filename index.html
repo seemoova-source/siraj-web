@@ -348,6 +348,16 @@
   .fsrow button:active{border-color:var(--accent);color:var(--accent)}
   .fsrow button.on{border-color:var(--accent);color:var(--accent);background:var(--gold-2)}
   .fsrow button[disabled]{opacity:.45}
+  /* شاشة قصيرة (تليفون متلفّف): سطر أدوات القارئ كله بيتحوّل لزرار واحد صغير،
+     والأدوات بتفتح لما الزائر يدوس عليه — عشان مساحة القراية تكبر */
+  .fstoggle{display:none}
+  @media (max-height:420px){
+    .fsrow{justify-content:flex-end}
+    .fsrow>*{display:none}
+    .fsrow .fstoggle{display:inline-flex;align-items:center;gap:6px}
+    .fsrow.open{justify-content:flex-start}
+    .fsrow.open>*{display:inline-flex}
+  }
   /* 📍 شارك مكانك: بيظهر في وضع التركيز (لما الشريط السفلي يختفي) عشان الزائر
      يقدر يشارك نقطته وهو في نص الفصل */
   .placefab{position:fixed;inset-inline-end:12px;bottom:calc(var(--safe-b) + 14px);z-index:36;
@@ -1426,7 +1436,14 @@ window.__bootWatch();
       save(state); applyFS();
       if (view === 'reader') renderChapter();
     });
-    [].forEach.call(row.querySelectorAll('button'), function (b) {
+    var ftg = document.getElementById('fsToggle');
+    if (ftg) ftg.addEventListener('click', function () {
+      var on = row.classList.toggle('open');
+      ftg.setAttribute('aria-expanded', on ? 'true' : 'false');
+    });
+    /* بس زراير أ−/أ+ هما اللي بيغيّروا حجم الخط — قبل كده أي زرار في السطر
+       (زي 🌙 أو 🔊) كان بيصغّر الخط خطوة كمان */
+    [].forEach.call(row.querySelectorAll('button[data-fs]'), function (b) {
       b.addEventListener('click', function () {
         var d = b.getAttribute('data-fs') === '+' ? 1 : -1;
         var i = Math.max(0, Math.min(FS_STEPS.length - 1, fsIndex() + d));
@@ -6212,6 +6229,8 @@ window.__bootWatch();
       '<button type="button" id="sqClose" aria-label="اقفل البحث">✕</button>' +
       '</div>' +
       '<div class="fsrow" role="group" aria-label="حجم الخط">' +
+      '<button type="button" class="fstoggle" id="fsToggle" aria-expanded="false" ' +
+        'aria-label="أدوات القراءة: حجم الخط، التباعد، الوضع الليلي، الصوت">⚙ الأدوات</button>' +
       '<button type="button" data-fs="-">أ−</button>' +
       '<button type="button" data-fs="+">أ+</button>' +
       '<button type="button" id="lsBtn" aria-label="تباعد الأسطر">↕ ' + LS_NAMES[lsIndex()] + '</button>' +
