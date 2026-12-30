@@ -2561,6 +2561,11 @@ window.__bootWatch();
     var jobs = [];
     for (var k = 1; k <= N; k++) {
       (function (kk) {
+        /* الجزء اللي اتسخّن قبل كده مش بنجيبه تاني */
+        if (shortChunks[kk - 1]) {
+          if (onChunk) { try { onChunk(shortChunks[kk - 1], kk); } catch (e) {} }
+          return;
+        }
         jobs.push(fetchChunk(kk).then(function (items) {
           if (onChunk) { try { onChunk(items, kk); } catch (e) {} }
           return items;
@@ -2603,11 +2608,20 @@ window.__bootWatch();
     warmDone = true;
     try { loadShortChunks().catch(function () { warmDone = false; }); } catch (e) { warmDone = false; }
   }
+  /* تسخين خفيف في الخلفية: أول جزء بس (حوالي ٢١٠ كيلو من ٢٫٤ ميجا).
+     الباقي بيتحمّل أول ما الزائر يلمس خانة البحث أو يدوّر فعلًا. */
+  var firstWarmed = false;
+  function warmFirstChunk() {
+    if (firstWarmed || shortChunks[0] || shortBundle) return;
+    if (typeof DecompressionStream === 'undefined') return;
+    firstWarmed = true;
+    fetchChunk(1).catch(function () { firstWarmed = false; });
+  }
   function warmSearchSoon() {
     var c = navigator.connection || {};
     if (c.saveData) return;                       /* الزائر طالب توفير داتا */
     if (c.effectiveType && /(^|-)2g$/.test(c.effectiveType)) return;
-    var go = function () { setTimeout(warmSearch, 2500); };
+    var go = function () { setTimeout(warmFirstChunk, 2500); };
     if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 6000 });
     else setTimeout(go, 4000);
   }
