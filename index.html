@@ -1458,6 +1458,10 @@ window.__bootWatch();
     if (ftg) ftg.addEventListener('click', function () {
       var on = row.classList.toggle('open');
       ftg.setAttribute('aria-expanded', on ? 'true' : 'false');
+      /* الشيت بيقعد فوق الشريط السفلي — ولو شريط الصوت مفتوح بيرتفع فوقه
+         عشان مايتغطّاش (الاتنين كانوا في نفس المكان) */
+      var au = document.getElementById('auBar');
+      row.style.bottom = (on && au && !au.hidden) ? (au.offsetHeight + 74) + 'px' : '';
     });
     placeFSToggle();
     /* بس زراير أ−/أ+ هما اللي بيغيّروا حجم الخط — قبل كده أي زرار في السطر
