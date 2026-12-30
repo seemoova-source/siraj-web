@@ -7463,5 +7463,55 @@ window.__bootWatch();
   sync();
 })();
 </script>
+<style id="rdProg">
+/* شريط تقدم القراءة: خط دهبي رفيع فوق خالص بيوريك فين إنت في الفصل،
+   وبيفضل ظاهر حتى لو الشريط العلوي اختفى وإنت بتنزل. */
+#rdprog{position:fixed;top:0;left:0;right:0;height:3px;z-index:90;
+  pointer-events:none;opacity:0;transition:opacity .25s ease;
+  background:rgba(0,0,0,.28)}
+#rdprog.on{opacity:1}
+#rdprog>i{display:block;height:100%;width:100%;transform-origin:0 50%;
+  transform:scaleX(0);
+  background:linear-gradient(90deg,#7a5c1e,#d9b45c 55%,#f7e3a6);
+  box-shadow:0 0 10px rgba(217,180,92,.55)}
+</style>
+<div id="rdprog" role="progressbar" aria-label="تقدمك في الفصل" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+<script>
+(function () {
+  var app = document.getElementById('app');
+  var main = document.getElementById('main');
+  var bar = document.getElementById('rdprog');
+  if (!app || !main || !bar) return;
+  var fill = bar.firstElementChild, raf = 0, lastPct = -1, lastH = -1;
+  function inReader() { return /^#\/n\/[^\/]+\/.+/.test(location.hash || ''); }
+  function maxY() { return main.scrollHeight - main.clientHeight; }
+  function upd() {
+    raf = 0;
+    var on = inReader();
+    bar.classList.toggle('on', on);
+    if (!on) { fill.style.transform = 'scaleX(0)'; lastPct = -1; return; }
+    var max = maxY();
+    var p = max > 4 ? Math.min(1, Math.max(0, main.scrollTop / max)) : 0;
+    fill.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    var pc = Math.round(p * 100);
+    if (pc !== lastPct) { lastPct = pc; bar.setAttribute('aria-valuenow', pc); }
+  }
+  function ask() { if (!raf) raf = requestAnimationFrame(upd); }
+  main.addEventListener('scroll', ask, { passive: true });
+  window.addEventListener('resize', ask);
+  window.addEventListener('hashchange', function () { lastPct = -1; lastH = -1; ask(); setTimeout(ask, 80); setTimeout(ask, 400); });
+  /* المحتوى بيوصل بعد فتح الفصل، فبنعيد الحساب لما طول الصفحة يتغيّر */
+  setInterval(function () {
+    if (!inReader()) return;
+    var h = main.scrollHeight;
+    if (h !== lastH) { lastH = h; ask(); }
+  }, 900);
+  window.__rdProg = function () {
+    var max = maxY();
+    return { on: bar.classList.contains('on'), pct: max > 4 ? Math.round(main.scrollTop / max * 100) : 0, max: Math.round(max) };
+  };
+  ask();
+})();
+</script>
 </body>
 </html>
