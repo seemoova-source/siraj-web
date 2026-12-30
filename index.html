@@ -7397,5 +7397,34 @@ window.__bootWatch();
   }
 })();
 </script>
+<script>
+/* الشاشة تفضل صاحية وإنت بتقرأ: قفل الشاشة بيطفيها بعد نص دقيقة وده بيقطع القراية.
+   بنطلب Wake Lock في القارئ بس، وبنفلته أول ما الزائر يخرج أو يسيب التطبيق. */
+(function () {
+  var lock = null, want = false;
+  function supported() { return !!(navigator.wakeLock && navigator.wakeLock.request); }
+  function inReader() { return /^#\/n\/[^\/]+\/.+/.test(location.hash || ''); }
+  function acquire() {
+    if (!supported() || !want || lock) return;
+    navigator.wakeLock.request('screen').then(function (l) {
+      lock = l;
+      window.__wake = 'on';
+      l.addEventListener('release', function () { lock = null; if (!want) window.__wake = 'off'; });
+    }).catch(function () { window.__wake = 'na'; });
+  }
+  function release() {
+    if (lock) { try { lock.release(); } catch (e) {} lock = null; }
+    window.__wake = 'off';
+  }
+  function sync() {
+    want = inReader() && document.visibilityState === 'visible';
+    if (want) acquire(); else release();
+  }
+  window.addEventListener('hashchange', sync);
+  document.addEventListener('visibilitychange', sync);
+  window.__wake = supported() ? 'off' : 'na';
+  sync();
+})();
+</script>
 </body>
 </html>
