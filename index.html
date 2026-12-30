@@ -2491,7 +2491,8 @@ window.__bootWatch();
     return { kind: 'long', list: index || [], word: 'رواية', words: 'روايات',
       url: function (m) { return 'data/n/' + pad(m.id) + '.json'; } };
   }
-  /* القصص القصيرة: ملف واحد مضغوط (data/short/text.json.gz) بيتحمّل وقت البحث بس.
+  /* القصص القصيرة: النص بييجي على ١٠ أجزاء مضغوطة (data/short/tN.json.gz) — نفس الأجزاء
+     اللي البحث بيقرا منها، فمفيش نص بيتحمّل مرتين. (text.json.gz بقى مش مستخدم).
      أسرع من ١٠٥ طلب شبكة، والنتايج نفسه بالظبط لأن النص هو نفسه.
      لو المتصفح مش قادر يفكّ gzip، بنرجع لطريقة الملفات القديمة. */
   var shortBundle = null, bundleLoading = null;
@@ -2582,35 +2583,27 @@ window.__bootWatch();
     });
     return chunkPromise;
   }
-  function loadShortBundle() {
-    if (shortBundle) return Promise.resolve(shortBundle);
-    if (bundleLoading) return bundleLoading;
-    bundleLoading = fetch('data/short/text.json.gz').then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      if (typeof DecompressionStream === 'undefined') throw new Error('no DecompressionStream');
-      return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
-    }).then(function (arr) {
-      shortBundle = (arr || []).map(function (x) {
-        return { id: x.i, title: x.t,
-          chapters: (x.c || []).map(function (c) { return { t: c[0], x: c[1] }; }), after: [] };
-      });
-      return shortBundle;
-    }).catch(function (e) {
-      bundleLoading = null;   /* نجرب تاني في البحث اللي بعده */
-      throw e;
-    });
-    return bundleLoading;
-  }
   /* تسخين البحث في الخلفية: نص القصص (ملف واحد مضغوط) بيتحمّل بعد ما الصفحة تفتح،
      عشان أول بحث ما يستناش. بنحترم وضع توفير الداتا والشبكات البطيئة جدًا،
      وبنحمّله فورًا أول ما الزائر يلمس خانة البحث. */
   var warmDone = false;
+  /* لمسة البحث بتسخّن أول ٣ أجزاء (~٨٠٠ كيلو) بدل العشرة (٢٫٤ ميجا)؛
+     الباقي بييجي وقت البحث نفسه، والنتايج بتظهر على أجزاء. */
+  var WARM_N = 3;
+  function warmChunks(n) {
+    if (typeof DecompressionStream === 'undefined') return Promise.resolve();
+    var jobs = [];
+    for (var k = 1; k <= n; k++) {
+      if (shortChunks[k - 1]) continue;
+      jobs.push(fetchChunk(k).catch(function () { return []; }));
+    }
+    return Promise.all(jobs);
+  }
   function warmSearch() {
-    if (warmDone || shortBundle || bundleLoading) return;
-    /* على متصفح مابيفكّش gzip الطريق الاحتياطي بيفتح ١٠٥ ملف — مانعملهوش في الخلفية */
+    if (warmDone || shortBundle) return;
     if (typeof DecompressionStream === 'undefined') return;
     warmDone = true;
-    try { loadShortChunks().catch(function () { warmDone = false; }); } catch (e) { warmDone = false; }
+    try { warmChunks(WARM_N).catch(function () { warmDone = false; }); } catch (e) { warmDone = false; }
   }
   /* تسخين خفيف في الخلفية: أول جزء بس (حوالي ٢١٠ كيلو من ٢٫٤ ميجا).
      الباقي بيتحمّل أول ما الزائر يلمس خانة البحث أو يدوّر فعلًا. */
@@ -2866,22 +2859,6 @@ window.__bootWatch();
     })();
     /* القصص: ملف واحد مضغوط، ولو مش جاي بنرجع لملف لكل قصة */
     (function () {
-      var byBundle = function () {
-        var i = 0;
-        var step = function () {
-          if (seq !== deepSeq) return;
-          var end = Math.min(shortBundle.length, i + 12);
-          for (; i < end; i++) {
-            var st = shortBundle[i];
-            take('short', { id: st.id, title: st.title }, st);
-            doneN++;
-          }
-          progress();
-          if (i < shortBundle.length) setTimeout(step, 0);
-          else { shortsDone = true; finish(); }
-        };
-        step();
-      };
       var byFiles = function () {
         var list = (sindex || []).slice();
         if (!list.length) { shortsDone = true; finish(); return; }
@@ -3113,8 +3090,8 @@ window.__bootWatch();
     };
     if (kind === 'short') {
       if (shortBundle) { runBundle(); return; }
-      msg('بنجيب نص القصص مرة واحدة…');
-      loadShortBundle().then(function () {
+      msg('بنجيب نص القصص على أجزاء…');
+      loadShortChunks().then(function () {
         if (seq !== deepSeq) return;
         runBundle();
       }, function () { startFiles(); });
