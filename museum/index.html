@@ -797,31 +797,45 @@ window.__APP_VER={num:"1.4.1",preview:false};
 })();
 </script>
 <script>
-/* زرار «حول التطبيق» في شاشة البداية — بنسخة من زرار «ادخل المكتبة» نفسه
-   عشان المقاس والذهبي يبقوا زي باقي الصفحات بالظبط، ومن غير ما نلمس أي حاجة تانية. */
+/* زرار «حول التطبيق» في شاشة بداية المتحف — نسخة من زرار «ادخل المكتبة» بنفس الكلاس والمقاس،
+   بيتحط تحته بالظبط على الشاشة، وبيختفي أول ما شاشة البداية تختفي (وضع 3D أو وضع القراءة). */
 (function () {
-  var tries = 0;
-  var timer = setInterval(function () {
-    var all = [].slice.call(document.querySelectorAll('button,a,[role="button"]'));
-    var base = null;
-    for (var i = 0; i < all.length; i++) {
-      var b = all[i];
-      if ((b.innerText || '').trim() === 'ادخل المكتبة' && b.getBoundingClientRect().height > 0) { base = b; break; }
+  var timer = setInterval(tick, 300), tries = 0, mine = null;
+  function base() {
+    var all = document.querySelectorAll('button.intro-btn'), i, b, r;
+    for (i = 0; i < all.length; i++) {
+      b = all[i];
+      r = b.getBoundingClientRect();
+      if ((b.innerText || '').trim() === 'ادخل المكتبة' && r.height > 0) return b;
     }
-    if (!base) { if (++tries > 120) clearInterval(timer); return; }
-    clearInterval(timer);
-    if (document.getElementById('aboutIntroBtn')) return;
-    var clone = base.cloneNode(true);
-    clone.id = 'aboutIntroBtn';
-    clone.textContent = '✦ حول التطبيق';
-    clone.style.marginTop = '10px';
-    clone.style.opacity = '0.85';
-    clone.addEventListener('click', function (ev) {
-      ev.preventDefault(); ev.stopPropagation();
-      if (window.__sirajAbout) window.__sirajAbout();
-    });
-    base.parentNode.insertBefore(clone, base.nextSibling);
-  }, 500);
+    return null;
+  }
+  function tick() {
+    var b = base();
+    mine = document.getElementById('aboutIntroBtn');
+    if (!b) {
+      if (mine) mine.style.display = 'none';
+      if (++tries > 4000) clearInterval(timer);
+      return;
+    }
+    tries = 0;
+    if (!mine) {
+      mine = b.cloneNode(true);
+      mine.id = 'aboutIntroBtn';
+      mine.textContent = '✦ حول التطبيق';
+      mine.style.position = 'fixed';
+      mine.style.opacity = '0.85';
+      mine.addEventListener('click', function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        if (window.__sirajAbout) window.__sirajAbout();
+      });
+      document.body.appendChild(mine);
+    }
+    var r = b.getBoundingClientRect(), w = mine.offsetWidth || r.width;
+    mine.style.top = (r.bottom + 10) + 'px';
+    mine.style.left = (r.left + (r.width - w) / 2) + 'px';
+    mine.style.display = 'block';
+  }
 })();
 </script>
 </body>
