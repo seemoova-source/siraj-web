@@ -81,10 +81,10 @@
   var boot=Date.now();
   function camPos(){ var d=window.__camdbg&&window.__camdbg.camera; return (d&&d.position)?d.position:null; }
   function schedule(){
-    if(active>=MAX) return;
     var sc=window.__scn, c=camPos();
     if(!sc||!sc.traverse||!c) return;
-    window.__schedOK=1;
+    window.__schedOK=1;          /* المشهد والكاميرا موجودين — شبكة الأمان مالهاش لازمة */
+    if(active>=MAX) return;
     var want=[], cx=c.x, cy=c.y, cz=c.z, i, j;
     sc.traverse(function(o){
       var m=o.material; if(!m) return;
