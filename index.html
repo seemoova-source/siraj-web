@@ -328,8 +328,10 @@
   /* نص الرواية بيفضل بخط النسخ زي ما هو — Cairo للواجهة بس */
   .reader{font-size:calc(17px * var(--rfs,1));line-height:calc(2.05 * var(--rls,1));font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,sans-serif}
   /* سطر صغير فوق الفصل: وقت القراية التقريبي وعدد الكلمات — الزائر يعرف هو داخل على إيه */
-  .chmeta{display:flex;justify-content:center;align-items:center;gap:9px;margin:-2px 0 16px;
+  .chmeta{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 9px;margin:-2px 0 16px;
     color:var(--hint);font-size:12px;font-weight:700}
+  /* كل معلومة تفضل كتلة واحدة — على الشاشات الضيقة بتلف سطر بدل ما تتقطّع في نص الجملة */
+  .chmeta>span,.chmeta>i{white-space:nowrap}
   .chmeta b{color:var(--accent);font-weight:700}
   .chmeta i{font-style:normal;opacity:.5}
   /* «لفوق»: بيظهر وانت نازل في فصل طويل، دوسة واحدة ترجّعك لأول الفصل */
