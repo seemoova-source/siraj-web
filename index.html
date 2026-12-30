@@ -7426,5 +7426,42 @@ window.__bootWatch();
   sync();
 })();
 </script>
+<style id="hdAutoHide">
+/* على الموبايل وإنت بتقرأ: الشريط العلوي يختفي وإنت بتنزل، ويرجع أول ما تطلع —
+   مساحة قراية أكتر من غير ما يتغيّر أي شكل أو نص. */
+@media (max-width:560px){
+  #app.reading>header{position:fixed;top:0;left:0;right:0;z-index:70;
+    transition:transform .22s ease;will-change:transform}
+  #app.reading>header.hd-up{transform:translateY(-100%)}
+  #app.reading>main{padding-top:calc(var(--hd,78px) + 12px)}
+}
+</style>
+<script>
+(function () {
+  var app = document.getElementById('app');
+  if (!app) return;
+  var main = document.getElementById('main');
+  var last = 0;
+  function hd() { return app.querySelector('header'); }
+  function inReader() { return /^#\/n\/[^\/]+\/.+/.test(location.hash || ''); }
+  function sync() {
+    app.classList.toggle('reading', inReader());
+    var h = hd();
+    if (inReader() && h) app.style.setProperty('--hd', Math.round(h.getBoundingClientRect().height) + 'px');
+  }
+  function onScroll() {
+    var h = hd();
+    if (!h || !app.classList.contains('reading')) return;
+    var y = main ? main.scrollTop : 0;
+    if (y > last + 10 && y > 70) h.classList.add('hd-up');
+    else if (y < last - 10 || y < 70) h.classList.remove('hd-up');
+    last = y;
+  }
+  if (main) main.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('hashchange', function () { var h = hd(); if (h) h.classList.remove('hd-up'); last = 0; sync(); });
+  window.__hdState = function () { var h = hd(); return { reading: app.classList.contains('reading'), up: !!(h && h.classList.contains('hd-up')), top: h ? Math.round(h.getBoundingClientRect().top) : null }; };
+  sync();
+})();
+</script>
 </body>
 </html>
