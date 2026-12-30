@@ -1185,6 +1185,12 @@ window.__bootWatch();
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  /* نسخة مصغّرة ٩٦px من غلاف القصة القصيرة — بتستخدم في القوائم والكروت الصغيرة بس.
+     صفحة العمل والقارئ وصورة المشاركة بيفضلوا على الغلاف الكامل بجودته. */
+  function coverThumb(u) {
+    return (typeof u === 'string' && u.indexOf('covers/short/') === 0 && u.indexOf('covers/short/t/') !== 0)
+      ? u.replace('covers/short/', 'covers/short/t/') : u;
+  }
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   function arGroup(n) { return ar(String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -1511,7 +1517,7 @@ window.__bootWatch();
     return '<div class="card" data-kind="' + kind + '" data-id="' + esc(x.id) + '">' +
       '<button type="button" class="fav' + (isFav(kind, x.id) ? ' on' : '') + '" data-fav="' + esc(dkey(kind, x.id)) +
       '" aria-pressed="' + (isFav(kind, x.id) ? 'true' : 'false') + '" aria-label="ضيف للمفضلة">★</button>' +
-      '<img loading="lazy" src="' + esc(x.cover) + '" alt="">' +
+      '<img loading="lazy" src="' + esc(coverThumb(x.cover)) + '" alt="">' +
       '<div>' + kindBadge(x, kind) + '<div class="t">' + esc(x.title) + '</div>' +
       '<div class="s">' + esc(x.sub) + '</div>' +
       '<div class="n">' + ar(n) + ' فصلًا' + extra + (x.m ? ' · ' + ar(x.m) + ' د' : '') +
@@ -1725,7 +1731,7 @@ window.__bootWatch();
                               : ar(x.ch + 1) + ' من ' + ar(x.total));
       h += '<button type="button" class="sitem" data-kind="' + esc(x.kind) + '" data-id="' + esc(x.id) +
         '" data-ch="' + x.ch + '">' +
-        (x.cover ? '<img src="' + esc(x.cover) + '" alt="" loading="lazy">' : '') +
+        (x.cover ? '<img src="' + esc(coverThumb(x.cover)) + '" alt="" loading="lazy">' : '') +
         '<span class="si">' + kindBadge(x, x.kind) + '<b>' + esc(x.title) + '</b>' +
         '<span class="sct">' + where + '</span>' +
         '<span class="sbar"><i style="width:' + pct + '%"></i></span>' +
@@ -4974,7 +4980,7 @@ window.__bootWatch();
     }
     if (pick) {
       html += '<div class="pickres">' +
-        '<img src="' + esc(pick.cover || '') + '" alt="" loading="lazy">' +
+        '<img src="' + esc(coverThumb(pick.cover || '')) + '" alt="" loading="lazy">' +
         '<div class="pt"><b>' + esc(pick.title || '') + '</b>' +
         '<span>' + esc(pickWhy(pick)) + '</span>' +
         '<div class="pacts">' +
