@@ -541,8 +541,11 @@
     border-top-color:var(--accent);display:inline-block;animation:deepspin .8s linear infinite}
   @keyframes deepspin{to{transform:rotate(360deg)}}
   .deepgroup .deepmore{width:100%;margin-top:8px}
-  .deepmsg{font-size:12px;color:var(--hint);margin:0 2px 8px;line-height:1.6}
+  .deepmsg{font-size:14px;color:var(--hint);margin:0 2px 8px;line-height:1.7}
   .deepmsg b{color:var(--accent)}
+  /* «مفيش نتايج» مش سطر خافت — دي الرسالة الوحيدة اللي الزائر بيشوفها، فبتتقري بسرعة */
+  .deepmsg.empty{font-size:15px;font-weight:600;color:var(--fg);background:var(--field);
+    border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
   .deepres ol{margin:0;padding:0;list-style:none}
   .deepres li{margin:0 0 8px}
   .deepres button{display:block;width:100%;box-sizing:border-box;text-align:right;padding:10px 12px;
@@ -2835,6 +2838,7 @@ window.__bootWatch();
         if (partial) return;
         deepInFlight = false;
         box.innerHTML = deepHead('مفيش ولا فصل فيه «' + esc(query) + '» في المكتبة كلها (' + ar(totalN) + ' عمل). جرّب كلمة أقصر أو تانية.');
+        var dm0 = box.querySelector('.deepmsg'); if (dm0) dm0.classList.add('empty');
         deepWire(box);
         deepLast = { q: query, kind: 'all', html: box.innerHTML };
         return;
@@ -3005,6 +3009,7 @@ window.__bootWatch();
       var displayed = Math.min(items.length, MAXSHOW);
       if (!displayed) {
         msg('مفيش ولا فصل فيه «' + esc(query) + '» في ال' + src.words + '. جرّب كلمة أقصر أو تانية.');
+        if (msgEl) msgEl.classList.add('empty');
         /* بدل الطريق المسدود: ندوّره في النوع التاني كمان بدوسة واحدة */
         var otherKind = kind === 'short' ? 'long' : 'short';
         var otherN = otherKind === 'short' ? ((smeta && smeta.stories) || (sindex ? sindex.length : 105)) : ((index || []).length);
