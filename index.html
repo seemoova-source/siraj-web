@@ -348,15 +348,16 @@
   .fsrow button:active{border-color:var(--accent);color:var(--accent)}
   .fsrow button.on{border-color:var(--accent);color:var(--accent);background:var(--gold-2)}
   .fsrow button[disabled]{opacity:.45}
-  /* شاشة قصيرة (تليفون متلفّف): سطر أدوات القارئ كله بيتحوّل لزرار واحد صغير،
-     والأدوات بتفتح لما الزائر يدوس عليه — عشان مساحة القراية تكبر */
+  /* شاشة قصيرة (تليفون متلفّف): سطر أدوات القارئ بيختفي من مساحة القراية،
+     وبيبقى زرار صغير في الشريط السفلي بيفتح الأدوات كشيت فوق الشريط */
   .fstoggle{display:none}
   @media (max-height:420px){
-    .fsrow{justify-content:flex-end}
-    .fsrow>*{display:none}
-    .fsrow .fstoggle{display:inline-flex;align-items:center;gap:6px}
-    .fsrow.open{justify-content:flex-start}
-    .fsrow.open>*{display:inline-flex}
+    .fsrow{position:fixed;inset-inline:10px;bottom:calc(var(--safe-b) + 64px);z-index:39;margin:0;padding:8px;
+      border-radius:14px;background:var(--bg2);border:1px solid var(--line);
+      box-shadow:0 12px 30px rgba(0,0,0,.32);display:none}
+    .fsrow.open{display:flex}
+    #bar .fstoggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;
+      border-radius:12px;padding:0;font-size:16px;line-height:1}
   }
   /* 📍 شارك مكانك: بيظهر في وضع التركيز (لما الشريط السفلي يختفي) عشان الزائر
      يقدر يشارك نقطته وهو في نص الفصل */
@@ -1424,6 +1425,23 @@ window.__bootWatch();
     document.documentElement.style.setProperty('--rfs', String(FS_STEPS[fsIndex()]));
     document.documentElement.style.setProperty('--rls', String(LS_STEPS[lsIndex()]));
   }
+  /* الشاشة قصيرة (تليفون متلفّف): زرار الأدوات بيقعد في الشريط السفلي بدل سطر كامل،
+     ولو الشاشة اتلفّفت تاني بيرجع مكانه في سطر الأدوات */
+  function placeFSToggle() {
+    var ftg = document.getElementById('fsToggle');
+    var row = $main.querySelector('.fsrow');
+    var bar = document.getElementById('bar');
+    if (!ftg || !row) return;
+    var short = window.innerHeight < 420;
+    var target = (short && bar) ? bar : row;
+    if (ftg.parentElement !== target) {
+      if (target === bar) bar.insertBefore(ftg, bar.firstChild);
+      else row.insertBefore(ftg, row.firstChild);
+    }
+    if (!short) row.classList.remove('open');
+  }
+  window.addEventListener('resize', function () { if (view === 'reader') placeFSToggle(); });
+
   function wireFS() {
     var wb = document.getElementById('warmBtn');
     if (wb) wb.addEventListener('click', function () { setWarm(warmLevel() + 1); });
@@ -1441,6 +1459,7 @@ window.__bootWatch();
       var on = row.classList.toggle('open');
       ftg.setAttribute('aria-expanded', on ? 'true' : 'false');
     });
+    placeFSToggle();
     /* بس زراير أ−/أ+ هما اللي بيغيّروا حجم الخط — قبل كده أي زرار في السطر
        (زي 🌙 أو 🔊) كان بيصغّر الخط خطوة كمان */
     [].forEach.call(row.querySelectorAll('button[data-fs]'), function (b) {
