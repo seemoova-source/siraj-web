@@ -717,5 +717,34 @@ window.__APP_VER={num:"1.4.1",preview:false};
   if (document.readyState !== 'loading') setTimeout(start, 0);
 })();
 </script>
+<script>
+/* زرار «حول التطبيق» في شاشة البداية — بنسخة من زرار «ادخل المكتبة» نفسه
+   عشان المقاس والذهبي يبقوا زي باقي الصفحات بالظبط، ومن غير ما نلمس أي حاجة تانية. */
+(function () {
+  var tries = 0;
+  var timer = setInterval(function () {
+    var all = [].slice.call(document.querySelectorAll('button,a,[role="button"]'));
+    var base = null;
+    for (var i = 0; i < all.length; i++) {
+      var b = all[i];
+      if ((b.innerText || '').trim() === 'ادخل المكتبة' && b.getBoundingClientRect().height > 0) { base = b; break; }
+    }
+    if (!base) { if (++tries > 120) clearInterval(timer); return; }
+    clearInterval(timer);
+    if (document.getElementById('aboutIntroBtn')) return;
+    var clone = base.cloneNode(true);
+    clone.id = 'aboutIntroBtn';
+    clone.textContent = '✦ حول التطبيق';
+    clone.style.marginTop = '10px';
+    clone.style.opacity = '0.85';
+    clone.addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (window.__sirajAbout) window.__sirajAbout();
+    });
+    base.parentNode.insertBefore(clone, base.nextSibling);
+  }, 500);
+})();
+</script>
 </body>
+
 </html>
