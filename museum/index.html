@@ -84,6 +84,7 @@
     if(active>=MAX) return;
     var sc=window.__scn, c=camPos();
     if(!sc||!sc.traverse||!c) return;
+    window.__schedOK=1;
     var want=[], cx=c.x, cy=c.y, cz=c.z, i, j;
     sc.traverse(function(o){
       var m=o.material; if(!m) return;
@@ -120,7 +121,7 @@
   setInterval(schedule,800);
   /* شبكة أمان: لو المشهد أو الكاميرا مش ظاهرين، نرجع للتحميل الكامل زي الأول */
   setInterval(function(){
-    if(Date.now()-boot>12000&&Object.keys(FULL).length===0){
+    if(Date.now()-boot>12000&&!window.__schedOK){
       Object.keys(seen).forEach(function(n){ if(!FULL[n]&&q.indexOf(n)<0) q.push(n); });
       pump();
     }
