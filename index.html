@@ -2518,6 +2518,24 @@ window.__bootWatch();
         chapters: (d.chapters || []).map(map), after: (d.after || []).map(map) };
     });
   }
+  /* ملف واحد غير مضغوط لكل نص القصص — للحالات اللي مابتفكّش gzip.
+     بنقسّمه ١٠ أجزاء منطقية عشان البحث يعرض نتايج على أجزاء زي المسار العادي. */
+  function loadPlainBundle(onChunk) {
+    return fetch('data/short/text.json').then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (arr) {
+      var items = chunkItems(arr);
+      var per = Math.ceil(items.length / 10) || 1;
+      for (var k = 0; k < 10; k++) {
+        var part = items.slice(k * per, (k + 1) * per);
+        if (!part.length) continue;
+        shortChunks[k] = part;
+        if (onChunk) { try { onChunk(part, k + 1); } catch (e) {} }
+      }
+      return items;
+    });
+  }
   function loadShortPlain(onChunk) {
     var run = function (list) {
       var B = 12, i = 0, all = [];
@@ -2553,9 +2571,16 @@ window.__bootWatch();
     var N = 10;
     if (chunkPromise) return chunkPromise;
     if (typeof DecompressionStream === 'undefined') {
-      chunkPromise = loadShortPlain(onChunk).then(function (all) {
+      /* متصفح قديم مابيفكّش gzip: ملف واحد غير مضغوط (السيرفر بيضغطه في الطريق)
+         بدل ١٠٥ ملف قصة. لو الملف مش جاي، بنرجع لملف لكل قصة. */
+      chunkPromise = loadPlainBundle(onChunk).then(function (all) {
         shortBundle = all;
         return all;
+      }).catch(function () {
+        return loadShortPlain(onChunk).then(function (all) {
+          shortBundle = all;
+          return all;
+        });
       });
       return chunkPromise;
     }
