@@ -831,9 +831,12 @@ window.__APP_VER={num:"1.4.1",preview:false};
       });
       document.body.appendChild(mine);
     }
-    var r = b.getBoundingClientRect(), w = mine.offsetWidth || r.width;
+    var r = b.getBoundingClientRect();
+    mine.style.boxSizing = 'border-box';
+    mine.style.width = r.width + 'px';
+    mine.style.height = r.height + 'px';
     mine.style.top = (r.bottom + 10) + 'px';
-    mine.style.left = (r.left + (r.width - w) / 2) + 'px';
+    mine.style.left = r.left + 'px';
     mine.style.display = 'block';
   }
 })();
