@@ -816,7 +816,8 @@
     text-shadow:0 0 22px rgba(216,178,92,.35)}
   .mhero .mh1 .lbl{font-size:20px;color:var(--fg)}
   .mhero .mh1 .sm{display:inline-block;margin-top:2px;font-size:14px;font-weight:700;color:var(--hint)}
-  .mhero .mh2{margin-top:8px;font-size:13px;line-height:1.75;color:var(--hint)}
+  .mhero .mh2{margin-top:8px;font-size:13px;line-height:1.75;color:var(--hint);font-weight:700}
+  .mhero .mh3{margin-top:3px;font-size:12.5px;line-height:1.7;color:var(--hint)}
   /* آخر الفصل: الزائر اللي خلص يلاقي حاجة يروح لها على طول */
   .afterbox{margin:18px 0 6px;padding:16px 14px;border:1px solid rgba(216,178,92,.4);border-radius:16px;
     text-align:center;background:radial-gradient(120% 150% at 50% 0%,rgba(216,178,92,.14),rgba(0,0,0,0) 70%),var(--gold-2)}
@@ -855,8 +856,9 @@
     .mhero .mh1 .num{font-size:30px}
     .mhero .mh1 .lbl{font-size:16px}
     .mhero .mh1 .sm{font-size:11.5px;margin-top:0}
-    .mhero .mh2{display:none}
-    .mhero.is-new .mh2{display:block;font-size:12px;margin-top:6px;line-height:1.7}
+    .mhero .mh2{font-size:12px;margin-top:6px;line-height:1.7}
+    .mhero .mh3{display:none}
+    .mhero.is-new .mh3{display:block;font-size:11.5px;margin-top:3px;line-height:1.65}
     .mhero-cta{padding:10px 20px;margin-bottom:10px;font-size:14.5px}
     .mhero-sub{margin:-2px auto 8px}
     .herojump{margin-top:-4px}
@@ -919,6 +921,7 @@
     .mhero .mh1 .lbl{font-size:17px}
     .mhero .mh1 .sm{font-size:12.5px}
     .mhero .mh2{font-size:12px;margin-top:6px}
+    .mhero .mh3{font-size:11.5px}
     .mhero-cta{width:100%;max-width:560px;margin:0 auto 12px;font-size:15.5px}
     /* تحميل التطبيق على الموبايل: سطر رفيع هادي مش زرار كبير بياخد صف */
     .dlbar{padding:7px 12px;margin:0 0 8px;border-radius:9px;font-size:12px;font-weight:600;
@@ -2026,7 +2029,8 @@ window.__bootWatch();
     var html = '<div class="mhero' + (isNewVisitor ? ' is-new' : '') + '"><div class="mh1">' +
       '<span class="num">' + ar(shortN) + '</span> <span class="lbl">قصة قصيرة تقراها دلوقتي</span>' +
       '<br><span class="sm">ومعاهم ' + ar(longN) + ' رواية طويلة</span></div>' +
-      '<div class="mh2">اقرا من غير حساب — والموقع بيفتكر مكانك وآخر فصل وقفت عنده</div></div>' +
+      '<div class="mh2">مجاني بالكامل — من غير حساب ولا اشتراك</div>' +
+      '<div class="mh3">والموقع بيفتكر مكانك وآخر فصل وقفت عنده</div></div>' +
       '<div class="mhero-acts">' +
       '<button type="button" class="mhero-cta" id="heroStart">' +
         (heroPick && heroPick.mode === 'resume'
