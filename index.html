@@ -3927,9 +3927,10 @@ window.__bootWatch();
       if (f == null) { toast('الصوت لسه مش جاهز للعمل ده'); return; }
       pushNext = true;
       openChapter(f);
-      /* بنفتح الفصل وبعدين بنقول للزائر يدوس 🔊 — المتصفح بيرفض التشغيل التلقائي
-         لو جاي بعد خطوة غير مباشرة، فبنخلي التشغيل بدوسة واحدة منه */
-      setTimeout(function () { toast('دوس 🔊 اسمع الفصل — وبعدها بيكمّل لوحده'); }, 500);
+      /* بنجرّب نشغّل التسجيل فورًا في نفس دوسة الزائر — دوسة واحدة تكفي.
+         لو المتصفح رفض التشغيل، بنقوله يدوس 🔊 (والتوست ده مش بيظهر لو الصوت شغّال). */
+      openAudio();
+      setTimeout(function () { if (!au || au.paused) toast('دوس 🔊 اسمع الفصل — وبعدها بيكمّل لوحده'); }, 900);
     });
     var nr = document.getElementById('nresume');
     if (nr) nr.addEventListener('click', function () { pushNext = true; openChapter(pcur); });
@@ -5799,6 +5800,14 @@ window.__bootWatch();
     state.au = state.au || {};
     state.au[auKey] = Math.round(au.currentTime || 0);
   }
+  /* زرار الصوت في القارئ: لو العمل ملوش أي تسجيل، الزرار بيبقى طريق للأعمال اللي بصوت الراوي */
+  function novelHasAudio() { return !!(narrData && novel && narrHas(novel.title)); }
+  function paintSpeakBtn() {
+    var b = document.getElementById('speakBtn');
+    if (!b || !novel || !narrData) return;
+    if (au && !au.paused) return;
+    b.textContent = novelHasAudio() ? '🔊 اسمع الفصل' : '🎧 أعمال بصوت الراوي';
+  }
   function openAudio() {
     if (!novel || view !== 'reader' || !novel.list[ci]) return;
     var bar = auBar();
@@ -5876,6 +5885,7 @@ window.__bootWatch();
       if (view === 'novel' && novel) renderNovel(novel);
       /* في القارئ: بنضيف سطر «🎧 متسجّل» من غير ما نعيد رسم الصفحة (عشان مكان الزائر مايتغيّرش) */
       if (view === 'reader' && novel) {
+        paintSpeakBtn();
         var mEl = document.querySelector('.chmeta');
         if (mEl && !mEl.querySelector('.audiohint') && recChapterSet(novel)[ci]) {
           var hint = document.createElement('span');
@@ -6565,7 +6575,19 @@ window.__bootWatch();
     var spb = document.getElementById('sharePlace');
     if (spb) spb.addEventListener('click', sharePlace);
     var sb = document.getElementById('speakBtn');
-    if (sb) sb.addEventListener('click', openAudio);
+    if (sb) sb.addEventListener('click', function () {
+      /* العمل ملوش تسجيل خالص؟ مايبقاش طريق مسدود: نوديه للأعمال اللي بصوت الراوي */
+      if (narrData && novel && !narrHas(novel.title)) {
+        state.only = 'audio';
+        state.tab = (novel.kind === 'short') ? 'short' : 'long';
+        save(state);
+        toast('دي الأعمال اللي بصوت الراوي');
+        location.hash = '#/';
+        return;
+      }
+      openAudio();
+    });
+    paintSpeakBtn();
     var pdfb = document.getElementById('pdfChap');
     if (pdfb) pdfb.addEventListener('click', function () {
       /* طباعة الصفحة = حفظ PDF من المتصفح؛ تنسيق الطباعة موجود في @media print */
