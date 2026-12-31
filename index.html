@@ -856,6 +856,7 @@
     .mhero .mh1 .lbl{font-size:16px}
     .mhero .mh1 .sm{font-size:11.5px;margin-top:0}
     .mhero .mh2{display:none}
+    .mhero.is-new .mh2{display:block;font-size:12px;margin-top:6px;line-height:1.7}
     .mhero-cta{padding:10px 20px;margin-bottom:10px;font-size:14.5px}
     .mhero-sub{margin:-2px auto 8px}
     .herojump{margin-top:-4px}
@@ -2018,7 +2019,10 @@ window.__bootWatch();
     var longN = index ? index.length : 0;
     var shortN = smeta ? smeta.stories : (sindex ? sindex.length : 0);
     heroPick = makeHeroPick();
-    var html = '<div class="mhero"><div class="mh1">' +
+    /* زائر أول مرة (مفيش مكان محفوظ): بنوريه سطر «اقرا من غير حساب» على الموبايل كمان،
+       لأنه أول سؤال بيخطرله. الزائر اللي بيكمّل مش محتاج السطر ده. */
+    var isNewVisitor = !(heroPick && heroPick.mode === 'resume');
+    var html = '<div class="mhero' + (isNewVisitor ? ' is-new' : '') + '"><div class="mh1">' +
       '<span class="num">' + ar(shortN) + '</span> <span class="lbl">قصة قصيرة تقراها دلوقتي</span>' +
       '<br><span class="sm">ومعاهم ' + ar(longN) + ' رواية طويلة</span></div>' +
       '<div class="mh2">اقرا من غير حساب — والموقع بيفتكر مكانك وآخر فصل وقفت عنده</div></div>' +
