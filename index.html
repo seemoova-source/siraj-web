@@ -7488,7 +7488,7 @@ window.__bootWatch();
 <style id="rdProg">
 /* شريط تقدم القراءة: خط دهبي رفيع فوق خالص بيوريك فين إنت في الفصل،
    وبيفضل ظاهر حتى لو الشريط العلوي اختفى وإنت بتنزل. */
-#rdprog{position:fixed;top:0;left:0;right:0;height:5px;z-index:90;
+#rdprog{position:fixed;top:var(--safe-t,0px);left:0;right:0;height:5px;z-index:90;
   pointer-events:none;opacity:0;transition:opacity .25s ease;
   background:rgba(0,0,0,.28)}
 #rdprog.on{opacity:1}
