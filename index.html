@@ -6588,6 +6588,7 @@ window.__bootWatch();
       openAudio();
     });
     paintSpeakBtn();
+    if (!narrData) loadNarration().then(paintSpeakBtn).catch(function () {});
     var pdfb = document.getElementById('pdfChap');
     if (pdfb) pdfb.addEventListener('click', function () {
       /* طباعة الصفحة = حفظ PDF من المتصفح؛ تنسيق الطباعة موجود في @media print */
