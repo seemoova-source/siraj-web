@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <application
       android:label="مكتبة السراج"
-      android:icon="@android:drawable/sym_def_app_icon"
+      android:icon="@mipmap/ic_launcher"
       android:hardwareAccelerated="true"
       android:usesCleartextTraffic="false"
       android:theme="@android:style/Theme.NoTitleBar">
