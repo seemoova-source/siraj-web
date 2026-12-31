@@ -6862,15 +6862,21 @@ window.__bootWatch();
     restoreLib = false;
     flatMode = false; flatFrom = 0; flatMarked = -1;
     $main.innerHTML = '<div class="loading" id="openLoad"><div class="spin" aria-hidden="true"></div>لحظة…</div>';
-    /* على النت البطيء بنقوله إن الدنيا بتبطأ ونديله زرار «جرّب تاني» بدل ما يستنى في السكات */
+    /* على النت البطيء: بنقوله إننا بنجرّب تاني وبنكمّل لوحدنا (من غير ما نوقفه على زرار).
+       الزرار بيظهر بس لو المحاولات كلها فشلت أو الاستنى طال أكتر من ٣٢ ثانية. */
     var slowT = setTimeout(function () {
       var el = document.getElementById('openLoad');
       if (!el) return;
-      el.innerHTML = 'النت بيبطأ شوية — لسه بنجيب الفصل… ' +
+      el.innerHTML = '<div class="spin" aria-hidden="true"></div>النت بطيء — بنجرّب تاني…';
+    }, 8000);
+    var veryT = setTimeout(function () {
+      var el = document.getElementById('openLoad');
+      if (!el) return;
+      el.innerHTML = '<div class="spin" aria-hidden="true"></div>لسه بنحاول نجيب الفصل… ' +
         '<button type="button" id="slowRetry" class="retrybtn">جرّب تاني</button>';
       var rb0 = document.getElementById('slowRetry');
       if (rb0) rb0.addEventListener('click', function () { openItem(kind, id, startCh); });
-    }, 10000);
+    }, 32000);
     var k = kind + ':' + id;
     var url = kind === 'short' ? 'data/short/' + id + '.json' : 'data/n/' + pad(id) + '.json';
     var go = function (n) {
@@ -6903,11 +6909,13 @@ window.__bootWatch();
         renderNovel(n);
       }
     };
-    if (cache[k]) { clearTimeout(slowT); return go(cache[k]); }
-    getJSON(url, 2, 20000).then(function (n) { clearTimeout(slowT); cache[k] = n; go(n); })
+    if (cache[k]) { clearTimeout(slowT); clearTimeout(veryT); return go(cache[k]); }
+    /* ٣ محاولات × ٣٠ ثانية: النت البطيء بياخد وقته، ومش عايزين الزائر يشوف خطأ
+       على مجرد تعثّر أول طلب */
+    getJSON(url, 3, 30000).then(function (n) { clearTimeout(slowT); clearTimeout(veryT); cache[k] = n; go(n); })
       .catch(function () {
-        clearTimeout(slowT);
-        $main.innerHTML = '<div class="loading">مش قادر أفتح ده دلوقتي. ' +
+        clearTimeout(slowT); clearTimeout(veryT);
+        $main.innerHTML = '<div class="loading">النت قطع — مش قادر أفتح الفصل دلوقتي. ' +
           '<button type="button" id="retryOpen" class="retrybtn">جرّب تاني</button></div>';
         var rb = document.getElementById('retryOpen');
         if (rb) rb.addEventListener('click', function () { openItem(kind, id, startCh); });
