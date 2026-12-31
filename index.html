@@ -1271,10 +1271,11 @@ window.__bootWatch();
     if (rl.length) {
       var r0 = rl[0];
       /* قد إيه فاضل: تقدير من وقت العمل الكلي على نسبة الفصول الباقية */
-      var leftCh = Math.max(0, (r0.total || 0) - r0.ch);
+      var pos = chapPosOf(r0.kind, r0.id, r0.ch);
+      var leftCh = pos.total ? Math.max(0, pos.total - pos.num) : Math.max(0, (r0.total || 0) - r0.ch);
       var leftMin = (r0.mins && r0.total) ? Math.round(r0.mins * leftCh / r0.total) : 0;
       return { mode: 'resume', kind: r0.kind, id: r0.id, ch: r0.ch,
-        title: r0.title || '', mins: 0, ct: r0.ct || '', leftCh: leftCh, leftMin: leftMin };
+        title: r0.title || '', mins: 0, ct: pos.label || '', leftCh: leftCh, leftMin: leftMin };
     }
     var all = sindex || [];
     if (!all.length) return null;
@@ -1344,6 +1345,20 @@ window.__bootWatch();
     return (list || []).map(function (c) { return isFront(c) ? null : ++n; });
   }
   function numCell(v) { return v == null ? '✦' : ar(v); }
+  /* مكان الزائر بالرقم الحقيقي: المقدمة ومقدمة المؤلف مش فصول، فالفصل الأول يبقى ١
+     (قبل كده كان بيعدّهم فبيقول «الفصل ٥» والزائر في التالت، وبيعدّهم في «من ٢١»). */
+  function chapPos(list, i) {
+    var arr = list || [], nums = chapNums(arr), v = nums[i], total = 0;
+    nums.forEach(function (k) { if (k != null) total++; });
+    if (v != null) return { label: 'الفصل ' + ar(v), num: v, total: total, front: false };
+    var t = String(((arr[i] || {}).t) || 'المقدمة').split(':')[0].trim();
+    return { label: t || 'المقدمة', num: 0, total: total, front: true };
+  }
+  function chapPosOf(kind, id, i) {
+    var it = idxEntry(kind, id), list = (it && it.chapters) || [];
+    if (!list.length) return { label: 'الفصل ' + ar(i + 1), num: i + 1, total: 0, front: false };
+    return chapPos(list, i);
+  }
   /* وقت القراءة: ٢٠٠ كلمة في الدقيقة — نفس معادلة data/readtime.json اللي منها
      بيتبني وقت العمل في فهرس المكتبة، فمجموع دقايق الفصول بيساوي وقت العمل بالظبط */
   var WPM = 200;
@@ -1415,7 +1430,8 @@ window.__bootWatch();
         '" data-pch="' + (behind ? pt.from : pt.from) + '">' +
         '<span class="ph-t">📅 خطة النهارده: ' + esc(it.title || '') + '</span>' +
         '<span class="ph-s">يوم ' + ar(pt.day + 1) + ' من ' + ar(p.days) + ' · ' +
-          (pt.from === pt.to ? 'الفصل ' + ar(pt.from + 1) : 'الفصول ' + ar(pt.from + 1) + ' → ' + ar(pt.to + 1)) +
+          (pt.from === pt.to ? esc(chapPos(it.chapters, pt.from).label)
+            : 'الفصول ' + ar(chapPos(it.chapters, pt.from).num) + ' → ' + ar(chapPos(it.chapters, pt.to).num)) +
           (behind ? ' · فاتك ' + ar(behind) + ' فصل' : '') + '</span></button>';
     });
     return out;
@@ -1444,7 +1460,9 @@ window.__bootWatch();
   function pgHTML(kind, id, total) {
     var p = state.prog && state.prog[dkey(kind, id)];
     if (p == null || p <= 0) return '';
-    return '<div class="pg">واقف في <b>' + ar(p + 1) + '</b> من ' + ar(total) + '</div>';
+    var pos = chapPosOf(kind, id, p);
+    if (pos.front) return '<div class="pg">واقف في <b>' + esc(pos.label) + '</b></div>';
+    return '<div class="pg">واقف في <b>' + esc(pos.label) + '</b> من ' + ar(pos.total || total) + '</div>';
   }
 
   /* حجم خط القارئ: ٤ درجات، بيتحفظ في المتصفح */
@@ -3664,7 +3682,8 @@ window.__bootWatch();
         var behindN = planBehind(pk, n.id, pt);
         html += '<div class="planh">📅 خطة القراية — يوم <b>' + ar(pt.day + 1) + '</b> من ' + ar(pl.days) + '</div>' +
           '<div class="plann">النهارده: ' +
-            (pt.from === pt.to ? 'الفصل ' + ar(pt.from + 1) : 'الفصول ' + ar(pt.from + 1) + ' → ' + ar(pt.to + 1)) +
+            (pt.from === pt.to ? esc(chapPos(n.list, pt.from).label)
+              : 'الفصول ' + ar(chapPos(n.list, pt.from).num) + ' → ' + ar(chapPos(n.list, pt.to).num)) +
             ' <span>(' + ar(pt.cpd) + ' فصل في اليوم)</span></div>' +
           (behindN ? '<div class="planw">⚠ فاتك ' + ar(behindN) + ' فصل — تقدر تلحق بيهم النهارده</div>' : '') +
           '<div class="planb"><button type="button" class="pgo" id="planGo" data-ch="' + pt.from + '">افتح فصل النهارده ←</button>' +
@@ -4931,7 +4950,8 @@ window.__bootWatch();
       planHTML += '<button type="button" class="tplan" data-open-k="' + esc(kind) + '" data-open-id="' + esc(String(id)) +
         '" data-open-ch="' + pt.from + '"><b>' + esc(it.title || '') + '</b>' +
         '<i>يوم ' + ar(pt.day + 1) + ' من ' + ar(p0.days) + ' · ' +
-        (pt.from === pt.to ? 'الفصل ' + ar(pt.from + 1) : 'الفصول ' + ar(pt.from + 1) + ' → ' + ar(pt.to + 1)) +
+        (pt.from === pt.to ? esc(chapPos(it.chapters, pt.from).label)
+          : 'الفصول ' + ar(chapPos(it.chapters, pt.from).num) + ' → ' + ar(chapPos(it.chapters, pt.to).num)) +
         (behind ? ' · فاتك ' + ar(behind) + ' فصل' : '') + '</i></button>';
     });
     if (planHTML) html += '<div class="asec">خطة النهارده</div><div class="pmine">' + planHTML + '</div>';
@@ -4941,7 +4961,7 @@ window.__bootWatch();
       html += '<div class="asec">كمّل اللي بدأته</div><div class="pmine">' + rl.slice(0, 3).map(function (r0) {
         return '<button type="button" class="pmjump" data-cont-k="' + esc(r0.kind) + '" data-cont-id="' + esc(String(r0.id)) +
           '" data-cont-ch="' + r0.ch + '"><b>' + esc(r0.title || '') + '</b>' +
-          '<i>واقف عند الفصل ' + ar(r0.ch + 1) + '</i></button>';
+          '<i>واقف عند ' + esc(chapPosOf(r0.kind, r0.id, r0.ch).label) + '</i></button>';
       }).join('') + '</div>';
     }
     if (!planHTML && !rl.length) {
@@ -5254,7 +5274,8 @@ window.__bootWatch();
           return '<button type="button" class="pmjump" data-cont-k="' + esc(p0.k) + '" data-cont-id="' +
             esc(String(p0.id)) + '" data-cont-ch="' + p0.ch + '">' +
             kindBadge(p0.x || {}, p0.k) + '<b>' + esc(p0.t || '') + '</b>' +
-            '<i>واقف عند الفصل ' + ar(p0.ch + 1) + ' من ' + ar(p0.tot) +
+            '<i>واقف عند ' + esc(chapPos(p0.x.chapters, p0.ch).label) +
+            (chapPos(p0.x.chapters, p0.ch).front ? '' : ' من ' + ar(chapPos(p0.x.chapters, p0.ch).total)) +
             (p0.left ? ' · فاضل ~' + fmtMin(p0.left, 1) : '') + ' · ' + ar(p0.pct) + '٪</i></button>';
         }).join('') + '</div>';
     }
@@ -6304,7 +6325,9 @@ window.__bootWatch();
     $title.textContent = novel.title;
     $sub.textContent = flatMode
       ? (flatFrom === 0 ? ('العمل كله · ' + ar(novel.list.length) + ' فصل')
-        : ('من الفصل ' + ar(flatFrom + 1) + ' لآخر العمل · فاضل ' + ar(novel.list.length - flatFrom) + ' فصل'))
+        : ('من ' + esc(chapPos(novel.list, flatFrom).label) + ' لآخر العمل · فاضل ' +
+            ar(chapPos(novel.list, flatFrom).total ? chapPos(novel.list, flatFrom).total - chapPos(novel.list, flatFrom).num
+              : novel.list.length - flatFrom) + ' فصل'))
       : ch.t;
     $bar.hidden = false;
     setBack();
