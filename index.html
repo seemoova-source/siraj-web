@@ -2004,6 +2004,7 @@ window.__bootWatch();
   }
 
   function renderHome() {
+    wlOff();
     view = 'home';
     updateProg();
     setFocus(false);
@@ -3584,6 +3585,7 @@ window.__bootWatch();
   }
 
   function renderNovel(n) {
+    wlOff();
     view = 'novel';
     var flatStart = 0;
     /* رجعنا لصفحة العمل: وضع «العمل كله» بيقفل، وأي دوسة على فصل تفتحه لوحده */
@@ -5800,6 +5802,33 @@ window.__bootWatch();
     state.au = state.au || {};
     state.au[auKey] = Math.round(au.currentTime || 0);
   }
+  /* ---------- الشاشة تفضل مفتوحة وانت بتقرا ----------
+     Wake Lock: بنطلبها في القارئ بس، وبنفكّها أول ما الزائر يخرج أو يغيّر التاب.
+     مش كل المتصفحات بتدعمها (Safari على iOS مثلاً) — بنسيبها تسقط بهدوء. */
+  var wlSentinel = null;
+  function wlOn() {
+    if (!('wakeLock' in navigator) || wlSentinel) return;
+    try {
+      navigator.wakeLock.request('screen').then(function (s) {
+        wlSentinel = s;
+        try { document.documentElement.setAttribute('data-awake', '1'); } catch (e) {}
+        s.addEventListener('release', function () {
+          wlSentinel = null;
+          try { document.documentElement.removeAttribute('data-awake'); } catch (e) {}
+        });
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function wlOff() {
+    var s = wlSentinel;
+    wlSentinel = null;
+    try { document.documentElement.removeAttribute('data-awake'); } catch (e) {}
+    if (s) { try { s.release(); } catch (e) {} }
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') { if (view === 'reader') wlOn(); }
+    else wlOff();
+  });
   /* زرار الصوت في القارئ: لو العمل ملوش أي تسجيل، الزرار بيبقى طريق للأعمال اللي بصوت الراوي */
   function novelHasAudio() { return !!(narrData && novel && narrHas(novel.title)); }
   function paintSpeakBtn() {
@@ -6589,6 +6618,7 @@ window.__bootWatch();
     });
     paintSpeakBtn();
     if (!narrData) loadNarration().then(paintSpeakBtn).catch(function () {});
+    wlOn();   /* الشاشة تفضل مفتوحة طول ما هو في القارئ */
     var pdfb = document.getElementById('pdfChap');
     if (pdfb) pdfb.addEventListener('click', function () {
       /* طباعة الصفحة = حفظ PDF من المتصفح؛ تنسيق الطباعة موجود في @media print */
