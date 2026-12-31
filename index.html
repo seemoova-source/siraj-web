@@ -1548,6 +1548,9 @@ window.__bootWatch();
   /* زرار التحميل: على الموبايل يجيب APK، وعلى الكمبيوتر يجيب نسخة ويندوز
      (لأن ملف APK مش هيفتح على اللابتوب)، والبديل دايمًا مكتوب تحته. */
   var DL_APK = 'https://github.com/seemoova-source/siraj-reading/releases/download/v3.8.0/siraj-reading-3.8.0.apk';
+  /* نسخة خفيفة (٠٫٧ ميجا) = نفس المكتبة في تطبيق WebView بيفتح من النت،
+     وبيشتغل أوفلاين بعد أول زيارة بفضل الـservice worker. */
+  var DL_LITE = 'https://github.com/seemoova-source/siraj-web/releases/download/apk-latest/library-debug.apk';
   var DL_WIN = 'https://github.com/seemoova-source/siraj-reading/releases/download/v3.8.0/Siraj-Reading-win-x64.zip';
   function bulkBarInner() {
     return state.bulk
@@ -1561,9 +1564,15 @@ window.__bootWatch();
     var main = phone ? 'أندرويد · ٣٫٦ ميجا' : 'ويندوز · ١١٤ ميجا';
     var alt = phone ? DL_WIN : DL_APK;
     var altTxt = phone ? 'نسخة ويندوز' : 'نسخة أندرويد';
+    /* على الموبايل بس: نسخة تانية أخف بكتير لمن داتاه محدودة */
+    var lite = phone
+      ? '<div class="dlaltrow"><a class="dlalt" id="dlLite" href="' + DL_LITE + '" rel="noopener">' +
+        'أو نسخة خفيفة ٠٫٧ ميجا · بتفتح من النت ←</a></div>'
+      : '';
     return '<a class="dlbar" id="dlApp" href="' + href + '" rel="noopener">' +
       '<span class="ico" aria-hidden="true">⬇</span><span>حمّل التطبيق <small>' + main + '</small></span></a>' +
       '<div class="dlaltrow"><a class="dlalt" href="' + alt + '" rel="noopener">' + altTxt + ' ←</a></div>' +
+      lite +
       '<button type="button" class="dlbar bulk" id="bulkDl">' + bulkBarInner() + '</button>';
   }
 
