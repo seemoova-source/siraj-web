@@ -6,3 +6,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "HarbAlRewayat"
 include ":app"
+include ":library"
