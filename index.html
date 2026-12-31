@@ -2299,6 +2299,9 @@ window.__bootWatch();
         if (t === tab) return;
         state.tab = t; save(state);
         deepHash = '';   /* تاب تاني = نتايج التاب القديم مش على الشاشة */
+        /* من غير السطر ده الدوسة على «القصص القصيرة» مابتبيّنش حاجة: التاب بيتلوّن،
+           لكن أول كارت على ١٢٤٥px في شاشة ٨٤٤ — يعني الفهرس كله تحت الشاشة. */
+        revealPending = true;
         if (t === 'short' && !sindex) loadShort(); else renderHome();
       });
     });
@@ -2354,6 +2357,21 @@ window.__bootWatch();
     var dice = document.getElementById('dice');
     if (dice) dice.addEventListener('click', randomPick);
     wireLibSearch();
+    if (revealPending) revealList();
+  }
+
+  /* تاب اتغيّر: ننزل بالتابات لفوق عشان الزائر يشوف الفهرس الجديد.
+     لو هو أصلًا تحت التابات (scrolled) مانعملش حاجة. */
+  var revealPending = false;
+  function revealList() {
+    revealPending = false;
+    var tabs = $main.querySelector('.tabs');
+    if (!tabs) return;
+    var box = $main.getBoundingClientRect(), tr = tabs.getBoundingClientRect();
+    var to = $main.scrollTop + (tr.top - box.top) - 6;
+    if (to < 40) return;
+    try { $main.scrollTo({ top: to, behavior: 'smooth' }); }
+    catch (e) { $main.scrollTop = to; }
   }
 
   /* بحث في المكتبة: يفلتر الكروت اللي على الشاشة بالاسم، من غير أي تحميل زيادة */
@@ -2682,7 +2700,9 @@ window.__bootWatch();
     if (dl && dl < 2) return 'slow';
     return '';
   }
-  window.__warmCheck = function (et, save) { return warmWhy({ effectiveType: et, saveData: save }) || 'fast'; };
+  window.__warmCheck = function (et, save, dl, ty) {
+    return warmWhy({ effectiveType: et, saveData: save, downlink: dl, type: ty }) || 'fast';
+  };
   function warmSearchSoon() {
     var c = navigator.connection || {};
     window.__warmWhy = warmWhy(c);
