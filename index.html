@@ -1356,6 +1356,11 @@ window.__bootWatch();
     var t = String(t0 || 'المقدمة').split(':')[0].trim();
     return { label: t || 'المقدمة', num: 0, total: total, front: true };
   }
+  /* «٣ / ١٩» في شريط القارئ: رقم الفصل الحقيقي، والمقدمة بتاخد ✦ زي الفهرس */
+  function chapPosText(list, i) {
+    var pos = chapPos(list, i);
+    return (pos.front ? '✦' : ar(pos.num)) + ' / ' + ar(pos.total || (list || []).length);
+  }
   function chapPosOf(kind, id, i) {
     var it = idxEntry(kind, id), list = (it && it.chapters) || [];
     if (!list.length) return { label: 'الفصل ' + ar(i + 1), num: i + 1, total: 0, front: false };
@@ -5866,7 +5871,7 @@ window.__bootWatch();
       }
       if (cur !== ci) {
         ci = cur;
-        $pos.textContent = ar(cur + 1) + ' / ' + ar(novel.list.length);
+        $pos.textContent = chapPosText(novel.list, cur);
         $prev.disabled = cur <= 0;
         $next.disabled = cur >= novel.list.length - 1;
         state.prog = state.prog || {};
@@ -6401,7 +6406,7 @@ window.__bootWatch();
       (ci > 0 ? '<button type="button" id="prevCh2">→ الفصل اللي فات</button>' : '') +
       /* القارئ اللي بدأ فصل فصل ويقدر يكمّل الباقي في صفحة واحدة من غير دوسات */
       (canReadRest ? '<button type="button" id="readRest">⌄ اقرأ الباقي كله من هنا</button>' : '') +
-      '<button type="button" id="tocCh2">☰ كل الفصول · <b>' + ar(ci + 1) + ' / ' + ar(novel.list.length) + '</b></button>' +
+      '<button type="button" id="tocCh2">☰ كل الفصول · <b>' + chapPosText(novel.list, ci) + '</b></button>' +
       '</div>';
     $main.innerHTML = '<div class="reader">' +
       '<div class="findrow" id="srow" hidden>' +
@@ -6528,7 +6533,7 @@ window.__bootWatch();
     });
     $prev.disabled = ci <= 0;
     $next.disabled = ci >= novel.list.length - 1;
-    $pos.textContent = ar(ci + 1) + ' / ' + ar(novel.list.length);
+    $pos.textContent = chapPosText(novel.list, ci);
     updateProg();
     var k = flatMode ? flatKey() : ('y-' + novel.id + '-' + ci);
     var y = state[k] || 0;
@@ -6911,7 +6916,7 @@ window.__bootWatch();
       ci = i;
       $prev.disabled = i <= 0;
       $next.disabled = i >= novel.list.length - 1;
-      $pos.textContent = ar(i + 1) + ' / ' + ar(novel.list.length);
+      $pos.textContent = chapPosText(novel.list, i);
       state.prog = state.prog || {};
       state.prog[dkey(novel.kind || 'long', novel.id)] = i;
       state.last = { kind: novel.kind || 'long', id: novel.id, ch: i, title: novel.title,
