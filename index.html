@@ -7479,8 +7479,7 @@ window.__bootWatch();
   box-shadow:0 0 10px rgba(217,180,92,.55)}
 /* السطر الرفيع تحته = فين إنت في الرواية كلها، مش في الفصل بس */
 #rdprog>i.w{height:1px;background:rgba(217,180,92,.42)}
-/* الشريط القديم اللي كان تحت الهيدر بيختفي مع السكرول — الثابت ده بديله */
-#app.reading .rprog{display:none}
+/* الشريط القديم اللي كان تحت الهيدر بيختفي مع السكرول — الثابت ده بديله (بيتخفي من السكريبت) */
 </style>
 <div id="rdprog" role="progressbar" aria-label="تقدمك في الفصل والرواية" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="c"></i><i class="w"></i></div>
 <script>
@@ -7497,6 +7496,9 @@ window.__bootWatch();
     raf = 0;
     var on = inReader();
     bar.classList.toggle('on', on);
+    /* الشريط القديم اللي تحت الهيدر بيختفي مع السكرول — بنخفيه عشان مايبقاش فيه اتنين */
+    var oldBar = document.getElementById('rprog');
+    if (oldBar) oldBar.style.display = on ? 'none' : '';
     if (!on) { fillC.style.transform = 'scaleX(0)'; fillW.style.transform = 'scaleX(0)'; lastPct = -1; return; }
     var max = maxY();
     var p = max > 4 ? Math.min(1, Math.max(0, main.scrollTop / max)) : 0;
