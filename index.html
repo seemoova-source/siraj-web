@@ -144,6 +144,11 @@
     font:inherit;font-size:12.5px;line-height:1.6;cursor:pointer}
   .starter .st b{color:var(--accent);font-size:13px}
   .starter .st span{color:var(--hint);font-size:11.5px}
+  /* «استكشف كمان»: كروت لينكات للعوالم الثلاثية (مش أزرار) */
+  .starter.explore{grid-column:1 / -1;margin:6px 0 10px}
+  .starter.explore .st{text-decoration:none;color:var(--fg)}
+  .starter.explore .st:hover{border-color:var(--accent)}
+  .starter .exhint{font-size:11.5px;color:var(--hint);margin:-4px 0 8px}
   /* «ساعدني أختار»: الزائر اللي واقف قدام المكتبة ومحتار يجاوب سؤالين وتطلعله ترشيح واحد */
   /* main بقى grid عمودين على الشاشات الكبيرة — كل بلوك هنا لازم ياخد العرض كله */
   .pickbar,.pickq,.pickres{grid-column:1 / -1;width:100%;box-sizing:border-box}
@@ -2122,6 +2127,20 @@ window.__bootWatch();
     } else {
       html += ord(pick(sindex)).map(function (x) { return cardHTML(x, 'short'); }).join('');
     }
+    /* عوالم المكتبة ثلاثية الأبعاد: كانت مدفونة في صفحة «حول التطبيق» — هنا الزائر
+       بيلاقيها وهو خلاص شاف الفهرس. مفيش صور (أيقونة + نص) عشان ماتزيدش تحميل. */
+    html += '<div class="starter explore"><div class="starter-h">استكشف كمان — عوالم المكتبة</div>' +
+      '<div class="exhint">العوالم دي ثلاثية الأبعاد — أول فتحة بتحتاج نت كويس.</div>' +
+      '<div class="strow">' +
+      '<a class="st" href="https://seemoova-source.github.io/siraj-web/museum/"><b>متحف السراج</b>' +
+        '<span>صالة واحدة فيها تمثال لكل رواية</span></a>' +
+      '<a class="st" href="https://seemoova-source.github.io/siraj-web/circuit/"><b>طريق الضوء</b>' +
+        '<span>امشِ في المكتبة واختار روايتك من الرف</span></a>' +
+      '<a class="st" href="https://seemoova-source.github.io/siraj-web/village/"><b>قرية السراج</b>' +
+        '<span>امشِ في القرية وشوف عالم الروايات</span></a>' +
+      '<a class="st" href="https://seemoova-source.github.io/siraj-web/studio/"><b>ستوديو الكتاب</b>' +
+        '<span>رفّ ثلاثي الأبعاد تقلّب فيه الصفحات</span></a>' +
+      '</div></div>';
     html += '<div class="apps"><a href="https://seemoova-source.github.io/hamdy-apps/">باقي تطبيقاتي ←</a>' +
       ' · <a class="aboutlink" id="aboutLink" href="#/about">حول التطبيق</a>' +
       ' · <a href="#/me">قراءتي</a>' +
