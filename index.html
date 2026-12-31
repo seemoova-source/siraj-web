@@ -2365,10 +2365,12 @@ window.__bootWatch();
   var revealPending = false;
   function revealList() {
     revealPending = false;
-    var tabs = $main.querySelector('.tabs');
-    if (!tabs) return;
-    var box = $main.getBoundingClientRect(), tr = tabs.getBoundingClientRect();
-    var to = $main.scrollTop + (tr.top - box.top) - 6;
+    /* الهدف أول كارت في الفهرس مش التابات: بينهم خانة البحث و«تصفية وترتيب»
+       وخطط النهارده وهدف القراية — يعني التابات لوحدها لسه بيسيبوا الفهرس تحت الشاشة. */
+    var el = $main.querySelector('.card') || $main.querySelector('.tabs');
+    if (!el) return;
+    var box = $main.getBoundingClientRect(), r = el.getBoundingClientRect();
+    var to = $main.scrollTop + (r.top - box.top) - 10;
     if (to < 40) return;
     try { $main.scrollTo({ top: to, behavior: 'smooth' }); }
     catch (e) { $main.scrollTop = to; }
