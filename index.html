@@ -24,6 +24,11 @@
 <!-- آيفون/آيباد: من غير السطور دي «إضافة للشاشة الرئيسية» بتاخد أيقونة عامة وبتفتح
      بشريط سفاري. دي بتخلي المكتبة تتثبت بأيقونتها واسمها وتفتح على طول. -->
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<!-- أيقونة التاب والمراجع: كانت ناقصة، فالمتصفح كان بيطلب favicon.ico وياخد 404
+     والتاب والمفضلة كانوا بياخدوا أيقونة عامة بدل شعار المكتبة. -->
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2667,6 +2672,14 @@ window.__bootWatch();
     if (c.saveData) return 'saveData';
     var et = String(c.effectiveType || '');
     if (et && /(^|-)(2g|3g|slow-2g)$/.test(et)) return et;
+    /* «4g» مش معناه نت سريع: القياس اللايف على شبكة موبايل مصرية بيقول ١٫٣ ميجا/ث و١٠٠ms،
+       وتسخين أول دفعة من نص القصص (٢٠٥ كيلو = ٥٤٪ من أول زيارة) بيتنزّل قبل ما الزائر
+       يطلب أي بحث. فبنسخّن على الواي فاي/الإيثرنت أو خط أسرع من ٢ ميجا بس؛
+       والباقي بيتسخّن أول ما يدوس على خانة البحث (warmSearch). */
+    var ty = String(c.type || '');
+    if (ty && ty !== 'wifi' && ty !== 'ethernet') return 'mobile';
+    var dl = +c.downlink || 0;
+    if (dl && dl < 2) return 'slow';
     return '';
   }
   window.__warmCheck = function (et, save) { return warmWhy({ effectiveType: et, saveData: save }) || 'fast'; };
