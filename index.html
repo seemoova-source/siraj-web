@@ -946,6 +946,12 @@
        وكمان سطر التقدم و«اسمع» — بنخليهم بعرض الصفحة عشان مايبقاش فيه فراغ */
     main > .rdline, main > .rtotal, main > .nsearch, main > .teaser, main > .nshare, main > .plan,
     main > .nlisten, main > .nallinone{grid-column:1 / -1}
+    /* الرئيسية: الهيرو وأزراره وحدة واحدة في النص، والبلوكات اللي لوحدها بعرض الصفحة
+       (كانت بتقع في عمود واحد وتسيب التاني فاضي) */
+    main > .mhero-acts{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px 12px;
+      justify-content:center;align-items:center;margin:0 0 12px}
+    main > .mhero-acts > *{margin:0}
+    main > .dlbar, main > .dlaltrow, main > .advbox, main > .suggwrap, main > .pickbar{grid-column:1 / -1}
     /* الغلاف وزرار «كمّل/ابدأ» جنب بعض، بدل ما الغلاف يقعد لوحده والعمود التاني فاضي */
     main > .nresume{align-self:center;margin-bottom:0}
     /* عمود القراية على الشاشات الواسعة: بيبدأ من اليمين زي الكتاب، مش متوسّط في نص الشاشة */
@@ -2000,6 +2006,7 @@ window.__bootWatch();
       '<span class="num">' + ar(shortN) + '</span> <span class="lbl">قصة قصيرة تقراها دلوقتي</span>' +
       '<br><span class="sm">ومعاهم ' + ar(longN) + ' رواية طويلة</span></div>' +
       '<div class="mh2">اقرا من غير حساب — والموقع بيفتكر مكانك وآخر فصل وقفت عنده</div></div>' +
+      '<div class="mhero-acts">' +
       '<button type="button" class="mhero-cta" id="heroStart">' +
         (heroPick && heroPick.mode === 'resume'
           ? (heroPick.ch > 0 ? 'كمّل «' + esc(heroPick.title) + '» ←' : 'اقرا «' + esc(heroPick.title) + '» ←')
@@ -2018,6 +2025,7 @@ window.__bootWatch();
       (heroPick && heroPick.mode === 'resume'
         ? '<button type="button" class="mhero-alt" id="heroNew">أو ابدأ قصة جديدة ←</button>' : '') +
       '<button type="button" class="mhero-alt herojump" id="heroJump">شوف كل الأعمال ↓</button>' +
+      '</div>' +
       '<div class="tabs">' +
       '<button class="tab' + (tab === 'long' ? ' on' : '') + '" data-tab="long">الروايات الطويلة <b>' + ar(longN) + '</b></button>' +
       '<button class="tab' + (tab === 'short' ? ' on' : '') + '" data-tab="short">القصص القصيرة <b>' + ar(shortN) + '</b></button>' +
