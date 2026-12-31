@@ -5718,6 +5718,8 @@ window.__bootWatch();
   window.addEventListener('pagehide', function () { auSavePos(); save(state); });
 
   /* ---------- القراءة ---------- */
+  /* موضع القراءة في الرواية كلها — بيستخدمه شريط التقدم الثابت فوق الشاشة */
+  window.__rdPos = function () { return { i: ci, n: (novel && novel.list) ? novel.list.length : 0, flat: !!flatMode }; };
   function updateProg() {
     var el = document.getElementById('rprog');
     if (!el) return;
@@ -7466,33 +7468,43 @@ window.__bootWatch();
 <style id="rdProg">
 /* شريط تقدم القراءة: خط دهبي رفيع فوق خالص بيوريك فين إنت في الفصل،
    وبيفضل ظاهر حتى لو الشريط العلوي اختفى وإنت بتنزل. */
-#rdprog{position:fixed;top:0;left:0;right:0;height:3px;z-index:90;
+#rdprog{position:fixed;top:0;left:0;right:0;height:4px;z-index:90;
   pointer-events:none;opacity:0;transition:opacity .25s ease;
   background:rgba(0,0,0,.28)}
 #rdprog.on{opacity:1}
-#rdprog>i{display:block;height:100%;width:100%;transform-origin:100% 50%;
-  transform:scaleX(0);
+#rdprog>i{display:block;width:100%;transform-origin:100% 50%;
+  transform:scaleX(0)}
+#rdprog>i.c{height:3px;
   background:linear-gradient(270deg,#7a5c1e,#d9b45c 55%,#f7e3a6);
   box-shadow:0 0 10px rgba(217,180,92,.55)}
+/* السطر الرفيع تحته = فين إنت في الرواية كلها، مش في الفصل بس */
+#rdprog>i.w{height:1px;background:rgba(217,180,92,.42)}
+/* الشريط القديم اللي كان تحت الهيدر بيختفي مع السكرول — الثابت ده بديله */
+#app.reading .rprog{display:none}
 </style>
-<div id="rdprog" role="progressbar" aria-label="تقدمك في الفصل" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+<div id="rdprog" role="progressbar" aria-label="تقدمك في الفصل والرواية" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="c"></i><i class="w"></i></div>
 <script>
 (function () {
   var app = document.getElementById('app');
   var main = document.getElementById('main');
   var bar = document.getElementById('rdprog');
   if (!app || !main || !bar) return;
-  var fill = bar.firstElementChild, raf = 0, lastPct = -1, lastH = -1;
+  var fillC = bar.querySelector('i.c'), fillW = bar.querySelector('i.w');
+  var raf = 0, lastPct = -1, lastH = -1;
   function inReader() { return /^#\/n\/[^\/]+\/.+/.test(location.hash || ''); }
   function maxY() { return main.scrollHeight - main.clientHeight; }
   function upd() {
     raf = 0;
     var on = inReader();
     bar.classList.toggle('on', on);
-    if (!on) { fill.style.transform = 'scaleX(0)'; lastPct = -1; return; }
+    if (!on) { fillC.style.transform = 'scaleX(0)'; fillW.style.transform = 'scaleX(0)'; lastPct = -1; return; }
     var max = maxY();
     var p = max > 4 ? Math.min(1, Math.max(0, main.scrollTop / max)) : 0;
-    fill.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    fillC.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    /* فين إنت في الرواية كلها = الفصول اللي فاتت + اللي خلصته من الفصل ده */
+    var whole = p, pos = window.__rdPos ? window.__rdPos() : null;
+    if (pos && pos.n > 1 && !pos.flat) whole = Math.min(1, (pos.i + p) / pos.n);
+    fillW.style.transform = 'scaleX(' + whole.toFixed(4) + ')';
     var pc = Math.round(p * 100);
     if (pc !== lastPct) { lastPct = pc; bar.setAttribute('aria-valuenow', pc); }
   }
