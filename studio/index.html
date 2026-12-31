@@ -184,5 +184,17 @@ box-shadow:inset 0 0 0 1px rgba(214,177,94,.5),inset -2px 0 6px rgba(0,0,0,.35)}
 <div class="jk-in"><div class="jk-h"><h3 id="jkTitle"></h3><button class="b" id="jkRead">اقرأ الرواية</button><button class="b" id="jkClose">إغلاق</button></div>
 <div class="jk-row" id="jkRow"></div></div></div>
 <script src="bundle-1bea23ae7a.js"></script>
+
+<!-- رجوع للمكتبة: الزائر بيوصل هنا من كروت «استكشف كمان»، وكثير من الزوار بيفتحوا
+     من متصفح جوه واتساب/فيسبوك اللي مفيش فيه زرار رجوع — فالسطر ده مخرجه. -->
+<a id="backToLib" href="https://seemoova-source.github.io/siraj-web/" aria-label="رجوع لمكتبة السراج">↩ رجوع للمكتبة</a>
+<style>
+#backToLib{position:fixed;inset-inline-start:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:2147483000;
+  display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;
+  background:rgba(11,7,5,.82);border:1px solid rgba(216,178,92,.6);color:#f3e8d0;
+  font:600 13px/1.1 Tahoma,system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(6px);
+  box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#backToLib:active{background:rgba(216,178,92,.25)}
+</style>
 </body>
 </html>

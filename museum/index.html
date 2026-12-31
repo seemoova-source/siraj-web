@@ -903,6 +903,18 @@ window.__APP_VER={num:"1.4.1",preview:false};
   }
 })();
 </script>
+
+<!-- رجوع للمكتبة: الزائر بيوصل هنا من كروت «استكشف كمان»، وكثير من الزوار بيفتحوا
+     من متصفح جوه واتساب/فيسبوك اللي مفيش فيه زرار رجوع — فالسطر ده مخرجه. -->
+<a id="backToLib" href="https://seemoova-source.github.io/siraj-web/" aria-label="رجوع لمكتبة السراج">↩ رجوع للمكتبة</a>
+<style>
+#backToLib{position:fixed;inset-inline-start:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:2147483000;
+  display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;
+  background:rgba(11,7,5,.82);border:1px solid rgba(216,178,92,.6);color:#f3e8d0;
+  font:600 13px/1.1 Tahoma,system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(6px);
+  box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#backToLib:active{background:rgba(216,178,92,.25)}
+</style>
 </body>
 
 </html>
