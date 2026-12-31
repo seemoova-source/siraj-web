@@ -2650,10 +2650,20 @@ window.__bootWatch();
     firstWarmed = true;
     fetchChunk(1).catch(function () { firstWarmed = false; });
   }
+  /* سبب تخطّي التسخين: saveData أو نت بطيء (2g/3g). فاضي = مسموح.
+     على 3G الجزء الأول لوحده ٢٠٥ كيلو — مش عادل ننزّلها لزائر ممكن مايدوّرش خالص. */
+  function warmWhy(c) {
+    c = c || {};
+    if (c.saveData) return 'saveData';
+    var et = String(c.effectiveType || '');
+    if (et && /(^|-)(2g|3g|slow-2g)$/.test(et)) return et;
+    return '';
+  }
+  window.__warmCheck = function (et, save) { return warmWhy({ effectiveType: et, saveData: save }) || 'fast'; };
   function warmSearchSoon() {
     var c = navigator.connection || {};
-    if (c.saveData) return;                       /* الزائر طالب توفير داتا */
-    if (c.effectiveType && /(^|-)2g$/.test(c.effectiveType)) return;
+    window.__warmWhy = warmWhy(c);
+    if (window.__warmWhy) return;                 /* داتا موفّرة أو نت بطيء */
     var go = function () { setTimeout(warmFirstChunk, 2500); };
     if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 6000 });
     else setTimeout(go, 4000);
