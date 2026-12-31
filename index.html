@@ -399,6 +399,16 @@
     .fsrow{gap:4px}
     .fsrow button{padding:5px 8px;font-size:12px;min-height:44px}
   }
+  /* موبايل ضيّق (٣٢٠–٣٦٠px): سطر أدوات القارئ كان بيلفّ سطرين («⋯» بينزل لوحده)،
+     والشريط السفلي «السابق/التالي» بيتكسّروا على سطرين. بنضيّق المسافات والخط بدل اللف. */
+  @media (max-width:360px){
+    .fsrow{gap:3px}
+    .fsrow button{padding:4px 5px;font-size:11px}
+    .bar{gap:6px;padding-left:10px;padding-right:10px}
+    .bar button{padding:7px 8px;font-size:11.5px;white-space:nowrap}
+    .bar .mk{padding:7px 8px;min-width:38px}
+    .bar button.mid{padding:6px 8px;font-size:11px}
+  }
   /* «دوّر جوه الفصل»: صف بيلزق فوق وانت بتنزل بين النتايج */
   .findrow{position:sticky;top:0;z-index:9;display:flex;gap:6px;align-items:center;margin:0 0 12px;
     padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--bg);
