@@ -944,6 +944,7 @@
   @media (min-width:820px){
     .astats{grid-template-columns:repeat(4,minmax(0,1fr))}
     .astats.me{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .astatnote{grid-column:1 / -1;font-size:12.5px;color:var(--hint);text-align:center;line-height:1.9}
     .chfilter, .pmine, .planhome{grid-column:1 / -1}
     header{padding-left:max(16px,calc((100% - 960px) / 2));padding-right:max(16px,calc((100% - 960px) / 2))}
     main{
@@ -5463,7 +5464,8 @@ window.__bootWatch();
   function statsHTML() {
     var novels = (index || []).length;
     var stories = (smeta && smeta.stories) || (sindex ? sindex.length : 0);
-    var chapters = (index || []).reduce(function (a, x) { return a + ((x.chapters || []).length); }, 0) +
+    /* الفصول بتتعدّ زي ما الفهرس بيعرضها: المقدمة والإهداء والخاتمة مش فصول */
+    var chapters = (index || []).reduce(function (a, x) { return a + realCh(x.chapters); }, 0) +
       ((smeta && smeta.chapters) || (sindex || []).reduce(function (a, x) { return a + (x.n || 0); }, 0));
     var mins = (index || []).reduce(function (a, x) { return a + (x.m || 0); }, 0) +
       ((sindex && sindex.length) ? sindex.reduce(function (a, x) { return a + (x.m || 0); }, 0)
@@ -5476,6 +5478,12 @@ window.__bootWatch();
     if (stories) out += cell(stories, 'قصة قصيرة');
     if (chapters) out += cell(chapters, 'فصل');
     if (mins) out += cell(Math.round(mins / 60), 'ساعة قراية تقريبًا');
+    /* سطر تحت الأرقام: أطول رواية، عشان الزائر يعرف قد إيه المكتبة كبيرة */
+    var lm0 = (index || []).filter(function (x) { return x && x.m; });
+    if (lm0.length) {
+      var mx = lm0.reduce(function (a, x) { return x.m > a.m ? x : a; });
+      out += '<div class="astatnote">أطول رواية «' + esc(mx.title) + '» حوالي ' + fmtMin(mx.m, 1) + '</div>';
+    }
     return out;
   }
 
