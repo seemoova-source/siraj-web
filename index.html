@@ -655,10 +655,12 @@
   .reader h2.flatch.first{margin-top:0;padding-top:0;border-top:0}
   /* 🎧 صوت الراوي: علامة على الكروت اللي ليها تسجيل + زرار استماع في صفحة العمل */
   .audiob{margin-inline-start:6px;color:var(--accent);font-size:11px;font-weight:700;white-space:nowrap}
-  .nlisten{display:block;width:100%;margin:0 0 14px;padding:11px 14px;border-radius:14px;
-    border:1px solid var(--line);background:transparent;color:var(--accent);font:inherit;
-    font-size:14px;font-weight:700;cursor:pointer}
-  .nlisten:active{background:var(--gold-2)}
+  .nlisten{display:block;width:100%;margin:0 0 14px;padding:13px 16px;border-radius:14px;
+    border:1px solid var(--accent);background:var(--gold-2);color:var(--accent);font:inherit;
+    font-size:15px;font-weight:700;cursor:pointer;text-align:center;line-height:1.6}
+  .nlisten .nl1{display:block}
+  .nlisten .nl2{display:block;margin-top:3px;font-size:12px;font-weight:400;color:var(--hint)}
+  .nlisten:active{background:var(--gold-3)}
   .nresume{display:block;width:100%;margin:0 0 14px;padding:12px 14px;border-radius:14px;
     border:1px solid var(--accent);background:var(--gold-2);color:var(--fg);font:inherit;
     font-size:13.5px;font-weight:700;text-align:right;cursor:pointer}
@@ -942,7 +944,10 @@
     .card{margin-bottom:0}
     /* صفحة العمل على الشاشة الواسعة: الغلاف كان واقف لوحده في عمود والتاني فاضي،
        وكمان سطر التقدم و«اسمع» — بنخليهم بعرض الصفحة عشان مايبقاش فيه فراغ */
-    main > .ncover, main > .rdline, main > .rtotal, main > .nsearch, main > .teaser, main > .nshare, main > .plan{grid-column:1 / -1}
+    main > .rdline, main > .rtotal, main > .nsearch, main > .teaser, main > .nshare, main > .plan,
+    main > .nlisten, main > .nallinone{grid-column:1 / -1}
+    /* الغلاف وزرار «كمّل/ابدأ» جنب بعض، بدل ما الغلاف يقعد لوحده والعمود التاني فاضي */
+    main > .nresume{align-self:center;margin-bottom:0}
     /* عمود القراية على الشاشات الواسعة: بيبدأ من اليمين زي الكتاب، مش متوسّط في نص الشاشة */
     .reader{max-width:700px;margin-inline-start:0;margin-inline-end:auto;width:100%}
     .bar{padding-left:max(14px,calc((100% - 960px) / 2));padding-right:max(14px,calc((100% - 960px) / 2))}
@@ -3582,8 +3587,9 @@ window.__bootWatch();
     if (!narrData) warmNarration();          /* عشان زرار الاستماع يظهر أول ما القايمة توصل */
     var recFirst = firstRecorded(n);
     if (recFirst != null && recFirst < n.list.length) {
-      html += '<button type="button" class="nlisten" id="nlisten">🎧 اسمع «' +
-        esc((n.list[recFirst] || {}).t || 'الفصل الأول') + '» بصوت الراوي</button>';
+      html += '<button type="button" class="nlisten" id="nlisten">' +
+        '<span class="nl1">🎧 اسمع «' + esc((n.list[recFirst] || {}).t || 'الفصل الأول') + '» بصوت الراوي</span>' +
+        '<span class="nl2">تسجيل كامل للفصل — بيشتغل وانت قاعد في الصفحة</span></button>';
     }
     /* القصة كلها في صفحة واحدة: القصص بتتقرا ٥-١٠ فصول ورا بعض، فبنوفّر دوسة «التالي» لكل فصل */
     if (pk === 'short' && n.list.length > 1) {
