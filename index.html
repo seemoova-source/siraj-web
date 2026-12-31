@@ -1337,7 +1337,8 @@ window.__bootWatch();
   /* الترقيم: المقدمة ومقدمة المؤلف مش فصول، بياخدوا ✦ بدل رقم،
      والفصل الأول يبقى ١ عشان الرقم يطابق عنوان الفصل نفسه. */
   function isFront(c) {
-    var t = String((c && c.t) || '');
+    /* الفهرس بيحفظ عناوين الفصول كنصوص، وملف العمل بيحفظها ككائنات {t,x} */
+    var t = String((c && c.t) || (typeof c === 'string' ? c : '') || '');
     return /مقدمة|تقديم|تصدير|إهداء/.test(t) && !/^\s*الفصل/.test(t);
   }
   function chapNums(list) {
@@ -1351,7 +1352,8 @@ window.__bootWatch();
     var arr = list || [], nums = chapNums(arr), v = nums[i], total = 0;
     nums.forEach(function (k) { if (k != null) total++; });
     if (v != null) return { label: 'الفصل ' + ar(v), num: v, total: total, front: false };
-    var t = String(((arr[i] || {}).t) || 'المقدمة').split(':')[0].trim();
+    var cc = arr[i], t0 = (cc && cc.t) || (typeof cc === 'string' ? cc : '');
+    var t = String(t0 || 'المقدمة').split(':')[0].trim();
     return { label: t || 'المقدمة', num: 0, total: total, front: true };
   }
   function chapPosOf(kind, id, i) {
