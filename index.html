@@ -1993,6 +1993,16 @@ window.__bootWatch();
       var g = (e.genre || '').trim();
       if (g && genres.indexOf(g) < 0) genres.push(g);
     });
+    /* الأنواع بالأكثر عددًا الأول: القايمة طويلة (٢٨ نوع) وأغلبها ١-٣ أعمال،
+       فالزائر لازم يلاقي الأكبر فوق بدل ما يدوّر في نص القايمة. */
+    var gcount = {};
+    (base || []).forEach(function (e) {
+      var g = (e.genre || '').trim();
+      if (g) gcount[g] = (gcount[g] || 0) + 1;
+    });
+    genres.sort(function (a, b) {
+      return (gcount[b] || 0) - (gcount[a] || 0) || a.localeCompare(b, 'ar');
+    });
     if (state.genre && genres.indexOf(state.genre) < 0) { state.genre = ''; save(state); }
     if (genres.length > 1) {
       html += '<div class="lgenre"><select id="lgenre" aria-label="فلترة بالنوع">' +
