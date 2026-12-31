@@ -325,9 +325,9 @@
   /* آخر الفصل: تنقّل من غير ما ترجع للشريط (مفيد في وضع التركيز اللي الشريط فيه مخفي) */
   .chendnav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
   /* «الاستمرار التلقائي»: سطر صغير تحت زرار الفصل اللي بعده */
-  .autoline{text-align:center;margin:6px 0 2px}
-  .autoline button{padding:5px 12px;border-radius:999px;border:1px solid var(--line);
-    background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
+  .autoline{text-align:center;margin:22px 0 2px}
+  .autoline button{padding:4px 10px;border-radius:999px;border:1px solid var(--line);
+    background:transparent;color:var(--muted);font:inherit;font-size:11.5px;cursor:pointer}
   .autoline button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--gold-2)}
   .autoline button[aria-pressed="false"]{opacity:.75}
   .chendnav button{flex:1 1 140px;display:flex;align-items:center;justify-content:center;gap:7px;
@@ -5989,7 +5989,7 @@ window.__bootWatch();
       }
     }
     /* وصل لآخر الفصل؟ بنعلّمه مقروء في الفهرس وليستة الفصول */
-    if (novel && max > 60 && $main.scrollTop / max >= 0.95) markRead(novel.kind || 'long', novel.id, ci);
+    if (novel && max > 60 && $main.scrollTop / max >= 0.95 && !isFront(novel.list[ci])) markRead(novel.kind || 'long', novel.id, ci);
   }
   /* الفصول اللي الزائر خلصها في كل عمل — بتتعلم في الفهرس وليستة الفصول */
   function readSet(kind, id) {
@@ -6408,6 +6408,19 @@ window.__bootWatch();
     runFind();
   }
 
+  /* «الفصل اللي بعده»: من صفحة مش فصل (إهداء/مقدمة) بنروح لأول فصل حقيقي بعدها،
+     ومن فصل عادي بنروح للي بعده على طول. */
+  function nextTarget(from) {
+    if (!novel || !novel.list) return -1;
+    var L = novel.list, nxt = from + 1;
+    if (nxt >= L.length) return -1;
+    if (isFront(L[from])) {
+      var j = nxt;
+      while (j < L.length && isFront(L[j])) j++;
+      if (j < L.length) return j;
+    }
+    return nxt;
+  }
   function renderChapter() {
     view = 'reader';
     rtStart();
@@ -6460,9 +6473,9 @@ window.__bootWatch();
     }
     var nxt = '';
     if (flatMode) { tail = ''; }
-    if (!flatMode && ci < novel.list.length - 1) {
+    if (!flatMode && nextTarget(ci) >= 0) {
       nxt = '<button type="button" class="nextch" id="nextCh"><span>الفصل اللي بعده ←</span><b>' +
-        esc((novel.list[ci + 1] || {}).t || '') + '</b></button>' +
+        esc((novel.list[nextTarget(ci)] || {}).t || '') + '</b></button>' +
         '<div class="autoline"><button type="button" id="autoBtn" aria-pressed="' + (autoNextOn() ? 'true' : 'false') + '">' +
         '⇣ استمرار تلقائي: ' + (autoNextOn() ? 'مفتوح' : 'مقفول') + '</button></div>';
     }
@@ -6585,7 +6598,7 @@ window.__bootWatch();
     if (aa) aa.addEventListener('click', function () { afterPick(false); });
     if (afterBox) loadSimilar();
     var nxb = document.getElementById('nextCh');
-    if (nxb) nxb.addEventListener('click', function () { if (ci < novel.list.length - 1) openChapter(ci + 1); });
+    if (nxb) nxb.addEventListener('click', function () { var t = nextTarget(ci); if (t >= 0) openChapter(t); });
     var ab = document.getElementById('autoBtn');
     if (ab) ab.addEventListener('click', function () {
       state.autoNext = autoNextOn() ? 0 : 1;
