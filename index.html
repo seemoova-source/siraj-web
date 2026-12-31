@@ -1356,6 +1356,14 @@ window.__bootWatch();
     var t = String(t0 || 'المقدمة').split(':')[0].trim();
     return { label: t || 'المقدمة', num: 0, total: total, front: true };
   }
+  /* عدد الفصول الحقيقي: الإهداء والمقدمة مش فصول (نفس ترقيم الفهرس)،
+     عشان الكارت وصفحة العمل ما يقولوش «٢٦ فصلًا» والفصول مرقّمة ٢٤ */
+  function realCh(list, fallback) {
+    if (!list || !list.length) return fallback || 0;
+    var n = 0;
+    chapNums(list).forEach(function (v) { if (v != null) n++; });
+    return n || (fallback || 0);
+  }
   /* «٣ / ١٩» في شريط القارئ: رقم الفصل الحقيقي، والمقدمة بتاخد ✦ زي الفهرس */
   function chapPosText(list, i) {
     var pos = chapPos(list, i);
@@ -1573,7 +1581,7 @@ window.__bootWatch();
       '<img loading="lazy" src="' + esc(coverThumb(x.cover)) + '" alt="">' +
       '<div>' + kindBadge(x, kind) + '<div class="t">' + esc(x.title) + '</div>' +
       '<div class="s">' + esc(x.sub) + '</div>' +
-      '<div class="n">' + ar(n) + ' فصلًا' + extra + (x.m ? ' · ' + ar(x.m) + ' د' : '') +
+      '<div class="n">' + ar(realCh(x.chapters, n)) + ' فصلًا' + extra + (x.m ? ' · ' + ar(x.m) + ' د' : '') +
         (genreExtra(x, kind) ? ' · ' + esc(genreExtra(x, kind)) : '') + '</div>' +
       pbarHTML(kind, x.id, n) +
       (isDone(kind, x.id) ? '<button type="button" class="dn" data-undone="' + esc(dkey(kind, x.id)) + '" title="شيل علامة خلصتها">✓ خلصتها <i>↺</i></button>' : pgHTML(kind, x.id, n)) + '</div></div>';
@@ -3657,7 +3665,7 @@ window.__bootWatch();
       } catch (e) {}
       html += '<div class="stamp"><div class="stampseal">✦</div>' +
         '<div class="stampt">ختمت «' + esc(n.title || '') + '»</div>' +
-        '<div class="stamps">' + ar((n.list || []).length) + ' فصل' +
+        '<div class="stamps">' + ar(realCh(n.list)) + ' فصل' +
           (stampMin ? ' · حوالي ' + fmtMin(stampMin, 1) + ' قراية' : '') +
           (whenTxt ? ' · ' + esc(whenTxt) : '') + '</div>' +
         '<button type="button" id="stampImg">🖼 حمّل ختمك صورة</button></div>';
@@ -3986,7 +3994,7 @@ window.__bootWatch();
       var url = novelLink(n.id);
       /* رسالة المشاركة: الاسم + عدد الفصول + وقت القراية، عشان اللي بيستلم اللينك
          يعرف هو بيفتح إيه قبل ما يدوس */
-      var nch = (n.list || n.chapters || []).length;
+      var nch = realCh(n.list || n.chapters);
       var bits = [n.title];
       if (n.sub && n.sub !== 'رواية' && n.sub !== 'قصة') bits.push(n.sub);
       /* وقت القراية: ملف العمل نفسه مافيهوش m، فبنجمعه من الفصول زي صفحة العمل */
@@ -4331,7 +4339,7 @@ window.__bootWatch();
         n.list.forEach(function (c0) { minutes += readMin(c0.x || ''); });
       }
       var meta = (kind === 'short' ? 'قصة قصيرة' : 'رواية') +
-        (n.chapters ? ' · ' + ar((n.chapters.length || n.n || 0)) + ' فصل' : '') +
+        (n.chapters ? ' · ' + ar(realCh(n.chapters, n.n)) + ' فصل' : '') +
         (minutes ? ' · ' + (minutes >= 90
           ? '~' + ar(Math.round(minutes / 60)) + ' ساعات قراية'
           : '~' + ar(minutes) + ' دقيقة قراية') : '');
@@ -4460,7 +4468,7 @@ window.__bootWatch();
     var ty = 520;
     tl.forEach(function (l, i) { c.fillText(l, W / 2, ty + i * 78); });
     c.fillStyle = GOLD; c.font = 'bold 32px ' + FAM;
-    var meta = (kind === 'short' ? 'قصة قصيرة' : 'رواية') + ' · ' + ar((n.list || n.chapters || []).length) + ' فصل' +
+    var meta = (kind === 'short' ? 'قصة قصيرة' : 'رواية') + ' · ' + ar(realCh(n.list || n.chapters)) + ' فصل' +
       (mins ? ' · حوالي ' + fmtMin(mins, 1) + ' قراية' : '');
     c.fillText(meta, W / 2, ty + (tl.length - 1) * 78 + 96);
     var dateTxt = '';
@@ -5054,7 +5062,7 @@ window.__bootWatch();
       return (g ? 'قصة ' + g : 'قصة قصيرة') + ' — حوالي ' + fmtMin(x.m, 1) +
         ' بس، تخلصها في جلسة واحدة.';
     }
-    var ch = x.chapters && x.chapters.length ? x.chapters.length : (+x.n || 0);
+    var ch = realCh(x.chapters, +x.n || 0);
     return 'رواية كاملة في حوالي ' + fmtMin(x.m, 1) + (ch ? ' · ' + ar(ch) + ' فصل' : '') + '.';
   }
   function renderPick() {
@@ -6331,7 +6339,7 @@ window.__bootWatch();
     var ch = novel.list[ci];
     $title.textContent = novel.title;
     $sub.textContent = flatMode
-      ? (flatFrom === 0 ? ('العمل كله · ' + ar(novel.list.length) + ' فصل')
+      ? (flatFrom === 0 ? ('العمل كله · ' + ar(realCh(novel.list)) + ' فصل')
         : ('من ' + esc(chapPos(novel.list, flatFrom).label) + ' لآخر العمل · فاضل ' +
             ar(chapPos(novel.list, flatFrom).total ? chapPos(novel.list, flatFrom).total - chapPos(novel.list, flatFrom).num
               : novel.list.length - flatFrom) + ' فصل'))
