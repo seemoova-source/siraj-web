@@ -694,6 +694,14 @@
   .dlbar .ico{color:var(--accent);font-size:16px;line-height:1}
   .dlbar small{font-weight:400;color:var(--hint);font-size:11.5px}
   @media (min-width:900px){ .dlbar{width:100%;max-width:520px;margin:0 auto 6px;justify-self:center} }
+  .dlcard{margin:0 0 12px;padding:10px 12px 4px;border-radius:14px;border:1px solid var(--accent);
+    background:linear-gradient(180deg,var(--gold-1),var(--gold-2));text-align:center}
+  .dlgo{display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 6px 8px;
+    color:var(--fg);text-decoration:none;font-size:14px;font-weight:700}
+  .dlgo .ico{color:var(--accent);font-size:16px;line-height:1}
+  .dlgo small{font-weight:400;color:var(--hint);font-size:11.5px}
+  .dlcard .dlaltrow{margin:0 0 4px}
+  @media (min-width:900px){ .dlcard{width:100%;max-width:520px;margin:0 auto 12px} }
   .dlaltrow{text-align:center;margin:0 0 12px}
   /* «نزّل المكتبة كلها»: شريط تاني تحت شريط التطبيق، بشكل أهدى */
   .dlbar.bulk{background:transparent;border-color:var(--line);color:var(--accent)}
@@ -863,6 +871,8 @@
     main > .quoteslink{order:52}
   }
   /* طلعة سريعة للليستة من غير ما الزائر ينزل فوق كل الأقسام */
+  .herojumprow{text-align:center;margin:0 0 12px}
+  .herojumprow .mhero-alt{margin:0}
   .herojump{font-size:12.5px;text-decoration:underline;text-underline-offset:3px;opacity:.85}
   .mhero-alt{display:block;margin:-4px auto 14px;padding:6px 14px;border:0;background:transparent;
     color:var(--hint);font:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;
@@ -951,7 +961,8 @@
     main > .mhero-acts{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px 12px;
       justify-content:center;align-items:center;margin:0 0 12px}
     main > .mhero-acts > *{margin:0}
-    main > .dlbar, main > .dlaltrow, main > .advbox, main > .suggwrap, main > .pickbar{grid-column:1 / -1}
+    main > .dlcard, main > .dlaltrow, main > .herojumprow, main > .advbox, main > .suggwrap,
+    main > .pickbar{grid-column:1 / -1}
     /* الغلاف وزرار «كمّل/ابدأ» جنب بعض، بدل ما الغلاف يقعد لوحده والعمود التاني فاضي */
     main > .nresume{align-self:center;margin-bottom:0}
     /* عمود القراية على الشاشات الواسعة: بيبدأ من اليمين زي الكتاب، مش متوسّط في نص الشاشة */
@@ -1629,10 +1640,13 @@ window.__bootWatch();
       ? '<div class="dlaltrow"><a class="dlalt" id="dlLite" href="' + DL_LITE + '" rel="noopener">' +
         'أو نسخة خفيفة ٠٫٧ ميجا · بتفتح من النت ←</a></div>'
       : '';
-    return '<a class="dlbar" id="dlApp" href="' + href + '" rel="noopener">' +
-      '<span class="ico" aria-hidden="true">⬇</span><span>حمّل التطبيق <small>' + main + '</small></span></a>' +
+    /* النسخة التانية والنسخة الخفيفة جوه كارت التحميل نفسه، مش سطور سايبة تحته */
+    return '<div class="dlcard">' +
+      '<a class="dlgo" id="dlApp" href="' + href + '" rel="noopener">' +
+        '<span class="ico" aria-hidden="true">⬇</span><span>حمّل التطبيق <small>' + main + '</small></span></a>' +
       '<div class="dlaltrow"><a class="dlalt" href="' + alt + '" rel="noopener">' + altTxt + ' ←</a></div>' +
       lite +
+      '</div>' +
       '<button type="button" class="dlbar bulk" id="bulkDl">' + bulkBarInner() + '</button>';
   }
 
@@ -2024,8 +2038,8 @@ window.__bootWatch();
       '</div>' +
       (heroPick && heroPick.mode === 'resume'
         ? '<button type="button" class="mhero-alt" id="heroNew">أو ابدأ قصة جديدة ←</button>' : '') +
-      '<button type="button" class="mhero-alt herojump" id="heroJump">شوف كل الأعمال ↓</button>' +
       '</div>' +
+      '<div class="herojumprow"><button type="button" class="mhero-alt herojump" id="heroJump">شوف كل الأعمال ↓</button></div>' +
       '<div class="tabs">' +
       '<button class="tab' + (tab === 'long' ? ' on' : '') + '" data-tab="long">الروايات الطويلة <b>' + ar(longN) + '</b></button>' +
       '<button class="tab' + (tab === 'short' ? ' on' : '') + '" data-tab="short">القصص القصيرة <b>' + ar(shortN) + '</b></button>' +
