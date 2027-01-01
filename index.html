@@ -816,6 +816,11 @@
     text-shadow:0 0 22px rgba(216,178,92,.35)}
   .mhero .mh1 .lbl{font-size:20px;color:var(--fg)}
   .mhero .mh1 .sm{display:inline-block;margin-top:2px;font-size:14px;font-weight:700;color:var(--hint)}
+  /* شريط الأوفلاين: الزائر يعرف ليه حاجة مابتفتحش، وإن المتخزّن شغال */
+  .netpill{position:fixed;inset-inline:0;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);margin:0 auto;
+    width:max-content;max-width:92vw;padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:700;
+    background:rgba(10,9,8,.94);color:var(--accent);border:1px solid rgba(216,178,92,.55);
+    box-shadow:0 6px 22px rgba(0,0,0,.45);z-index:2147482000;text-align:center;pointer-events:none}
   .mhero .mh2{margin-top:8px;font-size:13px;line-height:1.75;color:var(--hint);font-weight:700}
   .mhero .mh3{margin-top:3px;font-size:12.5px;line-height:1.7;color:var(--hint)}
   /* آخر الفصل: الزائر اللي خلص يلاقي حاجة يروح لها على طول */
@@ -1074,6 +1079,7 @@ window.__bootWatch();
     <button type="button" class="themebtn" id="themeBtn" aria-label="بدّل بين الوضع الليلي والنهاري">نهاري</button>
   </header>
   <div class="rprog" id="rprog" hidden><i></i></div>
+  <div class="netpill" id="netPill" hidden role="status" aria-live="polite">📴 إنت أوفلاين — بنعرض اللي متخزّن على جهازك</div>
   <main id="main"><div class="loading"><div class="spin" aria-hidden="true"></div>لحظة…<div class="skshelf" aria-hidden="true"><i></i><i></i><i></i></div></div></main>
   <button type="button" class="totop" id="toTop" aria-label="ارجع لأول الفصل">↑</button>
   <div class="fhint" id="fhint" hidden></div>
@@ -1178,6 +1184,16 @@ window.__bootWatch();
   }
   /* لينك الصفحة: كل رواية ليها عنوان في الـhash عشان تتبعت لحد أو تنحفظ */
   var pushNext = false;   // الضغطة الجاية تفتح خطوة في تاريخ المتصفح، عشان زر الرجوع يرجّع للقايمة
+  /* حالة النت: لو الزائر بقى أوفلاين بنقوله بهدوء إن اللي متخزّن شغال */
+  function paintNet() {
+    var el = document.getElementById('netPill');
+    if (!el) return;
+    el.hidden = !!navigator.onLine;
+  }
+  window.addEventListener('online', paintNet);
+  window.addEventListener('offline', paintNet);
+  document.addEventListener('DOMContentLoaded', paintNet);
+  setTimeout(paintNet, 0);
   var pendingPhrase = ''; // كلمة من نتيجة بحث عامة: تتعلّم في الفصل أول ما يفتح
   function setHash(h) {
     var u = h || location.pathname + location.search;
