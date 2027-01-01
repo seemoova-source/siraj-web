@@ -5274,6 +5274,8 @@ window.__bootWatch();
       })[0] || null;
       if (!pick) { pick = pickNext(); pickSel.cur = pick ? String(pick.id) : ''; }
     }
+    /* الترشيح ظاهر على الشاشة — بنجيب العمل المرشّح في الخلفية قبل ما الزائر يدوس */
+    if (pick) prefetchItem(pickSel.kind, pick.id, true);
     if (pick) {
       html += '<div class="pickres">' +
         '<img src="' + esc(coverThumb(pick.cover || '')) + '" alt="" loading="lazy">' +
