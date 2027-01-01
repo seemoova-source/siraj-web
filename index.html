@@ -6911,27 +6911,24 @@ window.__bootWatch();
     clearHereMark();
     var rd = $main.querySelector('.reader');
     if (!rd) return;
-    /* بنحطها بين الفقرات عند أول سطر هيبدأ من مكان الوقوف — مش فوق النص */
-    var ps = [].slice.call(rd.querySelectorAll('p'));
-    if (!ps.length) return;
-    /* أقرب فقرة لمكان الوقوف — مش معتمدين على إن التخطيط خلص،
-       لأن الخطوط ممكن تكون لسه بتتحمّل وقت الرسم */
+    /* بنحدد أول سطر ظاهر في الشاشة عند مكان الوقوف، وبنحط العلامة قبله
+       بالظبط — النص كله ممكن يكون فقرة واحدة، فمش بنعتمد على الفقرات */
     var box = $main.getBoundingClientRect();
-    var target = ps[0], best = Infinity;
-    for (var i = 0; i < ps.length; i++) {
-      var r = ps[i].getBoundingClientRect();
-      var top = r.top - box.top + $main.scrollTop;
-      var d = Math.abs(top - y);
-      if (d < best) { best = d; target = ps[i]; }
-      if (top >= y - 12 && d < 260) { target = ps[i]; break; }
+    var cx = box.left + Math.round(box.width / 2);
+    var cy = box.top + 12;
+    var rng = null;
+    if (document.caretRangeFromPoint) {
+      rng = document.caretRangeFromPoint(cx, cy);
+    } else if (document.caretPositionFromPoint) {
+      var cp = document.caretPositionFromPoint(cx, cy);
+      if (cp) { rng = document.createRange(); rng.setStart(cp.offsetNode, cp.offset); rng.collapse(true); }
     }
+    if (!rng || !rng.startContainer || !rd.contains(rng.startContainer)) return;
     var el = document.createElement('div');
     el.className = 'heremark';
     el.innerHTML = '<i></i><span>✦ وقفت هنا آخر مرة</span><i></i>';
-    target.parentNode.insertBefore(el, target);
+    try { rng.insertNode(el); } catch (e) { return; }
     hereEl = el;
-    /* النص نزل بمقدار ارتفاع العلامة — بنرجّع نفس السطر فوق الشاشة بالظبط */
-    $main.scrollTop = y + HERE_H;
     hereBaseY = $main.scrollTop;
     setTimeout(function () { if (hereEl === el) el.className = 'heremark on'; }, 30);
     hereT = setTimeout(function () { clearHereMark(); }, 5000);
