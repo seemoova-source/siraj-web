@@ -3385,7 +3385,13 @@ window.__bootWatch();
     box.hidden = false;
     if (list) list.hidden = true;
     [].forEach.call(box.querySelectorAll('button[data-i]'), function (b) {
-      b.addEventListener('click', function () { pushNext = true; openChapter(+b.getAttribute('data-i')); });
+      b.addEventListener('click', function () {
+        pushNext = true;
+        openChapter(+b.getAttribute('data-i'));
+        /* الزائر دوس على نتيجة بحث: نفتح الفصل وندوّر جواه على نفس الكلمة،
+           فالفصل بينزل على مكان الكلمة ومعلّم عليها بدل ما يبدأ من فوق */
+        try { findInChapter(query); } catch (e) {}
+      });
     });
   }
 
