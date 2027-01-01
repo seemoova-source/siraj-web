@@ -348,9 +348,8 @@
   /* نص الرواية بيفضل بخط النسخ زي ما هو — Cairo للواجهة بس */
   .reader{font-size:calc(17px * var(--rfs,1));line-height:calc(2.05 * var(--rls,1));font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,sans-serif}
   /* «وقفت هنا آخر مرة»: علامة بتظهر مرة واحدة عند المكان اللي الزائر رجع له */
-  .reader{position:relative}
-  .heremark{position:absolute;inset-inline:0;display:flex;align-items:center;gap:9px;justify-content:center;
-    pointer-events:none;opacity:0;transition:opacity .45s;z-index:1}
+  .heremark{display:flex;align-items:center;gap:9px;justify-content:center;height:34px;
+    pointer-events:none;opacity:0;transition:opacity .4s}
   .heremark.on{opacity:1}
   .heremark span{font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap;
     background:#12100c;border:1px solid rgba(216,178,92,.45);border-radius:20px;padding:3px 12px;
@@ -6897,27 +6896,43 @@ window.__bootWatch();
   }
 
   /* علامة «وقفت هنا آخر مرة»: بتظهر مرة واحدة، وبتختفي أول ما الزائر يتحرّك أو بعد ٥ ثواني */
-  var hereEl = null, hereT = null;
+  var hereEl = null, hereT = null, hereBaseY = 0;
+  var HERE_H = 34;   /* ارتفاع العلامة — بنعوّضه في التمرير عشان النص مايتزحلقش */
   function clearHereMark() {
     if (hereT) { clearTimeout(hereT); hereT = null; }
-    if (hereEl && hereEl.parentNode) hereEl.parentNode.removeChild(hereEl);
+    if (hereEl && hereEl.parentNode) {
+      /* لو الزائر لسه واقف مكانه، بنشيل مساحة العلامة من التمرير الأول */
+      if (Math.abs($main.scrollTop - hereBaseY) < 60) $main.scrollTop = Math.max(0, $main.scrollTop - HERE_H);
+      hereEl.parentNode.removeChild(hereEl);
+    }
     hereEl = null;
   }
   function showHereMark(y) {
     clearHereMark();
     var rd = $main.querySelector('.reader');
     if (!rd) return;
+    /* بنحطها بين الفقرات عند أول سطر هيبدأ من مكان الوقوف — مش فوق النص */
+    var ps = [].slice.call(rd.querySelectorAll('p'));
+    var box = $main.getBoundingClientRect();
+    var target = null;
+    for (var i = 0; i < ps.length; i++) {
+      var r = ps[i].getBoundingClientRect();
+      if (r.top - box.top + $main.scrollTop >= y - 12) { target = ps[i]; break; }
+    }
+    if (!target) return;
     var el = document.createElement('div');
     el.className = 'heremark';
     el.innerHTML = '<i></i><span>✦ وقفت هنا آخر مرة</span><i></i>';
-    el.style.top = Math.max(0, y + 2) + 'px';
-    rd.appendChild(el);
+    target.parentNode.insertBefore(el, target);
     hereEl = el;
+    /* النص نزل بمقدار ارتفاع العلامة — بنرجّع نفس السطر فوق الشاشة بالظبط */
+    $main.scrollTop = y + HERE_H;
+    hereBaseY = $main.scrollTop;
     setTimeout(function () { if (hereEl === el) el.className = 'heremark on'; }, 30);
     hereT = setTimeout(function () { clearHereMark(); }, 5000);
     /* إرجاع الموضع نفسه بيبعت حدث scroll بعدين — فبنسمع بعد لحظة،
        وبنشيل العلامة بس لو الزائر اتحرك فعلاً (أكتر من ٤٠px) أو داس */
-    var baseY = $main.scrollTop;
+    var baseY = hereBaseY;
     setTimeout(function () {
       if (hereEl !== el) return;
       var off = function (e) {
