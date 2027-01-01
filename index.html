@@ -7624,21 +7624,25 @@ window.__bootWatch();
     return !(t === 'slow-2g' || t === '2g');
   }
   function prefetchItem(kind, id) {
-    if (!id || pfN >= 4 || !pfOK()) return;
-    var key = kind + ':' + id;
-    if (pfSeen[key]) return;
-    pfSeen[key] = 1;
-    pfN++;
-    var url = (kind === 'short') ? ('data/short/' + id + '.json') : ('data/n/' + pad(id) + '.json');
-    try { fetch(url, { priority: 'low' }).catch(function () {}); } catch (e) {}
+    try {
+      if (!kind || !id || pfN >= 4 || !pfOK()) return;
+      var key = kind + ':' + id;
+      if (pfSeen[key]) return;
+      pfSeen[key] = 1;
+      pfN++;
+      var url = (kind === 'short') ? ('data/short/' + id + '.json') : ('data/n/' + pad(id) + '.json');
+      fetch(url, { priority: 'low' }).catch(function () {});
+    } catch (e) {}
   }
   ['pointerover', 'touchstart', 'focusin'].forEach(function (ev) {
     document.addEventListener(ev, function (e) {
-      var t = e.target;
-      var el = (t && t.closest) ? t.closest('[data-k][data-id]') : null;
-      if (!el) return;
-      if (ev === 'pointerover' && e.pointerType && e.pointerType === 'touch') return;
-      prefetchItem(el.getAttribute('data-k'), el.getAttribute('data-id'));
+      try {
+        var t = e.target;
+        var el = (t && t.closest) ? t.closest('[data-k][data-id], [data-kind][data-id]') : null;
+        if (!el) return;
+        if (ev === 'pointerover' && e.pointerType && e.pointerType === 'touch') return;
+        prefetchItem(el.getAttribute('data-k') || el.getAttribute('data-kind'), el.getAttribute('data-id'));
+      } catch (x) {}
     }, { passive: true });
   });
 
