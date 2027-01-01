@@ -6008,7 +6008,7 @@ window.__bootWatch();
     if (novel && max > 60 && $main.scrollTop / max >= 0.95 && !isFront(novel.list[ci])) {
       markRead(novel.kind || 'long', novel.id, ci);
       /* وصل لآخر فصل وقراه لآخره؟ العمل خلص — عشان الرئيسية ماتفضلش تقوله «كمّل» */
-      if (ci >= novel.list.length - 1) setDone(novel.kind || 'long', novel.id, true);
+      if (ci >= novel.list.length - 1) { setDone(novel.kind || 'long', novel.id, true); try { addStampBtn(); } catch (e) {} }
     }
   }
   /* الفصول اللي الزائر خلصها في كل عمل — بتتعلم في الفهرس وليستة الفصول */
@@ -6441,6 +6441,23 @@ window.__bootWatch();
     }
     return nxt;
   }
+  /* ختم العمل: لما الزائر يخلص، بيظهر جنب «حاجة تانية» زرار ياخد منه ختمه صورة */
+  function addStampBtn() {
+    if (!novel) return;
+    var kd = novel.kind || 'long';
+    if (!isDone(kd, novel.id)) return;
+    var ab = document.querySelector('.afterbox');
+    if (!ab || ab.querySelector('#afterStamp')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'afteralt';
+    b.id = 'afterStamp';
+    b.textContent = '🧾 خُد ختمك صورة';
+    b.addEventListener('click', function () {
+      shareStamp(novel, kd, workMin(kd, novel.id), state.done && state.done[dkey(kd, novel.id)]);
+    });
+    ab.appendChild(b);
+  }
   function renderChapter() {
     view = 'reader';
     rtStart();
@@ -6743,6 +6760,7 @@ window.__bootWatch();
       }
     }
     try { healMarks(); } catch (e) {}
+    try { addStampBtn(); } catch (e) {}
     /* جايّ من نتيجة بحث في كل الروايات: نعلّم الجملة اللي دوّر عليها جوه الفصل */
     if (pendingPhrase) {
       var pp = pendingPhrase;
