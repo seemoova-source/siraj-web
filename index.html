@@ -1586,6 +1586,13 @@ window.__bootWatch();
   /* الشاشة قصيرة (تليفون متلفّف): زرار الأدوات بيقعد في الشريط السفلي بدل سطر كامل،
      ولو الشاشة اتلفّفت تاني بيرجع مكانه في سطر الأدوات */
   function placeFSToggle() {
+    var app2 = document.getElementById('app');
+    /* شيت أدوات اتنسى مفتوح بره main بعد رسم فصل جديد؟ بنشيله */
+    if (app2) {
+      [].slice.call(app2.children).forEach(function (c) {
+        if (c.classList && c.classList.contains('fsrow')) c.remove();
+      });
+    }
     var ftg = document.getElementById('fsToggle');
     var row = $main.querySelector('.fsrow');
     var bar = document.getElementById('bar');
@@ -1666,6 +1673,16 @@ window.__bootWatch();
     if (ftg) ftg.addEventListener('click', function () {
       var on = row.classList.toggle('open');
       ftg.setAttribute('aria-expanded', on ? 'true' : 'false');
+      /* فلتر القراءة (دفء الورق) على main بيخلّي position:fixed يتحسب جوه main
+         بدل الشاشة — فبننقل الشيت بره main وهو مفتوح، ونرجّعه لما يقفل */
+      var app2 = document.getElementById('app');
+      if (on) {
+        if (row.parentElement && row.parentElement !== app2) row._home = row.parentElement;
+        if (app2) app2.appendChild(row);
+      } else if (row._home) {
+        row._home.appendChild(row);
+        row._home = null;
+      }
       /* الشيت بيقعد فوق الشريط السفلي — ولو شريط الصوت مفتوح بيرتفع فوقه
          عشان مايتغطّاش (الاتنين كانوا في نفس المكان) */
       var au = document.getElementById('auBar');
