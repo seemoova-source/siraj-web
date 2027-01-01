@@ -1608,10 +1608,16 @@ window.__bootWatch();
     var box = $main.getBoundingClientRect();
     var cx = box.left + Math.round(box.width / 2);
     var y0 = box.top + 12;
-    var rng = null;
+    var rd = $main.querySelector('.reader');
+    if (!rd) return null;
+    var rng = null, foundY = y0;
     for (var st = 0; st < 7 && !rng; st++) {
-      var r0 = document.caretRangeFromPoint ? document.caretRangeFromPoint(cx, y0 + st * 22) : null;
-      if (r0 && r0.startContainer && r0.startContainer.nodeType === 3) rng = r0;
+      var py0 = y0 + st * 22;
+      var r0 = document.caretRangeFromPoint ? document.caretRangeFromPoint(cx, py0) : null;
+      /* لازم النقطة تكون جوه نص الفصل نفسه — مش في الهيدر الثابت فوقه */
+      if (r0 && r0.startContainer && r0.startContainer.nodeType === 3 && rd.contains(r0.startContainer)) {
+        rng = r0; foundY = py0;
+      }
     }
     if (!rng) return null;
     var ps = [].slice.call($main.querySelectorAll('.reader p'));
@@ -1621,7 +1627,7 @@ window.__bootWatch();
     if (idx < 0) return null;
     var off = rng.startOffset, n = p.firstChild;
     while (n && n !== rng.startContainer) { if (n.nodeType === 3) off += n.length; n = n.nextSibling; }
-    return { i: idx, off: off, y: y0 };
+    return { i: idx, off: off, y: foundY };
   }
   function backToAnchor(a) {
     if (!a || view !== 'reader' || !$main) return;
