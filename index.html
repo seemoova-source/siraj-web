@@ -79,6 +79,16 @@
   .rprog{flex:0 0 auto;height:3px;background:var(--line);direction:rtl;overflow:hidden}
   .rprog[hidden]{display:none}
   .rprog i{display:block;height:100%;width:0;background:var(--accent);float:right;transition:width .15s linear}
+  /* الزائر اللي جاي من لينك فصل في النص: سطر يعرّفه هو فين ويوديه للأول */
+  .orient{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 0;padding:10px 12px;
+    border:1px solid rgba(216,178,92,.4);border-right:3px solid var(--accent);border-radius:10px;
+    background:rgba(216,178,92,.08);font-size:12.5px;line-height:1.7}
+  .orient .or-t{flex:1;min-width:0}
+  .orient .or-t b{color:var(--accent)}
+  .orient button{background:transparent;border:1px solid var(--accent);color:var(--accent);
+    font:inherit;font-size:12px;font-weight:700;padding:5px 11px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .orient button:active{background:rgba(216,178,92,.15)}
+  .orient #orientX{border-color:var(--line);color:var(--hint);padding:4px 8px}
   header h1{font-size:17px;margin:0;font-weight:700;color:var(--accent);flex:1;min-width:0;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* ١٢٫٥ مش ١١٫٥: في ١١٫٥ لام «اللي» التانية بتتقري كأنها مش موجودة */
@@ -5973,6 +5983,21 @@ window.__bootWatch();
   window.addEventListener('pagehide', function () { auSavePos(); save(state); });
 
   /* ---------- القراءة ---------- */
+  /* لينك فصل اتفتح على طول (مش الزائر اللي دخل العمل ودوس بنفسه) */
+  var coldLink = false, navOpened = 0;
+  function needOrient() {
+    try {
+      if (!coldLink || flatMode || !novel || !novel.list || ci <= 0) return false;
+      var k = novel.kind || 'long';
+      if (isFront(novel.list[ci])) return false;
+      /* عنده أي أثر قراية في العمل ده؟ يبقى مش محتاج تعريف */
+      if (state.prog && state.prog[dkey(k, novel.id)] != null) return false;
+      if (state.rd && (state.rd[dkey(k, novel.id)] || []).length) return false;
+      if (state.last && String(state.last.id) === String(novel.id)) return false;
+      if (sessionStorage.getItem('siraj.orient.' + dkey(k, novel.id))) return false;
+      return true;
+    } catch (e) { return false; }
+  }
   /* موضع القراءة في الرواية كلها — بيستخدمه شريط التقدم الثابت فوق الشاشة */
   window.__rdPos = function () { return { i: ci, n: (novel && novel.list) ? novel.list.length : 0, flat: !!flatMode }; };
   function updateProg() {
@@ -6567,6 +6592,15 @@ window.__bootWatch();
       (canReadRest ? '<button type="button" id="readRest">⌄ اقرأ الباقي كله من هنا</button>' : '') +
       '<button type="button" id="tocCh2">☰ كل الفصول · <b>' + chapPosText(novel.list, ci) + '</b></button>' +
       '</div>';
+    var orient = '';
+    if (needOrient()) {
+      var cp0 = chapPos(novel.list, ci);
+      orient = '<div class="orient" id="orientBar">' +
+        '<div class="or-t">إنت جاي على <b>' + cp0.label + '</b> من ' + ar(cp0.total) +
+        ' في «' + esc(novel.title) + '» — تحب تبدأ من الأول؟</div>' +
+        '<button type="button" id="orientStart">ابدأ من الأول ←</button>' +
+        '<button type="button" id="orientX" aria-label="اقفل التنبيه">✕</button></div>';
+    }
     $main.innerHTML = '<div class="reader">' +
       '<div class="findrow" id="srow" hidden>' +
       '<input id="sq" type="search" placeholder="دوّر جوه الفصل…" aria-label="ابحث جوه الفصل" autocomplete="off">' +
@@ -6597,11 +6631,21 @@ window.__bootWatch();
       '<button type="button" id="typoBtn" role="menuitem" aria-label="بلّغ عن غلطة في النص">⚑ فيه غلطة في النص؟</button>' +
       '</div>' +
       '</span>' +
-      '</div>' + chMeta + body + tail + nxt + afterBox + endNav + '</div>';
+      '</div>' + orient + chMeta + body + tail + nxt + afterBox + endNav + '</div>';
     applyFS();
     wireFS();
     wireMore();
     wireFind();
+    (function wireOrient() {
+      var oS = document.getElementById('orientStart');
+      if (oS) oS.addEventListener('click', function () { coldLink = false; setHash('#/n/' + novel.id); });
+      var oX = document.getElementById('orientX');
+      if (oX) oX.addEventListener('click', function () {
+        coldLink = false;
+        try { sessionStorage.setItem('siraj.orient.' + dkey(novel.kind || 'long', novel.id), '1'); } catch (e) {}
+        var b = document.getElementById('orientBar'); if (b && b.parentNode) b.parentNode.removeChild(b);
+      });
+    })();
     /* في وضع «القصة كلها» البحث بيدوّر في كل الفصول اللي في الصفحة، فالكلام لازم يقول كده */
     if (flatMode) {
       var sqf = document.getElementById('sq');
@@ -7021,6 +7065,7 @@ window.__bootWatch();
   });
 
   function openItem(kind, id, startCh) {
+    navOpened++;
     restoreLib = false;
     flatMode = false; flatFrom = 0; flatMarked = -1;
     $main.innerHTML = '<div class="loading" id="openLoad"><div class="spin" aria-hidden="true"></div>لحظة…</div>';
@@ -7088,6 +7133,7 @@ window.__bootWatch();
 
   function openChapter(i) {
     if (!novel) return;
+    coldLink = false;
     stopAudio(true);
     hideSelBar();
     /* في وضع «العمل كله» مفيش صفحات: التالي/السابق/الفصول بينطّوا لعنوان الفصل */
@@ -7622,6 +7668,7 @@ window.__bootWatch();
       return;
     }
     if (!isLong && !(sindex || []).some(function (x) { return String(x.id) === String(id); })) { notFound(); return; }
+    coldLink = (navOpened === 0 && start != null && start !== 'all' && +start > 0);
     openItem(kind, id, start);
   }
 
