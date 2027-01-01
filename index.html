@@ -7263,6 +7263,9 @@ window.__bootWatch();
 
   function openItem(kind, id, startCh) {
     navOpened++;
+    /* أي خروج من الرئيسية لعمل (كارت، رف «بتقرأ دلوقتي»، اقتراح، نتيجة بحث)
+       بيسجّل مكان الزائر في الليستة — قبل كده كان بيتسجل من الكارت بس */
+    if (view === 'home') libReturnY = $main.scrollTop;
     restoreLib = false;
     flatMode = false; flatFrom = 0; flatMarked = -1;
     $main.innerHTML = '<div class="loading" id="openLoad"><div class="spin" aria-hidden="true"></div>لحظة…</div>';
