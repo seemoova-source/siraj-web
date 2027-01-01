@@ -7612,6 +7612,36 @@ window.__bootWatch();
     }
   });
 
+  /* تحميل مسبق بلمسة/تحويم: أول ما الزائر يلمس كارت عمل أو يحوّم عليه،
+     بنجيب ملف العمل في الخلفية قبل ما يدوس — فالفصل بيفتح على طول.
+     محدد بـ٤ ملفات في الصفحة، وبيتوقف خالص لو النت ضعيف أو الزائر موفّر داتا */
+  var pfSeen = {}, pfN = 0;
+  function pfOK() {
+    var c = navigator.connection;
+    if (!c) return true;
+    if (c.saveData) return false;
+    var t = String(c.effectiveType || '');
+    return !(t === 'slow-2g' || t === '2g');
+  }
+  function prefetchItem(kind, id) {
+    if (!id || pfN >= 4 || !pfOK()) return;
+    var key = kind + ':' + id;
+    if (pfSeen[key]) return;
+    pfSeen[key] = 1;
+    pfN++;
+    var url = (kind === 'short') ? ('data/short/' + id + '.json') : ('data/n/' + pad(id) + '.json');
+    try { fetch(url, { priority: 'low' }).catch(function () {}); } catch (e) {}
+  }
+  ['pointerover', 'touchstart', 'focusin'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      var t = e.target;
+      var el = (t && t.closest) ? t.closest('[data-k][data-id]') : null;
+      if (!el) return;
+      if (ev === 'pointerover' && e.pointerType && e.pointerType === 'touch') return;
+      prefetchItem(el.getAttribute('data-k'), el.getAttribute('data-id'));
+    }, { passive: true });
+  });
+
   /* دوسة في نص الفصل بترجّع الهيدر والشريط لو كانوا مخفيين */
   $main.addEventListener('click', function (e) {
     var app = document.getElementById('app');
