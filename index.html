@@ -6931,14 +6931,21 @@ window.__bootWatch();
     var box = $main.getBoundingClientRect();
     var cx = box.left + Math.round(box.width / 2);
     var cy = box.top + 12;
+    /* الهيدر الثابت بيغطي أول شوية بكسل — فبننزل بالتدريج لحد ما نلاقي نقطة
+       جوه النص نفسه، عشان العلامة تبان مش تختفي تحته */
     var rng = null;
-    if (document.caretRangeFromPoint) {
-      rng = document.caretRangeFromPoint(cx, cy);
-    } else if (document.caretPositionFromPoint) {
-      var cp = document.caretPositionFromPoint(cx, cy);
-      if (cp) { rng = document.createRange(); rng.setStart(cp.offsetNode, cp.offset); rng.collapse(true); }
+    for (var step = 0; step < 7 && !rng; step++) {
+      var py = cy + step * 22;
+      var r0 = null;
+      if (document.caretRangeFromPoint) {
+        r0 = document.caretRangeFromPoint(cx, py);
+      } else if (document.caretPositionFromPoint) {
+        var cp = document.caretPositionFromPoint(cx, py);
+        if (cp) { r0 = document.createRange(); r0.setStart(cp.offsetNode, cp.offset); r0.collapse(true); }
+      }
+      if (r0 && r0.startContainer && rd.contains(r0.startContainer)) rng = r0;
     }
-    if (!rng || !rng.startContainer || !rd.contains(rng.startContainer)) return;
+    if (!rng) return;
     var node = rng.startContainer, off = rng.startOffset;
     var at = null, lineTop = 0;
     if (node.nodeType === 3 && node.length) {
