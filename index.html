@@ -6638,7 +6638,12 @@ window.__bootWatch();
     wireFind();
     (function wireOrient() {
       var oS = document.getElementById('orientStart');
-      if (oS) oS.addEventListener('click', function () { coldLink = false; setHash('#/n/' + novel.id); });
+      if (oS) oS.addEventListener('click', function () {
+        coldLink = false;
+        try { stopAudio(true); } catch (e) {}
+        renderNovel(novel);
+        setHash('#/n/' + novel.id);
+      });
       var oX = document.getElementById('orientX');
       if (oX) oX.addEventListener('click', function () {
         coldLink = false;
