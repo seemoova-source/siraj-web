@@ -7745,10 +7745,11 @@ window.__bootWatch();
     document.addEventListener(ev, function (e) {
       try {
         var t = e.target;
-        var el = (t && t.closest) ? t.closest('[data-k][data-id], [data-kind][data-id]') : null;
+        var el = (t && t.closest) ? t.closest('[data-k][data-id], [data-kind][data-id], [data-kind][data-nid]') : null;
         if (!el) return;
         if (ev === 'pointerover' && e.pointerType && e.pointerType === 'touch') return;
-        prefetchItem(el.getAttribute('data-k') || el.getAttribute('data-kind'), el.getAttribute('data-id'));
+        prefetchItem(el.getAttribute('data-k') || el.getAttribute('data-kind'),
+                     el.getAttribute('data-id') || el.getAttribute('data-nid'));
       } catch (x) {}
     }, { passive: true });
   });
