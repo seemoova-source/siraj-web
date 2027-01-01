@@ -7099,6 +7099,9 @@ window.__bootWatch();
   var libReturnY = 0, restoreLib = false;
   /* نفس الفكرة لصفحة العمل نفسها: مكانه في الفهرس بيتحفظ ويرجع له */
   var novY = {};
+  /* الصفحة اللي الزائر جاي منها (قراءتي/النهارده/الاقتباسات…) — عشان «ارجع» ترجّعه لها
+     مش ترجّعه للرئيسية */
+  var cameFrom = null;
   /* الرجوع للموضع بيفضل شغال لحد ما الزائر يغيّر الليستة بنفسه (تاب/فلتر/ترتيب/حرف)
      أو يفتح عمل تاني — كده أي رسم تلقائي في النص مايضيّعش مكانه */
   document.addEventListener('click', function (e) {
@@ -7265,7 +7268,8 @@ window.__bootWatch();
     navOpened++;
     /* أي خروج من الرئيسية لعمل (كارت، رف «بتقرأ دلوقتي»، اقتراح، نتيجة بحث)
        بيسجّل مكان الزائر في الليستة — قبل كده كان بيتسجل من الكارت بس */
-    if (view === 'home') libReturnY = $main.scrollTop;
+    if (view === 'home') { libReturnY = $main.scrollTop; cameFrom = null; }
+    else if (view && view !== 'reader' && view !== 'novel') cameFrom = location.hash || null;
     restoreLib = false;
     flatMode = false; flatFrom = 0; flatMarked = -1;
     $main.innerHTML = '<div class="loading" id="openLoad"><div class="spin" aria-hidden="true"></div>لحظة…</div>';
@@ -7367,6 +7371,15 @@ window.__bootWatch();
     stopAudio(true);
     hideSelBar();
     if (view === 'reader') { rememberScroll(); save(state); renderNovel(novel); setHash('#/n/' + novel.id); return; }
+    /* راجع من صفحة العمل اللي اتفتحت من «قراءتي» أو «النهارده» أو الاقتباسات؟
+       بنرجّعه للصفحة دي، مش للرئيسية */
+    if (view === 'novel' && cameFrom) {
+      var cf = cameFrom;
+      cameFrom = null;
+      openFromHash(cf);
+      setHash(cf);
+      return;
+    }
     if (view === 'novel' || view === 'quotes' || view === 'marks' || view === 'allquotes' ||
         view === 'about' || view === 'me' || view === 'today') {
       restoreLib = true;
