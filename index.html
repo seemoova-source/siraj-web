@@ -6914,13 +6914,20 @@ window.__bootWatch();
     hereEl = el;
     setTimeout(function () { if (hereEl === el) el.className = 'heremark on'; }, 30);
     hereT = setTimeout(function () { clearHereMark(); }, 5000);
-    var off = function () {
-      $main.removeEventListener('scroll', off);
-      $main.removeEventListener('click', off);
-      clearHereMark();
-    };
-    $main.addEventListener('scroll', off, { passive: true });
-    $main.addEventListener('click', off);
+    /* إرجاع الموضع نفسه بيبعت حدث scroll بعدين — فبنسمع بعد لحظة،
+       وبنشيل العلامة بس لو الزائر اتحرك فعلاً (أكتر من ٤٠px) أو داس */
+    var baseY = $main.scrollTop;
+    setTimeout(function () {
+      if (hereEl !== el) return;
+      var off = function (e) {
+        if (e && e.type === 'scroll' && Math.abs($main.scrollTop - baseY) < 40) return;
+        $main.removeEventListener('scroll', off);
+        $main.removeEventListener('click', off);
+        clearHereMark();
+      };
+      $main.addEventListener('scroll', off, { passive: true });
+      $main.addEventListener('click', off);
+    }, 400);
   }
 
   function rememberScroll() {
