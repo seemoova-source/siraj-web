@@ -6641,6 +6641,14 @@ window.__bootWatch();
       if (oS) oS.addEventListener('click', function () {
         coldLink = false;
         try { stopAudio(true); } catch (e) {}
+        /* الزائر ده لسه ماقراش حاجة في العمل — مجرد إنه فتح لينك فصل مش «تقدّم»،
+           فبنرجّع صفحة العمل تقول «ابدأ القراءة» مش «كمّل» */
+        try {
+          var kk = dkey(novel.kind || 'long', novel.id);
+          if (state.prog) delete state.prog[kk];
+          if (state.last && String(state.last.id) === String(novel.id)) state.last = null;
+          save(state);
+        } catch (e) {}
         renderNovel(novel);
         setHash('#/n/' + novel.id);
       });
