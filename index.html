@@ -5984,18 +5984,14 @@ window.__bootWatch();
 
   /* ---------- القراءة ---------- */
   /* لينك فصل اتفتح على طول (مش الزائر اللي دخل العمل ودوس بنفسه) */
-  var coldLink = false, navOpened = 0;
+  var coldLink = false, coldHist = false, navOpened = 0;
   function needOrient() {
     try {
-      if (!coldLink || flatMode || !novel || !novel.list || ci <= 0) return false;
+      if (!coldLink || coldHist || flatMode || !novel || !novel.list || ci <= 0) return false;
       var k = novel.kind || 'long';
       if (isFront(novel.list[ci])) return false;
-      /* عنده أي أثر قراية في العمل ده؟ يبقى مش محتاج تعريف */
-      if (state.prog && state.prog[dkey(k, novel.id)] != null) return false;
-      if (state.rd && (state.rd[dkey(k, novel.id)] || []).length) return false;
-      if (state.done && state.done[dkey(k, novel.id)]) return false;
-      /* ملاحظة: state.last مش دليل — بيتسجل لحظة فتح الفصل نفسه، فالاعتماد عليه
-         كان بيمنع السطر في القصص القصيرة (اللي بتتحمّل قبل الرسم). */
+      /* ملاحظة: state.last و state.prog بيتسجلوا لحظة فتح الفصل نفسه، فمش دليل
+         على قراية سابقة — الدليل محسوب في coldHist من حالة التحميل. */
       if (sessionStorage.getItem('siraj.orient.' + dkey(k, novel.id))) return false;
       return true;
     } catch (e) { return false; }
@@ -7672,8 +7668,14 @@ window.__bootWatch();
     var id = decodeURIComponent(m[1]);
     /* /all = القصة كلها في صفحة واحدة */
     var start = m[2] != null ? (m[2] === 'all' ? 'all' : parseInt(m[2], 10)) : null;
-    /* لازم قبل أي return — القصص القصيرة بتجيب فهرسها الأول وترجع من هنا */
+    /* لازم قبل أي return — القصص القصيرة بتجيب فهرسها الأول وترجع من هنا.
+       وبنحسب «عنده تاريخ في العمل ده؟» من الحالة وقت التحميل، قبل ما فتح الفصل
+       نفسه يسجّل تقدّم (وإلا الشرط بيتحقق دايمًا). */
     coldLink = (navOpened === 0 && start != null && start !== 'all' && +start > 0);
+    var ck0 = String(kind) + ':' + id;
+    coldHist = !!(state.prog && state.prog[ck0] != null) ||
+      !!(state.rd && (state.rd[ck0] || []).length) ||
+      !!(state.done && state.done[ck0]);
     var isLong = (index || []).some(function (x) { return String(x.id) === String(id); });
     var kind = isLong ? 'long' : 'short';
     if (!isLong && !(sindex || []).some(function (x) { return String(x.id) === String(id); }) && !sindex) {
