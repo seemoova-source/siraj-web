@@ -6907,12 +6907,27 @@ window.__bootWatch();
     }
     hereEl = null;
   }
+  function lineEnd(node, off, lineTop) {
+    /* بنجيب آخر حرف في نفس السطر اللي وقف عنده الزائر، عشان السطر يفضل كامل
+       والعلامة تيجي بعده — مش تقطعه نصين */
+    var lo = off, hi = node.length, best = off;
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      var r = document.createRange();
+      r.setStart(node, mid);
+      r.setEnd(node, Math.min(node.length, mid + 1));
+      var b = r.getBoundingClientRect();
+      if (!b.height) { lo = mid + 1; continue; }
+      if (b.top <= lineTop + 4) { best = mid; lo = mid + 1; }
+      else { hi = mid - 1; }
+    }
+    return best;
+  }
+
   function showHereMark(y) {
     clearHereMark();
     var rd = $main.querySelector('.reader');
     if (!rd) return;
-    /* بنحدد أول سطر ظاهر في الشاشة عند مكان الوقوف، وبنحط العلامة قبله
-       بالظبط — النص كله ممكن يكون فقرة واحدة، فمش بنعتمد على الفقرات */
     var box = $main.getBoundingClientRect();
     var cx = box.left + Math.round(box.width / 2);
     var cy = box.top + 12;
@@ -6924,27 +6939,47 @@ window.__bootWatch();
       if (cp) { rng = document.createRange(); rng.setStart(cp.offsetNode, cp.offset); rng.collapse(true); }
     }
     if (!rng || !rng.startContainer || !rd.contains(rng.startContainer)) return;
+    var node = rng.startContainer, off = rng.startOffset;
+    var at = null, lineTop = 0;
+    if (node.nodeType === 3 && node.length) {
+      var probe = document.createRange();
+      var p0 = Math.min(off, node.length - 1);
+      probe.setStart(node, p0);
+      probe.setEnd(node, Math.min(node.length, p0 + 1));
+      var pb = probe.getBoundingClientRect();
+      if (pb.height) {
+        lineTop = pb.top;
+        at = { node: node, off: lineEnd(node, off, lineTop) };
+      }
+    }
+    if (!at) {
+      /* مش نص (بداية عنصر مثلاً) — نحطها قبل العنصر نفسه */
+      var host = node.nodeType === 3 ? node.parentNode : node;
+      if (!host || !host.parentNode) return;
+      at = { before: host };
+    }
     var el = document.createElement('div');
     el.className = 'heremark';
     el.innerHTML = '<i></i><span>✦ وقفت هنا آخر مرة</span><i></i>';
-    try { rng.insertNode(el); } catch (e) { return; }
+    try {
+      if (at.before) at.before.parentNode.insertBefore(el, at.before);
+      else { var r2 = document.createRange(); r2.setStart(at.node, at.off); r2.collapse(true); r2.insertNode(el); }
+    } catch (e) { return; }
     hereEl = el;
     hereBaseY = $main.scrollTop;
     setTimeout(function () { if (hereEl === el) el.className = 'heremark on'; }, 30);
     hereT = setTimeout(function () { clearHereMark(); }, 5000);
-    /* إرجاع الموضع نفسه بيبعت حدث scroll بعدين — فبنسمع بعد لحظة،
-       وبنشيل العلامة بس لو الزائر اتحرك فعلاً (أكتر من ٤٠px) أو داس */
     var baseY = hereBaseY;
     setTimeout(function () {
       if (hereEl !== el) return;
-      var off = function (e) {
+      var off2 = function (e) {
         if (e && e.type === 'scroll' && Math.abs($main.scrollTop - baseY) < 40) return;
-        $main.removeEventListener('scroll', off);
-        $main.removeEventListener('click', off);
+        $main.removeEventListener('scroll', off2);
+        $main.removeEventListener('click', off2);
         clearHereMark();
       };
-      $main.addEventListener('scroll', off, { passive: true });
-      $main.addEventListener('click', off);
+      $main.addEventListener('scroll', off2, { passive: true });
+      $main.addEventListener('click', off2);
     }, 400);
   }
 
