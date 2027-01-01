@@ -2059,6 +2059,15 @@ window.__bootWatch();
     $sub.textContent = tab === 'short' ? 'قصص حمدي خالد' : 'روايات حمدي خالد';
     $bar.hidden = true;
     setBack();
+    /* الزائر الراجع بيدوس «كمّل» أول حاجة — فبنجيب العمل اللي وقف فيه في وقت
+       الفراغ بدل ما يستنى التحميل بعد الدوسة (أهم للموبايل: مافيهوش تحويم) */
+    if (state.last && state.last.id != null) {
+      (function (k, i) {
+        var go = function () { prefetchItem(k, i); };
+        if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 });
+        else setTimeout(go, 1800);
+      })(state.last.kind || 'long', state.last.id);
+    }
     var longN = index ? index.length : 0;
     var shortN = smeta ? smeta.stories : (sindex ? sindex.length : 0);
     heroPick = makeHeroPick();
