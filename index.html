@@ -382,6 +382,14 @@
   /* شاشة قصيرة (تليفون متلفّف): سطر أدوات القارئ بيختفي من مساحة القراية،
      وبيبقى زرار صغير في الشريط السفلي بيفتح الأدوات كشيت فوق الشريط */
   .fstoggle{display:none}
+  /* زرار ⚙ في الشريط السفلي بيفتح أدوات القارئ كشيت فوق الشريط — على كل الشاشات،
+     مش على الشاشات القصيرة بس، عشان قارئ الكمبيوتر يغيّر الخط من نص الفصل */
+  .fsrow.open{position:fixed;inset-inline:10px;bottom:calc(var(--safe-b) + 64px);z-index:39;margin:0;padding:8px;
+    border-radius:14px;background:var(--bg2);border:1px solid var(--line);
+    box-shadow:0 12px 30px rgba(0,0,0,.32);display:flex}
+  #bar .fstoggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;
+    border-radius:12px;padding:0;font-size:0;line-height:1}
+  #bar .fstoggle::before{content:"⚙";font-size:17px}
   @media (max-height:420px){
     .fsrow{position:fixed;inset-inline:10px;bottom:calc(var(--safe-b) + 64px);z-index:39;margin:0;padding:8px;
       border-radius:14px;background:var(--bg2);border:1px solid var(--line);
@@ -1582,13 +1590,7 @@ window.__bootWatch();
     var row = $main.querySelector('.fsrow');
     var bar = document.getElementById('bar');
     if (!ftg || !row) return;
-    var short = window.innerHeight < 420;
-    var target = (short && bar) ? bar : row;
-    if (ftg.parentElement !== target) {
-      if (target === bar) bar.insertBefore(ftg, bar.firstChild);
-      else row.insertBefore(ftg, row.firstChild);
-    }
-    if (!short) row.classList.remove('open');
+    if (bar && ftg.parentElement !== bar) bar.insertBefore(ftg, bar.firstChild);
   }
   window.addEventListener('resize', function () { if (view === 'reader') placeFSToggle(); });
 
@@ -2980,6 +2982,8 @@ window.__bootWatch();
         copyText(url, 'لينك النتايج اتنسخ — ابعته لأي حد');
         return;
       }
+      var oth = e.target && e.target.closest ? e.target.closest('#deepOther') : null;
+      if (oth) { if (box._deepOther) box._deepOther(); return; }
       var gm = e.target && e.target.closest ? e.target.closest('[data-gmore]') : null;
       if (gm) {
         var gkey = gm.getAttribute('data-gmore');
@@ -3053,6 +3057,8 @@ window.__bootWatch();
   function deepSearchAll(q0) {
     var box = document.getElementById('deepres');
     if (!box) return;
+    /* النوع اللي الزائر واقف عليه — بنبحث فيه الأول عشان مانزّلش المكتبة كلها في أول بحث */
+    var firstKind = (state.tab === 'short') ? 'short' : 'long';
     var query = String(q0 || '').trim().replace(/\s+/g, ' ');
     var nq = normMap(query).s;
     if (nq.length < 3) { deepLast = { q: '', html: '', kind: 'all' }; box.hidden = true; box.innerHTML = ''; return; }
@@ -3111,6 +3117,25 @@ window.__bootWatch();
             '</button></li>' });
       }
     };
+    var addOtherBtn = function (bx) {
+      if (!otherPending || !bx || bx.querySelector('#deepOther')) return;
+      var ob = document.createElement('button');
+      ob.type = 'button';
+      ob.id = 'deepOther';
+      ob.className = 'deepmore';
+      ob.textContent = '⌕ دوّر في ' + (otherPending === 'short'
+        ? 'القصص كمان (' + ar(nShort) + ' قصة)'
+        : 'الروايات كمان (' + ar(nLong) + ' رواية)');
+      bx.appendChild(ob);
+      bx._deepOther = function () {
+        var k2 = otherPending;
+        if (!k2) return;
+        otherPending = null;
+        ob.remove();
+        busy('بنجيب ' + (k2 === 'short' ? 'نص القصص' : 'الروايات') + '…');
+        if (k2 === 'short') startShorts(); else startNovels();
+      };
+    };
     var render = function (partial) {
       if (seq !== deepSeq) return;
       box = liveBox();
@@ -3135,14 +3160,17 @@ window.__bootWatch();
       if (!items.length) {
         if (partial) return;
         deepInFlight = false;
-        box.innerHTML = deepHead('مفيش ولا فصل فيه «' + esc(query) + '» في المكتبة كلها (' + ar(totalN) + ' عمل). جرّب كلمة أقصر أو تانية.');
+        box.innerHTML = deepHead('مفيش ولا فصل فيه «' + esc(query) + '» في ' + (firstKind === 'short' ? 'القصص' : 'الروايات') +
+          ' (' + ar(firstKind === 'short' ? nShort : nLong) + ' عمل). جرّب كلمة أقصر أو تانية، أو دوّر في الباقي تحت.');
         var dm0 = box.querySelector('.deepmsg'); if (dm0) dm0.classList.add('empty');
+        addOtherBtn(box);
         deepWire(box);
         deepLast = { q: query, kind: 'all', html: box.innerHTML };
         return;
       }
+      var scope = otherPending ? (firstKind === 'short' ? 'في القصص' : 'في الروايات') : 'في المكتبة كلها';
       var head = deepHead((partial ? '<span class="deepbusy"><span class="sp"></span><span>بيدوّر… ' : '') +
-        'فيه <b>' + ar(hits) + '</b> فصل فيه «' + esc(query) + '» في المكتبة كلها' +
+        'فيه <b>' + ar(hits) + '</b> فصل فيه «' + esc(query) + '» ' + scope +
         (partial ? ' (لسه بيكمّل)' : '') +
         (missed ? ' · <b>' + ar(missed) + '</b> عمل ماجاش، جرّب تاني' : '') +
         (partial ? '</span></span>' : ''));
@@ -3156,16 +3184,22 @@ window.__bootWatch();
       shb.className = 'deepshare';
       shb.textContent = '↗ شارك النتايج';
       box.appendChild(shb);
+      addOtherBtn(box);
       deepLast = { q: query, kind: 'all', html: box.innerHTML };
     };
     var novelsDone = false, shortsDone = false;
+    /* النوع التاني (اللي الزائر مش واقف عليه) مش بيتحمّل غير لما يطلبه */
+    var otherPending = (firstKind === 'short') ? 'long' : 'short';
     var finish = function () {
       if (seq !== deepSeq) return;
-      if (!novelsDone || !shortsDone) return;
+      if (!novelsDone || !shortsDone) {
+        if (otherPending) render();   /* عرض اللي عندنا + زرار «دوّر في الباقي» */
+        return;
+      }
       render();
     };
     /* الروايات: ملف لكل رواية */
-    (function () {
+    var startNovels = function () {
       var list = (index || []).slice();
       if (!list.length) { novelsDone = true; finish(); return; }
       var next = 0, active = 0;
@@ -3183,9 +3217,9 @@ window.__bootWatch();
         if (active === 0 && next >= list.length) { novelsDone = true; finish(); }
       };
       pump();
-    })();
+    };
     /* القصص: ملف واحد مضغوط، ولو مش جاي بنرجع لملف لكل قصة */
-    (function () {
+    var startShorts = function () {
       var byFiles = function () {
         var list = (sindex || []).slice();
         if (!list.length) { shortsDone = true; finish(); return; }
@@ -3231,7 +3265,10 @@ window.__bootWatch();
         loadShort(true);
         setTimeout(function () { if (seq === deepSeq) byFiles(); }, 600);
       });
-    })();
+    };
+    /* بنبدأ بالنوع اللي الزائر واقف عليه — الباقي بيتحمّل لما يدوس */
+    if (firstKind === 'short') startShorts();
+    else startNovels();
   }
   function deepSearch(q0, kind0) {
     var box = document.getElementById('deepres');
