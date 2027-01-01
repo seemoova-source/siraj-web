@@ -537,6 +537,11 @@
     animation:sk 1.6s linear infinite}
   @keyframes sk{to{background-position:-200% 0}}
   @media (prefers-reduced-motion:reduce){.skshelf i{animation:none}}
+  /* اللي طلب من نظامه يقلّل الحركة: كل الأنيميشن والانتقالات بتقف */
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
+      transition-duration:.001ms!important;scroll-behavior:auto!important}
+  }
   .loading .retrybtn{margin-inline-start:8px;padding:8px 14px;border-radius:10px;
     border:1px solid var(--accent);background:transparent;color:var(--accent);
     font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
@@ -7196,7 +7201,11 @@ window.__bootWatch();
     $toTop.classList.toggle('on', on);
   }
   if ($toTop) $toTop.addEventListener('click', function () {
-    try { $main.scrollTo({ top: 0, behavior: 'smooth' }); }
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try {
+      if (still) $main.scrollTop = 0;
+      else $main.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     catch (e) { $main.scrollTop = 0; }
     if ($toTop) $toTop.classList.remove('on');
   });
