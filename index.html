@@ -6975,7 +6975,7 @@ window.__bootWatch();
     hereEl = el;
     hereBaseY = $main.scrollTop;
     setTimeout(function () { if (hereEl === el) el.className = 'heremark on'; }, 30);
-    hereT = setTimeout(function () { clearHereMark(); }, 5000);
+    /* بتفضل لحد ما الزائر يتحرك أو يدوس — مش بتختفي لوحدها */
     var baseY = hereBaseY;
     setTimeout(function () {
       if (hereEl !== el) return;
