@@ -3939,7 +3939,10 @@ window.__bootWatch();
         '</div>';
     }
     $main.innerHTML = html;
-    $main.scrollTop = 0;
+    /* رجوع الزائر لصفحة العمل: بيرجع لنفس مكانه في الفهرس مش لأوله
+       (خصوصًا في الروايات الطويلة اللي فهرسها أطول من الشاشة) */
+    var nk = (n.kind || 'long') + ':' + n.id;
+    $main.scrollTop = novY[nk] || 0;
     [].forEach.call($main.querySelectorAll('.pmjump'), function (b) {
       b.addEventListener('click', function () {
         var ci2 = +b.getAttribute('data-ci');
@@ -7094,6 +7097,8 @@ window.__bootWatch();
   }
   /* موضع الزائر في ليستة المكتبة: لما يفتح عمل ويرجع، بيرجع لنفس المكان مش لأول الصفحة */
   var libReturnY = 0, restoreLib = false;
+  /* نفس الفكرة لصفحة العمل نفسها: مكانه في الفهرس بيتحفظ ويرجع له */
+  var novY = {};
   /* الرجوع للموضع بيفضل شغال لحد ما الزائر يغيّر الليستة بنفسه (تاب/فلتر/ترتيب/حرف)
      أو يفتح عمل تاني — كده أي رسم تلقائي في النص مايضيّعش مكانه */
   document.addEventListener('click', function (e) {
@@ -7239,6 +7244,7 @@ window.__bootWatch();
 
   $main.addEventListener('scroll', function () {
     var y = $main.scrollTop;
+    if (view === 'novel' && novel) novY[(novel.kind || 'long') + ':' + novel.id] = y;
     if (view === 'reader') {
       updateProg();
       if (y > 90 && y > lastY + 6) setFocus(true);
