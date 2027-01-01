@@ -6652,6 +6652,8 @@ window.__bootWatch();
         (sugLabel ? '<b>' + sugLabel + '</b>' : '') + '</button>' +
         '<button type="button" class="afteralt" id="afterAlt">' +
         (kAfter === 'short' ? 'قصة عشوائية تانية' : 'رواية عشوائية تانية') + '</button></div>';
+      /* الزائر اللي خلّص عمل غالبًا بيدوس «حاجة تانية زيها» على طول — بنجيبها في الخلفية */
+      if (sug) prefetchItem(sug.k, sug.i, true);
     }
     /* الفصول اللي فاضلة بعد الفصل ده: بنحسب حجمها قبل ما نعرض «اقرأ الباقي كله»
        عشان مانحمّلش صفحة تقيلة على موبايل قديم */
@@ -7167,7 +7169,11 @@ window.__bootWatch();
     document.addEventListener(ev, function () { if (view === 'reader') rtTouch(); }, { passive: true });
   });
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'hidden') rtFlush(); else { rtTouch(); rtLastTick = Date.now(); }
+    if (document.visibilityState === 'hidden') {
+      rtFlush();
+      /* الموبايل بيقتل التاب من غير ما يبعت pagehide — بنحفظ المكان وقت ما الشاشة تختفي */
+      if (rememberScroll()) save(state);
+    } else { rtTouch(); rtLastTick = Date.now(); }
   });
   window.addEventListener('pagehide', rtFlush);
   var $toTop = document.getElementById('toTop');
@@ -7689,9 +7695,9 @@ window.__bootWatch();
     var t = String(c.effectiveType || '');
     return !(t === 'slow-2g' || t === '2g');
   }
-  function prefetchItem(kind, id) {
+  function prefetchItem(kind, id, force) {
     try {
-      if (!kind || !id || pfN >= 4 || !pfOK()) return;
+      if (!kind || !id || (!force && pfN >= 4) || !pfOK()) return;
       var cn = navigator.connection;
       if (cn && cn.type === 'cellular') return;   /* على باقة الموبايل مانسحبش ملفات زيادة */
       var key = kind + ':' + id;
