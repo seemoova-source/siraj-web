@@ -5993,7 +5993,9 @@ window.__bootWatch();
       /* عنده أي أثر قراية في العمل ده؟ يبقى مش محتاج تعريف */
       if (state.prog && state.prog[dkey(k, novel.id)] != null) return false;
       if (state.rd && (state.rd[dkey(k, novel.id)] || []).length) return false;
-      if (state.last && String(state.last.id) === String(novel.id)) return false;
+      if (state.done && state.done[dkey(k, novel.id)]) return false;
+      /* ملاحظة: state.last مش دليل — بيتسجل لحظة فتح الفصل نفسه، فالاعتماد عليه
+         كان بيمنع السطر في القصص القصيرة (اللي بتتحمّل قبل الرسم). */
       if (sessionStorage.getItem('siraj.orient.' + dkey(k, novel.id))) return false;
       return true;
     } catch (e) { return false; }
