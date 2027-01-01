@@ -1302,7 +1302,8 @@ window.__bootWatch();
       var r0 = rl[0];
       /* قد إيه فاضل: تقدير من وقت العمل الكلي على نسبة الفصول الباقية */
       var pos = chapPosOf(r0.kind, r0.id, r0.ch);
-      var leftCh = pos.total ? Math.max(0, pos.total - pos.num) : Math.max(0, (r0.total || 0) - r0.ch);
+      /* ch عندنا صفرية: لو الفهرس ماعندهوش ليستة فصول بنطرح (ch + 1) عشان مايقولش «فاضل فصل» وهو في آخر فصل */
+      var leftCh = pos.total ? Math.max(0, pos.total - pos.num) : Math.max(0, (r0.total || 0) - (r0.ch + 1));
       var leftMin = (r0.mins && r0.total) ? Math.round(r0.mins * leftCh / r0.total) : 0;
       return { mode: 'resume', kind: r0.kind, id: r0.id, ch: r0.ch,
         title: r0.title || '', mins: 0, ct: pos.label || '', leftCh: leftCh, leftMin: leftMin };
@@ -5998,7 +5999,11 @@ window.__bootWatch();
       }
     }
     /* وصل لآخر الفصل؟ بنعلّمه مقروء في الفهرس وليستة الفصول */
-    if (novel && max > 60 && $main.scrollTop / max >= 0.95 && !isFront(novel.list[ci])) markRead(novel.kind || 'long', novel.id, ci);
+    if (novel && max > 60 && $main.scrollTop / max >= 0.95 && !isFront(novel.list[ci])) {
+      markRead(novel.kind || 'long', novel.id, ci);
+      /* وصل لآخر فصل وقراه لآخره؟ العمل خلص — عشان الرئيسية ماتفضلش تقوله «كمّل» */
+      if (ci >= novel.list.length - 1) setDone(novel.kind || 'long', novel.id, true);
+    }
   }
   /* الفصول اللي الزائر خلصها في كل عمل — بتتعلم في الفهرس وليستة الفصول */
   function readSet(kind, id) {
