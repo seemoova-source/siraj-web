@@ -6913,13 +6913,18 @@ window.__bootWatch();
     if (!rd) return;
     /* بنحطها بين الفقرات عند أول سطر هيبدأ من مكان الوقوف — مش فوق النص */
     var ps = [].slice.call(rd.querySelectorAll('p'));
+    if (!ps.length) return;
+    /* أقرب فقرة لمكان الوقوف — مش معتمدين على إن التخطيط خلص،
+       لأن الخطوط ممكن تكون لسه بتتحمّل وقت الرسم */
     var box = $main.getBoundingClientRect();
-    var target = null;
+    var target = ps[0], best = Infinity;
     for (var i = 0; i < ps.length; i++) {
       var r = ps[i].getBoundingClientRect();
-      if (r.top - box.top + $main.scrollTop >= y - 12) { target = ps[i]; break; }
+      var top = r.top - box.top + $main.scrollTop;
+      var d = Math.abs(top - y);
+      if (d < best) { best = d; target = ps[i]; }
+      if (top >= y - 12 && d < 260) { target = ps[i]; break; }
     }
-    if (!target) return;
     var el = document.createElement('div');
     el.className = 'heremark';
     el.innerHTML = '<i></i><span>✦ وقفت هنا آخر مرة</span><i></i>';
