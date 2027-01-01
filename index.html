@@ -1587,6 +1587,61 @@ window.__bootWatch();
   }
   window.addEventListener('resize', function () { if (view === 'reader') placeFSToggle(); });
 
+  /* تغيير حجم الخط أو تباعد الأسطر بيعيد رسم الفصل، والنص بيتزحزح —
+     فبنمسك السطر اللي الزائر واقف عنده قبل التغيير ونرجّعه مكانه بالظبط */
+  function readAnchor() {
+    if (view !== 'reader' || !$main) return null;
+    var box = $main.getBoundingClientRect();
+    var cx = box.left + Math.round(box.width / 2);
+    var y0 = box.top + 12;
+    var rng = null;
+    for (var st = 0; st < 7 && !rng; st++) {
+      var r0 = document.caretRangeFromPoint ? document.caretRangeFromPoint(cx, y0 + st * 22) : null;
+      if (r0 && r0.startContainer && r0.startContainer.nodeType === 3) rng = r0;
+    }
+    if (!rng) return null;
+    var ps = [].slice.call($main.querySelectorAll('.reader p'));
+    var p = rng.startContainer.parentNode;
+    while (p && p.tagName !== 'P') p = p.parentNode;
+    var idx = p ? ps.indexOf(p) : -1;
+    if (idx < 0) return null;
+    var off = rng.startOffset, n = p.firstChild;
+    while (n && n !== rng.startContainer) { if (n.nodeType === 3) off += n.length; n = n.nextSibling; }
+    return { i: idx, off: off, y: y0 };
+  }
+  function backToAnchor(a) {
+    if (!a || view !== 'reader' || !$main) return;
+    var ps = [].slice.call($main.querySelectorAll('.reader p'));
+    var p = ps[a.i];
+    if (!p) return;
+    var left = a.off, node = null, pos = 0;
+    var walk = function (n) {
+      while (n) {
+        if (n.nodeType === 3) {
+          if (left <= n.length) { node = n; pos = left; return true; }
+          left -= n.length;
+        } else if (n.nodeType === 1) {
+          if (walk(n.firstChild)) return true;
+        }
+        n = n.nextSibling;
+      }
+      return false;
+    };
+    walk(p.firstChild);
+    if (!node) return;
+    var r = document.createRange();
+    r.setStart(node, Math.min(pos, node.length));
+    r.collapse(true);
+    var b = r.getBoundingClientRect();
+    if (!b || !b.height) return;
+    $main.scrollTop += Math.round(b.top - a.y);
+  }
+  function refont(fn) {
+    var a = readAnchor();
+    fn();
+    if (view === 'reader') { renderChapter(); backToAnchor(a); }
+  }
+
   function wireFS() {
     var wb = document.getElementById('warmBtn');
     if (wb) wb.addEventListener('click', function () { setWarm(warmLevel() + 1); });
@@ -1595,9 +1650,10 @@ window.__bootWatch();
     if (!row) return;
     var lsb = document.getElementById('lsBtn');
     if (lsb) lsb.addEventListener('click', function () {
-      state.ls = LS_STEPS[(lsIndex() + 1) % LS_STEPS.length];
-      save(state); applyFS();
-      if (view === 'reader') renderChapter();
+      refont(function () {
+        state.ls = LS_STEPS[(lsIndex() + 1) % LS_STEPS.length];
+        save(state); applyFS();
+      });
     });
     var ftg = document.getElementById('fsToggle');
     if (ftg) ftg.addEventListener('click', function () {
@@ -1616,8 +1672,9 @@ window.__bootWatch();
         var d = b.getAttribute('data-fs') === '+' ? 1 : -1;
         var i = Math.max(0, Math.min(FS_STEPS.length - 1, fsIndex() + d));
         if (i === fsIndex()) return;
-        state.fs = FS_STEPS[i]; save(state); applyFS();
-        if (view === 'reader') renderChapter();
+        refont(function () {
+          state.fs = FS_STEPS[i]; save(state); applyFS();
+        });
       });
     });
   }
@@ -7635,6 +7692,8 @@ window.__bootWatch();
   function prefetchItem(kind, id) {
     try {
       if (!kind || !id || pfN >= 4 || !pfOK()) return;
+      var cn = navigator.connection;
+      if (cn && cn.type === 'cellular') return;   /* على باقة الموبايل مانسحبش ملفات زيادة */
       var key = kind + ':' + id;
       if (pfSeen[key]) return;
       pfSeen[key] = 1;
