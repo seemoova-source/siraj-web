@@ -353,7 +353,8 @@
     pointer-events:none;opacity:0;transition:opacity .45s;z-index:1}
   .heremark.on{opacity:1}
   .heremark span{font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap;
-    background:rgba(216,178,92,.10);border:1px solid rgba(216,178,92,.35);border-radius:20px;padding:2px 11px}
+    background:#12100c;border:1px solid rgba(216,178,92,.45);border-radius:20px;padding:3px 12px;
+    box-shadow:0 2px 10px rgba(0,0,0,.6)}
   .heremark i{flex:1;max-width:120px;height:1px;background:linear-gradient(90deg,rgba(216,178,92,0),rgba(216,178,92,.65))}
   .heremark i:last-child{background:linear-gradient(90deg,rgba(216,178,92,.65),rgba(216,178,92,0))}
   /* سطر صغير فوق الفصل: وقت القراية التقريبي وعدد الكلمات — الزائر يعرف هو داخل على إيه */
@@ -6909,7 +6910,7 @@ window.__bootWatch();
     var el = document.createElement('div');
     el.className = 'heremark';
     el.innerHTML = '<i></i><span>✦ وقفت هنا آخر مرة</span><i></i>';
-    el.style.top = Math.max(0, y - 14) + 'px';
+    el.style.top = Math.max(0, y + 2) + 'px';
     rd.appendChild(el);
     hereEl = el;
     setTimeout(function () { if (hereEl === el) el.className = 'heremark on'; }, 30);
