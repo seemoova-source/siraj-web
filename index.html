@@ -1394,7 +1394,10 @@ window.__bootWatch();
   }
   function chapNums(list) {
     var n = 0;
-    return (list || []).map(function (c) { return isFront(c) ? null : ++n; });
+    return (list || []).map(function (c) {
+      if (c && c.__after) return null;   /* «بعد القصة» مش فصل */
+      return isFront(c) ? null : ++n;
+    });
   }
   function numCell(v) { return v == null ? '✦' : ar(v); }
   /* مكان الزائر بالرقم الحقيقي: المقدمة ومقدمة المؤلف مش فصول، فالفصل الأول يبقى ١
@@ -7048,6 +7051,8 @@ window.__bootWatch();
           break;
         }
       }
+      /* أقسام «بعد القصة» بتتقرا زي أي فصل بس مش فصول: بنعلّمها عشان ماتتعدّش في «الفصول ٩/٩» */
+      (n.after || []).forEach(function (c) { if (c) c.__after = 1; });
       n.list = n.chapters.concat(n.after || []);
       novel = n;
       /* كان قافل على «اقرأ الباقي كله» في العمل ده؟ نرجّعه زي ما كان */
