@@ -673,7 +673,10 @@
     border:1px solid var(--line);background:var(--field);color:inherit;font:inherit;font-size:13px}
   .lnone{padding:26px 6px;text-align:center;color:var(--hint);font-size:13.5px}
   .card .dn{margin-top:6px;font-size:11.5px;color:var(--ok);font-weight:700}
-  .card button.dn{display:inline-block;background:none;border:0;padding:0;font:inherit;font-size:11.5px;
+  /* «خلصتها» كان ارتفاعه ٢٢px على الموبايل — أصغر من إن الإصبع يدوسه.
+     كبّرنا مساحة اللمس لـ٣٤px من غير ما الشكل يتغيّر (هوامش سالبة بتحافظ على المحاذاة) */
+  .card button.dn{display:inline-flex;align-items:center;gap:4px;background:none;border:0;
+    padding:7px 8px;margin-inline-start:-8px;min-height:34px;font:inherit;font-size:11.5px;
     color:var(--ok);font-weight:700;cursor:pointer}
   .card button.dn i{font-style:normal;color:var(--hint);font-weight:400}
   .card .pg{margin-top:6px;font-size:11.5px;color:var(--hint)}
