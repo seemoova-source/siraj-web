@@ -6050,6 +6050,9 @@ window.__bootWatch();
          والباقي (الفصل اللي بعده) بيلعب من غير ما المتصفح يرفض. */
       au = getAu();
       auBuffering = true;
+      /* سرعة الاستماع اللي الزائر اختارها قبل كده بتفضل معاه */
+      var spdSaved = +state.spd || 0;
+      if (spdSaved > 0) { try { au.playbackRate = spdSaved; } catch (e) {} }
       try { au.pause(); } catch (e) {}
       au.src = rec.url;
       try { au.load(); } catch (e) {}
@@ -6062,6 +6065,9 @@ window.__bootWatch();
       if (bar) bar.hidden = true;
       toast('مش قادر أجيب قايمة الصوت دلوقتي');
     });
+  }
+  function spdLabel(v) {
+    return v === 1 ? '١×' : (v === 0.85 ? '٠٫٨٥×' : (v === 1.25 ? '١٫٢٥×' : (v === 1.5 ? '١٫٥×' : ar(Math.round(v * 100) / 100) + '×')));
   }
   function wireAudioBar() {
     var play = document.getElementById('auPlay');
@@ -6077,12 +6083,13 @@ window.__bootWatch();
       });
     }
     if (spd) spd.addEventListener('click', function () {
-      if (!au) return;
-      var steps = [1, 1.25, 1.5, 0.85], i = steps.indexOf(au.playbackRate);
+      var steps = [1, 1.25, 1.5, 0.85], i = steps.indexOf(au ? au.playbackRate : (+state.spd || 1));
       var next = steps[(i + 1) % steps.length];
-      au.playbackRate = next;
-      spd.textContent = (next === 1 ? '١×' : (next === 0.85 ? '٠٫٨٥×' : (next === 1.25 ? '١٫٢٥×' : '١٫٥×')));
+      state.spd = next; save(state);
+      if (au) au.playbackRate = next;
+      spd.textContent = spdLabel(next);
     });
+    if (spd && +state.spd > 0) spd.textContent = spdLabel(+state.spd);
     if (cl) cl.addEventListener('click', function () { auSavePos(); save(state); stopAudio(true); });
     var nx = document.getElementById('auNext');
     if (nx) nx.addEventListener('click', function () {
