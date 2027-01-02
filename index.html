@@ -2012,7 +2012,8 @@ window.__bootWatch();
   function audioResumeHTML() {
     var b = audioResumePick();
     if (!b) return '';
-    var chT = (b.it.chapters && b.it.chapters[b.ci] && b.it.chapters[b.ci].t) || ('الفصل ' + ar(b.ci + 1));
+    var chT = (state.auT && state.auT[b.kind + ':' + b.id + ':' + b.ci]) ||
+      (b.it.chapters && b.it.chapters[b.ci] && b.it.chapters[b.ci].t) || ('الفصل ' + ar(b.ci + 1));
     return '<div class="shelf audres"><div class="shelf-h">🎧 كمّل السماع</div><div class="shelf-rail">' +
       '<button type="button" class="sitem" data-kind="' + esc(b.kind) + '" data-id="' + esc(b.id) +
       '" data-ch="' + b.ci + '" data-audio="1" aria-label="كمّل سماع ' + esc(chT) + '">' +
@@ -6086,6 +6087,10 @@ window.__bootWatch();
     /* آخر وقت سمع فيه — عشان كارت «كمّل السماع» في الرئيسية يعرف أحدث حاجة */
     state.auAt = state.auAt || {};
     state.auAt[auKey] = Date.now();
+    /* اسم الفصل وقت السماع — الكارت في الرئيسية بيعرضه بدل «الفصل ١» */
+    state.auT = state.auT || {};
+    var chNow = (novel && novel.list && novel.list[ci]) || {};
+    if (chNow.t) state.auT[auKey] = chNow.t;
   }
   /* ---------- الشاشة تفضل مفتوحة وانت بتقرا ----------
      Wake Lock: بنطلبها في القارئ بس، وبنفكّها أول ما الزائر يخرج أو يغيّر التاب.
