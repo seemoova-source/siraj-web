@@ -212,6 +212,9 @@
   .sitem .snum em:only-child{margin-inline-start:auto}
   .sitem .snum em{font-style:normal;white-space:nowrap}
   .sitem .snum em:last-child{color:var(--hint)}
+  /* كارت «كمّل السماع»: إطار دهبي عشان يبان إنه دعوة تكملة مش عمل جديد */
+  .audres .sitem{border-color:var(--accent);background:var(--gold-2)}
+  .audres .snum em{color:var(--accent);font-weight:700}
   ol.chapters{list-style:none;margin:0;padding:0}
   ol.chapters li{border-bottom:1px solid var(--line)}
   ol.chapters button{
@@ -1968,6 +1971,57 @@ window.__bootWatch();
     return null;
   }
 
+  /* «كمّل السماع»: الزائر اللي كان بيسمع فصل وقفل الموقع، مكانه محفوظ في
+     state.au بس مفيش حاجة في الرئيسية بتوريهوله. بنطلع كارت بأحدث فصل سمع منه
+     (أو أطول مكان لو مفيش طابع زمني قديم)، ودوسة واحدة ترجّعه للفصل وتكمّل الصوت. */
+  /* بنستنى الفصل يترسم بعد openItem (بيجيب الملف) وبعدين نكمّل الصوت.
+     لو المتصفح رفض التشغيل التلقائي، شريط الصوت بيفضل ظاهر والزائر بيدوس ▶. */
+  function resumeAudioSoon() {
+    var tries = 0;
+    (function tick() {
+      if (view === 'reader' && !au) { openAudio(); return; }
+      if (view === 'reader' && au) return;
+      if (tries++ < 40) setTimeout(tick, 120);
+    })();
+  }
+  function audioResumePick() {
+    var au = state.au || {}, at = state.auAt || {};
+    var best = null;
+    Object.keys(au).forEach(function (k) {
+      var pos = +au[k] || 0;
+      if (pos < 15) return;
+      var parts = k.split(':');
+      if (parts.length !== 3) return;
+      var kind = parts[0] === 'short' ? 'short' : 'long';
+      var id = parts[1], ci = +parts[2];
+      if (!(ci >= 0)) return;
+      var list = kind === 'short' ? sindex : index;
+      if (!list) return;
+      var it = null;
+      for (var i = 0; i < list.length; i++) {
+        if (String(list[i].id) === String(id)) { it = list[i]; break; }
+      }
+      if (!it) return;
+      var t = +at[k] || 0;
+      if (!best || t > best.t || (t === best.t && pos > best.pos)) {
+        best = { kind: kind, id: id, ci: ci, it: it, pos: pos, t: t };
+      }
+    });
+    return best;
+  }
+  function audioResumeHTML() {
+    var b = audioResumePick();
+    if (!b) return '';
+    var chT = (b.it.chapters && b.it.chapters[b.ci] && b.it.chapters[b.ci].t) || ('الفصل ' + ar(b.ci + 1));
+    return '<div class="shelf audres"><div class="shelf-h">🎧 كمّل السماع</div><div class="shelf-rail">' +
+      '<button type="button" class="sitem" data-kind="' + esc(b.kind) + '" data-id="' + esc(b.id) +
+      '" data-ch="' + b.ci + '" data-audio="1" aria-label="كمّل سماع ' + esc(chT) + '">' +
+      (b.it.cover ? '<img src="' + esc(coverThumb(b.it.cover)) + '" alt="" loading="lazy">' : '') +
+      '<span class="si"><b>' + esc(chT) + '</b>' +
+      '<span class="sct">' + esc(b.it.title) + ' · وقفت عند ' + auFmt(b.pos) + '</span>' +
+      '<span class="snum"><em>▶ كمّل من هنا</em></span></span></button>' +
+      '</div></div>';
+  }
   function shelfHTML() {
     var list = readingList();
     if (!list.length) return '';
@@ -2278,6 +2332,7 @@ window.__bootWatch();
             esc(g) + ' (' + ar(c) + ')</option>';
         }).join('') + '</select></div>';
     }
+    html += audioResumeHTML();
     html += shelfHTML();
     html += '<div class="pickbar"><button type="button" class="pickgo" id="pickGo">' +
       'محتار تبدأ بإيه؟ سؤالين وأنا أرشحلك ←</button></div>';
@@ -2494,7 +2549,9 @@ window.__bootWatch();
     [].forEach.call($main.querySelectorAll('.sitem'), function (b) {
       b.addEventListener('click', function () {
         pushNext = true;
+        var wantAudio = b.getAttribute('data-audio') === '1';
         openItem(b.getAttribute('data-kind'), b.getAttribute('data-id'), +b.getAttribute('data-ch'));
+        if (wantAudio) resumeAudioSoon();
       });
     });
     var ib2 = document.getElementById('installBtn');
@@ -6026,6 +6083,9 @@ window.__bootWatch();
     if (!au || !auKey) return;
     state.au = state.au || {};
     state.au[auKey] = Math.round(au.currentTime || 0);
+    /* آخر وقت سمع فيه — عشان كارت «كمّل السماع» في الرئيسية يعرف أحدث حاجة */
+    state.auAt = state.auAt || {};
+    state.auAt[auKey] = Date.now();
   }
   /* ---------- الشاشة تفضل مفتوحة وانت بتقرا ----------
      Wake Lock: بنطلبها في القارئ بس، وبنفكّها أول ما الزائر يخرج أو يغيّر التاب.
