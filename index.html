@@ -447,7 +447,8 @@
      والشريط السفلي «السابق/التالي» بيتكسّروا على سطرين. بنضيّق المسافات والخط بدل اللف. */
   @media (max-width:360px){
     .fsrow{gap:3px}
-    .fsrow button{padding:4px 5px;font-size:11px}
+    /* أزرار «أ−/أ+» و«⋯» كانت ٣٠px عرض — أقل من مساحة لمس مريحة */
+    .fsrow button{padding:4px 6px;font-size:11px;min-width:34px}
     .bar{gap:6px;padding-left:10px;padding-right:10px}
     .bar button{padding:7px 8px;font-size:11.5px;white-space:nowrap}
     .bar .mk{padding:7px 8px;min-width:38px}
@@ -2025,6 +2026,19 @@ window.__bootWatch();
     });
     return best;
   }
+  /* مدة تسجيل الفصل من قايمة الرواة — عشان كارت السماع يورّي فاضل قد إيه */
+  function narrDur(title, ci) {
+    if (!narrData) return 0;
+    var wantT = nrmT(title);
+    for (var i = 0; i < (narrData.novels || []).length; i++) {
+      var nv = narrData.novels[i];
+      if (nrmT(nv.title) !== wantT) continue;
+      var chs = nv.chapters || [];
+      for (var j = 0; j < chs.length; j++) if (+chs[j].chapter === ci) return +chs[j].duration_sec || 0;
+      return 0;
+    }
+    return 0;
+  }
   function audioResumeHTML() {
     var b = audioResumePick();
     if (!b) return '';
@@ -2035,7 +2049,17 @@ window.__bootWatch();
       '" data-ch="' + b.ci + '" data-audio="1" aria-label="كمّل سماع ' + esc(chT) + '">' +
       (b.it.cover ? '<img src="' + esc(coverThumb(b.it.cover)) + '" alt="" loading="lazy">' : '') +
       '<span class="si"><b>' + esc(chT) + '</b>' +
-      '<span class="sct">' + esc(b.it.title) + ' · وقفت عند ' + auFmt(b.pos) + '</span>' +
+      '<span class="sct">' + esc(b.it.title) + ' · وقفت عند ' +
+        ((function () {
+          var dur = narrDur(b.it.title, b.ci);
+          return dur ? auFmt(b.pos) + ' من ' + auFmt(dur) : auFmt(b.pos);
+        })()) + '</span>' +
+      ((function () {
+        var dur = narrDur(b.it.title, b.ci);
+        if (!dur) return '';
+        var pc = Math.max(2, Math.min(100, Math.round((b.pos / dur) * 100)));
+        return '<span class="sbar"><i style="width:' + pc + '%"></i></span>';
+      })()) +
       '<span class="snum"><em>▶ كمّل من هنا</em></span></span></button>' +
       '</div></div>';
   }
