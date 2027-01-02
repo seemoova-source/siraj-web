@@ -5888,6 +5888,22 @@ window.__bootWatch();
     }
     return best;
   }
+  /* الفصل المسجّل اللي قبل الحالي — لأزرار السمّاعة على شاشة القفل */
+  function prevRecorded(from) {
+    if (!narrData || !novel) return null;
+    var wantT = nrmT(novel.title), best = null;
+    for (var i = 0; i < (narrData.novels || []).length; i++) {
+      var nv = narrData.novels[i];
+      if (nrmT(nv.title) !== wantT) continue;
+      var chs = nv.chapters || [];
+      for (var j = 0; j < chs.length; j++) {
+        var k = +chs[j].chapter;
+        if (k < from && (best === null || k > best)) best = k;
+      }
+      break;
+    }
+    return best;
+  }
   function auFmt(t) {
     t = Math.max(0, Math.floor(t || 0));
     var m = Math.floor(t / 60), sec = t % 60;
@@ -5938,11 +5954,13 @@ window.__bootWatch();
     });
     auEl.addEventListener('play', function () {
       auPaint();
+      msOn();
       var b = document.getElementById('speakBtn');
       if (b) { b.classList.add('on'); b.textContent = '⏸ وقف الصوت'; }
     });
     auEl.addEventListener('pause', function () {
       auPaint();
+      msOn();
       var b = document.getElementById('speakBtn');
       if (b) { b.classList.remove('on'); b.textContent = '🔊 اسمع الفصل'; }
     });
@@ -5977,12 +5995,14 @@ window.__bootWatch();
       else time.textContent = auFmt(au.currentTime) + ' من ' + auFmt(dur);
     }
     if (seek && dur) { seek.max = String(Math.round(dur)); if (!seek._drag) seek.value = String(Math.round(au ? au.currentTime : 0)); }
+    msPos();
   }
   function stopAudio(quiet) {
     if (au) { try { au.pause(); } catch (e) {} }
     var bar = auBar();
     if (bar) bar.hidden = true;
     au = null; auRec = null; auKey = '';
+    msClear();
     var b = document.getElementById('speakBtn');
     if (b) { b.classList.remove('on'); b.textContent = '🔊 اسمع الفصل'; }
     if (!quiet) { /* مفيش رسالة */ }
@@ -6046,6 +6066,7 @@ window.__bootWatch();
         return;
       }
       auRec = rec; auKey = auKeyNow();
+      msOn();
       /* عنصر صوت واحد بنعيد استخدامه: كده أول تشغيل بدوسة الزائر بيفتح الصوت
          والباقي (الفصل اللي بعده) بيلعب من غير ما المتصفح يرفض. */
       au = getAu();
@@ -6100,6 +6121,90 @@ window.__bootWatch();
     });
   }
   wireAudioBar();
+  /* ---------- شاشة القفل وأزرار السمّاعة ----------
+     الزائر اللي بيسمع فصل والموبايل مقفول: من غير Media Session شاشة القفل
+     مابتوريهوش اسم العمل ولا الفصل، وأزرار ▶/⏸ و«اللي بعده» مابتبقاش موجودة،
+     والسمّاعة بتبان كأنها صوت مجهول. بنسجّل اسم الفصل والعمل والغلاف كل ما
+     التسجيل يتغيّر، والأزرار بترجّع نفس منطق شريط الصوت (نفس الفصل اللي بعده). */
+  function msClear() {
+    if (!('mediaSession' in navigator)) return;
+    try { navigator.mediaSession.metadata = null; } catch (e) {}
+    try { navigator.mediaSession.playbackState = 'none'; } catch (e) {}
+  }
+  function msOn() {
+    if (!('mediaSession' in navigator) || !auRec || !novel) return;
+    var ms = navigator.mediaSession;
+    var chT = (novel.list[ci] || {}).t || '';
+    var art = [];
+    try {
+      var c = novel.cover ? new URL(coverThumb(novel.cover), location.href).href : '';
+      if (c) art = [{ src: c, sizes: '512x512', type: 'image/jpeg' }];
+    } catch (e) {}
+    try {
+      if (window.MediaMetadata) {
+        ms.metadata = new MediaMetadata({
+          title: chT,
+          artist: novel.title,
+          album: 'مكتبة السراج',
+          artwork: art
+        });
+      }
+    } catch (e) {}
+    try { ms.playbackState = (au && !au.paused) ? 'playing' : 'paused'; } catch (e) {}
+  }
+  var msPosLast = -1;
+  function msPos() {
+    if (!('mediaSession' in navigator) || !au || !navigator.mediaSession.setPositionState) return;
+    var d = au.duration;
+    if (!isFinite(d) || d <= 0) return;
+    var now = Math.floor(au.currentTime || 0);
+    if (now === msPosLast) return;
+    msPosLast = now;
+    try {
+      navigator.mediaSession.setPositionState({
+        duration: d,
+        playbackRate: au.playbackRate || 1,
+        position: Math.min(d, Math.max(0, au.currentTime || 0))
+      });
+    } catch (e) {}
+  }
+  function msJump(step) {
+    if (!novel || view !== 'reader') return;
+    var target = step > 0 ? nextRecorded(ci) : prevRecorded(ci);
+    if (target == null || target >= novel.list.length || target < 0) {
+      toast(step > 0 ? 'مفيش تسجيل للفصل اللي بعده' : 'مفيش تسجيل للفصل اللي قبله');
+      return;
+    }
+    openChapter(target);
+    if (view === 'reader' && ci === target) openAudio();   /* جوّه نفس الدوسة عشان المتصفح مايرفضش الصوت */
+  }
+  (function msWire() {
+    if (!('mediaSession' in navigator)) return;
+    var ms = navigator.mediaSession;
+    function h(name, fn) { try { ms.setActionHandler(name, fn); } catch (e) {} }
+    h('play', function () { if (au) { au.play().catch(function () {}); } });
+    h('pause', function () { if (au) { au.pause(); auSavePos(); save(state); } });
+    h('seekbackward', function (d) {
+      if (!au) return;
+      var off = (d && d.seekOffset) || 15;
+      au.currentTime = Math.max(0, (au.currentTime || 0) - off);
+      auSavePos(); auPaint();
+    });
+    h('seekforward', function (d) {
+      if (!au) return;
+      var off = (d && d.seekOffset) || 30, t = (au.currentTime || 0) + off;
+      if (isFinite(au.duration) && au.duration > 0) t = Math.min(au.duration, t);
+      au.currentTime = t;
+      auSavePos(); auPaint();
+    });
+    h('seekto', function (d) {
+      if (!au || !d || typeof d.seekTime !== 'number') return;
+      au.currentTime = d.seekTime;
+      auSavePos(); auPaint();
+    });
+    h('nexttrack', function () { msJump(1); });
+    h('previoustrack', function () { msJump(-1); });
+  })();
   /* بنجيب قايمة التسجيلات بدري عشان علامة 🎧 تبان على الكروت وزرار الاستماع يظهر */
   function warmNarration() {
     loadNarration().then(function () {
