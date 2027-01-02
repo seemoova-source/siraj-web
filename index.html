@@ -420,6 +420,14 @@
   .aubar .auinfo b{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .aubar .auinfo span{font-size:11px;color:var(--hint);white-space:nowrap;font-variant-numeric:tabular-nums}
   .aubar input[type=range]{flex:1 1 auto;min-width:56px;accent-color:var(--accent)}
+  /* على الموبايل الشريط كان بيزنق الـseek في ٥٧px — بقى سطرين: الأزرار فوق
+     والمسطرة تحت بالعرض كله، فالسحب على التسجيل بقى ممكن بالإصبع */
+  @media (max-width:480px){
+    .aubar{flex-wrap:wrap;row-gap:6px}
+    .aubar .auinfo{order:0;flex:1 1 auto;min-width:0}
+    .aubar input[type=range]{order:1;flex:1 1 100%;min-width:0}
+    .aubar #auNext{order:1}
+  }
   /* «⋯» أدوات القارئ: شارك/PDF/دوّر/تبليغ في قايمة واحدة بدل ما الشريط يزنق */
   .morewrap{position:relative;display:inline-flex}
   .moremenu{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:45;min-width:196px;
@@ -1127,6 +1135,8 @@ window.__bootWatch();
   </div>
   <div class="aubar" id="auBar" hidden>
     <button type="button" id="auPlay" aria-label="تشغيل أو إيقاف الصوت">▶</button>
+    <button type="button" id="auBack" aria-label="ارجع ١٥ ثانية" title="ارجع ١٥ ثانية">↺١٥</button>
+    <button type="button" id="auFwd" aria-label="قدّم ٣٠ ثانية" title="قدّم ٣٠ ثانية">↻٣٠</button>
     <button type="button" id="auNext" aria-label="الفصل اللي بعده">⏭</button>
     <div class="auinfo"><b id="auTtl">—</b><span id="auTime">—</span></div>
     <input id="auSeek" type="range" min="0" max="100" value="0" step="1" aria-label="مكان الصوت">
@@ -6167,6 +6177,15 @@ window.__bootWatch();
       toast('مش قادر أجيب قايمة الصوت دلوقتي');
     });
   }
+  /* تقديم/تأخير بالثواني — نفس اللي أزرار شاشة القفل بتعمله */
+  function auSkip(sec) {
+    if (!au) { openAudio(); return; }
+    var t = (au.currentTime || 0) + sec;
+    if (t < 0) t = 0;
+    if (isFinite(au.duration) && au.duration > 0 && t > au.duration) t = au.duration;
+    try { au.currentTime = t; } catch (e) {}
+    auSavePos(); auPaint();
+  }
   function spdLabel(v) {
     return v === 1 ? '١×' : (v === 0.85 ? '٠٫٨٥×' : (v === 1.25 ? '١٫٢٥×' : (v === 1.5 ? '١٫٥×' : ar(Math.round(v * 100) / 100) + '×')));
   }
@@ -6176,6 +6195,9 @@ window.__bootWatch();
     var spd = document.getElementById('auSpd');
     var cl = document.getElementById('auClose');
     if (play) play.addEventListener('click', function () { openAudio(); });
+    var bk = document.getElementById('auBack'), fw = document.getElementById('auFwd');
+    if (bk) bk.addEventListener('click', function () { auSkip(-15); });
+    if (fw) fw.addEventListener('click', function () { auSkip(30); });
     if (seek) {
       seek.addEventListener('input', function () { seek._drag = 1; });
       seek.addEventListener('change', function () {
