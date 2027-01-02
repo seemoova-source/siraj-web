@@ -1756,7 +1756,7 @@ window.__bootWatch();
       '<img loading="lazy" src="' + esc(coverThumb(x.cover)) + '" alt="">' +
       '<div>' + kindBadge(x, kind) + '<div class="t">' + esc(x.title) + '</div>' +
       '<div class="s">' + esc(x.sub) + '</div>' +
-      '<div class="n">' + ar(realCh(x.chapters, n)) + ' فصلًا' + extra + (x.m ? ' · ' + ar(x.m) + ' د' : '') +
+      '<div class="n">' + chCount(realCh(x.chapters, n)) + extra + (x.m ? ' · ' + ar(x.m) + ' د' : '') +
         (genreExtra(x, kind) ? ' · ' + esc(genreExtra(x, kind)) : '') + '</div>' +
       pbarHTML(kind, x.id, n) +
       (isDone(kind, x.id) ? '<button type="button" class="dn" data-undone="' + esc(dkey(kind, x.id)) + '" title="شيل علامة خلصتها">✓ خلصتها <i>↺</i></button>' : pgHTML(kind, x.id, n)) + '</div></div>';
