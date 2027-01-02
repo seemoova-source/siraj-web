@@ -708,6 +708,7 @@
   .nlisten .nl1{display:block}
   .nlisten .nl2{display:block;margin-top:3px;font-size:12px;font-weight:400;color:var(--hint)}
   .nlisten:active{background:var(--gold-3)}
+  .nresumeaudio{border-color:var(--accent)}
   .nresume{display:block;width:100%;margin:0 0 14px;padding:12px 14px;border-radius:14px;
     border:1px solid var(--accent);background:var(--gold-2);color:var(--fg);font:inherit;
     font-size:13.5px;font-weight:700;text-align:center;cursor:pointer}
@@ -3889,6 +3890,15 @@ window.__bootWatch();
         '<span class="nl1">🎧 اسمع «' + esc((n.list[recFirst] || {}).t || 'الفصل الأول') + '» بصوت الراوي</span>' +
         '<span class="nl2">تسجيل كامل للفصل — بيشتغل وانت قاعد في الصفحة</span></button>';
     }
+    /* الزائر كان بيسمع العمل ده قبل كده؟ زرار يوديه لنفس الدقيقة على طول */
+    var ares = audioResumePick();
+    if (ares && String(ares.id) === String(n.id) && ares.kind === pk && ares.ci < n.list.length) {
+      var aresT = (state.auT && state.auT[ares.kind + ':' + ares.id + ':' + ares.ci]) ||
+        (n.list[ares.ci] || {}).t || ('الفصل ' + ar(ares.ci + 1));
+      html += '<button type="button" class="nlisten nresumeaudio" id="nResumeAudio">' +
+        '<span class="nl1">🎧 كمّل السماع من ' + auFmt(ares.pos) + '</span>' +
+        '<span class="nl2">' + esc(aresT) + ' — بيكمّل من نفس الدقيقة اللي وقفت عندها</span></button>';
+    }
     /* القصة كلها في صفحة واحدة: القصص بتتقرا ٥-١٠ فصول ورا بعض، فبنوفّر دوسة «التالي» لكل فصل */
     if (pk === 'short' && n.list.length > 1) {
       /* لو الزائر بدأ القصة، الزرار بيكمّل من الفصل اللي وقف عنده بدل ما يبدأ من الأول */
@@ -4209,6 +4219,14 @@ window.__bootWatch();
          لو المتصفح رفض التشغيل، بنقوله يدوس 🔊 (والتوست ده مش بيظهر لو الصوت شغّال). */
       openAudio();
       setTimeout(function () { if (!au || au.paused) toast('دوس 🔊 اسمع الفصل — وبعدها بيكمّل لوحده'); }, 900);
+    });
+    var nra = document.getElementById('nResumeAudio');
+    if (nra) nra.addEventListener('click', function () {
+      var a2 = audioResumePick();
+      if (!a2 || String(a2.id) !== String(n.id)) { toast('مفيش مكان محفوظ للسماع'); return; }
+      pushNext = true;
+      openChapter(a2.ci);
+      openAudio();
     });
     var nr = document.getElementById('nresume');
     if (nr) nr.addEventListener('click', function () { pushNext = true; openChapter(pcur); });
