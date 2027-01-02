@@ -416,6 +416,7 @@
   .aubar[hidden]{display:none}
   .aubar button{border:1px solid var(--line);background:transparent;color:var(--accent);
     border-radius:999px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;flex:0 0 auto}
+  .aubar button.on{border-color:var(--accent);color:var(--accent);background:var(--gold-2)}
   .aubar .auinfo{display:flex;flex-direction:column;min-width:96px;flex:0 1 auto}
   .aubar .auinfo b{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .aubar .auinfo span{font-size:11px;color:var(--hint);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -426,7 +427,7 @@
     .aubar{flex-wrap:wrap;row-gap:6px}
     .aubar .auinfo{order:0;flex:1 1 auto;min-width:0}
     .aubar input[type=range]{order:1;flex:1 1 100%;min-width:0}
-    .aubar #auNext{order:1}
+    .aubar #auNext,.aubar #auSleep{order:1}
   }
   /* «⋯» أدوات القارئ: شارك/PDF/دوّر/تبليغ في قايمة واحدة بدل ما الشريط يزنق */
   .morewrap{position:relative;display:inline-flex}
@@ -1138,6 +1139,7 @@ window.__bootWatch();
     <button type="button" id="auBack" aria-label="ارجع ١٥ ثانية" title="ارجع ١٥ ثانية">↺١٥</button>
     <button type="button" id="auFwd" aria-label="قدّم ٣٠ ثانية" title="قدّم ٣٠ ثانية">↻٣٠</button>
     <button type="button" id="auNext" aria-label="الفصل اللي بعده">⏭</button>
+    <button type="button" id="auSleep" aria-label="مؤقت إيقاف الصوت" title="وقّف الصوت بعد شوية">⏱</button>
     <div class="auinfo"><b id="auTtl">—</b><span id="auTime">—</span></div>
     <input id="auSeek" type="range" min="0" max="100" value="0" step="1" aria-label="مكان الصوت">
     <button type="button" id="auSpd" aria-label="سرعة الصوت">١×</button>
@@ -6177,6 +6179,41 @@ window.__bootWatch();
       toast('مش قادر أجيب قايمة الصوت دلوقتي');
     });
   }
+  /* مؤقت النوم: الزائر اللي بيسمع قبل ما ينام بيدوس ⏱ وبيختار ١٥/٣٠/٦٠ دقيقة
+     أو يلغي. المؤقت في الجلسة بس (مش بيتحفظ) وبيوقف الصوت لوحده في معاده. */
+  var sleepT = null, sleepMin = 0, sleepUntil = 0;
+  function sleepPaint() {
+    var b = document.getElementById('auSleep');
+    if (!b) return;
+    if (sleepMin) {
+      var left = Math.max(0, Math.ceil((sleepUntil - Date.now()) / 60000));
+      b.textContent = '⏱ ' + ar(left) + 'د';
+      b.classList.add('on');
+    } else {
+      b.textContent = '⏱';
+      b.classList.remove('on');
+    }
+  }
+  function sleepClear() {
+    if (sleepT) { clearInterval(sleepT); sleepT = null; }
+    sleepMin = 0; sleepUntil = 0; sleepPaint();
+  }
+  function sleepSet(min) {
+    if (sleepT) { clearInterval(sleepT); sleepT = null; }
+    sleepMin = min; sleepUntil = Date.now() + min * 60000;
+    sleepT = setInterval(function () {
+      if (!sleepMin) { sleepClear(); return; }
+      if (Date.now() >= sleepUntil) {
+        if (au) { try { au.pause(); } catch (e) {} auSavePos(); save(state); }
+        sleepClear();
+        toast('وقفت الصوت — تصبح على خير 🌙');
+        return;
+      }
+      sleepPaint();
+    }, 15000);
+    sleepPaint();
+    toast('هوقف الصوت بعد ' + ar(min) + ' دقيقة');
+  }
   /* تقديم/تأخير بالثواني — نفس اللي أزرار شاشة القفل بتعمله */
   function auSkip(sec) {
     if (!au) { openAudio(); return; }
@@ -6195,6 +6232,14 @@ window.__bootWatch();
     var spd = document.getElementById('auSpd');
     var cl = document.getElementById('auClose');
     if (play) play.addEventListener('click', function () { openAudio(); });
+    var sl = document.getElementById('auSleep');
+    if (sl) sl.addEventListener('click', function () {
+      var steps = [15, 30, 60, 0];
+      var i = steps.indexOf(sleepMin);
+      var next = steps[(i + 1) % steps.length];
+      if (!next) { sleepClear(); toast('المؤقت اتلغى'); return; }
+      sleepSet(next);
+    });
     var bk = document.getElementById('auBack'), fw = document.getElementById('auFwd');
     if (bk) bk.addEventListener('click', function () { auSkip(-15); });
     if (fw) fw.addEventListener('click', function () { auSkip(30); });
